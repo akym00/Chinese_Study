@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>每天30分钟 중국어</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="每天30分钟">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
 :root {
   color-scheme: light;
@@ -12798,7 +12806,7 @@ async function getJSON(path) {
 function defaultState() {
   // cursor: 완료한 학습 세션 수 (이걸로 주차/요일을 계산 → 하루 빠져도 진도가 밀리지 않음)
   // progress: 오늘 학습에서 완료한 단계 {cursor, done:[kind...]} (나갔다 와도 이어서 학습)
-  return { ver: STATE_VER, cursor: 0, completed: {}, srs: {}, checks: {}, hsk: {}, progress: null, pre: {}, pen: { w: 'normal', mode: 'order' } };
+  return { ver: STATE_VER, cursor: 0, completed: {}, srs: {}, checks: {}, hsk: {}, progress: null, pre: {}, preSkip: false, pen: { w: 'normal', mode: 'order' } };
 }
 // 주 7일 구조(ver 1)로 저장된 진도를 주 6일 구조로 변환한다.
 // 예전 4일차(문법+대화 듣기)→새 4일차에 롤플레이가 추가돼 그대로 4일차,
@@ -13224,9 +13232,10 @@ async function renderHome() {
   }
 
   const preN = preDoneCount(), preAll = preBasicDone();
-  const preBox = `<section class="panel prebanner${preAll ? ' ok' : ''}"><div><b>🌱 사전학습 (0주차) · 한어병음과 4성</b>
+  const preBox = (S.preSkip && !preN) ? '' : `<section class="panel prebanner${preAll ? ' ok' : ''}"><div><b>🌱 사전학습 (0주차) · 한어병음과 4성</b>
     <div class="muted small">${preAll ? '기초 과정을 마쳤어요. 필요하면 다시 복습할 수 있습니다.' : c === 0 && !preN ? '병음·성조가 처음이라면 1주차 전에 먼저 해 보세요. 진도에는 포함되지 않아요.' : `진도에 포함되지 않는 기초 과정 · ${preN} / 7 완료`}</div></div>
-    <button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기 →' : '시작하기 →'}</button></section>`;
+    <div class="row" style="margin:0"><button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기 →' : '시작하기 →'}</button>
+    ${preAll ? '' : '<button id="skip-pre">이미 알아요 (건너뛰기)</button>'}</div></section>`;
   app.innerHTML = preBox + progress + `
     <section class="panel">
       <div class="lessons">${lessons}</div>
@@ -13246,6 +13255,10 @@ async function renderHome() {
         <div class="stat"><b>${Object.keys(S.srs).length}</b>배운 단어</div>
       </div>
     </section>`;
+  const sk = document.getElementById('skip-pre');
+  if (sk) sk.onclick = async () => {
+    if (await askConfirm('사전학습을 건너뛸까요?\n홈에서 안내 박스가 사라지며, 로드맵 탭의 "0주차 · 사전학습"에서 언제든 다시 할 수 있어요.')) { S.preSkip = true; save(); renderHome(); }
+  };
   const tp = document.getElementById('to-pre');
   if (tp) tp.onclick = () => renderPre();
   const st = document.getElementById('start');
@@ -14564,6 +14577,7 @@ const preBasicDone = () => PRE_LESSONS.every((l) => S.pre && S.pre[l.id]);
 function renderPre() {
   stopRec(); hideTip(); session = null; ++viewToken;
   S.pre = S.pre || {};
+  if (S.preSkip && preDoneCount()) { S.preSkip = false; save(); }
   const n = preDoneCount(), tot = PRE_LESSONS.length + 1;
   const rows = PRE_LESSONS.map((l) => {
     const d = S.pre[l.id];
@@ -14764,6 +14778,11 @@ document.querySelector('nav').addEventListener('click', (e) => {
   }
   go('home');
 })();
+
+// PWA: 서비스워커 등록 (http/https 에서만. 파일로 직접 열면 건너뜀)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 
 </script>
 <script>
