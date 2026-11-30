@@ -506,6 +506,30 @@ nav button:active { transform: translateY(0) scale(1); box-shadow: inset 0 3px 5
 .prerow .icon { grid-area: b; }
 .prepage { min-height: 240px; padding: 4px 2px; }
 
+/* ===== 판다 마스코트 ===== */
+.panda { display: block; width: 100%; height: auto; overflow: visible; }
+.toast { display: flex; align-items: center; gap: 12px; }
+.toast .tpanda { width: 74px; flex: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25)); }
+.toast .tmsg { text-align: left; }
+.resultpanda { width: 140px; margin: 0 auto 4px; }
+@keyframes panda-pop { 0% { transform: scale(0.6) rotate(-6deg); } 70% { transform: scale(1.08) rotate(2deg); } 100% { transform: scale(1) rotate(0); } }
+.toast .tpanda, .resultpanda { animation: panda-pop 0.35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .toast .tpanda, .resultpanda { animation: none; } }
+
+/* ===== 시작(환영) 화면 ===== */
+.welcome { background: #fbf4e6; border-radius: 22px; overflow: hidden; margin: 8px auto; max-width: 520px; display: flex; flex-direction: column; min-height: min(640px, calc(100vh - 150px)); }
+.wl-top { text-align: center; padding: 28px 16px 0; }
+.wl-top h2 { margin: 0; font-size: 2.3rem; line-height: 1.25; color: #2f2927; }
+.wl-top p { margin: 10px 0 0; color: #4f7b45; font-size: 1.1rem; }
+.wl-stage { width: min(260px, 62%); margin: 14px auto -34px; position: relative; z-index: 1; }
+.wl-hill { flex: 1; background: radial-gradient(120% 90% at 50% 0%, #86bd7e 0%, #5aa062 55%, #4a8a52 100%); border-radius: 50% 50% 0 0 / 70px 70px 0 0; padding: 52px 24px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.wl-btn { width: min(320px, 100%); padding: 18px; font-size: 1.5rem; font-weight: 800; color: #fff; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, #3f9a4c, #2d7a3a); box-shadow: 0 6px 0 #1e5a29, 0 10px 18px rgba(0, 0, 0, 0.25); transition: transform 0.12s, box-shadow 0.12s; }
+.wl-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #1e5a29, 0 14px 22px rgba(0, 0, 0, 0.3); }
+.wl-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #1e5a29; }
+.wl-link { border: 0; background: transparent; color: #fff; font-size: 1.1rem; text-decoration: underline; cursor: pointer; padding: 6px 10px; }
+.wl-link.sm { font-size: 0.95rem; opacity: 0.85; }
+
 </style>
 </head>
 <body>
@@ -12987,12 +13011,78 @@ function askConfirm(msg) {
   });
 }
 // 화면 가운데에 잠깐 뜨는 알림 (정답/오답 안내)
+/* ============ 마스코트: 자체 제작 판다 (SVG, 표정 5종) ============ */
+let pandaSeq = 0;
+const moodOf = (s, t) => (t && s / t >= 0.8 ? 'joy' : s / t >= 0.5 ? 'happy' : 'cheer');
+function pandaFace(mood = 'happy') {   // 머리만 그린 SVG (팝업·결과 화면용)
+  return pandaSVG(mood, 'face');
+}
+function pandaSVG(mood = 'happy', part = 'full') {
+  const u = 'pd' + (++pandaSeq);   // 같은 화면에 여러 개 있어도 id가 겹치지 않도록
+  const ink = '#2f2927', pink = '#f4a6a0', leaf = '#6fae5a', leaf2 = '#4f8f43';
+  const eyeOpen = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="7.5" fill="#1c1716"/><circle cx="${x + 2.2}" cy="${y - 2.6}" r="2.4" fill="#fff"/><circle cx="${x - 2.2}" cy="${y + 2.6}" r="1.1" fill="#fff" opacity=".8"/>`;
+  const eyeJoy = (x, y) => `<path d="M${x - 7},${y + 2} Q${x},${y - 8} ${x + 7},${y + 2}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`;
+  const E = {
+    wave: [eyeOpen(78, 82), eyeOpen(122, 82)],
+    happy: [eyeOpen(78, 82), eyeOpen(122, 82)],
+    joy: [eyeJoy(78, 83), eyeJoy(122, 83)],
+    cheer: [eyeOpen(78, 82), eyeOpen(122, 82)],
+    oops: [eyeOpen(78, 84), eyeOpen(122, 84)],
+  }[mood] || [];
+  const mouth = {
+    wave: `<path d="M90,100 Q100,114 110,100 Z" fill="#7a2f2f" stroke="#7a2f2f" stroke-width="2" stroke-linejoin="round"/><path d="M94,106 Q100,112 106,106 Q100,103 94,106Z" fill="${pink}"/>`,
+    happy: `<path d="M88,99 Q100,112 112,99" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
+    joy: `<path d="M86,98 Q100,122 114,98 Z" fill="#7a2f2f" stroke="#7a2f2f" stroke-width="2" stroke-linejoin="round"/><path d="M92,108 Q100,118 108,108 Q100,104 92,108Z" fill="${pink}"/>`,
+    cheer: `<path d="M90,102 Q100,108 110,102" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
+    oops: `<path d="M91,108 Q95,102 100,107 Q105,112 109,106" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
+  }[mood] || '';
+  const brows = {
+    cheer: `<path d="M66,64 L88,70 M134,64 L112,70" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`,
+    oops: `<path d="M68,68 L88,62 M132,68 L112,62" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`,
+  }[mood] || '';
+  const tear = mood === 'oops' ? `<path d="M126,95 Q131,104 126,108 Q121,104 126,95Z" fill="#8cc9ef"/>` : '';
+  const sparkle = mood === 'joy' ? `<g fill="#f6c343"><path d="M30,40 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3z"/><path d="M168,30 l2.5,6 6,2.5 -6,2.5 -2.5,6 -2.5,-6 -6,-2.5 6,-2.5z"/></g>` : '';
+  const head = `
+    <circle cx="58" cy="42" r="18" fill="url(#${u}k)"/><circle cx="142" cy="42" r="18" fill="url(#${u}k)"/>
+    <circle cx="58" cy="44" r="8" fill="#6b5b57" opacity=".55"/><circle cx="142" cy="44" r="8" fill="#6b5b57" opacity=".55"/>
+    <ellipse cx="100" cy="80" rx="54" ry="47" fill="url(#${u}w)"/>
+    <ellipse cx="77" cy="82" rx="15" ry="18.5" transform="rotate(22 77 82)" fill="url(#${u}k)"/>
+    <ellipse cx="123" cy="82" rx="15" ry="18.5" transform="rotate(-22 123 82)" fill="url(#${u}k)"/>
+    ${E.join('')}${brows}${tear}
+    <circle cx="64" cy="100" r="8" fill="${pink}" opacity=".55"/><circle cx="136" cy="100" r="8" fill="${pink}" opacity=".55"/>
+    <ellipse cx="100" cy="93" rx="7.5" ry="5.2" fill="#4a3a36"/><ellipse cx="98" cy="91.5" rx="2.4" ry="1.4" fill="#fff" opacity=".55"/>
+    ${mouth}`;
+  const defs = `<defs>
+    <radialGradient id="${u}w" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece5da"/></radialGradient>
+    <radialGradient id="${u}k" cx="38%" cy="30%" r="85%"><stop offset="0" stop-color="#5a504d"/><stop offset="1" stop-color="${ink}"/></radialGradient></defs>`;
+  const flat = (s) => s.replace(/\n\s*/g, '');
+  if (part === 'face') return flat(`<svg class="panda" viewBox="30 14 140 128" role="img" aria-label="판다">${defs}${head}${sparkle}</svg>`);
+  const bamboo = `<g transform="translate(156,92) rotate(14)"><path d="M0,0 L0,-38" stroke="${leaf2}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0,-12 Q16,-20 22,-36 Q6,-32 0,-12Z" fill="${leaf}"/><path d="M0,-20 Q-16,-30 -20,-46 Q-4,-42 0,-20Z" fill="${leaf}"/><path d="M0,-34 Q8,-48 4,-62 Q-6,-48 0,-34Z" fill="#8cc36f"/></g>`;
+  const arm = mood === 'joy' || mood === 'cheer' || mood === 'wave'
+    ? `<ellipse cx="150" cy="118" rx="13" ry="27" transform="rotate(-32 150 118)" fill="url(#${u}k)"/>${mood === 'wave' ? bamboo : ''}`
+    : `<ellipse cx="146" cy="150" rx="13" ry="26" transform="rotate(-18 146 150)" fill="url(#${u}k)"/>`;
+  const body = `
+    <ellipse cx="100" cy="176" rx="46" ry="12" fill="#000" opacity=".12"/>
+    <ellipse cx="100" cy="150" rx="46" ry="40" fill="url(#${u}w)"/>
+    <ellipse cx="54" cy="150" rx="13" ry="26" transform="rotate(18 54 150)" fill="url(#${u}k)"/>${arm}
+    <ellipse cx="66" cy="172" rx="22" ry="16" fill="url(#${u}k)"/><ellipse cx="134" cy="172" rx="22" ry="16" fill="url(#${u}k)"/>
+    <ellipse cx="66" cy="174" rx="9" ry="7" fill="${pink}"/><ellipse cx="134" cy="174" rx="9" ry="7" fill="${pink}"/>
+    <path d="M70,118 Q100,134 130,118 Q122,130 100,134 Q78,130 70,118Z" fill="${leaf}"/>
+    <path d="M100,130 l-10,12 12,-4z" fill="${leaf2}"/>`;
+  return flat(`<svg class="panda full" viewBox="10 10 180 180" role="img" aria-label="판다">${defs}${body}${head}${sparkle}</svg>`);
+}
+
 function toast(msg, kind) {
   document.querySelectorAll('.toast').forEach((t) => t.remove());
   const t = document.createElement('div');
-  t.className = 'toast ' + kind; t.setAttribute('role', 'status'); t.textContent = msg;
+  t.className = 'toast ' + kind; t.setAttribute('role', 'status');
+  const mood = kind === 'good' ? 'joy' : kind === 'bad' ? 'oops' : '';
+  if (mood) t.innerHTML = `<span class="tpanda">${pandaFace(mood)}</span><span class="tmsg"></span>`;
+  else t.innerHTML = '<span class="tmsg"></span>';
+  t.querySelector('.tmsg').textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), kind === 'good' ? 800 : 1200);
+  setTimeout(() => t.remove(), kind === 'good' ? 900 : 1300);
 }
 const blobToDataURL = (blob) => new Promise((res, rej) => {
   const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob);
@@ -13654,7 +13744,7 @@ function stepQuiz(st, next) {
     if (st.isCheck) session.checkScore = pct;
     markDone(st);
     const msg = pct >= 80 ? '훌륭해요! 👏' : '틀린 단어는 다음 학습 때 복습 카드로 다시 나옵니다.';
-    app.innerHTML = frame(`<div class="center"><h2>${score} / ${qs.length} (${pct}점)</h2>
+    app.innerHTML = frame(`<div class="center"><div class="resultpanda">${pandaFace(moodOf(score, qs.length))}</div><h2>${score} / ${qs.length} (${pct}점)</h2>
       <p class="muted">${msg}</p><button id="nx" class="primary">계속 →</button></div>`);
     document.getElementById('nx').onclick = next;
   };
@@ -14070,7 +14160,7 @@ function stepTypePinyin(st, next) {
           <span class="hanzi sm">${esc(q.it.zh)}</span> <button class="icon" data-say="${esc(q.it.zh)}">🔊</button>
           <div class="py">${esc(q.it.py)}</div><div class="ko">${esc(q.it.ko)}</div></div>`).join('')}`
       : '';
-    app.innerHTML = frame(`<div class="center"><h2>${score} / ${qs.length}</h2>
+    app.innerHTML = frame(`<div class="center"><div class="resultpanda">${pandaFace(moodOf(score, qs.length))}</div><h2>${score} / ${qs.length}</h2>
       <p class="muted">${score === qs.length ? '완벽해요! 👏' : '틀린 단어는 복습 카드로 다시 나옵니다.'}</p></div>
       ${review}
       <div class="row"><button id="nx" class="primary">계속 →</button></div>`);
@@ -14227,7 +14317,7 @@ function stepBuild(st, next) {
           <span class="hanzi sm">${esc(q.line.zh)}</span> <button class="icon" data-say="${esc(q.line.zh)}">🔊</button>
           <div class="py">${esc(q.line.py)}</div><div class="ko">${esc(q.line.ko)}</div></div>`).join('')}`
       : '';
-    app.innerHTML = frame(`<div class="center"><h2>${score} / ${qs.length} (${pct}점)</h2>
+    app.innerHTML = frame(`<div class="center"><div class="resultpanda">${pandaFace(moodOf(score, qs.length))}</div><h2>${score} / ${qs.length} (${pct}점)</h2>
       <p class="muted">${pct >= 80 ? '훌륭해요! 👏' : '틀린 문장은 아래에서 다시 읽어 보세요.'}</p></div>
       ${review}
       <div class="row"><button id="nx" class="primary">계속 →</button></div>`);
@@ -14276,6 +14366,7 @@ function finish() {
   const note = free ? '<p class="muted">현재 진도가 아닌 차시여서 진척률에는 반영되지 않았습니다.</p>'
     : practice ? '' : `<p>연속 학습 <b>${streak()}일</b> · 오늘 <b>${todayN}일차</b> 완료</p>`;
   app.innerHTML = `<section class="panel center">
+    <div class="resultpanda">${pandaFace('joy')}</div>
     <h2>${title}</h2>
     ${note}
     <div class="row">
@@ -14665,7 +14756,7 @@ function renderPreLesson(id) {
       S.pre[id] = { best: Math.max(pct, prev ? prev.best : 0), last: pct, date: todayStr() };
       save();
       const nxt = id < 7 ? id + 1 : null;
-      app.innerHTML = `<section class="panel center"><h2>${score} / ${qs.length} (${pct}점)</h2>
+      app.innerHTML = `<section class="panel center"><div class="resultpanda">${pandaFace(moodOf(score, qs.length))}</div><h2>${score} / ${qs.length} (${pct}점)</h2>
         <p class="muted">${pct >= 80 ? '훌륭해요! 👏' : '조금 아쉬워요. 설명을 다시 보고 한 번 더 풀어 보세요.'}</p>
         <div class="row"><button id="pr-redo">다시 풀기</button>${nxt ? `<button id="pr-next" class="primary">${nxt === 7 ? '종합 점검' : nxt + '과'}으로 →</button>` : ''}<button id="pr-list">목록으로</button>${id === 7 ? '<button id="pr-home" class="primary">1주차 학습하러 가기</button>' : ''}</div></section>`;
       document.getElementById('pr-redo').onclick = () => (id === 7 ? renderPreLesson(7) : (k = 0, show()));
@@ -14897,7 +14988,7 @@ async function cloudOnAuth(u) {
   } else { CLOUD.rooms = {}; }
   if (document.querySelector('nav button[data-view="cloud"].on')) renderCloud();
   // 앱을 처음 켰을 때: 로그인 정보가 없으면 로그인 화면을 먼저 보여 준다(이전에 로그인했다면 자동으로 이어짐)
-  else if (first && !u && !cloudSkipped() && !session && document.querySelector('nav button[data-view="home"].on')) go('cloud');
+  else if (first && !u && !cloudSkipped() && !session && document.querySelector('nav button[data-view="home"].on')) { CLOUD.showWelcome = true; go('cloud'); }
 }
 
 /* ---------- 화면 ---------- */
@@ -14921,10 +15012,26 @@ async function renderCloud() {
     return;
   }
   if (tk !== viewToken) return;
-  CLOUD.user ? renderCloudIn(tk) : renderCloudOut();
+  CLOUD.user ? renderCloudIn(tk) : renderCloudOut(CLOUD.showWelcome ? 'welcome' : 'in');
+}
+
+function renderWelcome() {
+  CLOUD.showWelcome = false;
+  app.innerHTML = `<section class="welcome">
+    <div class="wl-top"><h2>你好!<br>중국어 시작하기</h2><p>하루 30분, 2년이면 대화가 됩니다</p></div>
+    <div class="wl-stage">${pandaSVG('wave')}</div>
+    <div class="wl-hill">
+      <button id="wl-start" class="wl-btn">시작하기</button>
+      <button id="wl-in" class="wl-link">이미 계정이 있어요</button>
+      <button id="wl-skip" class="wl-link sm">로그인 없이 학습하기</button>
+    </div></section>`;
+  document.getElementById('wl-start').onclick = () => renderCloudOut('up');
+  document.getElementById('wl-in').onclick = () => renderCloudOut('in');
+  document.getElementById('wl-skip').onclick = () => { try { sessionStorage.setItem('cn-login-skip', '1'); } catch (e) {} go('home'); };
 }
 
 function renderCloudOut(mode = 'in') {
+  if (mode === 'welcome') return renderWelcome();
   const signup = mode === 'up';
   app.innerHTML = `<section class="panel">
     <h2>${signup ? '계정 만들기' : '로그인'}</h2>
