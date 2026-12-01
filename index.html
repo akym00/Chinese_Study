@@ -552,6 +552,62 @@ nav::-webkit-scrollbar { display: none; }
 nav button { white-space: nowrap; flex: 0 0 auto; padding: 8px clamp(8px, 2.6vw, 14px); font-size: clamp(0.9rem, 4.2vw, 1.1rem); }
 @media (max-width: 560px) { header nav { width: 100%; justify-content: space-between; } }
 
+/* 인사 문구는 가로 가운데 */
+.wl-hill .wl-hi { width: 100%; text-align: center; align-self: center; }
+/* 홈의 사전학습 박스: 버튼 두 개를 한 줄로 */
+.prebanner .row { flex-wrap: nowrap; gap: 8px; }
+.prebanner .row button { white-space: nowrap; }
+@media (max-width: 560px) { .prebanner .row { width: 100%; } .prebanner .row button { flex: 1 1 0; } }
+
+/* ===== 환영 화면: 가벼운 CSS 움직임(이미지는 그대로) ===== */
+.welcome { position: relative; }
+.welcome > .wl-top, .welcome > .wl-hill, .welcome > .wl-stage { position: relative; z-index: 2; }
+.wl-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+/* 판다 영역만 같은 그림을 겹쳐 두고 숨 쉬듯 살짝 움직임 */
+.wl-panda { position: absolute; inset: 0; background-image: var(--wl); background-size: 100% 100%; background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 37% 22% at 47% 49.5%, #000 68%, transparent 100%);
+          mask-image: radial-gradient(ellipse 37% 22% at 47% 49.5%, #000 68%, transparent 100%);
+  transform-origin: 46% 65%; animation: wl-breathe 3.6s ease-in-out infinite alternate; will-change: transform; }
+@keyframes wl-breathe {
+  0%   { transform: scale(1) rotate(-0.5deg); }
+  100% { transform: scale(1.02, 1.028) rotate(0.5deg); }
+}
+/* 떨어지는 대나무 잎 */
+.wl-leaf { position: absolute; top: -8%; width: 16px; height: 8px; border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #8cc36f, #4f8f43); opacity: 0.5; animation: wl-fall linear infinite; }
+@keyframes wl-fall {
+  0%   { transform: translate(0, 0) rotate(20deg); opacity: 0; }
+  10%  { opacity: 0.55; }
+  50%  { transform: translate(calc(var(--sw) * 26px), 320px) rotate(160deg); }
+  90%  { opacity: 0.5; }
+  100% { transform: translate(calc(var(--sw) * -10px), 640px) rotate(320deg); opacity: 0; }
+}
+/* 반짝이 */
+.wl-spark { position: absolute; font-style: normal; font-size: 14px; color: #e0a850; opacity: 0.2; animation: wl-twinkle 2.6s ease-in-out infinite; }
+@keyframes wl-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.7); } 50% { opacity: 0.95; transform: scale(1.25) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .wl-panda, .wl-leaf, .wl-spark { animation: none; } .wl-leaf { display: none; } .wl-spark { opacity: 0.6; } }
+
+/* 숨쉬기 2.8초, 판다 위치는 테마별 변수 */
+.wl-panda { -webkit-mask-image: radial-gradient(var(--mk, ellipse 37% 22% at 47% 49.5%), #000 68%, transparent 100%);
+            mask-image: radial-gradient(var(--mk, ellipse 37% 22% at 47% 49.5%), #000 68%, transparent 100%);
+  transform-origin: var(--org, 46% 65%); animation-duration: 2.8s; }
+
+/* 테마 색 */
+.welcome[data-theme="dec"] .wl-top h2 { color: #4b2a22; }
+.welcome[data-theme="dec"] .wl-top p { color: #a23b34; }
+.welcome[data-theme="dec"] .wl-btn { background: linear-gradient(180deg, #d63a3a, #b3202d); box-shadow: 0 6px 0 #7e1620, 0 10px 18px rgba(0, 0, 0, 0.22); }
+.welcome[data-theme="dec"] .wl-btn:hover { box-shadow: 0 8px 0 #7e1620, 0 14px 22px rgba(0, 0, 0, 0.28); }
+.welcome[data-theme="dec"] .wl-btn:active { box-shadow: 0 2px 0 #7e1620; }
+.welcome[data-theme="dec"] .wl-link, .welcome[data-theme="dec"] .wl-links { color: #6a3b30; text-shadow: none; }
+.welcome[data-theme="dec"] .wl-hi { color: #a23b34; text-shadow: none; }
+/* 눈(12월) */
+.welcome[data-fx="snow"] .wl-leaf { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: 0.9; box-shadow: 0 0 3px rgba(120, 90, 70, 0.25); }
+.welcome[data-fx="snow"] .wl-spark { color: #e8b24a; }
+#panda-pref { display: flex; gap: 8px; flex-wrap: wrap; }
+#panda-pref .chip { font-size: 1rem; }
+#panda-pref .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
+.welcome.loading { background-color: #f5ecd9; }
+.welcome.loading .wl-panda { display: none; }
+
 </style>
 </head>
 <body>
@@ -12853,7 +12909,7 @@ async function getJSON(path) {
 function defaultState() {
   // cursor: 완료한 학습 세션 수 (이걸로 주차/요일을 계산 → 하루 빠져도 진도가 밀리지 않음)
   // progress: 오늘 학습에서 완료한 단계 {cursor, done:[kind...]} (나갔다 와도 이어서 학습)
-  return { ver: STATE_VER, cursor: 0, completed: {}, srs: {}, checks: {}, hsk: {}, progress: null, pre: {}, preSkip: false, pen: { w: 'normal', mode: 'order' } };
+  return { ver: STATE_VER, cursor: 0, completed: {}, srs: {}, checks: {}, hsk: {}, progress: null, pre: {}, preSkip: false, panda: 'random', pen: { w: 'normal', mode: 'order' } };
 }
 // 주 7일 구조(ver 1)로 저장된 진도를 주 6일 구조로 변환한다.
 // 예전 4일차(문법+대화 듣기)→새 4일차에 롤플레이가 추가돼 그대로 4일차,
@@ -13351,8 +13407,8 @@ async function renderHome() {
   const preN = preDoneCount(), preAll = preBasicDone();
   const preBox = (S.preSkip && !preN) ? '' : `<section class="panel prebanner${preAll ? ' ok' : ''}"><div><b>🌱 사전학습 (0주차) · 한어병음과 4성</b>
     <div class="muted small">${preAll ? '기초 과정을 마쳤어요. 필요하면 다시 복습할 수 있습니다.' : c === 0 && !preN ? '병음·성조가 처음이라면 1주차 전에 먼저 해 보세요. 진도에는 포함되지 않아요.' : `진도에 포함되지 않는 기초 과정 · ${preN} / 7 완료`}</div></div>
-    <div class="row" style="margin:0"><button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기 →' : '시작하기 →'}</button>
-    ${preAll ? '' : '<button id="skip-pre">이미 알아요 (건너뛰기)</button>'}</div></section>`;
+    <div class="row" style="margin:0"><button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기' : '시작하기'}</button>
+    ${preAll ? '' : '<button id="skip-pre">건너뛰기</button>'}</div></section>`;
   app.innerHTML = preBox + progress + `
     <section class="panel">
       <div class="lessons">${lessons}</div>
@@ -14472,6 +14528,11 @@ async function renderStats() {
       ${checks.length ? checks.map(([w, p]) => `<div>${w}주차: <b>${p}점</b></div>`).join('') : '<p class="muted">아직 주간 점검 기록이 없습니다.</p>'}
     </section>
     <section class="panel">
+      <h2>🐼 시작 화면 판다</h2>
+      <p class="hint">앱을 켤 때 나오는 판다를 고릅니다. '랜덤'이면 켤 때마다 바뀌고, 기념일에는 그 계절 옷을 입은 판다가 나옵니다.</p>
+      <div class="chips" id="panda-pref">${[['random', '랜덤'], ['boy', '남자 판다'], ['girl', '여자 판다']].map(([k, t]) => `<button class="chip${(S.panda || 'random') === k ? ' on' : ''}" data-panda="${k}">${t}</button>`).join('')}</div>
+    </section>
+    <section class="panel">
       <details><summary><b>소리·마이크가 안 될 때</b></summary>
         <p><b>소리가 안 나요</b><br>① 휴대폰 옆면 <b>무음 스위치</b>를 풀고 미디어 볼륨을 올리세요(iPhone은 무음이면 웹 소리가 안 나는 경우가 있어요). ② 카카오톡 같은 앱 안의 브라우저가 아니라 <b>사파리/크롬</b>에서 여세요. ③ 안드로이드는 설정 > 텍스트 음성 변환(TTS)에 중국어 음성을 설치하세요.</p>
         <p><b>마이크가 안 돼요</b><br>${esc(micAdvice())}</p>
@@ -14828,6 +14889,9 @@ app.addEventListener('click', (e) => {
     return;
   }
 
+  const pp = e.target.closest('[data-panda]');
+  if (pp) { S.panda = pp.dataset.panda; save(); document.querySelectorAll('[data-panda]').forEach((b) => b.classList.toggle('on', b === pp)); toast('다음에 앱을 켤 때부터 적용돼요', 'good'); return; }
+
   const pl = e.target.closest('[data-pre]');
   if (pl) return renderPreLesson(+pl.dataset.pre);
 
@@ -15005,7 +15069,7 @@ async function cloudOnAuth(u) {
     const hill = document.querySelector('.welcome .wl-hill');
     const nm = u.displayName || (u.email || '').split('@')[0];
     if (hill) hill.innerHTML = `<p class="wl-hi">${esc(nm)}님, 어서 오세요!</p>`;
-    setTimeout(() => { if (document.querySelector('.welcome') && !session) go('home'); }, Math.max(300, SPLASH_MS - (Date.now() - CLOUD.splashAt)));
+    setTimeout(() => { if (document.querySelector('.welcome') && !session) go('home'); }, GREET_MS);   // 인사 문구가 나타난 뒤 정확히 1초간 보여 줌
   }
   let changed = false;
   if (u) {
@@ -15051,7 +15115,48 @@ async function renderCloud() {
   CLOUD.user ? renderCloudIn(tk) : renderCloudOut('in');
 }
 
-const SPLASH_MS = 1800;
+const GREET_MS = 1000;
+
+/* ---- 시작 화면 테마: 계절·기념일별로 그림을 바꿔 끼운다 ----
+ * 새 테마 추가 방법: assets/ 에 그림(JPG, 562x990)을 넣고 아래 목록에 한 줄을 추가한다.
+ *   from/to = 'MM-DD'(기간), imgs = { boy:'파일이름', girl:'파일이름' } 또는 { any:'파일이름' } (확장자 제외)
+ *   fx = 'leaf'(떨어지는 잎) | 'snow'(눈), mask/origin = 숨쉬기 움직임을 줄 판다 위치 */
+const WELCOME_THEMES = [
+  { id: 'dec', from: '12-01', to: '12-31', imgs: { boy: 'welcome_dec_boy', girl: 'welcome_dec_girl' }, fx: 'snow',
+    mask: 'ellipse 30% 24% at 50% 55.5%', origin: '50% 71%' },
+];
+const WELCOME_DEFAULT = { id: 'spring', imgs: { any: 'welcome' }, fx: 'leaf', mask: 'ellipse 37% 22% at 47% 49.5%', origin: '46% 65%' };   // 초봄·기본
+function welcomeTheme() {
+  const m = /theme=(\w+)/.exec(location.hash);                       // 확인용: 주소 끝에 #theme=dec
+  if (m) { const t = WELCOME_THEMES.find((x) => x.id === m[1]); if (t) return t; if (m[1] === 'spring') return WELCOME_DEFAULT; }
+  const d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return WELCOME_THEMES.find((t) => (t.from <= t.to ? md >= t.from && md <= t.to : md >= t.from || md <= t.to)) || WELCOME_DEFAULT;
+}
+// 판다 종류: 설정(랜덤/남자 판다/여자 판다). 랜덤이면 앱을 켤 때마다 무작위로 고른다.
+function welcomeVariant() {
+  const pref = S.panda || 'random', m = /panda=(boy|girl)/.exec(location.hash);
+  if (m) return m[1];
+  if (pref === 'boy' || pref === 'girl') return pref;
+  if (!CLOUD.variant) CLOUD.variant = Math.random() < 0.5 ? 'boy' : 'girl';
+  return CLOUD.variant;
+}
+// 그림 파일 이름(확장자 제외). 앱 안에 들어 있으면 그것을, 아니면 images/ 폴더에서 내려받는다.
+function welcomePick() {
+  const t = welcomeTheme(), v = welcomeVariant();
+  return { theme: t, key: t.imgs[v] || t.imgs.any };
+}
+function loadWelcomeImg(key) {
+  return new Promise((resolve, reject) => {
+    const IMG = window.CN_IMG || {};
+    if (IMG[key]) return resolve(IMG[key]);
+    const url = 'images/' + key + '.jpg';
+    const im = new Image();
+    im.onload = () => resolve(url);
+    im.onerror = () => reject(new Error('이미지 없음: ' + key));
+    im.src = url;
+  });
+}
+
 // 앱을 켜면 가장 먼저 보이는 화면. 자동 로그인이 확인되면 잠깐 인사 후 홈으로, 아니면 '시작하기'로 홈으로 간다.
 function startSplash() {
   if (/nosplash/.test(location.hash)) return go('home');
@@ -15059,15 +15164,31 @@ function startSplash() {
   renderWelcome();
 }
 function renderWelcome() {
-  const bg = window.CN_IMG && window.CN_IMG.welcome;
+  let { theme, key } = welcomePick();
+  const fallbackKey = WELCOME_DEFAULT.imgs.any;
   document.querySelectorAll('nav button').forEach((b) => b.classList.remove('on'));
-  app.innerHTML = `<section class="welcome${bg ? ' img' : ''}" ${bg ? `style="background-image:url('${bg}')"` : ''}>
+  const leaves = [[12, 11, 0], [30, 14, -5], [58, 10, -2], [76, 13, -8], [90, 12, -4]].map(([x, d, dl], k) =>
+    `<i class="wl-leaf" style="left:${x}%;animation-duration:${d}s;animation-delay:${dl}s;--sw:${k % 2 ? 1 : -1}"></i>`).join('');
+  const sparks = [[24, 36, 0], [80, 50, -1.2], [13, 54, -2.1], [70, 33, -0.6]].map(([x, y, dl]) =>
+    `<i class="wl-spark" style="left:${x}%;top:${y}%;animation-delay:${dl}s">✦</i>`).join('');
+  // 그림은 나중에 도착해도 되도록 화면 틀(제목·버튼)을 먼저 그린다
+  app.innerHTML = `<section class="welcome img loading" data-theme="${theme.id}" data-fx="${theme.fx}" style="--mk:${theme.mask};--org:${theme.origin}">
+    <div class="wl-fx" aria-hidden="true"><div class="wl-panda"></div>${leaves}${sparks}</div>
     <div class="wl-top"><h2>你好!<br>중국어 시작하기</h2><p>하루 30분, 2년이면 대화가 됩니다</p></div>
-    ${bg ? '' : `<div class="wl-stage">${pandaSVG('wave')}</div>`}
     <div class="wl-hill">
       <button id="wl-start" class="wl-btn">시작하기</button>
       <div class="wl-links"><button id="wl-in" class="wl-link">이미 계정이 있어요</button><span>·</span><button id="wl-up" class="wl-link">계정 만들기</button></div>
     </div></section>`;
+  const sec = app.querySelector('.welcome');
+  const apply = (src, th) => {
+    if (!sec.isConnected) return;
+    sec.style.setProperty('--wl', `url('${src}')`);
+    sec.style.backgroundImage = 'var(--wl)';
+    sec.classList.remove('loading');
+    if (th !== theme) { theme = th; sec.dataset.theme = th.id; sec.dataset.fx = th.fx; sec.style.setProperty('--mk', th.mask); sec.style.setProperty('--org', th.origin); }
+  };
+  loadWelcomeImg(key).then((src) => apply(src, theme)).catch(() =>      // 못 받으면 기본(앱에 들어 있는) 그림으로
+    loadWelcomeImg(fallbackKey).then((src) => apply(src, WELCOME_DEFAULT)).catch(() => { sec.classList.remove('loading', 'img'); sec.insertAdjacentHTML('afterbegin', `<div class="wl-stage">${pandaSVG('wave')}</div>`); }));
   document.getElementById('wl-start').onclick = () => { CLOUD.splash = false; go('home'); };
   document.getElementById('wl-in').onclick = () => { CLOUD.splash = false; renderCloudOut('in'); };
   document.getElementById('wl-up').onclick = () => { CLOUD.splash = false; renderCloudOut('up'); };

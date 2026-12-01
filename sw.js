@@ -4,7 +4,7 @@
  * - 로그인·동기화(Firestore/Auth) 통신은 저장하지 않고 그대로 통과
  * 문제가 생기면 이 파일을 sw-kill.js 내용으로 바꿔 올리면 스스로 삭제됩니다.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'cn-study-' + VERSION;
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'questions/hsk1.json', 'questions/hsk2-3.json'];
@@ -61,6 +61,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     // 화면(페이지 이동)과 문제 은행·설정 파일은 네트워크 우선
+    if (url.pathname.includes('/images/')) return e.respondWith(cacheFirst(req));   // 시작 화면 그림: 한 번 받으면 저장해 두고 재사용
     if (req.mode === 'navigate') return e.respondWith(networkFirst(req, './'));
     return e.respondWith(networkFirst(req));
   }
