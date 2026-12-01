@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>每天30分钟 중국어</title>
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#b3392f">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,8 +19,8 @@
   --panel: #ffffff;
   --text: #000000;
   --muted: #3d3d3d;
-  --accent: #c8102e;
-  --accent-soft: #fbe9ec;
+  --accent: #b3392f;
+  --accent-soft: #f8e7e4;
   --good: #2e7d32;
   --bad: #c62828;
   --line: #d9d9d9;
@@ -607,6 +607,37 @@ nav button { white-space: nowrap; flex: 0 0 auto; padding: 8px clamp(8px, 2.6vw,
 #panda-pref .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
 .welcome.loading { background-color: #f5ecd9; }
 .welcome.loading .wl-panda { display: none; }
+
+/* ---- 밤부(포인트)·옷장 ---- */
+.bambox { display: flex; align-items: center; gap: 14px; }
+.bam-face { flex: 0 0 auto; width: 64px; height: 64px; }
+.bam-face .panda, .bam-face img { width: 64px; height: 64px; display: block; }
+.bam-txt { min-width: 0; }
+.bam-txt b { font-size: 1.15rem; color: var(--accent); }
+.bam-gain { font-size: 1.3rem; margin: 6px 0 2px; color: var(--accent); }
+.bam-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.bam-row > div { flex: 1 1 11rem; min-width: 0; }
+.bam-row button { flex: 0 0 auto; white-space: nowrap; }
+.bam-ic { font-size: 1.8rem; flex: 0 0 auto; width: 2.2rem; text-align: center; }
+.bam-rules { margin: 8px 0; padding-left: 1.2em; line-height: 1.7; }
+#bam-panel h3 { margin: 16px 0 4px; font-size: 1rem; }
+.cl-form select { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.cl-form select:focus { outline: 2px solid var(--accent); }
+@media (max-width: 480px) { .bam-row button { margin-left: 3.2rem; } }
+
+/* ---- 병음 쓰기 정답·오답 팝업 ---- */
+.apop { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 41; pointer-events: none;
+  display: flex; align-items: center; gap: 14px; width: max-content; max-width: min(92vw, 440px); box-sizing: border-box;
+  padding: 16px 22px; border-radius: 18px; color: #fff; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.3); animation: toast-in 0.15s ease-out; }
+.apop.good { background: var(--good); }
+.apop.bad { background: var(--bad); }
+.apop .tpanda { width: 76px; flex: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25)); animation: panda-pop 0.35s ease-out; }
+.apop-body { min-width: 0; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
+.apop-t { font-size: 1.3rem; font-weight: 800; display: block; }
+.apop-zh { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+.apop-py { font-size: 1rem; opacity: 0.95; }
+.apop-ko { font-size: 1.05rem; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .apop, .apop .tpanda { animation: none; } }
 
 </style>
 </head>
@@ -3013,22 +3044,22 @@ window.CN_DATA = {
     },
     {
       "zh": "前面",
-      "py": "qiánmian",
+      "py": "qiánmiàn",
       "ko": "앞쪽"
     },
     {
       "zh": "后面",
-      "py": "hòumian",
+      "py": "hòumiàn",
       "ko": "뒤쪽"
     },
     {
       "zh": "左边",
-      "py": "zuǒbian",
+      "py": "zuǒbiān",
       "ko": "왼쪽"
     },
     {
       "zh": "右边",
-      "py": "yòubian",
+      "py": "yòubiān",
       "ko": "오른쪽"
     },
     {
@@ -3090,7 +3121,7 @@ window.CN_DATA = {
     },
     {
       "zh": "商店在车站前面。",
-      "py": "Shāngdiàn zài chēzhàn qiánmian.",
+      "py": "Shāngdiàn zài chēzhàn qiánmiàn.",
       "ko": "가게는 정류장 앞에 있어요."
     },
     {
@@ -3131,7 +3162,7 @@ window.CN_DATA = {
         },
         {
           "zh": "医院在学校后面。",
-          "py": "Yīyuàn zài xuéxiào hòumian.",
+          "py": "Yīyuàn zài xuéxiào hòumiàn.",
           "ko": "병원은 학교 뒤에 있어요."
         }
       ]
@@ -3213,13 +3244,13 @@ window.CN_DATA = {
     {
       "sp": "A",
       "zh": "医院在左边吗？",
-      "py": "Yīyuàn zài zuǒbian ma?",
+      "py": "Yīyuàn zài zuǒbiān ma?",
       "ko": "병원은 왼쪽에 있어요?"
     },
     {
       "sp": "B",
       "zh": "不是，在右边。",
-      "py": "Bú shì, zài yòubian.",
+      "py": "Bú shì, zài yòubiān.",
       "ko": "아니요, 오른쪽에 있어요."
     }
   ],
@@ -6674,12 +6705,12 @@ window.CN_DATA = {
           },
           {
             "zh": "前面",
-            "py": "qiánmian",
+            "py": "qiánmiàn",
             "ko": "앞"
           },
           {
             "zh": "后面",
-            "py": "hòumian",
+            "py": "hòumiàn",
             "ko": "뒤"
           }
         ]
@@ -8695,12 +8726,12 @@ window.CN_DATA = {
         "items": [
           {
             "zh": "左边",
-            "py": "zuǒbian",
+            "py": "zuǒbiān",
             "ko": "왼쪽"
           },
           {
             "zh": "右边",
-            "py": "yòubian",
+            "py": "yòubiān",
             "ko": "오른쪽"
           },
           {
@@ -12909,7 +12940,7 @@ async function getJSON(path) {
 function defaultState() {
   // cursor: 완료한 학습 세션 수 (이걸로 주차/요일을 계산 → 하루 빠져도 진도가 밀리지 않음)
   // progress: 오늘 학습에서 완료한 단계 {cursor, done:[kind...]} (나갔다 와도 이어서 학습)
-  return { ver: STATE_VER, cursor: 0, completed: {}, srs: {}, checks: {}, hsk: {}, progress: null, pre: {}, preSkip: false, panda: 'random', pen: { w: 'normal', mode: 'order' } };
+  return { ver: STATE_VER, cursor: 0, completed: {}, srs: {}, checks: {}, hsk: {}, progress: null, pre: {}, preSkip: false, panda: 'random', profile: {}, bam: null, pen: { w: 'normal', mode: 'order' } };
 }
 // 주 7일 구조(ver 1)로 저장된 진도를 주 6일 구조로 변환한다.
 // 예전 4일차(문법+대화 듣기)→새 4일차에 롤플레이가 추가돼 그대로 4일차,
@@ -12942,12 +12973,23 @@ function save() {
     localStorage.setItem(STORE_KEY, JSON.stringify(S));
   } catch (e) { /* 저장 실패는 무시 */ }
 }
+const isSunday = (d) => new Date(d + 'T00:00:00').getDay() === 0;
+const diffDays = (a, b) => Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 86400000);
+// d(포함)부터 거꾸로 연속 학습일 수. 일요일(휴식일)과 쉬어가기 카드를 쓴 날은 끊지 않고 건너뛴다.
+function streakFrom(d) {
+  const rest = (S.bam && S.bam.rested) || {};
+  let n = 0;
+  for (let k = 0; k < 4000; k++) {
+    if (S.completed[d]) n++;
+    else if (!(rest[d] || isSunday(d))) break;
+    d = addDays(d, -1);
+  }
+  return n;
+}
 function streak() {
   let d = todayStr();
   if (!S.completed[d]) d = addDays(d, -1);
-  let n = 0;
-  while (S.completed[d]) { n++; d = addDays(d, -1); }
-  return n;
+  return streakFrom(d);
 }
 const stageOf = (w) => curriculum.stages.find((s) => w >= s.from && w <= s.to);
 
@@ -12957,11 +12999,141 @@ const LEVEL_STYLE = [
   { name: '초급', icon: '🌿', color: '#1d7fd1', tint: '#dbeafb' },
   { name: '중급', icon: '🌳', color: '#7b4fc9', tint: '#ebe1fa' },
   { name: '중고급', icon: '🔥', color: '#e07b1a', tint: '#fde8d2' },
-  { name: '고급', icon: '👑', color: '#c8102e', tint: '#fbdde2' },
+  { name: '고급', icon: '👑', color: '#b3392f', tint: '#f5dcd8' },
 ];
 const levelIdxOfWeek = (w) => Math.max(0, curriculum.stages.findIndex((s) => w >= s.from && w <= s.to));
 const levelOfCursor = (c) => levelIdxOfWeek(Math.min(TOTAL_WEEKS, weekOf(c)));
 const LV = (i) => Object.assign({ i }, curriculum.stages[i] || {}, LEVEL_STYLE[i] || LEVEL_STYLE[0]);
+
+/* ============ 밤부(포인트) ============ */
+// 밤부는 '학습의 거울'입니다. 오래 기억하는 것에 더 많이 주고, 하루 상한을 둡니다. 현금 가치 없음(판다 꾸미기·쉬어가기 카드에만 사용).
+const BAM = { name: '밤부', icon: '🎋', dayFirst: 10, daySecond: 5, dayCap: 15, srsEach: 1, srsCap: 10, familEach: 5, familCap: 25,
+  check: 20, checkMin: 80, hsk: 30, hskMin: 60, back: 15, backGap: 7, restPrice: 30, restMax: 2, limitedDays: 15 };
+// 판다 옷(시작 화면 테마). limited = 그달에 limitedDays일 이상 학습하면 무료로 받는 한정판. 계절 화면은 기간 중 모두에게 자동으로 보이고, 옷장에 담으면 언제든 입을 수 있음.
+const COSTUMES = [
+  { id: 'spring', name: '초봄 판다', icon: '🌱', price: 0, desc: '기본 옷 · 연두빛 봄 언덕' },
+  { id: 'dec', name: '12월 한정판', icon: '🎄', price: 80, limited: { month: 12 }, desc: '남자 판다 빨간 넥타이 · 여자 판다 빨간 모자' },
+];
+function B() {
+  const b = S.bam = Object.assign({ rev: 0, bal: 0, total: 0, rest: 0, rested: {}, daily: {}, paid: {}, owned: {}, wear: null }, S.bam || {});
+  b.owned.spring = 1;
+  return b;
+}
+function bamPut(n) { const b = B(); b.bal += n; b.total += n; b.rev++; save(); return n; }
+function bamDaily(kind, n, cap) {                 // 하루 상한이 있는 적립
+  const b = B(), d = todayStr(), day = b.daily[d] || (b.daily[d] = {});
+  const g = Math.max(0, Math.min(n, cap - (day[kind] || 0)));
+  if (!g) return 0;
+  day[kind] = (day[kind] || 0) + g;
+  Object.keys(b.daily).sort().slice(0, -14).forEach((k) => delete b.daily[k]);   // 2주치만 보관
+  return bamPut(g);
+}
+function bamOnce(key, n) { const b = B(); if (b.paid[key]) return 0; b.paid[key] = 1; return bamPut(n); }   // 한 번만 받는 보상
+const bamToday = () => Object.values(B().daily[todayStr()] || {}).reduce((x, y) => x + y, 0);
+const lastStudyBefore = (t) => Object.keys(S.completed).filter((d) => d < t && S.completed[d]).sort().pop() || '';
+// 일차를 마칠 때: 적립하고 {gain, lines}를 돌려준다
+function bamOnFinish(week, type, checkScore, hskScore) {
+  const t = todayStr(), n = Number(S.completed[t]) || 1, lines = [];
+  const prev = lastStudyBefore(t);
+  const a = bamDaily('day', n === 1 ? BAM.dayFirst : n === 2 ? BAM.daySecond : 0, BAM.dayCap);
+  if (a) lines.push(`학습 완료 +${a}`);
+  if (n === 1 && prev && diffDays(t, prev) >= BAM.backGap) { const g = bamOnce('back' + t, BAM.back); if (g) lines.push(`돌아온 걸 환영해요 +${g}`); }
+  if (type === 'check' && checkScore != null && checkScore >= BAM.checkMin) { const g = bamOnce('chk' + week, BAM.check); if (g) lines.push(`주간 점검 ${BAM.checkMin}점 이상 +${g}`); }
+  if (type === 'check' && hskScore != null && hskScore >= BAM.hskMin) { const g = bamOnce('hsk' + week, BAM.hsk); if (g) lines.push(`HSK 모의 합격 +${g}`); }
+  return lines;
+}
+// 앱을 열 때마다: ① 빠진 날을 쉬어가기 카드로 덮기 ② 한정판 옷 받기. 알릴 문구 목록을 돌려준다.
+function bamUpkeep() {
+  const b = B(), t = todayStr(), msgs = [];
+  const last = lastStudyBefore(t);
+  if (last) {
+    const miss = []; let d = addDays(last, 1);
+    while (d < t) { if (!isSunday(d) && !b.rested[d] && !S.completed[d]) miss.push(d); d = addDays(d, 1); }
+    if (miss.length && miss.length <= b.rest && streakFrom(last) >= 2) {
+      miss.forEach((x) => { b.rested[x] = 1; });
+      b.rest -= miss.length; b.rev++; save();
+      msgs.push(`쉬어가기 카드 ${miss.length}장을 써서 연속 학습 기록을 지켰어요 🛡️`);
+    }
+  }
+  const byMonth = {};
+  Object.keys(S.completed).forEach((d) => { if (S.completed[d]) byMonth[d.slice(0, 7)] = (byMonth[d.slice(0, 7)] || 0) + 1; });
+  COSTUMES.forEach((c) => {
+    if (!c.limited || b.owned[c.id]) return;
+    if (Object.keys(byMonth).some((m) => +m.slice(5) === c.limited.month && byMonth[m] >= BAM.limitedDays)) {
+      b.owned[c.id] = 1; b.rev++; save(); msgs.push(`${c.icon} ${c.name}을(를) 받았어요! 기록 탭 옷장에서 입어 보세요`);
+    }
+  });
+  return msgs;
+}
+function bamLimitedProgress(c) {   // 이번 달(해당 월) 학습일 수
+  const t = todayStr(); if (+t.slice(5, 7) !== c.limited.month) return null;
+  return Object.keys(S.completed).filter((d) => d.startsWith(t.slice(0, 7)) && S.completed[d]).length;
+}
+// 판다의 기분 = 최근 학습 상태
+function bamMood() {
+  const t = todayStr(), last = S.completed[t] ? t : lastStudyBefore(t);
+  if (S.completed[t]) return { mood: 'love', msg: '오늘도 해냈어요! 판다가 행복해요' };
+  if (!last) return { mood: 'laugh', msg: '처음 만났어요! 오늘 첫 학습을 시작해 볼까요?' };
+  let missed = 0; const rest = B().rested;
+  for (let d = addDays(last, 1); d < t; d = addDays(d, 1)) if (!isSunday(d) && !rest[d]) missed++;
+  if (missed === 0) return { mood: 'joy', msg: '오늘도 같이 해요!' };
+  if (missed === 1) return { mood: 'surprise', msg: '어? 판다가 기다리고 있었어요' };
+  if (missed <= 3) return { mood: 'disappointed', msg: '조금 보고 싶었어요. 오늘 다시 시작해요' };
+  return { mood: 'sad', msg: `많이 보고 싶었어요${diffDays(t, last) >= BAM.backGap ? ` · 돌아오면 +${BAM.back} ${BAM.name} 보너스!` : ''}` };
+}
+function bamHomeBox() {
+  const b = B(), m = bamMood();
+  return `<section class="panel bambox"><div class="bam-face">${pandaFace(m.mood)}</div>
+    <div class="bam-txt"><b>${BAM.icon} ${b.bal} ${BAM.name}</b><div class="muted small">${esc(m.msg)}</div>
+    <div class="muted small">오늘 +${bamToday()}${b.rest ? ` · 🛡️ 쉬어가기 카드 ${b.rest}장` : ''}</div></div></section>`;
+}
+function bamPanelHTML() {
+  const b = B(), lp = (c) => { const n = bamLimitedProgress(c); return n == null ? '' : ` · 이번 달 ${n}/${BAM.limitedDays}일`; };
+  const rows = COSTUMES.map((c) => {
+    const own = !!b.owned[c.id], worn = b.wear === c.id;
+    const how = own ? '보유 중' : `🔒 ${BAM.icon} ${c.price}${c.limited ? ` 또는 ${c.limited.month}월에 ${BAM.limitedDays}일 학습하면 무료${lp(c)}` : ''}`;
+    const btn = own ? `<button data-bam="wear:${c.id}" class="${worn ? 'primary' : ''}">${worn ? '입는 중' : '입기'}</button>` : `<button data-bam="buy:${c.id}" ${b.bal < c.price ? 'disabled' : ''}>${BAM.icon} ${c.price}로 받기</button>`;
+    return `<div class="bam-row"><span class="bam-ic">${c.icon}</span><div><b>${esc(c.name)}</b><div class="muted small">${esc(c.desc)}</div><div class="small">${how}</div></div>${btn}</div>`;
+  }).join('');
+  return `<section class="panel" id="bam-panel">
+    <h2>${BAM.icon} ${BAM.name}와 판다 옷장</h2>
+    <div class="stats-row"><div class="stat"><b>${b.bal}</b>내 ${BAM.name}</div><div class="stat"><b>${bamToday()}</b>오늘 모은 ${BAM.name}</div><div class="stat"><b>${b.total}</b>지금까지 모은 ${BAM.name}</div><div class="stat"><b>${b.rest}</b>쉬어가기 카드</div></div>
+    <details><summary><b>${BAM.name}는 이렇게 모아요</b></summary><ul class="bam-rules">
+      <li>하루 학습을 모두 마치면 +${BAM.dayFirst} (그날 두 번째는 +${BAM.daySecond})</li>
+      <li>복습 카드를 맞히면 카드당 +${BAM.srsEach} (하루 ${BAM.srsCap}까지)</li>
+      <li>단어가 '익숙한 단어'가 되면 +${BAM.familEach} (하루 ${BAM.familCap}까지)</li>
+      <li>주간 점검 ${BAM.checkMin}점 이상 +${BAM.check} · HSK 모의 ${BAM.hskMin}점 이상 +${BAM.hsk} (주차마다 1번)</li>
+      <li>${BAM.backGap}일 넘게 쉬다 돌아오면 +${BAM.back} 환영 보너스</li></ul>
+      <p class="hint">${BAM.name}는 현금으로 바꿀 수 없고, 판다 옷과 쉬어가기 카드에만 쓰여요.</p></details>
+    <h3>🛡️ 쉬어가기 카드</h3>
+    <div class="bam-row"><span class="bam-ic">🛡️</span><div><b>하루 빠져도 연속 기록 유지</b><div class="muted small">쉬는 날이 생기면 자동으로 써서 연속 학습일을 지켜요. 일요일은 원래 쉬는 날이에요. 최대 ${BAM.restMax}장까지 가질 수 있어요.</div></div>
+      <button data-bam="rest" ${b.rest >= BAM.restMax || b.bal < BAM.restPrice ? 'disabled' : ''}>${BAM.icon} ${BAM.restPrice}로 받기</button></div>
+    <h3>👗 판다 옷장</h3>
+    <p class="hint">시작 화면의 판다 옷입니다. 계절 옷은 그 기간에 누구에게나 자동으로 보이고, 옷장에 담으면 아무 때나 입을 수 있어요.</p>
+    ${rows}
+    <div class="row"><button data-bam="wear:auto" class="${b.wear ? '' : 'primary'}">${b.wear ? '계절에 맞게 자동으로' : '✓ 계절에 맞게 자동으로'}</button></div>
+  </section>`;
+}
+function bamAction(act) {
+  const b = B(); let msg = '';
+  if (act === 'rest') {
+    if (b.rest >= BAM.restMax) msg = `쉬어가기 카드는 ${BAM.restMax}장까지 가질 수 있어요`;
+    else if (b.bal < BAM.restPrice) msg = `${BAM.name}가 부족해요`;
+    else { b.bal -= BAM.restPrice; b.rest++; b.rev++; msg = '쉬어가기 카드를 받았어요 🛡️'; }
+  } else if (act.startsWith('buy:')) {
+    const c = COSTUMES.find((x) => x.id === act.slice(4));
+    if (c && !b.owned[c.id] && b.bal >= c.price) { b.bal -= c.price; b.owned[c.id] = 1; b.rev++; msg = `${c.icon} ${c.name}을(를) 옷장에 담았어요`; } else msg = `${BAM.name}가 부족해요`;
+  } else if (act.startsWith('wear:')) {
+    const id = act.slice(5);
+    if (id === 'auto') { b.wear = null; b.rev++; msg = '계절에 맞게 자동으로 바꿨어요'; }
+    else if (b.owned[id]) { b.wear = id; b.rev++; msg = '다음에 앱을 켤 때 입고 나와요'; }
+  }
+  save();
+  if (typeof cloudSync === 'function') cloudSync(null);
+  const old = document.getElementById('bam-panel');
+  if (old) old.outerHTML = bamPanelHTML();
+  if (msg) toast(msg, 'good');
+}
 
 /* ============ 간격 반복(SRS) ============ */
 function dueCards() {
@@ -12975,8 +13147,13 @@ function dueCards() {
 function grade(item, ok) {
   const c = S.srs[item.zh];
   if (!c) return;
+  const was = c.box;
   c.box = ok ? Math.min(c.box + 1, INTERVALS.length - 1) : 0;
   c.due = addDays(todayStr(), INTERVALS[c.box]);
+  if (ok) {
+    bamDaily('srs', BAM.srsEach, BAM.srsCap);                                          // 복습 카드 정답
+    if (was < 3 && c.box >= 3 && !c.fam) { c.fam = 1; bamDaily('fam', BAM.familEach, BAM.familCap); }   // '익숙한 단어'가 된 순간(한 단어당 1번)
+  }
   save();
 }
 
@@ -13167,6 +13344,16 @@ function toast(msg, kind) {
   document.body.appendChild(t);
   setTimeout(() => t.remove(), kind === 'good' ? 900 : 1300);
 }
+// 병음 쓰기용 큰 알림: 판다 표정 + 제목 + 한자·병음·뜻. ms 뒤에 저절로 사라진다. 긴 글은 줄바꿈된다.
+function answerPop(kind, o) {
+  document.querySelectorAll('.toast, .apop').forEach((t) => t.remove());
+  const d = document.createElement('div');
+  d.className = 'apop ' + kind; d.setAttribute('role', 'status');
+  d.innerHTML = `<span class="tpanda">${pandaFace(o.mood)}</span><div class="apop-body"><b class="apop-t"></b>${o.zh ? '<div class="apop-zh"></div>' : ''}${o.py ? '<div class="apop-py"></div>' : ''}${o.ko ? '<div class="apop-ko"></div>' : ''}</div>`;
+  [['.apop-t', o.title], ['.apop-zh', o.zh], ['.apop-py', o.py], ['.apop-ko', o.ko]].forEach(([q, v]) => { const el = d.querySelector(q); if (el) el.textContent = v; });
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), o.ms || 1000);
+}
 const blobToDataURL = (blob) => new Promise((res, rej) => {
   const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob);
 });
@@ -13347,6 +13534,7 @@ const frame = (body) => `<section class="panel">
 /* ============ 화면: 홈 ============ */
 async function renderHome() {
   const tk = ++viewToken;
+  const bamMsgs = bamUpkeep();
   const c = S.cursor;
   const pct = Math.min(100, (c / TOTAL_SESSIONS) * 100);
   const curWeek = Math.min(weekOf(c), TOTAL_WEEKS);
@@ -13409,7 +13597,7 @@ async function renderHome() {
     <div class="muted small">${preAll ? '기초 과정을 마쳤어요. 필요하면 다시 복습할 수 있습니다.' : c === 0 && !preN ? '병음·성조가 처음이라면 1주차 전에 먼저 해 보세요. 진도에는 포함되지 않아요.' : `진도에 포함되지 않는 기초 과정 · ${preN} / 7 완료`}</div></div>
     <div class="row" style="margin:0"><button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기' : '시작하기'}</button>
     ${preAll ? '' : '<button id="skip-pre">건너뛰기</button>'}</div></section>`;
-  app.innerHTML = preBox + progress + `
+  app.innerHTML = preBox + bamHomeBox() + progress + `
     <section class="panel">
       <div class="lessons">${lessons}</div>
     </section>
@@ -13428,6 +13616,7 @@ async function renderHome() {
         <div class="stat"><b>${Object.keys(S.srs).length}</b>배운 단어</div>
       </div>
     </section>`;
+  bamMsgs.forEach((m, k) => setTimeout(() => toast(m, 'good'), 300 + k * 1800));
   const sk = document.getElementById('skip-pre');
   if (sk) sk.onclick = async () => {
     if (await askConfirm('사전학습을 건너뛸까요?\n홈에서 안내 박스가 사라지며, 로드맵 탭의 "0주차 · 사전학습"에서 언제든 다시 할 수 있어요.')) { S.preSkip = true; save(); renderHome(); }
@@ -13495,7 +13684,7 @@ async function startSession(practice, target) {
   // 문장 만들기(7일차)는 '이 주차까지 배운 단어'가 필요하다
   const lex = !practice && type.id === 'check' ? await cumulativeLex(w) : null;
   if (tk !== viewToken) return;
-  session = { steps, i: 0, type, practice, free, week: w, checkScore: null, lex };
+  session = { steps, i: 0, type, practice, free, week: w, checkScore: null, lex, bam0: B().total };
   // 오늘 진도 학습: 이전에 완료한 단계 복원
   if (!practice && !free && S.progress && S.progress.cursor === S.cursor) {
     steps.forEach((x) => { if (S.progress.done.includes(x.kind)) x.done = true; });
@@ -13867,8 +14056,13 @@ function judgePinyin(val, it, mode) {
   if (mode === 'ko' && /[一-鿿]/.test(typed)) {
     return typed.replace(/[\s，。！？、,.!?]/g, '') === it.zh ? 'ok' : 'no'; // 한자 입력기로 쓴 경우
   }
-  const a = normPy(typed), b = normPy(it.py);
+  let a = normPy(typed), b = normPy(it.py);
   if (a === b) return 'ok';
+  if (/[边面]$/.test(it.zh)) {          // 방위어 …边·…面은 사전에 따라 경성(bian/mian)으로도 적으므로 둘 다 정답으로 인정
+    const soft = (x) => x.replace(/(bi|mi)[aāáǎà]n$/, '$1an');
+    a = soft(a); b = soft(b);
+    if (a === b) return 'ok';
+  }
   return stripTone(a) === stripTone(b) ? 'tone' : 'no';
 }
 
@@ -14064,7 +14258,7 @@ function stepTrace(st, next) {
         const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
         const cs = getComputedStyle(document.documentElement);
         const textCol = cs.getPropertyValue('--text').trim() || '#222';
-        const accent = cs.getPropertyValue('--accent').trim() || '#c8102e';
+        const accent = cs.getPropertyValue('--accent').trim() || '#b3392f';
         area.innerHTML = `<div class="hw-box">${chars.map((_, k) => `<div class="hw-cell" id="hw-${k}" style="width:${cell}px;height:${cell}px"></div>`).join('')}</div>
           <p class="build-msg" id="hw-msg"></p>
           <div class="row"><button id="hw-anim">▶ 획순 보기</button><button id="hw-redo">✍ 처음부터 쓰기</button><button id="hw-hint">윤곽 숨기기</button></div>`;
@@ -14197,6 +14391,7 @@ function stepTypePinyin(st, next) {
         : (q.attempts >= 2 ? '<button id="t-reveal">정답 보기</button>' : '')}</div>`);
 
     const input = document.getElementById('t-in');
+    const here = viewToken;
     if (!q.solved) {
       input.focus();
       input.setSelectionRange(input.value.length, input.value.length);
@@ -14210,13 +14405,18 @@ function stepTypePinyin(st, next) {
           grade(it, res === 'ok');
           if (res === 'ok') score++; else missed.push(q);
         }
-        if (res === 'ok') {
-          q.solved = true;
-          q.msg = q.attempts === 0 ? '정답입니다! 👏' : '정답입니다.';
-        } else {
-          q.attempts++;
-          q.msg = res === 'tone' ? '글자는 맞아요! 성조를 다시 확인해 보세요.' : '아쉬워요. 다시 써 보세요.';
+        if (res === 'ok') {                 // 정답: 팝업(표정·정답입니다!·한자·뜻)을 1초 보여 주고 다음 문제로 자동 이동
+          const first = q.attempts === 0;
+          q.solved = true; q.msg = '';
+          input.disabled = true;
+          const sb = document.querySelector('#t-form button[type=submit]'); if (sb) sb.disabled = true;
+          answerPop('good', { mood: first ? 'laugh' : 'joy', title: '정답입니다!', zh: it.zh, py: it.py, ko: it.ko, ms: window.POP_MS ?? 1000 });
+          setTimeout(() => { if (here === viewToken) { i++; show(); } }, window.POP_MS ?? 1000);   // POP_MS: 테스트용
+          return;
         }
+        q.attempts++;                      // 오답: 에러 팝업만 잠깐 보여 주고 같은 문제를 다시 풀게 함
+        q.msg = '';
+        answerPop('bad', { mood: 'disappointed', title: res === 'tone' ? '글자는 맞아요!' : '아쉬워요', ko: res === 'tone' ? '성조를 다시 확인해 보세요.' : '다시 써 보세요.', ms: 1500 });
         show();
       };
       app.querySelectorAll('[data-ins]').forEach((b) => {
@@ -14432,6 +14632,7 @@ async function exitSession() {
 
 function finish() {
   const { practice, free, week } = session;
+  let bamLines = [];
   if (!practice && !free) {
     if (session.type.id === 'check' && session.checkScore !== null) S.checks[week] = session.checkScore;
     if (session.type.id === 'check' && session.hskScore != null) { S.hsk = S.hsk || {}; S.hsk[week] = session.hskScore; }
@@ -14439,7 +14640,10 @@ function finish() {
     S.cursor++;
     S.progress = null;
     save();
+    bamLines = bamOnFinish(week, session.type.id, session.checkScore, session.hskScore);
   }
+  const bamNew = bamUpkeep();
+  const bamGain = B().total - (session.bam0 || 0);
   if (typeof cloudSync === 'function') {
     cloudSync({ kind: practice ? 'practice' : free ? 'free' : 'real', week, day: session.type.id, dayNo: (practice || free) ? null : ((S.cursor - 1) % DAYS_PER_WEEK) + 1, score: session.checkScore });
   }
@@ -14452,6 +14656,8 @@ function finish() {
     <div class="resultpanda">${pandaFace('love')}</div>
     <h2>${title}</h2>
     ${note}
+    ${bamGain > 0 ? `<p class="bam-gain">${BAM.icon} <b>+${bamGain} ${BAM.name}</b></p><div class="muted small">${bamLines.map(esc).join(' · ')}</div>` : ''}
+    ${bamNew.map((m) => `<p class="muted small">${esc(m)}</p>`).join('')}
     <div class="row">
       ${free ? '<button id="toweek">차시 화면으로</button>' : ''}
       ${more ? '<button id="again">다음 일차 이어서 학습 →</button>' : ''}
@@ -14527,10 +14733,11 @@ async function renderStats() {
       <h2>주간 점검 점수</h2>
       ${checks.length ? checks.map(([w, p]) => `<div>${w}주차: <b>${p}점</b></div>`).join('') : '<p class="muted">아직 주간 점검 기록이 없습니다.</p>'}
     </section>
+    ${bamPanelHTML()}
     <section class="panel">
       <h2>🐼 시작 화면 판다</h2>
       <p class="hint">앱을 켤 때 나오는 판다를 고릅니다. '랜덤'이면 켤 때마다 바뀌고, 기념일에는 그 계절 옷을 입은 판다가 나옵니다.</p>
-      <div class="chips" id="panda-pref">${[['random', '랜덤'], ['boy', '남자 판다'], ['girl', '여자 판다']].map(([k, t]) => `<button class="chip${(S.panda || 'random') === k ? ' on' : ''}" data-panda="${k}">${t}</button>`).join('')}</div>
+      <div class="chips" id="panda-pref">${[['random', '랜덤'], ['boy', '남자 판다'], ['girl', '여자 판다'], ['gender', '내 성별에 맞게']].map(([k, t]) => `<button class="chip${(S.panda || 'random') === k ? ' on' : ''}" data-panda="${k}">${t}</button>`).join('')}</div>
     </section>
     <section class="panel">
       <details><summary><b>소리·마이크가 안 될 때</b></summary>
@@ -14889,6 +15096,9 @@ app.addEventListener('click', (e) => {
     return;
   }
 
+  const bm = e.target.closest('[data-bam]');
+  if (bm) { if (!bm.disabled) bamAction(bm.dataset.bam); return; }
+
   const pp = e.target.closest('[data-panda]');
   if (pp) { S.panda = pp.dataset.panda; save(); document.querySelectorAll('[data-panda]').forEach((b) => b.classList.toggle('on', b === pp)); toast('다음에 앱을 켤 때부터 적용돼요', 'good'); return; }
 
@@ -14976,7 +15186,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    - 서버 연결이 막혀도 앱의 학습 기능은 그대로 동작한다(저장 실패는 무시).
    - 컬렉션
        public/{uid}              이름·진척률 등 '간단한 진척' (로그인한 모두가 읽기)
-       private/{uid}             이메일·상세 상태 (본인·관리자만 읽기)
+       private/{uid}             이메일·상세 상태·생년·성별·밤부(포인트) (본인·관리자만 읽기)
        private/{uid}/events/{id} 학습 이력 한 건씩 (본인·관리자만 읽기)
    ===================================================================== */
 const CLOUD = { rooms: {}, scope: 'all', sort: 'pct', user: null, isAdmin: false, err: null, busy: false, msg: '', loading: false };
@@ -15038,15 +15248,33 @@ function cloudSummary() {
   };
 }
 
+
+/* ---- 생년·성별 (선택 입력) ---- */
+const GENDER_LABEL = { m: '남성', f: '여성' };
+function profileFields(prof = {}) {
+  const yMax = new Date().getFullYear() - 5, opts = ['<option value="">선택 안 함</option>'];
+  for (let y = yMax; y >= 1930; y--) opts.push(`<option value="${y}"${+prof.birthYear === y ? ' selected' : ''}>${y}년</option>`);
+  return `<label>태어난 해 (선택)<select id="cl-birth">${opts.join('')}</select></label>
+      <label>성별 (선택)<select id="cl-gender"><option value="">선택 안 함</option><option value="m"${prof.gender === 'm' ? ' selected' : ''}>남성</option><option value="f"${prof.gender === 'f' ? ' selected' : ''}>여성</option></select></label>`;
+}
+function readProfileFields() {
+  const by = parseInt((document.getElementById('cl-birth') || {}).value, 10), g = (document.getElementById('cl-gender') || {}).value;
+  return { birthYear: by >= 1900 && by <= new Date().getFullYear() ? by : null, gender: g === 'm' || g === 'f' ? g : null };
+}
+
 async function cloudPush(event) {
   const u = CLOUD.user; if (!u || !CLOUD.db) return;
   try {
     const sm = cloudSummary(), ts = firebase.firestore.FieldValue.serverTimestamp();
     const name = u.displayName || (u.email || '').split('@')[0];
     await CLOUD.db.doc(`public/${u.uid}`).set({ name, ...sm, updated: ts });
+    const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
+    const prof = S.profile || {};
     await CLOUD.db.doc(`private/${u.uid}`).set({
       email: u.email || '', name, ...sm, checks: S.checks || {},
-      state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null },
+      birthYear: prof.birthYear || null, gender: prof.gender || null,
+      bam: bam.bal, bamTotal: bam.total,
+      state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam },
       updated: ts,
     }, { merge: true });
     for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 내 현황 갱신
@@ -15075,7 +15303,15 @@ async function cloudOnAuth(u) {
   if (u) {
     try {
       const snap = await CLOUD.db.doc(`private/${u.uid}`).get();
-      const st = snap.exists ? (snap.data().state || null) : null;
+      const sd = snap.exists ? snap.data() : null;
+      const st = sd ? (sd.state || null) : null;
+      // 밤부: 다른 계정으로 쌓은 것은 가져오지 않고, 같은 계정이면 더 최근에 바뀐(rev가 큰) 쪽을 쓴다
+      const sb = st && st.bam;
+      if (B().uid && B().uid !== u.uid) { S.bam = sb || null; B(); }
+      else if (sb && (sb.rev || 0) > B().rev) { S.bam = sb; B(); changed = true; }
+      B().uid = u.uid;
+      if (sd && (sd.birthYear || sd.gender) && !(S.profile && (S.profile.birthYear || S.profile.gender))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null };
+      save();
       if (st && Number(st.cursor) > S.cursor && await askConfirm(`서버에 더 진행된 기록(${st.cursor}일차 완료)이 있습니다.\n이 기기에 불러올까요?\n(현재 이 기기: ${S.cursor}일차 완료)`)) {
         S.cursor = Number(st.cursor);
         S.completed = Object.assign({}, S.completed, st.completed || {});
@@ -15129,6 +15365,8 @@ const WELCOME_DEFAULT = { id: 'spring', imgs: { any: 'welcome' }, fx: 'leaf', ma
 function welcomeTheme() {
   const m = /theme=(\w+)/.exec(location.hash);                       // 확인용: 주소 끝에 #theme=dec
   if (m) { const t = WELCOME_THEMES.find((x) => x.id === m[1]); if (t) return t; if (m[1] === 'spring') return WELCOME_DEFAULT; }
+  const wear = (typeof B === 'function') && B().wear;                // 옷장에서 고른 옷(보유한 것만)
+  if (wear && B().owned[wear]) { if (wear === 'spring') return WELCOME_DEFAULT; const w = WELCOME_THEMES.find((x) => x.id === wear); if (w) return w; }
   const d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   return WELCOME_THEMES.find((t) => (t.from <= t.to ? md >= t.from && md <= t.to : md >= t.from || md <= t.to)) || WELCOME_DEFAULT;
 }
@@ -15137,6 +15375,7 @@ function welcomeVariant() {
   const pref = S.panda || 'random', m = /panda=(boy|girl)/.exec(location.hash);
   if (m) return m[1];
   if (pref === 'boy' || pref === 'girl') return pref;
+  if (pref === 'gender') { const g = (S.profile || {}).gender; if (g === 'm') return 'boy'; if (g === 'f') return 'girl'; }
   if (!CLOUD.variant) CLOUD.variant = Math.random() < 0.5 ? 'boy' : 'girl';
   return CLOUD.variant;
 }
@@ -15201,6 +15440,7 @@ function renderCloudOut(mode = 'in') {
     <p class="hint">이름(닉네임)과 진척률은 가입한 모든 학습자에게 보입니다. 이메일은 관리자에게만 보입니다.</p>
     <form id="cl-form" class="cl-form">
       ${signup ? '<label>이름(닉네임)<input id="cl-name" maxlength="20" autocomplete="nickname" required></label>' : ''}
+      ${signup ? profileFields(S.profile) + '<p class="hint small">생년과 성별은 선택 입력이며 관리자만 볼 수 있습니다. 성별을 알려 주면 시작 화면 판다를 그에 맞게 보여 드려요.</p>' : ''}
       <label>이메일<input id="cl-email" type="email" autocomplete="email" required></label>
       <label>비밀번호 (6자 이상)<input id="cl-pw" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" minlength="6" required></label>
       <p class="build-msg" id="cl-msg"></p>
@@ -15226,6 +15466,9 @@ function renderCloudOut(mode = 'in') {
       if (signup) {
         const name = document.getElementById('cl-name').value.trim();
         if (!name) return msg('이름(닉네임)을 적어 주세요.', 'bad');
+        S.profile = readProfileFields();
+        if (S.profile.gender && (S.panda || 'random') === 'random') S.panda = 'gender';
+        save();
         const cred = await CLOUD.auth.createUserWithEmailAndPassword(em, pw);
         await cred.user.updateProfile({ displayName: name });
         CLOUD.user = CLOUD.auth.currentUser || cred.user;
@@ -15275,6 +15518,11 @@ async function renderCloudIn(tk) {
     <p class="hint" id="cl-status">학습을 마칠 때마다 진척률이 서버에 자동 저장됩니다. (성적 = 주간 점검 점수의 평균)</p>
     <div class="row"><button id="cl-sync">지금 저장</button><button id="cl-out">로그아웃</button></div>
   </section>
+  <section class="panel"><h2>내 정보</h2>
+    <div class="stats-row"><div class="stat"><b>${B().bal}</b>🎋 밤부</div></div>
+    <form id="pf-form" class="cl-form">${profileFields(S.profile)}
+      <div class="row"><button type="submit">저장</button></div><p class="build-msg" id="pf-msg"></p></form>
+  </section>
   <section class="panel"><h2>순위</h2>
     <div class="chips" id="rk-scope"></div>
     <div class="chips" id="rk-sort"><button data-s="pct">진척율 순</button><button data-s="score">성적 순</button></div>
@@ -15295,6 +15543,14 @@ async function renderCloudIn(tk) {
     await cloudPush(null);
     st.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다.';
     CLOUD.cache = {}; loadBoard(tk);
+  };
+  document.getElementById('pf-form').onsubmit = async (ev) => {
+    ev.preventDefault();
+    S.profile = readProfileFields(); save();
+    if (S.profile.gender && (S.panda || 'random') === 'random') { S.panda = 'gender'; save(); }
+    const pm = document.getElementById('pf-msg'); pm.textContent = '저장 중…';
+    await cloudPush(null);
+    pm.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다.'; pm.className = 'build-msg ' + (CLOUD.err ? 'bad' : 'good');
   };
   CLOUD.cache = {};
   drawRooms(tk); drawScope(tk); loadBoard(tk);
@@ -15402,10 +15658,10 @@ async function loadAdmin(tk) {
     if (tk !== viewToken || !document.getElementById('cl-admin')) return;
     const rows = []; snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
     rows.sort((a, b) => (b.cursor || 0) - (a.cursor || 0));
-    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>이름</th><th>이메일</th><th>레벨</th><th>진척</th><th>학습일</th><th>주간 점검 점수</th><th></th></tr></thead><tbody>
+    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>이름</th><th>이메일</th><th>레벨</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검 점수</th><th></th></tr></thead><tbody>
       ${rows.map((r) => {
         const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
-        return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${LV(levelOfCursor(r.cursor || 0)).icon} ${LV(levelOfCursor(r.cursor || 0)).name}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button class="icon" data-ev="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`;
+        return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${LV(levelOfCursor(r.cursor || 0)).icon} ${LV(levelOfCursor(r.cursor || 0)).name}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER_LABEL[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button class="icon" data-ev="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`;
       }).join('')}</tbody></table></div>` : '<p class="muted">데이터가 없습니다.</p>';
     box.querySelectorAll('[data-ev]').forEach((b) => { b.onclick = () => showEvents(b.dataset.ev, b.dataset.nm, tk); });
   } catch (e) { box.innerHTML = `<p class="build-msg bad">${esc(cloudErrText(e))}</p>`; }
