@@ -540,6 +540,11 @@ img.panda { display: block; width: 100%; height: auto; border-radius: 50%; filte
 .welcome.img .wl-link { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 .toast { width: max-content; white-space: nowrap; }
 .toast .tmsg { white-space: normal; max-width: 60vw; }
+.wl-links { display: flex; align-items: center; gap: 4px; color: #fff; }
+.welcome.img .wl-links { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.wl-hi { margin: 0; color: #fff; font-size: 1.35rem; font-weight: 800; text-align: center; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); padding: 18px 0 6px; animation: toast-in 0.3s ease-out; }
+.wl-links { flex-wrap: nowrap; white-space: nowrap; justify-content: center; }
+.wl-links .wl-link { white-space: nowrap; font-size: clamp(0.9rem, 4.2vw, 1.1rem); padding: 6px 6px; }
 
 </style>
 </head>
@@ -14883,7 +14888,9 @@ document.querySelector('nav').addEventListener('click', (e) => {
       (메모장 + 브라우저 방식으로 쓰신다면 chinese-study.html 단일 파일을 여세요.)</p></section>`;
     return;
   }
-  go('home');
+  // 모든 스크립트가 로드된 뒤 시작: 첫 화면은 판다 환영 화면(cloud.js의 startSplash)
+  if (document.readyState === 'loading') await new Promise((r) => document.addEventListener('DOMContentLoaded', r));
+  if (typeof startSplash === 'function') startSplash(); else go('home');
 })();
 
 // PWA: 서비스워커 등록 (http/https 에서만. 파일로 직접 열면 건너뜀)
@@ -14987,6 +14994,14 @@ async function cloudOnAuth(u) {
   const first = !CLOUD.authSeen; CLOUD.authSeen = true;
   CLOUD.user = u || null;
   CLOUD.isAdmin = !!u && cloudEmailIsAdmin(u.email);
+  if (u && CLOUD.splash && document.querySelector('.welcome')) {   // 앱을 켠 직후 자동 로그인 확인 → 잠깐 인사하고 본 화면으로
+    CLOUD.splash = false;
+    const hill = document.querySelector('.welcome .wl-hill');
+    const nm = u.displayName || (u.email || '').split('@')[0];
+    if (hill) hill.innerHTML = `<p class="wl-hi">${esc(nm)}님, 어서 오세요!</p>`;
+    setTimeout(() => { if (document.querySelector('.welcome') && !session) go('home'); }, Math.max(300, SPLASH_MS - (Date.now() - CLOUD.splashAt)));
+  }
+  let changed = false;
   if (u) {
     try {
       const snap = await CLOUD.db.doc(`private/${u.uid}`).get();
@@ -14996,15 +15011,14 @@ async function cloudOnAuth(u) {
         S.completed = Object.assign({}, S.completed, st.completed || {});
         S.checks = Object.assign({}, S.checks, st.checks || {});
         S.progress = st.progress || null;
-        save();
+        save(); changed = true;
       }
     } catch (e) { CLOUD.err = e; }
     await cloudLoadRooms();
     await cloudPush({ kind: 'login' });
   } else { CLOUD.rooms = {}; }
   if (document.querySelector('nav button[data-view="cloud"].on')) renderCloud();
-  // 앱을 처음 켰을 때: 로그인 정보가 없으면 로그인 화면을 먼저 보여 준다(이전에 로그인했다면 자동으로 이어짐)
-  else if (first && !u && !cloudSkipped() && !session && document.querySelector('nav button[data-view="home"].on')) { CLOUD.showWelcome = true; go('cloud'); }
+  else if (changed && !session && !document.querySelector('.welcome') && document.querySelector('nav button[data-view="home"].on')) renderHome();
 }
 
 /* ---------- 화면 ---------- */
@@ -15028,27 +15042,32 @@ async function renderCloud() {
     return;
   }
   if (tk !== viewToken) return;
-  CLOUD.user ? renderCloudIn(tk) : renderCloudOut(CLOUD.showWelcome ? 'welcome' : 'in');
+  CLOUD.user ? renderCloudIn(tk) : renderCloudOut('in');
 }
 
+const SPLASH_MS = 1800;
+// 앱을 켜면 가장 먼저 보이는 화면. 자동 로그인이 확인되면 잠깐 인사 후 홈으로, 아니면 '시작하기'로 홈으로 간다.
+function startSplash() {
+  if (/nosplash/.test(location.hash)) return go('home');
+  CLOUD.splash = true; CLOUD.splashAt = Date.now();
+  renderWelcome();
+}
 function renderWelcome() {
-  CLOUD.showWelcome = false;
   const bg = window.CN_IMG && window.CN_IMG.welcome;
+  document.querySelectorAll('nav button').forEach((b) => b.classList.remove('on'));
   app.innerHTML = `<section class="welcome${bg ? ' img' : ''}" ${bg ? `style="background-image:url('${bg}')"` : ''}>
     <div class="wl-top"><h2>你好!<br>중국어 시작하기</h2><p>하루 30분, 2년이면 대화가 됩니다</p></div>
     ${bg ? '' : `<div class="wl-stage">${pandaSVG('wave')}</div>`}
     <div class="wl-hill">
       <button id="wl-start" class="wl-btn">시작하기</button>
-      <button id="wl-in" class="wl-link">이미 계정이 있어요</button>
-      <button id="wl-skip" class="wl-link sm">로그인 없이 학습하기</button>
+      <div class="wl-links"><button id="wl-in" class="wl-link">이미 계정이 있어요</button><span>·</span><button id="wl-up" class="wl-link">계정 만들기</button></div>
     </div></section>`;
-  document.getElementById('wl-start').onclick = () => renderCloudOut('up');
-  document.getElementById('wl-in').onclick = () => renderCloudOut('in');
-  document.getElementById('wl-skip').onclick = () => { try { sessionStorage.setItem('cn-login-skip', '1'); } catch (e) {} go('home'); };
+  document.getElementById('wl-start').onclick = () => { CLOUD.splash = false; go('home'); };
+  document.getElementById('wl-in').onclick = () => { CLOUD.splash = false; renderCloudOut('in'); };
+  document.getElementById('wl-up').onclick = () => { CLOUD.splash = false; renderCloudOut('up'); };
 }
 
 function renderCloudOut(mode = 'in') {
-  if (mode === 'welcome') return renderWelcome();
   const signup = mode === 'up';
   app.innerHTML = `<section class="panel">
     <h2>${signup ? '계정 만들기' : '로그인'}</h2>
