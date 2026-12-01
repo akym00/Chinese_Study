@@ -546,6 +546,12 @@ img.panda { display: block; width: 100%; height: auto; border-radius: 50%; filte
 .wl-links { flex-wrap: nowrap; white-space: nowrap; justify-content: center; }
 .wl-links .wl-link { white-space: nowrap; font-size: clamp(0.9rem, 4.2vw, 1.1rem); padding: 6px 6px; }
 
+/* 상단 메뉴: 좁은 화면(안드로이드 앱 모드 등)에서도 글자가 줄바꿈되지 않게 */
+nav { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav button { white-space: nowrap; flex: 0 0 auto; padding: 8px clamp(8px, 2.6vw, 14px); font-size: clamp(0.9rem, 4.2vw, 1.1rem); }
+@media (max-width: 560px) { header nav { width: 100%; justify-content: space-between; } }
+
 </style>
 </head>
 <body>
