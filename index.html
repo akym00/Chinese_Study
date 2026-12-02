@@ -639,6 +639,13 @@ nav button { white-space: nowrap; flex: 0 0 auto; padding: 8px clamp(8px, 2.6vw,
 .apop-ko { font-size: 1.05rem; margin-top: 2px; }
 @media (prefers-reduced-motion: reduce) { .apop, .apop .tpanda { animation: none; } }
 
+/* 구글 로그인 */
+.gl-sep { display: flex; align-items: center; gap: 10px; color: var(--muted, #888); font-size: 0.85rem; }
+.gl-sep::before, .gl-sep::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.gl-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: #333; font: inherit; font-weight: 600; cursor: pointer; }
+.gl-note { padding: 12px; border-radius: 10px; border: 1px dashed var(--line); background: var(--panel); font-size: 0.92rem; line-height: 1.5; }
+.gl-note .row { margin-top: 8px; }
+
 </style>
 </head>
 <body>
@@ -15241,6 +15248,7 @@ function initCloud() {
     if (!firebase.apps.length) firebase.initializeApp(window.CN_CONFIG.firebase);
     CLOUD.auth = firebase.auth(); CLOUD.db = opsWrapDb(firebase.firestore());
     CLOUD.auth.onAuthStateChanged((u) => cloudOnAuth(u));
+    if (typeof CLOUD.auth.getRedirectResult === 'function') CLOUD.auth.getRedirectResult().catch((e) => { CLOUD.redirectErr = e; });   // 구글 로그인 리다이렉트 복귀
     return true;
   })().catch((e) => { cloudInitP = null; CLOUD.err = e; throw e; });
   return cloudInitP;
@@ -15256,6 +15264,11 @@ const FRIENDLY = {
   'auth/too-many-requests': '시도가 너무 많습니다. 잠시 후 다시 해 주세요.',
   'auth/network-request-failed': '인터넷 연결을 확인해 주세요.',
   'auth/unauthorized-domain': '이 주소가 Firebase 승인 도메인에 없습니다. FIREBASE-SETUP.md의 4번 단계를 확인하세요.',
+  'auth/account-exists-with-different-credential': '같은 이메일로 다른 방식의 계정이 이미 있습니다. 처음 가입한 방식(이메일 또는 구글)으로 로그인해 주세요.',
+  'auth/popup-closed-by-user': '구글 로그인 창이 닫혔습니다. 다시 눌러 주세요.',
+  'auth/cancelled-popup-request': '구글 로그인 창이 닫혔습니다. 다시 눌러 주세요.',
+  'auth/operation-not-allowed': '구글 로그인이 아직 켜져 있지 않습니다(Firebase 콘솔 → Authentication → 로그인 방법).',
+  'auth/web-storage-unsupported': '이 브라우저는 로그인 정보를 저장할 수 없습니다. 쿠키·사이트 데이터 차단을 확인해 주세요.',
   'permission-denied': '서버 접근 권한이 없습니다(Firestore 규칙을 확인하세요).',
 };
 const cloudErrText = (e) => FRIENDLY[e && e.code] || ('오류: ' + ((e && e.message) || e));
@@ -15300,7 +15313,7 @@ async function cloudPush(event) {
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
     await CLOUD.db.doc(`private/${u.uid}`).set({
-      email: u.email || '', name, ...sm, checks: S.checks || {},
+      email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name, ...sm, checks: S.checks || {},
       birthYear: prof.birthYear || null, gender: prof.gender || null,
       bam: bam.bal, bamTotal: bam.total,
       state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam },
@@ -15473,6 +15486,42 @@ function renderWelcome() {
   document.getElementById('wl-up').onclick = () => { CLOUD.splash = false; renderCloudOut('up'); };
 }
 
+/* ---- 구글 로그인 ---- */
+const IN_APP_RE = /KAKAOTALK|NAVER\(inapp|DaumApps|FBAN|FBAV|Instagram|Line\/|; wv\)/i;
+const inAppBrowser = () => IN_APP_RE.test(navigator.userAgent || '');
+const isStandalone = () => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+async function cloudGoogle() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  if (isStandalone()) return CLOUD.auth.signInWithRedirect(provider);   // 홈 화면에 추가한 앱은 팝업이 막히는 경우가 많다
+  try { return await CLOUD.auth.signInWithPopup(provider); }
+  catch (e) { if (e && e.code === 'auth/popup-blocked') return CLOUD.auth.signInWithRedirect(provider); throw e; }
+}
+function googleBlock() {
+  if (inAppBrowser()) {
+    const kakao = /KAKAOTALK/i.test(navigator.userAgent || '');
+    return `<div class="gl-note"><b>구글 로그인은 이 화면(앱 안 브라우저)에서는 막힙니다.</b><br>크롬·사파리 같은 기본 브라우저에서 열어 주세요. 이메일 로그인은 여기서도 됩니다.
+      <div class="row">${kakao ? '<button type="button" id="gl-ext">기본 브라우저로 열기</button>' : ''}<button type="button" id="gl-copy">주소 복사</button></div></div>`;
+  }
+  return '<button type="button" id="gl-btn" class="gl-btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.7l-7.5-5.8c-2.1 1.4-4.8 2.3-8 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Google로 계속하기</button>';
+}
+function googleWire(signup, msg) {
+  const b = document.getElementById('gl-btn');
+  if (b) b.onclick = async () => {
+    if (signup) {   // 가입 화면에서 적은 생년·성별은 구글 가입에도 그대로 쓴다
+      const p = readProfileFields(); if (p.birthYear || p.gender) { S.profile = p; if (p.gender && (S.panda || 'random') === 'random') S.panda = 'gender'; save(); }
+    }
+    if (!CLOUD.auth) { initCloud().catch(() => {}); return msg('서버에 연결하는 중입니다. 잠시 후 다시 눌러 주세요.'); }
+    msg('구글 로그인 창을 여는 중…');
+    try { await cloudGoogle(); } catch (e) { return msg(cloudErrText(e), 'bad'); }
+    go('home');
+  };
+  const ex = document.getElementById('gl-ext');
+  if (ex) ex.onclick = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); };
+  const cp = document.getElementById('gl-copy');
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); msg('주소를 복사했습니다. 브라우저 주소창에 붙여 넣어 주세요.', 'good'); } catch (e) { msg(location.href.split('#')[0]); } };
+}
+
 function renderCloudOut(mode = 'in') {
   const signup = mode === 'up';
   app.innerHTML = `<section class="panel">
@@ -15487,9 +15536,13 @@ function renderCloudOut(mode = 'in') {
       <div class="row"><button class="primary" type="submit">${signup ? '가입하고 시작' : '로그인'}</button>
         <button type="button" id="cl-switch">${signup ? '이미 계정이 있어요' : '계정 만들기'}</button></div>
       ${signup ? '' : '<div class="row"><button type="button" id="cl-reset" class="icon">비밀번호를 잊었어요</button></div>'}
+      <div class="gl-sep"><span>또는</span></div>
+      ${googleBlock()}
       <div class="row"><button type="button" id="cl-skip" class="icon">로그인 없이 학습하기</button></div>
     </form></section>`;
   const msg = (t, cls) => { const m = document.getElementById('cl-msg'); m.textContent = t; m.className = 'build-msg ' + (cls || ''); };
+  googleWire(signup, msg);
+  if (CLOUD.redirectErr) { msg(cloudErrText(CLOUD.redirectErr), 'bad'); CLOUD.redirectErr = null; }
   document.getElementById('cl-switch').onclick = () => renderCloudOut(signup ? 'in' : 'up');
   document.getElementById('cl-skip').onclick = () => { try { sessionStorage.setItem('cn-login-skip', '1'); } catch (e) {} go('home'); };
   const rs = document.getElementById('cl-reset');
