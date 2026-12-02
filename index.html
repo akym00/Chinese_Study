@@ -707,11 +707,56 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 }
 #start:active:not(:disabled), #practice:active:not(:disabled) { transform: translateY(0); box-shadow: inset 0 3px 6px rgba(0,0,0,.28); }
 
+/* 과목 선택: 제목 왼쪽 ▼ 버튼 + 목록 */
+.ttl-row { display: flex; align-items: center; gap: 4px; position: relative; }
+.subj-btn { font: inherit; font-size: 1.25rem; line-height: 1; color: var(--accent); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.subj-btn[hidden] { display: none; }
+@media (hover: hover) { .subj-btn:hover { background: var(--panel); border-color: var(--line); transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,.15); } }
+.subj-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.subj-menu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 25; min-width: 150px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 10px 24px rgba(0,0,0,.2); display: grid; gap: 2px; }
+.subj-menu[hidden] { display: none; }
+.subj-menu button { font: inherit; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 10px 12px; cursor: pointer; color: var(--text); }
+.subj-menu button:hover, .subj-menu button:focus-visible { background: var(--accent-soft); }
+.subj-menu button.on { font-weight: 800; color: var(--accent); }
+/* 시작 화면 과목 콤보박스 / 가입 화면 과목 체크박스 */
+.wl-select { appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center; font-family: inherit; }
+.wl-select option { color: #222; font-size: 1rem; }
+.subj-field { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 10px; margin: 0; display: grid; gap: 6px; }
+.subj-field legend { font-weight: 600; padding: 0 6px; }
+.subj-field label.chk { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+.subj-field input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* 한국사 시범 화면 */
+.ko-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ko-bam { margin-left: auto; font-weight: 700; color: var(--accent); }
+.ko-q { margin: 12px 0 8px; font-size: 1.1rem; line-height: 1.5; }
+.ko-src { margin: 0 0 12px; padding: 12px 14px; border-left: 4px solid var(--accent); background: var(--soft); border-radius: 0 10px 10px 0; line-height: 1.6; }
+.ko-choices { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.ko-ch { width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; line-height: 1.45; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.ko-ch > span { color: var(--accent); font-weight: 700; }
+@media (hover: hover) { .ko-ch:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,.14); } }
+.ko-ch:disabled { cursor: default; }
+.ko-ch.right { background: #e3f5e6; border-color: #3a9d52; }
+.ko-ch.wrong { background: #fde6e4; border-color: var(--accent); }
+.ko-ch.dim { opacity: .55; }
+.ko-res { padding: 10px 12px; border-radius: 10px; margin: 6px 0; }
+.ko-res.good { background: #e3f5e6; color: #1d6b32; }
+.ko-res.bad { background: #fde6e4; color: #8f2a22; }
+.ko-res .row { margin-top: 8px; }
+.ko-expl { display: block; margin: 14px auto 4px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); cursor: pointer;
+  font-family: "궁서", "궁서체", "Gungsuh", "GungsuhChe", "Batang", serif; font-size: 1.15rem; font-weight: 700; letter-spacing: .02em; transition: transform .18s ease, box-shadow .18s ease; }
+@media (hover: hover) { .ko-expl:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0,0,0,.2); } }
+.ko-expl:active { transform: translateY(0); box-shadow: inset 0 2px 5px rgba(0,0,0,.2); }
+.ko-modal { max-width: 440px; }
+.ko-gung { margin: 0 0 8px; font-family: "궁서", "궁서체", "Gungsuh", "GungsuhChe", "Batang", serif; font-size: 1.2rem; color: var(--accent); }
+.ko-exp { line-height: 1.65; margin: 0 0 8px; }
+.ko-top .bam-gain { font-size: .95rem; margin: 0; }
+
 </style>
 </head>
 <body>
   <header>
-    <h1>每天30分钟 <small>중국어 회화</small></h1>
+    <div class="ttl-row"><button id="subj-btn" class="subj-btn" hidden aria-haspopup="listbox" aria-expanded="false" aria-label="과목 선택" title="과목 선택">▼</button><h1>每天30分钟 <small>중국어 회화</small></h1><div id="subj-menu" class="subj-menu" role="listbox" hidden></div></div>
     <nav>
       <button data-view="home" class="on">오늘</button>
       <button data-view="roadmap">로드맵</button>
@@ -13602,6 +13647,8 @@ const frame = (body) => `<section class="panel">
 
 /* ============ 화면: 홈 ============ */
 async function renderHome() {
+  if (curSubject() === 'ko') return renderKoHome();
+  if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   const bamMsgs = bamUpkeep();
   const c = S.cursor;
@@ -14832,6 +14879,7 @@ async function loadThemes() {
 }
 
 async function renderRoadmap() {
+  if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   hideTip();
   const themes = await loadThemes();
@@ -14860,6 +14908,7 @@ async function renderRoadmap() {
 }
 
 async function renderStats() {
+  if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   let recCount = '-';
   try { recCount = (await listRecs()).length; } catch (e) { /* 녹음 저장소 사용 불가 */ }
@@ -14964,6 +15013,7 @@ function lineInfo(week, zh) {
 }
 
 async function renderRecordings() {
+  if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   stopRec();
   session = null;
@@ -15108,6 +15158,7 @@ const preDoneCount = () => [1, 2, 3, 4, 5, 6, 7].filter((i) => S.pre && S.pre[i]
 const preBasicDone = () => PRE_LESSONS.every((l) => S.pre && S.pre[l.id]);
 
 function renderPre() {
+  if (curSubject() !== 'zh') return blankView();
   stopRec(); hideTip(); session = null; ++viewToken;
   S.pre = S.pre || {};
   if (S.preSkip && preDoneCount()) { S.preSkip = false; save(); }
@@ -15224,6 +15275,8 @@ app.addEventListener('click', (e) => {
   const say = e.target.closest('[data-say]');
   if (say) return speak(say.dataset.say);
 
+  const kb = e.target.closest('[data-ko]');
+  if (kb) { const [k, v] = kb.dataset.ko.split(':'); if (k === 'pick') koPick(+v); else if (k === 'retry') renderKoHome(); else if (k === 'expl') koExplain(); return; }
   if (e.target.closest('[data-back]')) return go('home');
   const sdt = e.target.closest('[data-stat]');
   if (sdt) return renderStatDetail(sdt.dataset.stat);
@@ -15293,6 +15346,124 @@ app.addEventListener('click', (e) => {
     });
   }
 });
+
+/* ============ 과목 (중국어 · 한국사 · 일본어) ============
+   - 계정에 학습할 과목이 저장된다(S.subjects, 서버 private/{uid}.subjects). 로그인하지 않았으면 중국어만.
+   - 한국사·일본어는 아직 화면 틀(제목·상단 메뉴)만 있고 내용은 비어 있다. */
+const SUBJECTS = [
+  { id: 'zh', name: '중국어', html: '每天30分钟 <small>중국어 회화</small>' },
+  { id: 'ko', name: '한국사', html: '韓國史 거기섯!' },
+  { id: 'ja', name: '일본어', html: '일본어 마스터' },
+];
+let subjAuth = false;   // 로그인 중일 때만 과목 선택이 의미가 있다 (cloud.js가 설정)
+const subjName = (id) => (SUBJECTS.find((s) => s.id === id) || SUBJECTS[0]).name;
+const cleanSubjects = (arr) => { const a = SUBJECTS.map((s) => s.id).filter((id) => Array.isArray(arr) && arr.includes(id)); return a.length ? a : ['zh']; };
+const activeSubjects = () => (subjAuth ? cleanSubjects(S.subjects) : ['zh']);
+const curSubject = () => { const a = activeSubjects(); return a.includes(S.subject) ? S.subject : a[0]; };
+function blankView() { ++viewToken; stopRec(); hideTip(); session = null; app.innerHTML = ''; }   // 한국사·일본어: 화면의 나머지는 비워 둔다
+function updateTitle() {
+  const h1 = document.querySelector('h1'), btn = document.getElementById('subj-btn');
+  if (h1) { const sj = SUBJECTS.find((s) => s.id === curSubject()) || SUBJECTS[0]; if (h1.dataset.sj !== sj.id) { h1.innerHTML = sj.html; h1.dataset.sj = sj.id; } }
+  if (btn) btn.hidden = activeSubjects().length < 2;
+  closeSubjMenu();
+}
+function closeSubjMenu() {
+  const m = document.getElementById('subj-menu'), b = document.getElementById('subj-btn');
+  if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false');
+}
+function toggleSubjMenu() {
+  const m = document.getElementById('subj-menu'), b = document.getElementById('subj-btn'); if (!m || !b) return;
+  if (!m.hidden) return closeSubjMenu();
+  const cur = curSubject();
+  m.innerHTML = activeSubjects().map((id) => `<button type="button" role="option" data-subj="${id}" aria-selected="${id === cur}" class="${id === cur ? 'on' : ''}">${id === cur ? '✓ ' : ''}${esc(subjName(id))}</button>`).join('');
+  m.hidden = false; b.setAttribute('aria-expanded', 'true');
+}
+function chooseSubject(id) {
+  if (!activeSubjects().includes(id)) return;
+  S.subject = id; save(); updateTitle();
+  if (CLOUD && CLOUD.splash) CLOUD.splash = false;
+  go('home');
+}
+document.addEventListener('click', (e) => {
+  const sb = e.target.closest('#subj-btn'); if (sb) { e.stopPropagation(); return toggleSubjMenu(); }
+  const it = e.target.closest('[data-subj]'); if (it) return chooseSubject(it.dataset.subj);
+  if (!e.target.closest('#subj-menu')) closeSubjMenu();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSubjMenu(); });
+
+/* ============ 한국사 시범 화면: 예제 문제 1개 + Sean 선생의 명문해설(밤부 5개) ============
+   - 풀이 🎋3, 정답이면 합계 🎋5(정답 보너스 +2). 문제마다 처음 한 번만 받는다.
+   - 해설을 열 때 🎋5를 쓰고, 한 번 열면 그 문제는 다시 열어도 무료.
+   - 기록: S.ko.q[문제id] = { pick, ok, tries, unlocked }  →  서버 private/{uid}.ko 와 events(kind: ko / koexp)
+   - 문제·해설은 나중에 Sean 선생이 직접 쓰도록 KO_QUESTIONS 한 곳에 모아 둔다. */
+const KO_PTS = { tryPts: 3, okPts: 5, explainCost: 5 };
+const KO_QUESTIONS = [{
+  id: 'ko-0001', era: '삼국시대', topic: '문무왕',
+  q: '다음 유언을 남긴 신라 왕의 재위 기간에 있었던 사실로 옳은 것은?',
+  source: '“내가 죽으면 불교식으로 화장하여 동해에 장사 지내라. 죽어서도 용이 되어 나라를 지키겠다.”',
+  choices: ['매소성과 기벌포 전투에서 당의 군대를 물리쳤다.', '유학 교육을 위해 국학을 설립하였다.', '관료전을 지급하고 녹읍을 폐지하였다.', '독서삼품과를 마련하여 관리를 선발하였다.', '황룡사 9층 목탑을 완성하였다.'],
+  answer: 0,
+  explain: ['문무왕은 고구려(668)를 멸망시킨 뒤 한반도를 차지하려는 당과 맞서 매소성(675)·기벌포(676)에서 승리해 삼국 통일을 완성했고, 유언에 따라 동해에 장사 지내 대왕암(문무대왕릉)이 전합니다.',
+    '②국학 설립(682)과 ③녹읍 폐지(689)는 아들 신문왕, ④독서삼품과(788)는 원성왕, ⑤황룡사 9층 목탑(645)은 선덕 여왕 때의 일이어서 오답입니다.'],
+  explainBy: 'Sean', explainStatus: 'draft',   // draft = 시범용(Claude 작성), reviewed = Sean 직접 작성·검수
+}];
+const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
+function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked) }; }
+function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.rev++; save(); return true; }
+const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
+function renderKoHome() {
+  ++viewToken; stopRec(); hideTip(); session = null;
+  const Q = KO_QUESTIONS[0], r = koRec(Q.id), done = r.tries > 0, circ = ['①', '②', '③', '④', '⑤'];
+  const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
+  const res = !done ? '' : r.ok
+    ? `<div class="ko-res good"><b>정답입니다!</b> 🎋 ${KO_PTS.okPts}점을 받았어요.</div>`
+    : `<div class="ko-res bad"><b>아쉬워요.</b> 다시 골라 보세요. (풀이 🎋${KO_PTS.tryPts}점은 이미 받았어요)<div class="row"><button type="button" data-ko="retry">다시 풀기</button></div></div>`;
+  app.innerHTML = `<section class="panel ko">
+    <div class="ko-top"><span class="chip on">${esc(Q.era)} · ${esc(Q.topic)}</span><span class="muted small">기출 예제</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
+    <h3 class="ko-q">${esc(Q.q)}</h3>
+    <blockquote class="ko-src">${esc(Q.source)}</blockquote>
+    <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${circ[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
+    ${res}
+    <p class="hint small">풀면 🎋${KO_PTS.tryPts}점, 정답이면 🎋${KO_PTS.okPts}점이에요. (문제마다 처음 한 번만)</p>
+    <button type="button" class="ko-expl" data-ko="expl">代替不可 Sean 先生의 名文解說</button>
+  </section>`;
+  window.scrollTo(0, 0);
+}
+function koPick(i) {
+  const Q = KO_QUESTIONS[0], r = koRec(Q.id); if (r.ok) return;
+  r.pick = i; r.tries++; r.ok = i === Q.answer;
+  const lines = [], b = B(); let g = 0;
+  g += bamOnce('ko:' + Q.id + ':try', KO_PTS.tryPts);
+  if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', KO_PTS.okPts - KO_PTS.tryPts);
+  save(); renderKoHome();
+  if (g) { const el = document.getElementById('ko-bam'); if (el) { el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); } }
+  koSync({ kind: 'ko', qid: Q.id, ok: r.ok, gain: g });
+}
+function koShowExplain(Q, fresh) {
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal ko-modal" role="dialog" aria-modal="true"><h4 class="ko-gung">代替不可 Sean 先生의 名文解說</h4>
+    <p class="ko-exp"></p><p class="ko-exp"></p>
+    <p class="hint small">※ 시범용 해설입니다. 지금은 Claude가 간략히 작성했고, 나중에 Sean 선생이 직접 쓴 해설로 바뀝니다.${fresh ? '' : ' (이미 열어 본 해설이라 밤부가 들지 않았어요)'}</p>
+    <div class="row"><button type="button" class="primary" data-ok>닫기</button></div></div>`;
+  const ps = ov.querySelectorAll('.ko-exp'); Q.explain.forEach((t, i) => { ps[i].textContent = t; });
+  ov.querySelector('[data-ok]').onclick = () => ov.remove();
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov); ov.querySelector('[data-ok]').focus();
+}
+async function koExplain() {
+  const Q = KO_QUESTIONS[0], r = koRec(Q.id);
+  if (r.unlocked) return koShowExplain(Q, false);
+  const have = B().bal;
+  if (have < KO_PTS.explainCost) {
+    return void await askConfirm(`명문해설을 보려면 ${BAM.name} ${KO_PTS.explainCost}개가 필요해요.\n지금은 ${have}개예요. 문제를 풀면 ${BAM.name}를 받을 수 있어요.`, { ok: '확인', no: '닫기' });
+  }
+  const ok = await askConfirm(`Sean 선생의 명문해설을 보면 ${BAM.name} ${KO_PTS.explainCost}개가 사용됩니다.\n(지금 ${have}개 보유 → ${have - KO_PTS.explainCost}개)\n\n보시겠어요?`, { ok: `${BAM.name} ${KO_PTS.explainCost}개 사용`, no: '취소' });
+  if (!ok || !bamSpend(KO_PTS.explainCost)) return;
+  r.unlocked = true; save();
+  koSync({ kind: 'koexp', qid: Q.id, spent: KO_PTS.explainCost });
+  const el = document.getElementById('ko-bam'); if (el) el.textContent = `${BAM.icon} ${B().bal}`;
+  koShowExplain(Q, true);
+}
 
 function go(view) {
   stopRec();
@@ -15459,12 +15630,15 @@ async function cloudPush(event) {
     const prof = S.profile || {};
     await CLOUD.db.doc(`private/${u.uid}`).set({
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name, ...sm, checks: S.checks || {},
-      birthYear: prof.birthYear || null, gender: prof.gender || null,
+      birthYear: prof.birthYear || 0, gender: prof.gender || null,
       bam: bam.bal, bamTotal: bam.total,
       state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam },
+      ko: koSummary(),
+      ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
       ...opsSnapshot(),
       updated: ts,
     }, { merge: true });
+    CLOUD.subjDirty = false;
     for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 내 현황 갱신
       try { await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name, ...sm, checks: S.checks || {}, updated: ts }); } catch (e) { /* 방이 없어졌거나 권한 없음 */ }
     }
@@ -15479,13 +15653,15 @@ const cloudSkipped = () => { try { return sessionStorage.getItem('cn-login-skip'
 async function cloudOnAuth(u) {
   const first = !CLOUD.authSeen; CLOUD.authSeen = true;
   CLOUD.user = u || null;
+  subjAuth = !!u;
+  if (!u) updateTitle();
   if (u && CLOUD.splash && document.querySelector('.welcome')) {   // 앱을 켠 직후 자동 로그인 확인 → 잠깐 인사하고 본 화면으로
     CLOUD.splash = false;
     document.querySelectorAll('.modal-ov[data-splash] [data-no]').forEach((b) => b.click());   // 확인 중 팝업이 떠 있으면 닫기(로그인되었으니 그대로 진행)
     const hill = document.querySelector('.welcome .wl-hill');
     const nm = u.displayName || (u.email || '').split('@')[0];
     if (hill) hill.innerHTML = `<p class="wl-hi">${esc(nm)}님, 어서 오세요!</p>`;
-    setTimeout(() => { if (document.querySelector('.welcome') && !session) go('home'); }, GREET_MS);   // 인사 문구가 나타난 뒤 정확히 1초간 보여 줌
+    CLOUD.greeting = true; CLOUD.greetAt = Date.now();   // 과목을 서버에서 확인한 뒤 splashProceed()가 다음 화면으로 보낸다
   }
   let changed = false;
   if (u) {
@@ -15498,8 +15674,13 @@ async function cloudOnAuth(u) {
       if (B().uid && B().uid !== u.uid) { S.bam = sb || null; B(); }
       else if (sb && (sb.rev || 0) > B().rev) { S.bam = sb; B(); changed = true; }
       B().uid = u.uid;
+      // 학습할 과목: 서버 값이 있으면 그대로, 없으면 방금 가입 때 고른 것 → 이 계정으로 저장해 둔 것 → 중국어만
+      if (sd && Array.isArray(sd.subjects) && sd.subjects.length) { S.subjects = cleanSubjects(sd.subjects); CLOUD.subjDirty = false; }
+      else { S.subjects = cleanSubjects(CLOUD.pendingSubjects || (S.subjectsUid === u.uid ? S.subjects : null)); CLOUD.subjDirty = true; }
+      CLOUD.pendingSubjects = null; S.subjectsUid = u.uid;
       if (sd && (sd.birthYear || sd.gender) && !(S.profile && (S.profile.birthYear || S.profile.gender))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null };
       save();
+      subjAuth = true; updateTitle(); splashProceed();
       if (st && Number(st.cursor) > S.cursor && await askConfirm(`서버에 더 진행된 기록(${st.cursor}일차 완료)이 있습니다.\n이 기기에 불러올까요?\n(현재 이 기기: ${S.cursor}일차 완료)`)) {
         S.cursor = Number(st.cursor);
         S.completed = Object.assign({}, S.completed, st.completed || {});
@@ -15508,19 +15689,22 @@ async function cloudOnAuth(u) {
         save(); changed = true;
       }
     } catch (e) { CLOUD.err = e; }
+    if (S.subjectsUid !== u.uid) { S.subjects = cleanSubjects(CLOUD.pendingSubjects); CLOUD.pendingSubjects = null; S.subjectsUid = u.uid; save(); }   // 서버를 못 읽었고 다른 계정의 과목이 남아 있는 경우
+    subjAuth = true; updateTitle(); splashProceed();
     await cloudLoadRooms();
     await cloudPush({ kind: 'login' });
   } else {
     CLOUD.rooms = {};
     if (CLOUD.splash) document.querySelectorAll('.modal-ov[data-splash] [data-ok]').forEach((b) => b.click());   // 저장된 로그인이 없다고 확인되면 팝업에서 '계정 없이'로 진행
   }
+  if (u && !activeSubjects().includes(S.subject) && !session && !document.querySelector('.welcome') && !document.querySelector('nav button[data-view="cloud"].on')) { S.subject = activeSubjects()[0]; save(); updateTitle(); go('home'); return; }   // 이 계정에 없는 과목 화면이 떠 있으면 첫 과목으로
   if (document.querySelector('nav button[data-view="cloud"].on')) renderCloud();
   else if (changed && !session && !document.querySelector('.welcome') && document.querySelector('nav button[data-view="home"].on')) renderHome();
 }
 
 /* ---------- 화면 ---------- */
 const fmtTime = (ms) => { if (!ms) return '-'; const d = new Date(ms); const p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-const KIND_LABEL = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인' };
+const KIND_LABEL = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인', ko: '한국사 문제', koexp: '한국사 해설 열람' };
 
 async function renderCloud() {
   const tk = ++viewToken;
@@ -15542,6 +15726,20 @@ async function renderCloud() {
   CLOUD.user ? renderCloudIn(tk) : renderCloudOut('in');
 }
 
+// 로그인이 확인된 뒤: 과목이 1개면 그 과목 화면으로, 2개 이상이면 '시작하기' 자리에 과목 콤보박스를 놓는다
+function splashProceed() {
+  if (!CLOUD.greeting) return;
+  CLOUD.greeting = false;
+  const subs = activeSubjects();
+  if (subs.length > 1) {
+    const hill = document.querySelector('.welcome .wl-hill'); if (!hill) return;
+    hill.insertAdjacentHTML('beforeend', `<select id="wl-subj" class="wl-btn wl-select" aria-label="과목 선택"><option value="" disabled selected>과목을 선택하세요</option>${subs.map((id) => `<option value="${id}">${esc(subjName(id))}</option>`).join('')}</select>`);
+    document.getElementById('wl-subj').onchange = (e) => chooseSubject(e.target.value);
+    return;
+  }
+  const wait = Math.max(0, GREET_MS - (Date.now() - CLOUD.greetAt));   // 인사 문구는 1초간 보여 준다
+  setTimeout(() => { if (document.querySelector('.welcome') && !session) { S.subject = subs[0]; save(); updateTitle(); go('home'); } }, wait);
+}
 const GREET_MS = 1000;
 
 /* ---- 시작 화면 테마: 계절·기념일별로 그림을 바꿔 끼운다 ----
@@ -15653,19 +15851,26 @@ function googleBlock() {
 function googleWire(signup, msg) {
   const b = document.getElementById('gl-btn');
   if (b) b.onclick = async () => {
-    if (signup) {   // 가입 화면에서 적은 생년·성별은 구글 가입에도 그대로 쓴다
+    if (signup) {   // 가입 화면에서 고른 과목·적은 생년·성별은 구글 가입에도 그대로 쓴다
+      if (!anySubjectChecked()) return msg('학습할 과목을 하나 이상 선택해 주세요.', 'bad');
+      CLOUD.pendingSubjects = readSubjectFields();
       const p = readProfileFields(); if (p.birthYear || p.gender) { S.profile = p; if (p.gender && (S.panda || 'random') === 'random') S.panda = 'gender'; save(); }
     }
     if (!CLOUD.auth) { initCloud().catch(() => {}); return msg('서버에 연결하는 중입니다. 잠시 후 다시 눌러 주세요.'); }
     msg('구글 로그인 창을 여는 중…');
     try { await cloudGoogle(); } catch (e) { return msg(cloudErrText(e), 'bad'); }
-    go('home');
+    updateTitle(); go('home');
   };
   const ex = document.getElementById('gl-ext');
   if (ex) ex.onclick = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); };
   const cp = document.getElementById('gl-copy');
   if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); msg('주소를 복사했습니다. 브라우저 주소창에 붙여 넣어 주세요.', 'good'); } catch (e) { msg(location.href.split('#')[0]); } };
 }
+
+/* ---- 학습할 과목 (가입 화면 체크박스) ---- */
+const subjectFields = (on = ['zh']) => `<fieldset class="subj-field"><legend>학습할 과목</legend>${SUBJECTS.map((x) => `<label class="chk"><input type="checkbox" name="cl-subj" value="${x.id}"${on.includes(x.id) ? ' checked' : ''}> ${esc(x.name)}</label>`).join('')}</fieldset>`;
+const readSubjectFields = () => cleanSubjects([...document.querySelectorAll('input[name="cl-subj"]:checked')].map((i) => i.value));
+const anySubjectChecked = () => !!document.querySelector('input[name="cl-subj"]:checked');
 
 function renderCloudOut(mode = 'in') {
   const signup = mode === 'up';
@@ -15674,7 +15879,7 @@ function renderCloudOut(mode = 'in') {
     <p class="hint">이름(닉네임)과 진척률은 가입한 모든 학습자에게 보입니다. 이메일은 관리자에게만 보입니다.</p>
     <form id="cl-form" class="cl-form">
       ${signup ? '<label>이름(닉네임)<input id="cl-name" maxlength="20" autocomplete="nickname" required></label>' : ''}
-      ${signup ? profileFields(S.profile) + '<p class="hint small">생년과 성별은 선택 입력이며 관리자만 볼 수 있습니다. 성별을 알려 주면 시작 화면 판다를 그에 맞게 보여 드려요.</p>' : ''}
+      ${signup ? subjectFields() + profileFields(S.profile) + '<p class="hint small">생년과 성별은 선택 입력이며 관리자만 볼 수 있습니다. 성별을 알려 주면 시작 화면 판다를 그에 맞게 보여 드려요.</p>' : ''}
       <label>이메일<input id="cl-email" type="email" autocomplete="email" required></label>
       <label>비밀번호 (6자 이상)<input id="cl-pw" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" minlength="6" required></label>
       <p class="build-msg" id="cl-msg"></p>
@@ -15704,6 +15909,8 @@ function renderCloudOut(mode = 'in') {
       if (signup) {
         const name = document.getElementById('cl-name').value.trim();
         if (!name) return msg('이름(닉네임)을 적어 주세요.', 'bad');
+        if (!anySubjectChecked()) return msg('학습할 과목을 하나 이상 선택해 주세요.', 'bad');
+        const subs = readSubjectFields(); CLOUD.pendingSubjects = subs; S.subjects = subs; S.subject = subs[0]; CLOUD.subjDirty = true;
         S.profile = readProfileFields();
         if (S.profile.gender && (S.panda || 'random') === 'random') S.panda = 'gender';
         save();
@@ -15715,7 +15922,7 @@ function renderCloudOut(mode = 'in') {
         await CLOUD.auth.signInWithEmailAndPassword(em, pw);
       }
     } catch (e) { return msg(cloudErrText(e), 'bad'); }
-    go('home');   // 로그인하면 바로 오늘 학습 화면으로
+    updateTitle(); go('home');   // 로그인하면 바로 오늘 학습 화면으로
   };
 }
 
@@ -15758,6 +15965,8 @@ async function renderCloudIn(tk) {
   </section>
   <section class="panel"><h2>내 정보</h2>
     <div class="stats-row"><div class="stat"><b>${B().bal}</b>🎋 밤부</div></div>
+    <form id="sj-form" class="cl-form">${subjectFields(activeSubjects())}
+      <div class="row"><button type="submit">과목 저장</button></div><p class="build-msg" id="sj-msg"></p></form>
     <form id="pf-form" class="cl-form">${profileFields(S.profile)}
       <div class="row"><button type="submit">저장</button></div><p class="build-msg" id="pf-msg"></p></form>
   </section>
@@ -15775,6 +15984,16 @@ async function renderCloudIn(tk) {
     <div id="rm-list"></div>
   </section>`;
   document.getElementById('cl-out').onclick = async () => { await CLOUD.auth.signOut(); renderCloud(); };
+  document.getElementById('sj-form').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const m = document.getElementById('sj-msg');
+    if (!anySubjectChecked()) { m.textContent = '학습할 과목을 하나 이상 선택해 주세요.'; m.className = 'build-msg bad'; return; }
+    S.subjects = readSubjectFields(); S.subjectsUid = CLOUD.user.uid; CLOUD.subjDirty = true;
+    if (!S.subjects.includes(S.subject)) S.subject = S.subjects[0];
+    save(); updateTitle(); m.textContent = '저장 중…'; m.className = 'build-msg';
+    await cloudPush(null);
+    m.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다. 과목이 2개 이상이면 제목 왼쪽 ▼로 바꿀 수 있어요.'; m.className = 'build-msg ' + (CLOUD.err ? 'bad' : 'good');
+  };
   document.getElementById('cl-sync').onclick = async () => {
     const st = document.getElementById('cl-status'); st.textContent = '저장 중…';
     await cloudPush(null);

@@ -51,7 +51,7 @@ window.CN_CONFIG = {
 const V = document.getElementById('v');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FB = '10.12.2', GENDER = { m: '남성', f: '여성' };
-const KIND = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인' };
+const KIND = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인', ko: '한국사 문제', koexp: '한국사 해설 열람' };
 const fmt = (ms) => { if (!ms) return '-'; const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const errText = (e) => e && e.code === 'permission-denied' ? '관리자 권한이 없는 계정입니다. 관리자 계정으로 로그인해 주세요.'
   : e && /invalid-credential|wrong-password|user-not-found/.test(e.code || '') ? '이메일 또는 비밀번호가 맞지 않습니다.' : '오류: ' + ((e && e.message) || e);
@@ -78,11 +78,13 @@ function login(msg) {
   };
 }
 async function panel(u) {
-  V.innerHTML = `<div class="card"><div class="row"><span>${esc(u.email)}</span><span style="flex:1"></span><button id="rf">새로고침</button><button id="out">로그아웃</button></div></div>
+  V.innerHTML = `<div class="card"><div class="row"><span>${esc(u.email)}</span><span style="flex:1"></span><button id="rf">새로고침</button><button id="mg">과목·기본값 정리</button><button id="out">로그아웃</button></div></div>
     <div class="card" id="ops"></div>
+    <div id="mgbox"></div>
     <div class="card"><input id="q" placeholder="이름·이메일 검색" style="width:100%;margin-bottom:10px"><div id="tb" class="wrap"><p class="mut">불러오는 중…</p></div></div><div id="ev"></div>`;
   document.getElementById('out').onclick = () => auth.signOut();
   document.getElementById('rf').onclick = () => fetchRows();
+  document.getElementById('mg').onclick = () => migrate();
   document.getElementById('q').oninput = draw;
   fetchRows();
 }
@@ -92,6 +94,50 @@ async function fetchRows() {
     const snap = await db.collection('private').orderBy('cursor', 'desc').limit(300).get();   // 읽기 비용을 막기 위해 최대 300명
     rows = []; snap.forEach((d) => rows.push({ id: d.id, ...d.data() })); myReads += Math.max(1, snap.size); draw();
   } catch (e) { tb.innerHTML = `<p class="bad">${esc(errText(e))}</p>`; }
+}
+const SUBJ = [['zh', '중국어', '중'], ['ko', '한국사', '한'], ['ja', '일본어', '일']];
+const subjText = (a) => (Array.isArray(a) && a.length ? SUBJ.filter(([id]) => a.includes(id)).map((x) => x[2]).join('·') : '<span class="mut">미지정</span>');
+const FOUR = ['albert', 'sean', 'paul', 'jesse'], NOFILL = ['albert', 'sean'];
+const keyOf = (r) => String(r.name || '').trim().toLowerCase();
+const missing = (v) => v === undefined || v === null;
+
+// ---- 과목·기본값 일괄 정리: 미리 보고, 고칠 곳은 고친 뒤 '적용' ----
+function planOf(r) {
+  const k = keyOf(r);
+  const subs = FOUR.includes(k) ? ['zh', 'ko', 'ja'] : (Array.isArray(r.subjects) && r.subjects.length ? r.subjects : ['zh']);
+  const fill = !NOFILL.includes(k) && ['bam', 'bamTotal', 'birthYear'].some((f) => missing(r[f]));
+  return { subs, fill };
+}
+function migrate() {
+  const box = document.getElementById('mgbox');
+  if (!rows.length) { box.innerHTML = '<div class="card"><p class="mut">먼저 회원 목록을 불러와 주세요.</p></div>'; return; }
+  box.innerHTML = `<div class="card"><h3 style="margin:0 0 6px">과목·기본값 정리 (미리보기)</h3>
+    <p class="mut" style="margin:0 0 8px">albert·sean·paul·jesse(이름 기준)는 세 과목, 나머지는 과목이 비어 있으면 중국어만으로 채웁니다. albert·sean을 뺀 회원은 bam·bamTotal·birthYear가 비어 있을 때만 0을 넣습니다(이미 값이 있으면 그대로 둡니다). 이름이 다르게 등록된 사람은 아래 체크를 직접 고치세요.</p>
+    <div class="wrap"><table style="min-width:560px"><thead><tr><th>이름</th><th>이메일</th><th>중국어</th><th>한국사</th><th>일본어</th><th>0 채움</th></tr></thead><tbody>
+    ${rows.map((r, i) => { const p = planOf(r); return `<tr data-i="${i}"><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td>${SUBJ.map(([id]) => `<td><input type="checkbox" data-s="${id}"${p.subs.includes(id) ? ' checked' : ''}></td>`).join('')}<td><input type="checkbox" data-f${p.fill ? ' checked' : ''}></td></tr>`; }).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="p" id="mg-go">적용</button><button id="mg-x">닫기</button><span class="mut" id="mg-m"></span></div></div>`;
+  document.getElementById('mg-x').onclick = () => { box.innerHTML = ''; };
+  document.getElementById('mg-go').onclick = applyMigration;
+}
+async function applyMigration() {
+  const m = document.getElementById('mg-m'), trs = [...document.querySelectorAll('#mgbox tbody tr')], ops = [];
+  for (const tr of trs) {
+    const r = rows[+tr.dataset.i], subs = SUBJ.map(([id]) => id).filter((id) => tr.querySelector(`[data-s=${id}]`).checked);
+    if (!subs.length) { m.textContent = `${r.name || r.email}: 과목을 하나 이상 선택해 주세요.`; m.className = 'bad'; return; }
+    const patch = {}, cur = Array.isArray(r.subjects) ? r.subjects : null;
+    if (!cur || cur.length !== subs.length || subs.some((s) => !cur.includes(s))) patch.subjects = subs;
+    if (tr.querySelector('[data-f]').checked) for (const f of ['bam', 'bamTotal', 'birthYear']) if (missing(r[f])) patch[f] = 0;
+    if (Object.keys(patch).length) ops.push([r.id, patch]);
+  }
+  if (!ops.length) { m.textContent = '바꿀 내용이 없습니다.'; m.className = 'mut'; return; }
+  m.textContent = `${ops.length}명 저장 중…`; m.className = 'mut';
+  try {
+    for (let i = 0; i < ops.length; i += 400) {
+      const b = db.batch(); ops.slice(i, i + 400).forEach(([id, p]) => b.update(db.collection('private').doc(id), p)); await b.commit();
+    }
+    m.textContent = `${ops.length}명 저장했습니다. (쓰기 ${ops.length}건 사용)`; m.className = 'mut';
+    await fetchRows();
+  } catch (e) { m.textContent = errText(e); m.className = 'bad'; }
 }
 function sumOps(day) {
   let r = 0, w = 0, n = 0;
@@ -109,9 +155,9 @@ function draw() {
   drawOps();
   const q = (document.getElementById('q').value || '').trim().toLowerCase();
   const list = rows.filter((r) => !q || `${r.name || ''} ${r.email || ''}`.toLowerCase().includes(q));
-  document.getElementById('tb').innerHTML = `<p class="mut">${list.length}명 (최대 300명 표시)</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>가입</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검</th><th></th></tr></thead><tbody>
+  document.getElementById('tb').innerHTML = `<p class="mut">${list.length}명 (최대 300명 표시)</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>가입</th><th>과목</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검</th><th></th></tr></thead><tbody>
     ${list.map((r) => { const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
-      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${r.provider === 'google.com' ? '구글' : (!r.provider || r.provider === 'password') ? '이메일' : esc(r.provider)}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`; }).join('')}</tbody></table>` : '');
+      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${r.provider === 'google.com' ? '구글' : (!r.provider || r.provider === 'password') ? '이메일' : esc(r.provider)}</td><td>${subjText(r.subjects)}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`; }).join('')}</tbody></table>` : '');
   document.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => events(b.dataset.id, b.dataset.nm); });
 }
 async function events(uid, nm) {
@@ -120,7 +166,7 @@ async function events(uid, nm) {
     const snap = await db.collection(`private/${uid}/events`).orderBy('at', 'desc').limit(60).get();
     const ev = []; snap.forEach((d) => ev.push(d.data())); myReads += Math.max(1, snap.size);
     box.innerHTML = `<div class="card"><h3 style="margin-top:0">${esc(nm)}님의 최근 이력</h3>` + (ev.length ? `<div class="wrap"><table style="min-width:0"><thead><tr><th>시각</th><th>구분</th><th>주차·일차</th><th>점수</th></tr></thead><tbody>
-      ${ev.map((r) => `<tr><td>${fmt(r.at)}</td><td>${esc(KIND[r.kind] || r.kind || '-')}</td><td>${r.week ? `${r.week}주차${r.dayNo ? ' ' + r.dayNo + '일차' : ''}` : '-'}</td><td>${r.score != null ? esc(r.score) + '점' : '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">이력이 없습니다.</p>') + '</div>';
+      ${ev.map((r) => `<tr><td>${fmt(r.at)}</td><td>${esc(KIND[r.kind] || r.kind || '-')}</td><td>${r.week ? `${r.week}주차${r.dayNo ? ' ' + r.dayNo + '일차' : ''}` : '-'}</td><td>${r.score != null ? esc(r.score) + '점' : r.ok != null ? (r.ok ? '정답' : '오답') : r.spent ? '밤부 ' + esc(r.spent) + '개 사용' : '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">이력이 없습니다.</p>') + '</div>';
   } catch (e) { box.innerHTML = `<div class="card"><p class="bad">${esc(errText(e))}</p></div>`; }
 }
 boot();
