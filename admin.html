@@ -111,7 +111,7 @@ function draw() {
   const list = rows.filter((r) => !q || `${r.name || ''} ${r.email || ''}`.toLowerCase().includes(q));
   document.getElementById('tb').innerHTML = `<p class="mut">${list.length}명 (최대 300명 표시)</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>가입</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검</th><th></th></tr></thead><tbody>
     ${list.map((r) => { const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
-      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${r.provider === 'google.com' ? '구글' : r.provider ? esc(r.provider) : '이메일'}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`; }).join('')}</tbody></table>` : '');
+      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${r.provider === 'google.com' ? '구글' : (!r.provider || r.provider === 'password') ? '이메일' : esc(r.provider)}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`; }).join('')}</tbody></table>` : '');
   document.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => events(b.dataset.id, b.dataset.nm); });
 }
 async function events(uid, nm) {

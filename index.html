@@ -646,6 +646,67 @@ nav button { white-space: nowrap; flex: 0 0 auto; padding: 8px clamp(8px, 2.6vw,
 .gl-note { padding: 12px; border-radius: 10px; border: 1px dashed var(--line); background: var(--panel); font-size: 0.92rem; line-height: 1.5; }
 .gl-note .row { margin-top: 8px; }
 
+/* 홈 숫자 상자: 마우스를 올리면 떠오르고, 누르면 눌린다 */
+button.stat { font: inherit; color: inherit; border: 1px solid transparent; cursor: pointer; position: relative;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+button.stat.link::after { content: '›'; position: absolute; right: 9px; top: 6px; color: var(--muted); opacity: .55; }
+button.stat.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) {
+  button.stat.link:hover { transform: translateY(-4px); box-shadow: 0 8px 16px rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.10); background: var(--panel); border-color: var(--line); }
+}
+button.stat.link:active { transform: translateY(0); box-shadow: inset 0 2px 4px rgba(0,0,0,.18); }
+
+/* 자세히 보기 화면 */
+.det-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.det-head h2 { margin: 0; }
+.back-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; box-shadow: none; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+@media (hover: hover) { .back-btn:hover { transform: translateY(-2px); background: var(--panel); box-shadow: 0 6px 12px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.12); } }
+.back-btn:active { transform: translateY(0); box-shadow: inset 0 2px 4px rgba(0,0,0,.2); }
+.back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.det-big { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
+.det-big b { font-size: 2.6rem; color: var(--accent); line-height: 1; }
+.det-big span { color: var(--muted); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; max-width: 360px; margin: 10px 0 6px; }
+.cal-h { font-style: normal; text-align: center; font-size: .75rem; color: var(--muted); }
+i.cal { font-style: normal; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 8px; font-size: .78rem; background: var(--soft); color: var(--muted); }
+i.cal.on { background: var(--accent); color: #fff; font-weight: 700; }
+i.cal.rest { background: #e7ecf8; color: #3a5bb0; }
+i.cal.sun { background: transparent; border: 1px dashed var(--line); }
+i.cal.miss { background: var(--soft); }
+i.cal.fut { opacity: .35; background: transparent; }
+i.cal.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal-key { display: flex; gap: 12px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-bottom: 8px; }
+.cal-key span { display: inline-flex; align-items: center; gap: 4px; }
+.cal-key i.cal { width: 14px; aspect-ratio: 1; border-radius: 4px; }
+.wk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 5px; margin: 10px 0; }
+i.wk { font-style: normal; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 7px; font-size: .72rem; color: var(--muted); background: var(--soft); }
+i.wk.part { background: linear-gradient(to top, color-mix(in srgb, var(--accent) 45%, transparent) calc(var(--p) * 100%), var(--soft) 0); color: var(--text); }
+i.wk.full { background: var(--accent); color: #fff; font-weight: 700; }
+i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wbar { display: flex; gap: 8px; align-items: flex-end; margin: 8px 0 14px; }
+.wb { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: .8rem; color: var(--muted); }
+.wb-col { width: 100%; max-width: 38px; height: 90px; background: var(--soft); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+.wb-col i { display: block; width: 100%; background: var(--accent); border-radius: 8px 8px 0 0; min-height: 0; }
+.wb b { color: var(--text); }
+.sw-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.sw-list li { display: grid; grid-template-columns: auto auto 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--soft); }
+.sw-say { border: 0; background: transparent; cursor: pointer; font-size: 1.05rem; padding: 2px; }
+.sw-zh { font-size: 1.25rem; font-weight: 700; }
+.sw-py { color: var(--accent); }
+.sw-ko { grid-column: 2 / 4; color: var(--text); }
+.sw-box { font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); grid-column: 4; grid-row: 1; }
+.sw-box.fam { background: var(--accent); color: #fff; border-color: var(--accent); }
+.detail .stats-row .stat { flex: 1 1 88px; }
+
+/* 홈의 '오늘 학습 시작' 등 큰 버튼: 마우스를 올리면 평면 → 입체 */
+#start, #practice { transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+@media (hover: hover) {
+  #start:hover:not(:disabled), #practice:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0,0,0,.22), 0 2px 4px rgba(0,0,0,.14); }
+  #start.primary:hover:not(:disabled) { background-image: linear-gradient(to bottom, rgba(255,255,255,.22), rgba(255,255,255,0) 55%, rgba(0,0,0,.12)); }
+}
+#start:active:not(:disabled), #practice:active:not(:disabled) { transform: translateY(0); box-shadow: inset 0 3px 6px rgba(0,0,0,.28); }
+
 </style>
 </head>
 <body>
@@ -13618,10 +13679,10 @@ async function renderHome() {
     </section>
     <section class="panel">
       <div class="stats-row">
-        <div class="stat"><b>${streak()}</b>연속 학습일</div>
-        <div class="stat"><b>${S.cursor}</b>완료 일차</div>
-        <div class="stat"><b>${todayCount}</b>오늘 완료</div>
-        <div class="stat"><b>${Object.keys(S.srs).length}</b>배운 단어</div>
+        <button class="stat link" data-stat="streak" aria-label="연속 학습일 자세히 보기"><b>${streak()}</b>연속 학습일</button>
+        <button class="stat link" data-stat="cursor" aria-label="완료 일차 자세히 보기"><b>${S.cursor}</b>완료 일차</button>
+        <button class="stat link" data-stat="today" aria-label="오늘 완료 자세히 보기"><b>${todayCount}</b>오늘 완료</button>
+        <button class="stat link" data-stat="words" aria-label="배운 단어 자세히 보기"><b>${Object.keys(S.srs).length}</b>배운 단어</button>
       </div>
     </section>`;
   bamMsgs.forEach((m, k) => setTimeout(() => toast(m, 'good'), 300 + k * 1800));
@@ -13635,6 +13696,84 @@ async function renderHome() {
   if (st) st.onclick = () => startSession(false);
   const pr = document.getElementById('practice');
   if (pr) pr.onclick = () => startSession(true);
+}
+
+/* ============ 홈 하단 숫자 상자 → 자세히 보기 (별도 화면 + 돌아가기 기호) ============ */
+let statWordFilter = 'all';
+function longestStreak() {
+  const ds = Object.keys(S.completed).filter((d) => S.completed[d]).sort();
+  if (!ds.length) return 0;
+  const rest = (S.bam && S.bam.rested) || {}; let best = 0, n = 0, d = ds[0];
+  const t = todayStr();
+  for (let k = 0; k < 4000 && d <= t; k++) {
+    if (S.completed[d]) { n++; best = Math.max(best, n); }
+    else if (!(rest[d] || isSunday(d))) n = 0;
+    d = addDays(d, 1);
+  }
+  return best;
+}
+const statHead = (title) => `<div class="det-head"><button class="back-btn" data-back aria-label="돌아가기" title="돌아가기">←</button><h2>${esc(title)}</h2></div>`;
+function statCalendar() {
+  const t = todayStr(), rest = (S.bam && S.bam.rested) || {};
+  const sun = addDays(t, -new Date(t + 'T00:00:00').getDay()), start = addDays(sun, -35);
+  const cells = ['일', '월', '화', '수', '목', '금', '토'].map((x) => `<i class="cal-h">${x}</i>`);
+  for (let k = 0; k < 42; k++) {
+    const d = addDays(start, k), n = Number(S.completed[d]) || 0;
+    const cls = d > t ? 'fut' : n ? 'on' : rest[d] ? 'rest' : isSunday(d) ? 'sun' : 'miss';
+    const tip = `${d}${n ? ` · ${n}일차 완료` : rest[d] ? ' · 쉬어가기 카드' : isSunday(d) ? ' · 쉬는 날' : d > t ? '' : ' · 학습 없음'}`;
+    cells.push(`<i class="cal ${cls}${d === t ? ' today' : ''}" title="${tip}">${+d.slice(8)}</i>`);
+  }
+  return `<div class="cal-grid">${cells.join('')}</div>
+    <div class="cal-key"><span><i class="cal on"></i>학습</span><span><i class="cal rest"></i>쉬어가기</span><span><i class="cal sun"></i>일요일</span><span><i class="cal miss"></i>빠진 날</span></div>`;
+}
+function renderStatDetail(kind) {
+  ++viewToken; stopRec(); hideTip();
+  const t = todayStr(), cur = S.cursor, wk = Math.min(TOTAL_WEEKS, weekOf(cur)), dayN = cur % DAYS_PER_WEEK;
+  let html = '';
+  if (kind === 'streak') {
+    const month = Object.keys(S.completed).filter((d) => d.startsWith(t.slice(0, 7)) && S.completed[d]).length;
+    html = `${statHead('연속 학습일')}
+      <div class="det-big"><b>${streak()}</b><span>일 연속</span></div>
+      <div class="stats-row"><div class="stat"><b>${longestStreak()}</b>최장 기록</div><div class="stat"><b>${month}</b>이번 달 학습일</div><div class="stat"><b>${Object.keys(S.completed).filter((d) => S.completed[d]).length}</b>총 학습일</div></div>
+      ${statCalendar()}
+      <p class="muted small">일요일은 쉬는 날이라 연속 기록이 끊기지 않고, 쉬어가기 카드를 쓴 날도 지켜집니다.</p>`;
+  } else if (kind === 'cursor') {
+    const cells = [];
+    for (let w = 1; w <= TOTAL_WEEKS; w++) {
+      const done = Math.max(0, Math.min(DAYS_PER_WEEK, cur - (w - 1) * DAYS_PER_WEEK));
+      cells.push(`<i class="wk${done === DAYS_PER_WEEK ? ' full' : done ? ' part' : ''}${w === wk ? ' now' : ''}" style="--p:${done / DAYS_PER_WEEK}" title="${w}주차 · ${done}/${DAYS_PER_WEEK}일">${w}</i>`);
+    }
+    html = `${statHead('완료 일차')}
+      <div class="det-big"><b>${cur}</b><span>/ ${TOTAL_SESSIONS}일차 · ${(Math.min(100, cur / TOTAL_SESSIONS * 100)).toFixed(1)}%</span></div>
+      <p>지금은 <b>${wk}주차 ${dayN}/${DAYS_PER_WEEK}일</b>째입니다. 남은 학습일은 ${Math.max(0, TOTAL_SESSIONS - cur)}일입니다.</p>
+      <div class="wk-grid">${cells.join('')}</div>
+      <p class="muted small">칸 하나가 한 주(6일)입니다. 진하게 찬 칸은 그 주를 모두 마친 것입니다.</p>`;
+  } else if (kind === 'today') {
+    const n = Number(S.completed[t]) || 0, days = [];
+    for (let k = 6; k >= 0; k--) { const d = addDays(t, -k); days.push([d, Number(S.completed[d]) || 0]); }
+    const mx = Math.max(1, ...days.map((x) => x[1]));
+    html = `${statHead('오늘 완료')}
+      <div class="det-big"><b>${n}</b><span>일차를 오늘 마쳤어요</span></div>
+      <p>${n ? '오늘도 해냈습니다! 더 하고 싶다면 다음 일차를 이어서 할 수 있어요.' : '오늘은 아직 학습 전이에요. 30분이면 충분합니다.'}</p>
+      <h3>최근 7일</h3>
+      <div class="wbar">${days.map(([d, c]) => `<div class="wb"><div class="wb-col"><i style="height:${Math.round(c / mx * 100)}%"></i></div><b>${c}</b><span>${['일', '월', '화', '수', '목', '금', '토'][new Date(d + 'T00:00:00').getDay()]}</span></div>`).join('')}</div>
+      <div class="row"><button class="primary" data-back>${n ? '홈에서 이어서 하기' : '홈에서 학습 시작'}</button></div>`;
+  } else {
+    html = `${statHead('배운 단어')}<div id="sw-box"></div>`;
+  }
+  app.innerHTML = `<section class="panel detail">${html}</section>`;
+  window.scrollTo(0, 0);
+  if (kind === 'words') { statWordFilter = 'all'; drawStatWords(); }
+}
+function drawStatWords() {
+  const box = document.getElementById('sw-box'); if (!box) return;
+  const t = todayStr(), all = Object.entries(S.srs).map(([zh, c]) => ({ zh, ...c })).reverse();   // 최근에 배운 것이 위
+  const fam = all.filter((c) => c.box >= 3), due = all.filter((c) => (c.due || '') <= t);
+  const list = statWordFilter === 'fam' ? fam : statWordFilter === 'due' ? due : statWordFilter === 'learn' ? all.filter((c) => c.box < 3) : all;
+  const chip = (k, tx, n) => `<button class="chip${statWordFilter === k ? ' on' : ''}" data-wf="${k}">${tx} ${n}</button>`;
+  box.innerHTML = `<div class="det-big"><b>${all.length}</b><span>개 · 익숙한 단어 ${fam.length}개</span></div>
+    <div class="chips">${chip('all', '전체', all.length)}${chip('learn', '학습 중', all.length - fam.length)}${chip('fam', '익숙한', fam.length)}${chip('due', '오늘 복습', due.length)}</div>
+    ${list.length ? `<ul class="sw-list">${list.slice(0, 400).map((c) => `<li><button class="sw-say" data-say="${esc(c.zh)}" aria-label="듣기">🔊</button><span class="sw-zh">${esc(c.zh)}</span><span class="sw-py">${esc(c.py || '')}</span><span class="sw-ko">${esc(c.ko || '')}</span><span class="sw-box ${c.box >= 3 ? 'fam' : ''}">${c.box >= 3 ? '익숙함' : c.box ? '학습 중' : '새 단어'}</span></li>`).join('')}</ul>${list.length > 400 ? `<p class="muted small">앞의 400개만 보여 줍니다.</p>` : ''}` : '<p class="muted">해당하는 단어가 없습니다.</p>'}`;
 }
 
 /* ============ 화면: 차시(주차) ============ */
@@ -15084,6 +15223,12 @@ if (titleEl) {
 app.addEventListener('click', (e) => {
   const say = e.target.closest('[data-say]');
   if (say) return speak(say.dataset.say);
+
+  if (e.target.closest('[data-back]')) return go('home');
+  const sdt = e.target.closest('[data-stat]');
+  if (sdt) return renderStatDetail(sdt.dataset.stat);
+  const wf = e.target.closest('[data-wf]');
+  if (wf) { statWordFilter = wf.dataset.wf; return drawStatWords(); }
 
   if (e.target.closest('[data-exit]')) return exitSession();
 
