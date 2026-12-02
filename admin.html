@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>관리자 · 중국어 학습</title>
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--fg:#222;--mut:#6b6b6b;--line:#e3ded8;--key:#b3392f;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161514;--card:#201f1d;--fg:#eee;--mut:#a09a92;--line:#37332f;--key:#e2685d;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,"Malgun Gothic",sans-serif;padding:16px}
+main{max-width:1100px;margin:0 auto}
+h1{font-size:1.2rem;margin:.2rem 0 1rem;color:var(--key)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+input,button{font:inherit;padding:.55rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button{cursor:pointer}button.p{background:var(--key);color:#fff;border-color:var(--key)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 12rem;min-width:0}
+.mut{color:var(--mut)}.bad{color:var(--bad)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:.8rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>관리자 페이지</h1>
+<div id="v"><p class="mut">불러오는 중…</p></div>
+</main>
+<script>
+/* =====================================================================
+   서버(클라우드) 연결 설정 — 계정·진척 공유 기능
+   값을 비우면(firebase: null) 앱은 이 기기 안에서만 동작합니다.
+   ===================================================================== */
+window.CN_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyBSO_QTYXpGU29cSuvgov-BtW-Hcd_y4n4",
+    authDomain: "cn-study-4e619.firebaseapp.com",
+    projectId: "cn-study-4e619",
+    storageBucket: "cn-study-4e619.firebasestorage.app",
+    messagingSenderId: "99992054244",
+    appId: "1:99992054244:web:6a99507cf1b7605ea7fff1"
+  },
+};
+
+</script>
+<script>
+'use strict';
+const V = document.getElementById('v');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FB = '10.12.2', GENDER = { m: '남성', f: '여성' };
+const KIND = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인' };
+const fmt = (ms) => { if (!ms) return '-'; const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const errText = (e) => e && e.code === 'permission-denied' ? '관리자 권한이 없는 계정입니다. 관리자 계정으로 로그인해 주세요.'
+  : e && /invalid-credential|wrong-password|user-not-found/.test(e.code || '') ? '이메일 또는 비밀번호가 맞지 않습니다.' : '오류: ' + ((e && e.message) || e);
+let auth, db, rows = [];
+
+function load(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.appendChild(s); }); }
+async function boot() {
+  try {
+    for (const n of ['app', 'auth', 'firestore']) await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-${n}-compat.js`);
+    firebase.initializeApp(window.CN_CONFIG.firebase); auth = firebase.auth(); db = firebase.firestore();
+    auth.onAuthStateChanged((u) => (u ? panel(u) : login()));
+  } catch (e) { V.innerHTML = `<p class="bad">${esc(errText(e))}</p>`; }
+}
+function login(msg) {
+  V.innerHTML = `<div class="card"><p>관리자 계정으로 로그인하세요. (학습 앱의 로그인과는 별도 화면입니다.)</p>
+    <form id="f" class="row"><input id="em" type="email" placeholder="이메일" autocomplete="username"><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password"><button class="p">로그인</button></form>
+    <p class="bad" id="m">${esc(msg || '')}</p></div>`;
+  document.getElementById('f').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await auth.signInWithEmailAndPassword(document.getElementById('em').value.trim(), document.getElementById('pw').value); }
+    catch (er) { document.getElementById('m').textContent = errText(er); }
+  };
+}
+async function panel(u) {
+  V.innerHTML = `<div class="card"><div class="row"><span>${esc(u.email)}</span><span style="flex:1"></span><button id="rf">새로고침</button><button id="out">로그아웃</button></div></div>
+    <div class="card"><input id="q" placeholder="이름·이메일 검색" style="width:100%;margin-bottom:10px"><div id="tb" class="wrap"><p class="mut">불러오는 중…</p></div></div><div id="ev"></div>`;
+  document.getElementById('out').onclick = () => auth.signOut();
+  document.getElementById('rf').onclick = () => fetchRows();
+  document.getElementById('q').oninput = draw;
+  fetchRows();
+}
+async function fetchRows() {
+  const tb = document.getElementById('tb'); tb.innerHTML = '<p class="mut">불러오는 중…</p>';
+  try {
+    const snap = await db.collection('private').orderBy('cursor', 'desc').limit(300).get();   // 읽기 비용을 막기 위해 최대 300명
+    rows = []; snap.forEach((d) => rows.push({ id: d.id, ...d.data() })); draw();
+  } catch (e) { tb.innerHTML = `<p class="bad">${esc(errText(e))}</p>`; }
+}
+function draw() {
+  const q = (document.getElementById('q').value || '').trim().toLowerCase();
+  const list = rows.filter((r) => !q || `${r.name || ''} ${r.email || ''}`.toLowerCase().includes(q));
+  document.getElementById('tb').innerHTML = `<p class="mut">${list.length}명 (최대 300명 표시)</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검</th><th></th></tr></thead><tbody>
+    ${list.map((r) => { const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
+      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`; }).join('')}</tbody></table>` : '');
+  document.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => events(b.dataset.id, b.dataset.nm); });
+}
+async function events(uid, nm) {
+  const box = document.getElementById('ev'); box.innerHTML = '<div class="card"><p class="mut">불러오는 중…</p></div>';
+  try {
+    const snap = await db.collection(`private/${uid}/events`).orderBy('at', 'desc').limit(60).get();
+    const ev = []; snap.forEach((d) => ev.push(d.data()));
+    box.innerHTML = `<div class="card"><h3 style="margin-top:0">${esc(nm)}님의 최근 이력</h3>` + (ev.length ? `<div class="wrap"><table style="min-width:0"><thead><tr><th>시각</th><th>구분</th><th>주차·일차</th><th>점수</th></tr></thead><tbody>
+      ${ev.map((r) => `<tr><td>${fmt(r.at)}</td><td>${esc(KIND[r.kind] || r.kind || '-')}</td><td>${r.week ? `${r.week}주차${r.dayNo ? ' ' + r.dayNo + '일차' : ''}` : '-'}</td><td>${r.score != null ? esc(r.score) + '점' : '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">이력이 없습니다.</p>') + '</div>';
+  } catch (e) { box.innerHTML = `<div class="card"><p class="bad">${esc(errText(e))}</p></div>`; }
+}
+boot();
+</script>
+</body>
+</html>

@@ -673,7 +673,6 @@ window.CN_CONFIG = {
     messagingSenderId: "99992054244",
     appId: "1:99992054244:web:6a99507cf1b7605ea7fff1"
   },
-  admins: ["akym00@naver.com"],  // 화면 표시용. 실제 권한은 Firestore 규칙이 정합니다.
 };
 
 </script>
@@ -15189,12 +15188,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
        private/{uid}             이메일·상세 상태·생년·성별·밤부(포인트) (본인·관리자만 읽기)
        private/{uid}/events/{id} 학습 이력 한 건씩 (본인·관리자만 읽기)
    ===================================================================== */
-const CLOUD = { rooms: {}, scope: 'all', sort: 'pct', user: null, isAdmin: false, err: null, busy: false, msg: '', loading: false };
+const CLOUD = { rooms: {}, scope: 'all', sort: 'pct', user: null, err: null, busy: false, msg: '', loading: false };
 const FB_VER = '10.12.2';
 const FB_SCRIPTS = ['app', 'auth', 'firestore'].map((n) => `https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${n}-compat.js`);
 
 const cloudConfigured = () => !!(window.CN_CONFIG && window.CN_CONFIG.firebase && window.CN_CONFIG.firebase.apiKey);
-const cloudEmailIsAdmin = (email) => !!email && (window.CN_CONFIG.admins || []).map((x) => String(x).toLowerCase()).includes(String(email).toLowerCase());
 
 function cloudLoadScript(src) {
   return new Promise((resolve, reject) => {
@@ -15291,7 +15289,6 @@ const cloudSkipped = () => { try { return sessionStorage.getItem('cn-login-skip'
 async function cloudOnAuth(u) {
   const first = !CLOUD.authSeen; CLOUD.authSeen = true;
   CLOUD.user = u || null;
-  CLOUD.isAdmin = !!u && cloudEmailIsAdmin(u.email);
   if (u && CLOUD.splash && document.querySelector('.welcome')) {   // 앱을 켠 직후 자동 로그인 확인 → 잠깐 인사하고 본 화면으로
     CLOUD.splash = false;
     const hill = document.querySelector('.welcome .wl-hill');
@@ -15505,7 +15502,7 @@ async function renderCloudIn(tk) {
   const u = CLOUD.user, sm = cloudSummary(), L = LV(sm.level);
   const myName = u.displayName || u.email;
   app.innerHTML = `<section class="panel">
-    <h2>${esc(myName)}님 ${CLOUD.isAdmin ? '<span class="badge">관리자</span>' : ''}</h2>
+    <h2>${esc(myName)}님</h2>
     <div class="lv-card" style="--lc:${L.color};--lt:${L.tint}"><span class="lv-ic">${L.icon}</span>
       <div><b>${L.name}</b><small>${esc(L.title)} · ${esc(L.hsk)}</small></div></div>
     <div class="stats-row">
@@ -15535,8 +15532,7 @@ async function renderCloudIn(tk) {
     <div class="cl-inline"><input id="rm-code" maxlength="6" placeholder="방 코드 6자리" autocapitalize="characters"><button id="rm-join">들어가기</button></div>
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
-  </section>
-  ${CLOUD.isAdmin ? '<section class="panel"><h2>관리자: 사용 이력</h2><div id="cl-admin"><p class="muted">불러오는 중…</p></div><div id="cl-events"></div></section>' : ''}`;
+  </section>`;
   document.getElementById('cl-out').onclick = async () => { await CLOUD.auth.signOut(); renderCloud(); };
   document.getElementById('cl-sync').onclick = async () => {
     const st = document.getElementById('cl-status'); st.textContent = '저장 중…';
@@ -15588,7 +15584,6 @@ async function renderCloudIn(tk) {
       drawRooms(tk); drawScope(tk); loadBoard(tk);
     } catch (e) { msg(cloudErrText(e), 'bad'); }
   };
-  if (CLOUD.isAdmin) loadAdmin(tk);
 }
 
 function drawRooms(tk) {
@@ -15648,35 +15643,6 @@ async function loadBoard(tk) {
       ${rows.map((r, i) => { const Lr = LV(r.lv); const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
         return `<tr class="${CLOUD.user && r.id === CLOUD.user.uid ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name || '-')}</td><td title="${Lr.name}">${Lr.icon} ${Lr.name}</td><td>${r.pct ?? 0}%</td><td>${r.cursor ?? 0}일차</td><td>${r.score == null ? '-' : r.score}</td><td>${r.streak ?? 0}일</td>${detail ? `<td>${esc(ck)}</td>` : ''}<td>${esc(r.last || '-')}</td></tr>`; }).join('')}
       </tbody></table></div>` : '<p class="muted">아직 해당하는 학습자가 없습니다.</p>';
-  } catch (e) { box.innerHTML = `<p class="build-msg bad">${esc(cloudErrText(e))}</p>`; }
-}
-
-async function loadAdmin(tk) {
-  const box = document.getElementById('cl-admin'); if (!box) return;
-  try {
-    const snap = await CLOUD.db.collection('private').get();
-    if (tk !== viewToken || !document.getElementById('cl-admin')) return;
-    const rows = []; snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
-    rows.sort((a, b) => (b.cursor || 0) - (a.cursor || 0));
-    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>이름</th><th>이메일</th><th>레벨</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검 점수</th><th></th></tr></thead><tbody>
-      ${rows.map((r) => {
-        const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
-        return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${LV(levelOfCursor(r.cursor || 0)).icon} ${LV(levelOfCursor(r.cursor || 0)).name}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER_LABEL[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button class="icon" data-ev="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`;
-      }).join('')}</tbody></table></div>` : '<p class="muted">데이터가 없습니다.</p>';
-    box.querySelectorAll('[data-ev]').forEach((b) => { b.onclick = () => showEvents(b.dataset.ev, b.dataset.nm, tk); });
-  } catch (e) { box.innerHTML = `<p class="build-msg bad">${esc(cloudErrText(e))}</p>`; }
-}
-
-async function showEvents(uid, name, tk) {
-  const box = document.getElementById('cl-events'); if (!box) return;
-  box.innerHTML = '<p class="muted">불러오는 중…</p>';
-  try {
-    const snap = await CLOUD.db.collection(`private/${uid}/events`).orderBy('at', 'desc').limit(60).get();
-    if (tk !== viewToken || !document.getElementById('cl-events')) return;
-    const rows = []; snap.forEach((d) => rows.push(d.data()));
-    box.innerHTML = `<h3>${esc(name)}님의 최근 이력</h3>` + (rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>시각</th><th>구분</th><th>주차·일차</th><th>점수</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr><td>${fmtTime(r.at)}</td><td>${esc(KIND_LABEL[r.kind] || r.kind || '-')}</td><td>${r.week ? `${r.week}주차${r.dayNo ? ' ' + r.dayNo + '일차' : ''}` : '-'}</td><td>${r.score != null ? esc(r.score) + '점' : '-'}</td></tr>`).join('')}
-      </tbody></table></div>` : '<p class="muted">이력이 없습니다.</p>');
   } catch (e) { box.innerHTML = `<p class="build-msg bad">${esc(cloudErrText(e))}</p>`; }
 }
 
