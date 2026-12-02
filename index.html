@@ -13250,14 +13250,16 @@ const deleteRec = (id) => withStore('readwrite', (s) => s.delete(id));
 
 // 앱 안에서 뜨는 확인창. (일부 휴대폰 앱·미리보기 화면은 기본 confirm()을 막기 때문)
 const nativeConfirm = window.confirm;
-function askConfirm(msg) {
+function askConfirm(msg, opt = {}) {
   if (window.confirm !== nativeConfirm) return Promise.resolve(window.confirm(msg));   // 테스트용 대체
   return new Promise((resolve) => {
     const ov = document.createElement('div');
     ov.className = 'modal-ov';
     ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><p class="modal-msg"></p>
-      <div class="row"><button type="button" data-no>취소</button><button type="button" class="primary" data-ok>확인</button></div></div>`;
+      <div class="row"><button type="button" data-no></button><button type="button" class="primary" data-ok></button></div></div>`;
     ov.querySelector('.modal-msg').textContent = msg;
+    ov.querySelector('[data-no]').textContent = opt.no || '취소'; ov.querySelector('[data-ok]').textContent = opt.ok || '확인';
+    if (opt.tag) ov.dataset[opt.tag] = '1';
     const end = (v) => { ov.remove(); resolve(v); };
     ov.querySelector('[data-ok]').onclick = () => end(true);
     ov.querySelector('[data-no]').onclick = () => end(false);
@@ -15194,6 +15196,35 @@ const FB_SCRIPTS = ['app', 'auth', 'firestore'].map((n) => `https://www.gstatic.
 
 const cloudConfigured = () => !!(window.CN_CONFIG && window.CN_CONFIG.firebase && window.CN_CONFIG.firebase.apiKey);
 
+
+/* ---- 이 기기가 보낸 Firestore 읽기·쓰기 횟수 (관리자 페이지에서 합산해 보는 추정치) ---- */
+const OPS_KEY = 'cn-ops-v1';
+const opsDay = () => { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+function opsLoad() { try { return JSON.parse(localStorage.getItem(OPS_KEY)) || {}; } catch (e) { return {}; } }
+function opsAdd(kind, n) {
+  try {
+    const o = opsLoad(), day = opsDay();
+    if (!o.cur || o.cur.d !== day) { o.prev = o.cur || null; o.cur = { d: day, r: 0, w: 0 }; }
+    o.cur[kind] += n; localStorage.setItem(OPS_KEY, JSON.stringify(o));
+  } catch (e) { /* 저장 불가 환경은 무시 */ }
+}
+const opsSnapshot = () => { const o = opsLoad(); return { opsToday: o.cur || null, opsPrev: o.prev || null }; };
+// doc()/collection()이 돌려주는 참조의 get·set·update·delete·add 를 감싸 횟수를 센다 (성공한 호출만)
+function opsMeter(ref) {
+  const sz = (r) => (r && typeof r.size === 'number' ? Math.max(1, r.size) : 1);
+  for (const m of ['get', 'set', 'update', 'delete', 'add']) {
+    if (typeof ref[m] !== 'function') continue;
+    const f = ref[m].bind(ref);
+    ref[m] = async (...a) => { const r = await f(...a); opsAdd(m === 'get' ? 'r' : 'w', m === 'get' ? sz(r) : 1); return r; };
+  }
+  return ref;
+}
+function opsWrapDb(db) {
+  const doc = db.doc.bind(db), col = db.collection.bind(db);
+  db.doc = (...a) => opsMeter(doc(...a)); db.collection = (...a) => opsMeter(col(...a));
+  return db;
+}
+
 function cloudLoadScript(src) {
   return new Promise((resolve, reject) => {
     const sc = document.createElement('script');
@@ -15208,7 +15239,7 @@ function initCloud() {
     if (!cloudConfigured()) throw new Error('not-configured');
     if (!window.firebase) { for (const u of FB_SCRIPTS) await cloudLoadScript(u); }
     if (!firebase.apps.length) firebase.initializeApp(window.CN_CONFIG.firebase);
-    CLOUD.auth = firebase.auth(); CLOUD.db = firebase.firestore();
+    CLOUD.auth = firebase.auth(); CLOUD.db = opsWrapDb(firebase.firestore());
     CLOUD.auth.onAuthStateChanged((u) => cloudOnAuth(u));
     return true;
   })().catch((e) => { cloudInitP = null; CLOUD.err = e; throw e; });
@@ -15273,6 +15304,7 @@ async function cloudPush(event) {
       birthYear: prof.birthYear || null, gender: prof.gender || null,
       bam: bam.bal, bamTotal: bam.total,
       state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam },
+      ...opsSnapshot(),
       updated: ts,
     }, { merge: true });
     for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 내 현황 갱신
@@ -15291,6 +15323,7 @@ async function cloudOnAuth(u) {
   CLOUD.user = u || null;
   if (u && CLOUD.splash && document.querySelector('.welcome')) {   // 앱을 켠 직후 자동 로그인 확인 → 잠깐 인사하고 본 화면으로
     CLOUD.splash = false;
+    document.querySelectorAll('.modal-ov[data-splash] [data-no]').forEach((b) => b.click());   // 확인 중 팝업이 떠 있으면 닫기(로그인되었으니 그대로 진행)
     const hill = document.querySelector('.welcome .wl-hill');
     const nm = u.displayName || (u.email || '').split('@')[0];
     if (hill) hill.innerHTML = `<p class="wl-hi">${esc(nm)}님, 어서 오세요!</p>`;
@@ -15319,7 +15352,10 @@ async function cloudOnAuth(u) {
     } catch (e) { CLOUD.err = e; }
     await cloudLoadRooms();
     await cloudPush({ kind: 'login' });
-  } else { CLOUD.rooms = {}; }
+  } else {
+    CLOUD.rooms = {};
+    if (CLOUD.splash) document.querySelectorAll('.modal-ov[data-splash] [data-ok]').forEach((b) => b.click());   // 저장된 로그인이 없다고 확인되면 팝업에서 '계정 없이'로 진행
+  }
   if (document.querySelector('nav button[data-view="cloud"].on')) renderCloud();
   else if (changed && !session && !document.querySelector('.welcome') && document.querySelector('nav button[data-view="home"].on')) renderHome();
 }
@@ -15425,7 +15461,14 @@ function renderWelcome() {
   };
   loadWelcomeImg(key).then((src) => apply(src, theme)).catch(() =>      // 못 받으면 기본(앱에 들어 있는) 그림으로
     loadWelcomeImg(fallbackKey).then((src) => apply(src, WELCOME_DEFAULT)).catch(() => { sec.classList.remove('loading', 'img'); sec.insertAdjacentHTML('afterbegin', `<div class="wl-stage">${pandaSVG('wave')}</div>`); }));
-  document.getElementById('wl-start').onclick = () => { CLOUD.splash = false; go('home'); };
+  document.getElementById('wl-start').onclick = async () => {
+    if (cloudConfigured() && !CLOUD.authSeen) {   // 자동 로그인 확인이 끝나기 전에 누른 경우: 계정 없이 쓸지 먼저 묻는다
+      const ok = await askConfirm('저장된 로그인을 확인하는 중입니다.\n\n지금 시작하면 계정 없이 사용하게 되어, 학습 기록이 이 기기에만 저장되고 순위·그룹·다른 기기로 옮기기를 쓸 수 없습니다.\n\n계정 없이 사용할까요?',
+        { ok: '계정 없이 사용', no: '잠시 기다리기', tag: 'splash' });
+      if (!ok) return;   // 기다리기: 로그인이 확인되면 자동으로 인사 후 홈으로 넘어간다
+    }
+    CLOUD.splash = false; go('home');
+  };
   document.getElementById('wl-in').onclick = () => { CLOUD.splash = false; renderCloudOut('in'); };
   document.getElementById('wl-up').onclick = () => { CLOUD.splash = false; renderCloudOut('up'); };
 }

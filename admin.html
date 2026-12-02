@@ -55,7 +55,9 @@ const KIND = { real: '진도 학습', free: '복습·미리보기', practice: '�
 const fmt = (ms) => { if (!ms) return '-'; const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const errText = (e) => e && e.code === 'permission-denied' ? '관리자 권한이 없는 계정입니다. 관리자 계정으로 로그인해 주세요.'
   : e && /invalid-credential|wrong-password|user-not-found/.test(e.code || '') ? '이메일 또는 비밀번호가 맞지 않습니다.' : '오류: ' + ((e && e.message) || e);
-let auth, db, rows = [];
+let auth, db, rows = [], myReads = 0;
+const LIM = { r: 50000, w: 20000 };
+const dstr = (off) => { const d = new Date(Date.now() - off * 864e5), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 
 function load(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.appendChild(s); }); }
 async function boot() {
@@ -77,6 +79,7 @@ function login(msg) {
 }
 async function panel(u) {
   V.innerHTML = `<div class="card"><div class="row"><span>${esc(u.email)}</span><span style="flex:1"></span><button id="rf">새로고침</button><button id="out">로그아웃</button></div></div>
+    <div class="card" id="ops"></div>
     <div class="card"><input id="q" placeholder="이름·이메일 검색" style="width:100%;margin-bottom:10px"><div id="tb" class="wrap"><p class="mut">불러오는 중…</p></div></div><div id="ev"></div>`;
   document.getElementById('out').onclick = () => auth.signOut();
   document.getElementById('rf').onclick = () => fetchRows();
@@ -87,10 +90,23 @@ async function fetchRows() {
   const tb = document.getElementById('tb'); tb.innerHTML = '<p class="mut">불러오는 중…</p>';
   try {
     const snap = await db.collection('private').orderBy('cursor', 'desc').limit(300).get();   // 읽기 비용을 막기 위해 최대 300명
-    rows = []; snap.forEach((d) => rows.push({ id: d.id, ...d.data() })); draw();
+    rows = []; snap.forEach((d) => rows.push({ id: d.id, ...d.data() })); myReads += Math.max(1, snap.size); draw();
   } catch (e) { tb.innerHTML = `<p class="bad">${esc(errText(e))}</p>`; }
 }
+function sumOps(day) {
+  let r = 0, w = 0, n = 0;
+  for (const u of rows) for (const o of [u.opsToday, u.opsPrev]) if (o && o.d === day) { r += o.r || 0; w += o.w || 0; n++; }
+  return { r, w, n };
+}
+function drawOps() {
+  const t = sumOps(dstr(0)), y = sumOps(dstr(1));
+  const bar = (v, l) => { const p = Math.min(100, Math.round((v / l) * 100)); return `<div style="background:var(--line);border-radius:6px;height:8px;margin:4px 0 2px"><div style="width:${p}%;height:8px;border-radius:6px;background:${p >= 80 ? 'var(--bad)' : 'var(--key)'}"></div></div><span class="mut">${p}% (무료 하루 ${l.toLocaleString()}건)</span>`; };
+  document.getElementById('ops').innerHTML = `<h3 style="margin:0 0 8px">오늘 읽기·쓰기 횟수 <span class="mut" style="font-weight:400">(회원 앱이 보고한 값의 합계, 추정)</span></h3>
+    <div class="row" style="align-items:flex-start;gap:24px"><div style="flex:1 1 14rem"><b>읽기 ${t.r.toLocaleString()}건</b>${bar(t.r, LIM.r)}</div><div style="flex:1 1 14rem"><b>쓰기 ${t.w.toLocaleString()}건</b>${bar(t.w, LIM.w)}</div></div>
+    <p class="mut" style="margin:10px 0 0">오늘 보고한 회원 ${t.n}명 · 어제는 읽기 ${y.r.toLocaleString()} / 쓰기 ${y.w.toLocaleString()}건(${y.n}명).<br>이 관리자 페이지에서 이번에 읽은 문서: ${myReads.toLocaleString()}건 (목록을 새로 읽을 때마다 회원 수만큼 늘어납니다).<br>정확한 값은 Firebase 콘솔 → Firestore → 사용량 탭에서 확인하세요. 이 합계는 새 버전 앱을 쓴 회원만 포함하고, 마지막 접속 때까지의 값이며, 한도 초기화 시각(태평양 표준시 자정)과 날짜 기준이 다를 수 있습니다.</p>`;
+}
 function draw() {
+  drawOps();
   const q = (document.getElementById('q').value || '').trim().toLowerCase();
   const list = rows.filter((r) => !q || `${r.name || ''} ${r.email || ''}`.toLowerCase().includes(q));
   document.getElementById('tb').innerHTML = `<p class="mut">${list.length}명 (최대 300명 표시)</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검</th><th></th></tr></thead><tbody>
@@ -102,7 +118,7 @@ async function events(uid, nm) {
   const box = document.getElementById('ev'); box.innerHTML = '<div class="card"><p class="mut">불러오는 중…</p></div>';
   try {
     const snap = await db.collection(`private/${uid}/events`).orderBy('at', 'desc').limit(60).get();
-    const ev = []; snap.forEach((d) => ev.push(d.data()));
+    const ev = []; snap.forEach((d) => ev.push(d.data())); myReads += Math.max(1, snap.size);
     box.innerHTML = `<div class="card"><h3 style="margin-top:0">${esc(nm)}님의 최근 이력</h3>` + (ev.length ? `<div class="wrap"><table style="min-width:0"><thead><tr><th>시각</th><th>구분</th><th>주차·일차</th><th>점수</th></tr></thead><tbody>
       ${ev.map((r) => `<tr><td>${fmt(r.at)}</td><td>${esc(KIND[r.kind] || r.kind || '-')}</td><td>${r.week ? `${r.week}주차${r.dayNo ? ' ' + r.dayNo + '일차' : ''}` : '-'}</td><td>${r.score != null ? esc(r.score) + '점' : '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">이력이 없습니다.</p>') + '</div>';
   } catch (e) { box.innerHTML = `<div class="card"><p class="bad">${esc(errText(e))}</p></div>`; }
