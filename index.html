@@ -15276,7 +15276,7 @@ app.addEventListener('click', (e) => {
   if (say) return speak(say.dataset.say);
 
   const kb = e.target.closest('[data-ko]');
-  if (kb) { const [k, v] = kb.dataset.ko.split(':'); if (k === 'pick') koPick(+v); else if (k === 'retry') renderKoHome(); else if (k === 'expl') koExplain(); return; }
+  if (kb) { const [k, v] = kb.dataset.ko.split(':'); if (k === 'pick') koPick(+v); else if (k === 'retry') { koShowRes = false; renderKoHome(); } else if (k === 'expl') koExplain(); return; }
   if (e.target.closest('[data-back]')) return go('home');
   const sdt = e.target.closest('[data-stat]');
   if (sdt) return renderStatDetail(sdt.dataset.stat);
@@ -15407,35 +15407,37 @@ const KO_QUESTIONS = [{
     '②국학 설립(682)과 ③녹읍 폐지(689)는 아들 신문왕, ④독서삼품과(788)는 원성왕, ⑤황룡사 9층 목탑(645)은 선덕 여왕 때의 일이어서 오답입니다.'],
   explainBy: 'Sean', explainStatus: 'draft',   // draft = 시범용(Claude 작성), reviewed = Sean 직접 작성·검수
 }];
+let koShowRes = true;   // 오답 안내 상자를 보여 줄지('다시 풀기'를 누르면 감춘다)
 const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
 function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked) }; }
 function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.rev++; save(); return true; }
 const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
 function renderKoHome() {
   ++viewToken; stopRec(); hideTip(); session = null;
-  const Q = KO_QUESTIONS[0], r = koRec(Q.id), done = r.tries > 0, circ = ['①', '②', '③', '④', '⑤'];
+  const Q = KO_QUESTIONS[0], r = koRec(Q.id), done = r.tries > 0 && koShowRes, circ = ['①', '②', '③', '④', '⑤'];
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
   const res = !done ? '' : r.ok
-    ? `<div class="ko-res good"><b>정답입니다!</b> 🎋 ${KO_PTS.okPts}점을 받았어요.</div>`
-    : `<div class="ko-res bad"><b>아쉬워요.</b> 다시 골라 보세요. (풀이 🎋${KO_PTS.tryPts}점은 이미 받았어요)<div class="row"><button type="button" data-ko="retry">다시 풀기</button></div></div>`;
+    ? `<div class="ko-res good"><b>정답입니다!</b> ${r.firstOk ? `${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개를 드렸어요.` : `(처음에 맞히지 못해 이 문제는 ${BAM.name} ${KO_PTS.tryPts}개까지만 받아요)`}</div>`
+    : `<div class="ko-res bad"><b>아쉬워요.</b> 처음 시도라면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개를 드렸어요. 다시 풀어도 이 문제는 ${KO_PTS.tryPts}개까지예요.<div class="row"><button type="button" data-ko="retry">다시 풀기</button></div></div>`;
   app.innerHTML = `<section class="panel ko">
     <div class="ko-top"><span class="chip on">${esc(Q.era)} · ${esc(Q.topic)}</span><span class="muted small">기출 예제</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
     <h3 class="ko-q">${esc(Q.q)}</h3>
     <blockquote class="ko-src">${esc(Q.source)}</blockquote>
     <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${circ[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
     ${res}
-    <p class="hint small">풀면 🎋${KO_PTS.tryPts}점, 정답이면 🎋${KO_PTS.okPts}점이에요. (문제마다 처음 한 번만)</p>
+    <p class="hint small">문제를 풀면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개, 정답이면 ${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개 드려요! (문제마다 처음 시도만 해당)</p>
     <button type="button" class="ko-expl" data-ko="expl">代替不可 Sean 先生의 名文解說</button>
   </section>`;
   window.scrollTo(0, 0);
 }
 function koPick(i) {
   const Q = KO_QUESTIONS[0], r = koRec(Q.id); if (r.ok) return;
+  const first = r.tries === 0;
   r.pick = i; r.tries++; r.ok = i === Q.answer;
-  const lines = [], b = B(); let g = 0;
-  g += bamOnce('ko:' + Q.id + ':try', KO_PTS.tryPts);
-  if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', KO_PTS.okPts - KO_PTS.tryPts);
-  save(); renderKoHome();
+  if (first) r.firstOk = r.ok;   // 처음 시도에서 맞혔는지: 이 문제에서 받을 수 있는 밤부의 상한이 여기서 정해진다(맞히면 5개, 틀리면 3개)
+  let g = 0;
+  if (first) { g += bamOnce('ko:' + Q.id + ':try', KO_PTS.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', KO_PTS.okPts - KO_PTS.tryPts); }
+  koShowRes = true; save(); renderKoHome();
   if (g) { const el = document.getElementById('ko-bam'); if (el) { el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); } }
   koSync({ kind: 'ko', qid: Q.id, ok: r.ok, gain: g });
 }
@@ -15609,7 +15611,8 @@ function cloudSummary() {
 
 /* ---- 생년·성별 (선택 입력) ---- */
 const GENDER_LABEL = { m: '남성', f: '여성' };
-function profileFields(prof = {}) {
+function profileFields(prof) {
+  prof = prof || {};
   const yMax = new Date().getFullYear() - 5, opts = ['<option value="">선택 안 함</option>'];
   for (let y = yMax; y >= 1930; y--) opts.push(`<option value="${y}"${+prof.birthYear === y ? ' selected' : ''}>${y}년</option>`);
   return `<label>태어난 해 (선택)<select id="cl-birth">${opts.join('')}</select></label>
@@ -15678,6 +15681,8 @@ async function cloudOnAuth(u) {
       if (sd && Array.isArray(sd.subjects) && sd.subjects.length) { S.subjects = cleanSubjects(sd.subjects); CLOUD.subjDirty = false; }
       else { S.subjects = cleanSubjects(CLOUD.pendingSubjects || (S.subjectsUid === u.uid ? S.subjects : null)); CLOUD.subjDirty = true; }
       CLOUD.pendingSubjects = null; S.subjectsUid = u.uid;
+      if (S.profileUid && S.profileUid !== u.uid && !(sd && (sd.birthYear || sd.gender))) S.profile = null;   // 같은 기기에서 앞 사람의 생년·성별이 새 계정으로 넘어가지 않게
+      S.profileUid = u.uid;
       if (sd && (sd.birthYear || sd.gender) && !(S.profile && (S.profile.birthYear || S.profile.gender))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null };
       save();
       subjAuth = true; updateTitle(); splashProceed();
@@ -15854,7 +15859,7 @@ function googleWire(signup, msg) {
     if (signup) {   // 가입 화면에서 고른 과목·적은 생년·성별은 구글 가입에도 그대로 쓴다
       if (!anySubjectChecked()) return msg('학습할 과목을 하나 이상 선택해 주세요.', 'bad');
       CLOUD.pendingSubjects = readSubjectFields();
-      const p = readProfileFields(); if (p.birthYear || p.gender) { S.profile = p; if (p.gender && (S.panda || 'random') === 'random') S.panda = 'gender'; save(); }
+      const p = readProfileFields(); if (p.birthYear || p.gender) { S.profile = p; S.profileUid = null; if (p.gender && (S.panda || 'random') === 'random') S.panda = 'gender'; save(); }
     }
     if (!CLOUD.auth) { initCloud().catch(() => {}); return msg('서버에 연결하는 중입니다. 잠시 후 다시 눌러 주세요.'); }
     msg('구글 로그인 창을 여는 중…');
@@ -15911,7 +15916,7 @@ function renderCloudOut(mode = 'in') {
         if (!name) return msg('이름(닉네임)을 적어 주세요.', 'bad');
         if (!anySubjectChecked()) return msg('학습할 과목을 하나 이상 선택해 주세요.', 'bad');
         const subs = readSubjectFields(); CLOUD.pendingSubjects = subs; S.subjects = subs; S.subject = subs[0]; CLOUD.subjDirty = true;
-        S.profile = readProfileFields();
+        S.profile = readProfileFields(); S.profileUid = null;   // 새 계정용이므로 앞 계정 표시를 지운다
         if (S.profile.gender && (S.panda || 'random') === 'random') S.panda = 'gender';
         save();
         const cred = await CLOUD.auth.createUserWithEmailAndPassword(em, pw);
