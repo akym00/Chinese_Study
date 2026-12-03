@@ -790,6 +790,10 @@ window.CN_CONFIG = {
 
 </script>
 <script>
+window.SUBJECT_PAGES = { zh: 'index.html', ko: 'ko.html', ja: 'ja.html' };
+window.PAGE_SUBJECT = 'zh';
+</script>
+<script>
 /* =====================================================================
    학습 데이터 (메모장으로 수정하세요)
 
@@ -13820,7 +13824,7 @@ function drawStatWords() {
   const chip = (k, tx, n) => `<button class="chip${statWordFilter === k ? ' on' : ''}" data-wf="${k}">${tx} ${n}</button>`;
   box.innerHTML = `<div class="det-big"><b>${all.length}</b><span>개 · 익숙한 단어 ${fam.length}개</span></div>
     <div class="chips">${chip('all', '전체', all.length)}${chip('learn', '학습 중', all.length - fam.length)}${chip('fam', '익숙한', fam.length)}${chip('due', '오늘 복습', due.length)}</div>
-    ${list.length ? `<ul class="sw-list">${list.slice(0, 400).map((c) => `<li><button class="sw-say" data-say="${esc(c.zh)}" aria-label="듣기">🔊</button><span class="sw-zh">${esc(c.zh)}</span><span class="sw-py">${esc(c.py || '')}</span><span class="sw-ko">${esc(c.ko || '')}</span><span class="sw-box ${c.box >= 3 ? 'fam' : ''}">${c.box >= 3 ? '익숙함' : c.box ? '학습 중' : '새 단어'}</span></li>`).join('')}</ul>${list.length > 400 ? `<p class="muted small">앞의 400개만 보여 줍니다.</p>` : ''}` : '<p class="muted">해당하는 단어가 없습니다.</p>'}`;
+    ${list.length ? `<ul class="sw-list">${list.slice(0, 300).map((c) => `<li><button class="sw-say" data-say="${esc(c.zh)}" aria-label="듣기">🔊</button><span class="sw-zh">${esc(c.zh)}</span><span class="sw-py">${esc(c.py || '')}</span><span class="sw-ko">${esc(c.ko || '')}</span><span class="sw-box ${c.box >= 3 ? 'fam' : ''}">${c.box >= 3 ? '익숙함' : c.box ? '학습 중' : '새 단어'}</span></li>`).join('')}</ul>${list.length > 400 ? `<p class="muted small">앞의 400개만 보여 줍니다.</p>` : ''}` : '<p class="muted">해당하는 단어가 없습니다.</p>'}`;
 }
 
 /* ============ 화면: 차시(주차) ============ */
@@ -13952,6 +13956,18 @@ function stepSRS(st, next) {
   show();
 }
 
+// 복습 카드(배운 단어)가 비어 있는데 진도는 나가 있을 때(로그아웃·기기 교체 등), 끝낸 단어 일차의 단어로 다시 채운다
+async function srsRebuild() {
+  if (!curriculum || Object.keys(S.srs || {}).length || !(S.cursor > 0)) return 0;
+  const due = addDays(todayStr(), 1);
+  for (let c = 0; c < S.cursor; c++) {
+    const d = c % DAYS_PER_WEEK; if (d > 1) continue;
+    const w = await getJSON(weekPath(Math.floor(c / DAYS_PER_WEEK) + 1)); if (!w || !w.vocab) continue;
+    const half = Math.ceil(w.vocab.length / 2);
+    (d === 0 ? w.vocab.slice(0, half) : w.vocab.slice(half)).forEach((it) => { if (!S.srs[it.zh]) S.srs[it.zh] = { py: it.py, ko: it.ko, box: 1, due }; });
+  }
+  save(); return Object.keys(S.srs).length;
+}
 function stepWords(st, next) {
   // 미리 보기(아직 진도가 안 된 주차)에서는 복습 카드에 단어를 등록하지 않는다
   if (!session.free || session.week <= weekOf(S.cursor)) {
@@ -15359,7 +15375,13 @@ let subjAuth = false;   // 로그인 중일 때만 과목 선택이 의미가 �
 const subjName = (id) => (SUBJECTS.find((s) => s.id === id) || SUBJECTS[0]).name;
 const cleanSubjects = (arr) => { const a = SUBJECTS.map((s) => s.id).filter((id) => Array.isArray(arr) && arr.includes(id)); return a.length ? a : ['zh']; };
 const activeSubjects = () => (subjAuth ? cleanSubjects(S.subjects) : ['zh']);
-const curSubject = () => { const a = activeSubjects(); return a.includes(S.subject) ? S.subject : a[0]; };
+// 호스팅 버전은 과목마다 따로 페이지가 있다: index.html(중국어·시작 화면) / ko.html / ja.html.
+//   각 페이지가 window.PAGE_SUBJECT 를 정해 두고, window.SUBJECT_PAGES 가 있으면 과목을 바꿀 때 그 페이지로 이동한다.
+//   (단일 파일 chinese-study.html 에는 둘 다 없어서 예전처럼 한 페이지 안에서 과목만 바뀐다.)
+const PAGE_SUBJECT = window.PAGE_SUBJECT || null;
+const SUBJECT_PAGES = window.SUBJECT_PAGES || null;
+const onSubjectPage = () => !!(PAGE_SUBJECT && PAGE_SUBJECT !== 'zh');
+const curSubject = () => { if (PAGE_SUBJECT) return PAGE_SUBJECT; const a = activeSubjects(); return a.includes(S.subject) ? S.subject : a[0]; };
 function blankView() { ++viewToken; stopRec(); hideTip(); session = null; app.innerHTML = ''; }   // 한국사·일본어: 화면의 나머지는 비워 둔다
 function updateTitle() {
   const h1 = document.querySelector('h1'), btn = document.getElementById('subj-btn');
@@ -15380,9 +15402,13 @@ function toggleSubjMenu() {
 }
 function chooseSubject(id) {
   if (!activeSubjects().includes(id)) return;
-  S.subject = id; save(); updateTitle();
+  S.subject = id; save();
   if (CLOUD && CLOUD.splash) CLOUD.splash = false;
-  go('home');
+  if (SUBJECT_PAGES && SUBJECT_PAGES[id] && id !== PAGE_SUBJECT) {   // 다른 과목 페이지로 이동 (이동한 페이지는 인사 화면 없이 바로 시작)
+    try { sessionStorage.setItem('cn-skip-splash', '1'); } catch (e) { /* 무시 */ }
+    location.href = SUBJECT_PAGES[id]; return;
+  }
+  updateTitle(); go('home');
 }
 document.addEventListener('click', (e) => {
   const sb = e.target.closest('#subj-btn'); if (sb) { e.stopPropagation(); return toggleSubjMenu(); }
@@ -15486,6 +15512,10 @@ document.querySelector('nav').addEventListener('click', (e) => {
 });
 
 (async () => {
+  if (onSubjectPage()) {   // ko.html / ja.html: 중국어 학습 데이터는 싣지 않는다. 인사 화면 없이 바로 이 과목 화면.
+    if (document.readyState === 'loading') await new Promise((r) => document.addEventListener('DOMContentLoaded', r));
+    updateTitle(); go('home'); return;
+  }
   curriculum = await getJSON('data/curriculum.json');
   if (!curriculum) {
     app.innerHTML = `<section class="panel"><h2>데이터를 불러올 수 없습니다</h2>
@@ -15623,39 +15653,115 @@ function readProfileFields() {
   return { birthYear: by >= 1900 && by <= new Date().getFullYear() ? by : null, gender: g === 'm' || g === 'f' ? g : null };
 }
 
+
+/* ============ 과목별 어댑터 ============
+   '내 정보'의 첫 프레임(레벨·진척·성적), 순위, 방은 과목마다 다르다. 공통 화면 코드는 아래 어댑터만 거쳐서 과목 값을 얻는다.
+   새 과목(예: 일본어)은 SUBJ_ADAPTER.ja 만 채우면 된다.
+     summary()          서버에 올릴 '간단한 진척' (순위표·방 멤버 문서에 저장)
+     hero(sm)           첫 프레임 HTML          sorts  순위 정렬 기준 [[키, 이름]…]   sortVal(r, 키)  정렬값
+     cols / row(r, i)   순위표 머리글 / 한 줄     levelScope  '같은 레벨' 범위 사용 여부
+   서버 위치: 중국어 public/{uid} (예전 그대로) · 그 밖의 과목 subjrank/{과목}/members/{uid} · 방 rooms/{코드}(subject 필드, 없으면 중국어) */
+const rankCol = (sj) => (sj === 'zh' ? 'public' : `subjrank/${sj}/members`);
+const statBox = (v, t) => `<div class="stat"><b>${v}</b>${t}</div>`;
+function koCloudSummary() {
+  const k = koSummary();
+  return { solved: k.solved, correct: k.correct, rate: k.solved ? Math.round((k.correct / k.solved) * 100) : null, explained: k.unlocked.length };
+}
+const SUBJ_ADAPTER = {
+  zh: {
+    live: true, levelScope: true,
+    summary: () => cloudSummary(),
+    hero: (sm) => { const L = LV(sm.level); return `<div class="lv-card" style="--lc:${L.color};--lt:${L.tint}"><span class="lv-ic">${L.icon}</span>
+      <div><b>${L.name}</b><small>${esc(L.title)} · ${esc(L.hsk)}</small></div></div>
+    <div class="stats-row">${statBox(sm.pct + '%', '진척률')}${statBox(sm.cursor, '완료 일차')}${statBox(sm.score == null ? '-' : sm.score, '평균 성적')}${statBox(sm.hsk == null ? '-' : sm.hsk, 'HSK 모의')}${statBox(sm.streak, '연속 학습일')}</div>`; },
+    note: '학습을 마칠 때마다 진척률이 서버에 자동 저장됩니다. (성적 = 주간 점검 점수의 평균)',
+    sorts: [['pct', '진척율 순'], ['score', '성적 순']],
+    sortVal: (r, k) => (k === 'score' ? (r.score == null ? -1 : r.score) : (r.cursor || 0)),
+    tie: (r) => r.cursor || 0,
+    cols: (detail) => `<th>#</th><th>이름</th><th>레벨</th><th>진척률</th><th>완료</th><th>성적</th><th>연속</th>${detail ? '<th>주간 점검</th>' : ''}<th>최근 학습</th>`,
+    row: (r, i, detail) => { const Lr = LV(r.lv); const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, sc]) => `${w}주 ${sc}`).join(', ') || '-';
+      return `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td title="${Lr.name}">${Lr.icon} ${Lr.name}</td><td>${r.pct ?? 0}%</td><td>${r.cursor ?? 0}일차</td><td>${r.score == null ? '-' : r.score}</td><td>${r.streak ?? 0}일</td>${detail ? `<td>${esc(ck)}</td>` : ''}<td>${esc(r.last || '-')}</td>`; },
+  },
+  ko: {
+    live: true, levelScope: false,
+    summary: () => koCloudSummary(),
+    hero: (sm) => `<div class="stats-row">${statBox(sm.solved, '푼 문제')}${statBox(sm.correct, '정답')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '정답률')}${statBox(sm.explained, '명문해설 본 수')}</div>`,
+    note: '문제를 풀 때마다 결과가 서버에 자동 저장됩니다. (순위 기준 = 정답 수)',
+    sorts: [['correct', '정답 수 순'], ['rate', '정답률 순']],
+    sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.correct || 0)),
+    tie: (r) => r.correct || 0,
+    cols: () => '<th>#</th><th>이름</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
+    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
+  },
+  ja: {
+    live: false, levelScope: false,   // 준비 중: 일본어 담당자(Paul)가 summary/hero/sorts/cols/row 를 채우면 서버 저장·순위·방이 함께 켜진다
+    summary: () => ({}),
+    hero: () => '<p class="muted">일본어 학습 정보는 준비 중입니다.</p>',
+    note: '일본어 과목은 준비 중입니다.',
+    sorts: [['name', '이름 순']],
+    sortVal: () => 0, tie: () => 0,
+    cols: () => '<th>#</th><th>이름</th>',
+    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td>`,
+  },
+};
+const adapterOf = (sj) => SUBJ_ADAPTER[sj] || SUBJ_ADAPTER.zh;
+const roomSubj = (code) => (CLOUD.roomSubj && CLOUD.roomSubj[code]) || 'zh';   // 예전에 만든 방(subject 없음)은 중국어 방
+// 내가 이 기기에서 올릴 수 있는 과목 요약인가 (중국어는 학습 데이터가 있는 페이지에서만)
+const canSummarize = (sj) => adapterOf(sj).live && (sj !== 'zh' || !!curriculum);
+
 async function cloudPush(event) {
   const u = CLOUD.user; if (!u || !CLOUD.db) return;
   try {
-    const sm = cloudSummary(), ts = firebase.firestore.FieldValue.serverTimestamp();
+    const ts = firebase.firestore.FieldValue.serverTimestamp();
     const name = u.displayName || (u.email || '').split('@')[0];
-    await CLOUD.db.doc(`public/${u.uid}`).set({ name, ...sm, updated: ts });
+    const subs = activeSubjects(), zhOn = canSummarize('zh');
+    const sm = zhOn ? cloudSummary() : null;
+    if (zhOn && subs.includes('zh')) await CLOUD.db.doc(`public/${u.uid}`).set({ name, ...sm, updated: ts });
+    for (const sj of subs) {   // 중국어 말고 다른 과목은 과목별 순위 문서에 따로 올린다
+      if (sj !== 'zh' && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, ...adapterOf(sj).summary(), updated: ts });
+    }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
     await CLOUD.db.doc(`private/${u.uid}`).set({
-      email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name, ...sm, checks: S.checks || {},
+      email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       bam: bam.bal, bamTotal: bam.total,
-      state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam },
+      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam, srs: S.srs || {} } } : { state: { bam } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ko: koSummary(),
       ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
       ...opsSnapshot(),
       updated: ts,
     }, { merge: true });
     CLOUD.subjDirty = false;
-    for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 내 현황 갱신
-      try { await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name, ...sm, checks: S.checks || {}, updated: ts }); } catch (e) { /* 방이 없어졌거나 권한 없음 */ }
+    for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 그 방 과목의 내 현황 갱신
+      const sj = roomSubj(code); if (!canSummarize(sj)) continue;
+      try { await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name, ...adapterOf(sj).summary(), ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts }); } catch (e) { /* 방이 없어졌거나 권한 없음 */ }
     }
-    if (event) await CLOUD.db.collection(`private/${u.uid}/events`).add({ ...event, at: Date.now(), ts, cursor: S.cursor });
+    if (event) await CLOUD.db.collection(`private/${u.uid}/events`).add({ ...event, at: Date.now(), ts, subj: curSubject(), ...(zhOn ? { cursor: S.cursor } : {}) });
     CLOUD.err = null;
   } catch (e) { CLOUD.err = e; }
 }
 // 학습 한 번이 끝날 때 app.js의 finish()가 호출한다
 function cloudSync(event) { if (CLOUD.user) cloudPush(event); }
 
+// 학습 기록·밤부·한국사·과목·프로필을 처음 상태로 (표시 설정 panda·pen 은 유지)
+function localReset() {
+  const keep = { panda: S.panda, pen: S.pen };
+  Object.keys(S).forEach((k) => delete S[k]);
+  Object.assign(S, defaultState(), keep);
+  try { sessionStorage.removeItem('cn-login-skip'); } catch (e) { /* 무시 */ }
+  save();
+  if (typeof session !== 'undefined') session = null;
+}
 const cloudSkipped = () => { try { return sessionStorage.getItem('cn-login-skip') === '1'; } catch (e) { return false; } };
 async function cloudOnAuth(u) {
   const first = !CLOUD.authSeen; CLOUD.authSeen = true;
+  const prevUser = CLOUD.user;
   CLOUD.user = u || null;
+  // 이 기기의 학습 기록은 '주인 계정'의 것이다. 로그아웃하면 지우고, 다른 계정으로 로그인하면 앞 사람 기록을 넘기지 않는다(서버에는 그대로 남아 있다).
+  const owner = S.dataUid || B().uid || null;
+  if ((!u && prevUser) || (u && owner && owner !== u.uid)) { localReset(); if (!u) { subjAuth = false; updateTitle(); } }
+  if (u) S.dataUid = u.uid;
   subjAuth = !!u;
   if (!u) updateTitle();
   if (u && CLOUD.splash && document.querySelector('.welcome')) {   // 앱을 켠 직후 자동 로그인 확인 → 잠깐 인사하고 본 화면으로
@@ -15686,13 +15792,18 @@ async function cloudOnAuth(u) {
       if (sd && (sd.birthYear || sd.gender) && !(S.profile && (S.profile.birthYear || S.profile.gender))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null };
       save();
       subjAuth = true; updateTitle(); splashProceed();
-      if (st && Number(st.cursor) > S.cursor && await askConfirm(`서버에 더 진행된 기록(${st.cursor}일차 완료)이 있습니다.\n이 기기에 불러올까요?\n(현재 이 기기: ${S.cursor}일차 완료)`)) {
+      if (curriculum && st && Number(st.cursor) > S.cursor && (S.cursor === 0 || await askConfirm(`서버에 더 진행된 기록(${st.cursor}일차 완료)이 있습니다.\n이 기기에 불러올까요?\n(현재 이 기기: ${S.cursor}일차 완료)`))) {
         S.cursor = Number(st.cursor);
         S.completed = Object.assign({}, S.completed, st.completed || {});
         S.checks = Object.assign({}, S.checks, st.checks || {});
         S.progress = st.progress || null;
         save(); changed = true;
       }
+      if (curriculum && st && st.srs && typeof st.srs === 'object') {   // 서버에 백업된 배운 단어(복습 카드): 이 기기에 없는 것만 보태고, 있는 것은 더 높은 상자를 쓴다
+        Object.entries(st.srs).forEach(([zh, c]) => { const m = S.srs[zh]; if (!m) { S.srs[zh] = c; changed = true; } else if ((c.box || 0) > (m.box || 0)) { S.srs[zh] = c; changed = true; } });
+        save();
+      }
+      if (curriculum && await srsRebuild()) changed = true;
     } catch (e) { CLOUD.err = e; }
     if (S.subjectsUid !== u.uid) { S.subjects = cleanSubjects(CLOUD.pendingSubjects); CLOUD.pendingSubjects = null; S.subjectsUid = u.uid; save(); }   // 서버를 못 읽었고 다른 계정의 과목이 남아 있는 경우
     subjAuth = true; updateTitle(); splashProceed();
@@ -15702,7 +15813,12 @@ async function cloudOnAuth(u) {
     CLOUD.rooms = {};
     if (CLOUD.splash) document.querySelectorAll('.modal-ov[data-splash] [data-ok]').forEach((b) => b.click());   // 저장된 로그인이 없다고 확인되면 팝업에서 '계정 없이'로 진행
   }
-  if (u && !activeSubjects().includes(S.subject) && !session && !document.querySelector('.welcome') && !document.querySelector('nav button[data-view="cloud"].on')) { S.subject = activeSubjects()[0]; save(); updateTitle(); go('home'); return; }   // 이 계정에 없는 과목 화면이 떠 있으면 첫 과목으로
+  if (SUBJECT_PAGES && PAGE_SUBJECT && !session && !document.querySelector('.welcome')) {   // 과목 페이지 지키기: 이 과목이 없는 계정·로그아웃 상태는 알맞은 페이지로
+    const subs = activeSubjects();
+    if (u && !subs.includes(PAGE_SUBJECT)) return chooseSubject(subs[0]);
+    if (!u && onSubjectPage() && CLOUD.authSeen) { location.replace(SUBJECT_PAGES.zh || 'index.html'); return; }
+  }
+  if (!PAGE_SUBJECT && u && !activeSubjects().includes(S.subject) && !session && !document.querySelector('.welcome') && !document.querySelector('nav button[data-view="cloud"].on')) { S.subject = activeSubjects()[0]; save(); updateTitle(); go('home'); return; }   // 이 계정에 없는 과목 화면이 떠 있으면 첫 과목으로
   if (document.querySelector('nav button[data-view="cloud"].on')) renderCloud();
   else if (changed && !session && !document.querySelector('.welcome') && document.querySelector('nav button[data-view="home"].on')) renderHome();
 }
@@ -15743,7 +15859,7 @@ function splashProceed() {
     return;
   }
   const wait = Math.max(0, GREET_MS - (Date.now() - CLOUD.greetAt));   // 인사 문구는 1초간 보여 준다
-  setTimeout(() => { if (document.querySelector('.welcome') && !session) { S.subject = subs[0]; save(); updateTitle(); go('home'); } }, wait);
+  setTimeout(() => { if (document.querySelector('.welcome') && !session) chooseSubject(subs[0]); }, wait);
 }
 const GREET_MS = 1000;
 
@@ -15793,6 +15909,7 @@ function loadWelcomeImg(key) {
 // 앱을 켜면 가장 먼저 보이는 화면. 자동 로그인이 확인되면 잠깐 인사 후 홈으로, 아니면 '시작하기'로 홈으로 간다.
 function startSplash() {
   if (/nosplash/.test(location.hash)) return go('home');
+  try { if (sessionStorage.getItem('cn-skip-splash') === '1') { sessionStorage.removeItem('cn-skip-splash'); return go('home'); } } catch (e) { /* 무시 */ }   // 다른 과목 페이지에서 넘어온 경우엔 인사 화면 없이
   CLOUD.splash = true; CLOUD.splashAt = Date.now();
   renderWelcome();
 }
@@ -15935,37 +16052,31 @@ async function cloudLoadRooms() {
   const u = CLOUD.user; if (!u) return;
   try {
     const snap = await CLOUD.db.collection(`private/${u.uid}/rooms`).get();
-    const m = {}; snap.forEach((d) => { m[d.id] = (d.data() || {}).name || d.id; });
-    CLOUD.rooms = m;
+    const m = {}, sj = {}; snap.forEach((d) => { const v = d.data() || {}; m[d.id] = v.name || d.id; sj[d.id] = v.subject || 'zh'; });
+    CLOUD.rooms = m; CLOUD.roomSubj = sj;
   } catch (e) { CLOUD.err = e; }
 }
 
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const roomCode = () => { const a = new Uint8Array(6); (window.crypto || window.msCrypto).getRandomValues(a); return [...a].map((n) => ROOM_CHARS[n % ROOM_CHARS.length]).join(''); };
 
-async function cloudJoinRoom(code, name) {
-  const u = CLOUD.user, sm = cloudSummary(), ts = firebase.firestore.FieldValue.serverTimestamp();
+async function cloudJoinRoom(code, name, sj) {
+  const u = CLOUD.user, sm = adapterOf(sj).summary(), ts = firebase.firestore.FieldValue.serverTimestamp();
   const nm = u.displayName || (u.email || '').split('@')[0];
-  await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name: nm, ...sm, checks: S.checks || {}, updated: ts });
-  await CLOUD.db.doc(`private/${u.uid}/rooms/${code}`).set({ name, at: Date.now() });
-  CLOUD.rooms[code] = name;
+  await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name: nm, ...sm, ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts });
+  await CLOUD.db.doc(`private/${u.uid}/rooms/${code}`).set({ name, subject: sj, at: Date.now() });
+  CLOUD.rooms[code] = name; (CLOUD.roomSubj = CLOUD.roomSubj || {})[code] = sj;
 }
+const myRooms = (sj) => Object.keys(CLOUD.rooms || {}).filter((k) => roomSubj(k) === sj);
 
 async function renderCloudIn(tk) {
-  const u = CLOUD.user, sm = cloudSummary(), L = LV(sm.level);
-  const myName = u.displayName || u.email;
+  const u = CLOUD.user, sj = curSubject(), AD = adapterOf(sj), sm = AD.summary();
+  const myName = u.displayName || u.email, sjn = subjName(sj);
+  if (!AD.sorts.some((x) => x[0] === CLOUD.sort)) CLOUD.sort = AD.sorts[0][0];
   app.innerHTML = `<section class="panel">
-    <h2>${esc(myName)}님</h2>
-    <div class="lv-card" style="--lc:${L.color};--lt:${L.tint}"><span class="lv-ic">${L.icon}</span>
-      <div><b>${L.name}</b><small>${esc(L.title)} · ${esc(L.hsk)}</small></div></div>
-    <div class="stats-row">
-      <div class="stat"><b>${sm.pct}%</b>진척률</div>
-      <div class="stat"><b>${sm.cursor}</b>완료 일차</div>
-      <div class="stat"><b>${sm.score == null ? '-' : sm.score}</b>평균 성적</div>
-      <div class="stat"><b>${sm.hsk == null ? '-' : sm.hsk}</b>HSK 모의</div>
-      <div class="stat"><b>${sm.streak}</b>연속 학습일</div>
-    </div>
-    <p class="hint" id="cl-status">학습을 마칠 때마다 진척률이 서버에 자동 저장됩니다. (성적 = 주간 점검 점수의 평균)</p>
+    <h2>${esc(myName)}님 <small class="muted">· ${esc(sjn)}</small></h2>
+    ${AD.hero(sm)}
+    <p class="hint" id="cl-status">${esc(AD.note)}</p>
     <div class="row"><button id="cl-sync">지금 저장</button><button id="cl-out">로그아웃</button></div>
   </section>
   <section class="panel"><h2>내 정보</h2>
@@ -15975,20 +16086,23 @@ async function renderCloudIn(tk) {
     <form id="pf-form" class="cl-form">${profileFields(S.profile)}
       <div class="row"><button type="submit">저장</button></div><p class="build-msg" id="pf-msg"></p></form>
   </section>
-  <section class="panel"><h2>순위</h2>
+  <section class="panel"><h2>순위 <small class="muted">· ${esc(sjn)}</small></h2>
     <div class="chips" id="rk-scope"></div>
-    <div class="chips" id="rk-sort"><button data-s="pct">진척율 순</button><button data-s="score">성적 순</button></div>
+    <div class="chips" id="rk-sort">${AD.sorts.map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('')}</div>
     <div id="rk-me" class="rk-me"></div>
     <div id="cl-board"><p class="muted">불러오는 중…</p></div>
   </section>
-  <section class="panel"><h2>방</h2>
-    <p class="hint">방에 들어간 사람끼리만 서로의 점검 점수와 진척을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.</p>
+  <section class="panel"><h2>방 <small class="muted">· ${esc(sjn)}</small></h2>
+    <p class="hint">${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.</p>
     <div class="cl-inline"><input id="rm-name" maxlength="20" placeholder="새 방 이름"><button id="rm-new" class="primary">방 만들기</button></div>
     <div class="cl-inline"><input id="rm-code" maxlength="6" placeholder="방 코드 6자리" autocapitalize="characters"><button id="rm-join">들어가기</button></div>
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  document.getElementById('cl-out').onclick = async () => { await CLOUD.auth.signOut(); renderCloud(); };
+  document.getElementById('cl-out').onclick = async () => {
+    if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
+    await CLOUD.auth.signOut(); renderCloud();
+  };
   document.getElementById('sj-form').onsubmit = async (ev) => {
     ev.preventDefault();
     const m = document.getElementById('sj-msg');
@@ -15997,6 +16111,7 @@ async function renderCloudIn(tk) {
     if (!S.subjects.includes(S.subject)) S.subject = S.subjects[0];
     save(); updateTitle(); m.textContent = '저장 중…'; m.className = 'build-msg';
     await cloudPush(null);
+    if (PAGE_SUBJECT && !S.subjects.includes(PAGE_SUBJECT)) return chooseSubject(S.subjects[0]);   // 지금 보던 과목을 뺐으면 남은 과목 페이지로
     m.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다. 과목이 2개 이상이면 제목 왼쪽 ▼로 바꿀 수 있어요.'; m.className = 'build-msg ' + (CLOUD.err ? 'bad' : 'good');
   };
   document.getElementById('cl-sync').onclick = async () => {
@@ -16025,8 +16140,8 @@ async function renderCloudIn(tk) {
       let code = '';
       for (let t = 0; t < 6 && !code; t++) { const c = roomCode(); if (!(await CLOUD.db.doc(`rooms/${c}`).get()).exists) code = c; }
       if (!code) return msg('잠시 후 다시 시도해 주세요.', 'bad');
-      await CLOUD.db.doc(`rooms/${code}`).set({ name, owner: u.uid, ownerName: myName, created: Date.now() });
-      await cloudJoinRoom(code, name);
+      await CLOUD.db.doc(`rooms/${code}`).set({ name, owner: u.uid, ownerName: myName, created: Date.now(), subject: sj });
+      await cloudJoinRoom(code, name, sj);
       CLOUD.scope = 'room:' + code; CLOUD.cache = {};
       msg(`'${name}' 방을 만들었습니다. 코드: ${code}`, 'good');
       document.getElementById('rm-name').value = '';
@@ -16036,13 +16151,14 @@ async function renderCloudIn(tk) {
   document.getElementById('rm-join').onclick = async () => {
     const code = document.getElementById('rm-code').value.trim().toUpperCase();
     if (code.length !== 6) return msg('방 코드는 6자리입니다.', 'bad');
-    if (CLOUD.rooms[code]) return msg('이미 들어간 방입니다.', 'bad');
+    if (CLOUD.rooms[code]) return msg(roomSubj(code) === sj ? '이미 들어간 방입니다.' : `이미 들어간 방입니다. (${subjName(roomSubj(code))} 방)`, 'bad');
     msg('확인 중…');
     try {
       const snap = await CLOUD.db.doc(`rooms/${code}`).get();
       if (!snap.exists) return msg('없는 방 코드입니다.', 'bad');
-      const name = snap.data().name || code;
-      await cloudJoinRoom(code, name);
+      const name = snap.data().name || code, rs = snap.data().subject || 'zh';
+      if (rs !== sj) return msg(`이 방은 ${subjName(rs)} 방입니다. ${subjName(rs)} 화면의 '내 정보'에서 들어가 주세요.`, 'bad');
+      await cloudJoinRoom(code, name, sj);
       CLOUD.scope = 'room:' + code; CLOUD.cache = {};
       msg(`'${name}' 방에 들어왔습니다.`, 'good');
       document.getElementById('rm-code').value = '';
@@ -16053,7 +16169,7 @@ async function renderCloudIn(tk) {
 
 function drawRooms(tk) {
   const box = document.getElementById('rm-list'); if (!box) return;
-  const ks = Object.keys(CLOUD.rooms);
+  const ks = myRooms(curSubject());
   box.innerHTML = ks.length ? ks.map((k) => `<div class="room-row"><b>${esc(CLOUD.rooms[k])}</b><span class="room-code">${k}</span>
     <button class="icon" data-copy="${k}">코드 복사</button><button class="icon" data-leave="${k}">나가기</button></div>`).join('') : '<p class="muted">아직 들어간 방이 없습니다.</p>';
   box.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('코드를 복사했습니다', 'good'); } catch (e) { toast('코드: ' + b.dataset.copy); } }; });
@@ -16074,8 +16190,8 @@ function drawRooms(tk) {
 
 function drawScope(tk) {
   const box = document.getElementById('rk-scope'); if (!box) return;
-  const L = LV(levelOfCursor(S.cursor));
-  const items = [['all', '🌏 전체'], ['level', `${L.icon} ${L.name} 레벨`], ...Object.keys(CLOUD.rooms).map((k) => ['room:' + k, '🏠 ' + CLOUD.rooms[k]])];
+  const sj = curSubject(), AD = adapterOf(sj), L = AD.levelScope ? LV(levelOfCursor(S.cursor)) : null;
+  const items = [['all', '🌏 전체'], ...(L ? [['level', `${L.icon} ${L.name} 레벨`]] : []), ...myRooms(sj).map((k) => ['room:' + k, '🏠 ' + CLOUD.rooms[k]])];
   if (!items.some((x) => x[0] === CLOUD.scope)) CLOUD.scope = 'all';
   box.innerHTML = items.map(([k, t]) => `<button data-sc="${esc(k)}" class="${k === CLOUD.scope ? 'on' : ''}">${esc(t)}</button>`).join('');
   box.querySelectorAll('button').forEach((b) => { b.onclick = () => { CLOUD.scope = b.dataset.sc; drawScope(tk); loadBoard(tk); }; });
@@ -16084,29 +16200,28 @@ function drawScope(tk) {
 
 async function loadBoard(tk) {
   const box = document.getElementById('cl-board'); if (!box) return;
-  const scope = CLOUD.scope, sort = CLOUD.sort;
+  const sj = curSubject(), AD = adapterOf(sj), scope = CLOUD.scope, sort = CLOUD.sort;
   try {
     CLOUD.cache = CLOUD.cache || {};
     const isRoom = scope.startsWith('room:');
     const key = isRoom ? scope : 'all';
     if (!CLOUD.cache[key]) {
-      const snap = await CLOUD.db.collection(isRoom ? `rooms/${scope.slice(5)}/members` : 'public').get();
+      const snap = await CLOUD.db.collection(isRoom ? `rooms/${scope.slice(5)}/members` : rankCol(sj)).get();
       const rows = []; snap.forEach((d) => rows.push({ id: d.id, ...d.data() })); CLOUD.cache[key] = rows;
     }
     if (tk !== viewToken || !document.getElementById('cl-board') || scope !== CLOUD.scope || sort !== CLOUD.sort) return;
-    const myLv = levelOfCursor(S.cursor);
-    let rows = CLOUD.cache[key].map((r) => ({ ...r, lv: levelOfCursor(r.cursor || 0) }));
-    if (scope === 'level') rows = rows.filter((r) => r.lv === myLv);
-    const sv = (r) => (sort === 'score' ? (r.score == null ? -1 : r.score) : (r.cursor || 0));
-    rows.sort((a, b) => sv(b) - sv(a) || (b.cursor || 0) - (a.cursor || 0) || String(a.name).localeCompare(String(b.name)));
+    let rows = CLOUD.cache[key];
+    if (AD.levelScope) {
+      rows = rows.map((r) => ({ ...r, lv: levelOfCursor(r.cursor || 0) }));
+      if (scope === 'level') { const myLv = levelOfCursor(S.cursor); rows = rows.filter((r) => r.lv === myLv); }
+    }
+    rows = rows.slice().sort((a, b) => AD.sortVal(b, sort) - AD.sortVal(a, sort) || AD.tie(b) - AD.tie(a) || String(a.name).localeCompare(String(b.name)));
     const mine = rows.findIndex((r) => CLOUD.user && r.id === CLOUD.user.uid);
     const me = document.getElementById('rk-me');
-    const label = sort === 'score' ? '성적' : '진척율';
+    const label = (AD.sorts.find((x) => x[0] === sort) || AD.sorts[0])[1].replace(/ 순$/, '');
     if (me) me.textContent = mine >= 0 ? `내 ${label} 순위: ${rows.length}명 중 ${mine + 1}위` : `${rows.length}명`;
-    const detail = isRoom;
-    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>이름</th><th>레벨</th><th>진척률</th><th>완료</th><th>성적</th><th>연속</th>${detail ? '<th>주간 점검</th>' : ''}<th>최근 학습</th></tr></thead><tbody>
-      ${rows.map((r, i) => { const Lr = LV(r.lv); const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
-        return `<tr class="${CLOUD.user && r.id === CLOUD.user.uid ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name || '-')}</td><td title="${Lr.name}">${Lr.icon} ${Lr.name}</td><td>${r.pct ?? 0}%</td><td>${r.cursor ?? 0}일차</td><td>${r.score == null ? '-' : r.score}</td><td>${r.streak ?? 0}일</td>${detail ? `<td>${esc(ck)}</td>` : ''}<td>${esc(r.last || '-')}</td></tr>`; }).join('')}
+    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${AD.cols(isRoom)}</tr></thead><tbody>
+      ${rows.map((r, i) => `<tr class="${CLOUD.user && r.id === CLOUD.user.uid ? 'me' : ''}">${AD.row(r, i, isRoom)}</tr>`).join('')}
       </tbody></table></div>` : '<p class="muted">아직 해당하는 학습자가 없습니다.</p>';
   } catch (e) { box.innerHTML = `<p class="build-msg bad">${esc(cloudErrText(e))}</p>`; }
 }

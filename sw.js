@@ -4,9 +4,9 @@
  * - 로그인·동기화(Firestore/Auth) 통신은 저장하지 않고 그대로 통과
  * 문제가 생기면 이 파일을 sw-kill.js 내용으로 바꿔 올리면 스스로 삭제됩니다.
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'cn-study-' + VERSION;
-const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+const SHELL = ['./', 'ko.html', 'ja.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'questions/hsk1.json', 'questions/hsk2-3.json'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js',
