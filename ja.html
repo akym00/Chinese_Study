@@ -765,6 +765,10 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (hover: hover) { .ko-cell:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0,0,0,.18); } }
 .ko-cell span { font-size: .85rem; color: var(--muted, #666); } .ko-cell i { position: absolute; left: 0; bottom: 0; height: 4px; background: #3a9d52; }
 .ko-cell.g1 { background: #e3f5e6; } .ko-cell.g2 { background: #fff3d6; } .ko-cell.g3 { background: #fde6e4; border-color: var(--accent); }
+.ko-lvchip { background: #fff3d6; border-color: #e0b24a; } .ko-lvchip small { opacity: .7; }
+.ko-lvcard { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: var(--soft); margin-bottom: 10px; }
+.ko-lvcard > div { display: grid; } .ko-lvcard b { font-size: 1.4rem; color: var(--accent); } .ko-lvcard p { margin: 0; }
+.ko-result h4 { margin: 0 0 8px; font-size: 1.2rem; } .ko-result h4.good { color: #2f8a45; } .ko-result h4.bad { color: var(--accent); } .ko-up { background: #fff3d6; padding: 6px 10px; border-radius: 8px; }
 
 </style>
 </head>
@@ -3310,6 +3314,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 /* ============ 한국사 문제 은행 (여기만 고치면 문제가 늘어납니다) ============
    문제 한 개의 형식:
      id        'ko-0001' 처럼 겹치지 않게
+     level     급수 1~6 (1급=가장 어려움 ... 6급=기초)  ← '급수별' 칸 · 내 급수 계산
      era       시대 (KO_ERAS 중 하나)              ← '학습' 지도의 '시대별' 칸
      person    인물(없으면 null)                    ← '인물별' 칸
      system    제도 영역: '정치' | '사회·경제' | '문화'(없으면 null)   ← '제도별' 칸
@@ -3320,11 +3325,21 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    explainBy/explainStatus: 해설 작성자와 상태(draft = Claude 초안, reviewed = Sean 선생 직접 작성·검수).
    ※ 아래는 시범용 문제입니다. 사실관계는 Sean 선생 검수가 필요합니다. */
 const KO_ERAS = ['삼국시대', '남북국', '고려', '조선 전기', '조선 후기', '개항기', '일제강점기', '현대'];
+// 급수: 한국사능력검정시험처럼 심화(1·2·3급) / 기본(4·5·6급). 별칭은 조선 신분을 빗댄 것(KO_NICK = false 로 끄면 급수만 표시).
+const KO_NICK = true;
+const KO_LEVELS = [
+  { g: 6, tier: '기본', nick: '노비' }, { g: 5, tier: '기본', nick: '상민' }, { g: 4, tier: '기본', nick: '중인' },
+  { g: 3, tier: '심화', nick: '양반' }, { g: 2, tier: '심화', nick: '대감' }, { g: 1, tier: '심화', nick: '임금' },
+];   // 쉬운 급수부터. 6급(노비)에서 시작해 한 급수씩 올라간다.
+const KO_PASS = 1;   // 급수를 통과하려면 그 급수 문제를 몇 개 맞혀야 하는지(문제가 늘면 3~5로 올릴 것)
+const koLv = (g) => KO_LEVELS.find((l) => l.g === g);
+const koLvName = (g) => `${g}급${KO_NICK && koLv(g) ? ' · ' + koLv(g).nick : ''}`;
 const KO_AXES = [
   { id: 'era', name: '시대별', key: 'era', order: KO_ERAS },
   { id: 'person', name: '인물별', key: 'person' },
   { id: 'system', name: '제도별', key: 'system', order: ['정치', '사회·경제', '문화'] },
   { id: 'world', name: '세계사 연관', key: 'world' },
+  { id: 'level', name: '급수별', key: 'level', get: (q) => (q.level ? koLvName(q.level) : null), order: KO_LEVELS.map((l) => koLvName(l.g)) },
 ];
 // 그림 문제 예시: 직접 그린 연표 (실제 기출 그림이 아님)
 const koTimelineSvg = (() => {
@@ -3340,7 +3355,7 @@ const koTimelineSvg = (() => {
 })();
 const KO_QUESTIONS = [
   {
-    id: 'ko-0001', era: '삼국시대', person: '문무왕', system: '정치', world: '당·동아시아 전쟁',
+    id: 'ko-0001', level: 4, era: '삼국시대', person: '문무왕', system: '정치', world: '당·동아시아 전쟁',
     q: '다음 유언을 남긴 신라 왕의 재위 기간에 있었던 사실로 옳은 것은?',
     source: '“내가 죽으면 불교식으로 화장하여 동해에 장사 지내라. 죽어서도 용이 되어 나라를 지키겠다.”',
     choices: ['매소성과 기벌포 전투에서 당의 군대를 물리쳤다.', '유학 교육을 위해 국학을 설립하였다.', '관료전을 지급하고 녹읍을 폐지하였다.', '독서삼품과를 마련하여 관리를 선발하였다.', '황룡사 9층 목탑을 완성하였다.'],
@@ -3350,7 +3365,7 @@ const KO_QUESTIONS = [
     explainBy: 'Sean', explainStatus: 'draft',
   },
   {
-    id: 'ko-0002', era: '삼국시대', person: '광개토대왕', system: '정치', world: '5세기 동아시아(왜·북방)',
+    id: 'ko-0002', level: 5, era: '삼국시대', person: '광개토대왕', system: '정치', world: '5세기 동아시아(왜·북방)',
     q: '다음 업적을 남긴 고구려 왕에 대한 설명으로 옳은 것은?',
     source: '보병과 기병 5만을 보내 신라를 구원하고, 신라 땅에 들어온 왜군을 물리쳤다.',
     choices: ['‘영락’이라는 독자적인 연호를 사용하였다.', '평양으로 도읍을 옮겼다.', '율령을 반포하여 통치 체제를 정비하였다.', '태학을 세워 유학 교육을 시작하였다.', '천리장성 축조를 시작하였다.'],
@@ -3360,7 +3375,7 @@ const KO_QUESTIONS = [
     explainBy: 'Sean', explainStatus: 'draft',
   },
   {
-    id: 'ko-0003', era: '고려', person: '광종', system: '정치', world: null,
+    id: 'ko-0003', level: 4, era: '고려', person: '광종', system: '정치', world: null,
     q: '다음 정책을 실시한 고려 왕의 재위 기간에 있었던 사실로 옳은 것은?',
     source: '억울하게 노비가 된 사람을 조사하여 다시 양인으로 풀어 주었다.',
     choices: ['과거제를 처음 시행하여 관리를 선발하였다.', '전국에 12목을 설치하고 지방관을 파견하였다.', '최충헌이 권력을 장악하여 무신 정권이 시작되었다.', '삼별초가 강화도에서 몽골에 맞서 항쟁하였다.', '쌍성총관부를 공격하여 영토를 되찾았다.'],
@@ -3370,7 +3385,7 @@ const KO_QUESTIONS = [
     explainBy: 'Sean', explainStatus: 'draft',
   },
   {
-    id: 'ko-0004', era: '조선 전기', person: '세종', system: '문화', world: null,
+    id: 'ko-0004', level: 6, era: '조선 전기', person: '세종', system: '문화', world: null,
     q: '다음 글을 남긴 조선 왕의 재위 기간에 있었던 사실로 옳은 것은?',
     source: '“나라말이 중국과 달라 문자와 서로 통하지 아니하므로, 어린 백성이 말하고자 하는 바가 있어도 그 뜻을 능히 펴지 못하는 사람이 많다.”',
     choices: ['압록강과 두만강 일대에 4군 6진을 설치하였다.', '『경국대전』을 완성하여 반포하였다.', '대동법을 경기도에서 처음 시행하였다.', '균역법을 시행하여 군포를 줄였다.', '직전법을 실시하여 수신전·휼양전을 없앴다.'],
@@ -3380,7 +3395,7 @@ const KO_QUESTIONS = [
     explainBy: 'Sean', explainStatus: 'draft',
   },
   {
-    id: 'ko-0005', era: '조선 전기', person: '이순신', system: null, world: '임진왜란(일본·명)',
+    id: 'ko-0005', level: 6, era: '조선 전기', person: '이순신', system: null, world: '임진왜란(일본·명)',
     q: '다음 인물이 임진왜란 때 거둔 승리로 옳은 것은?',
     source: '거북선을 앞세우고 학익진 전법으로 일본 수군을 크게 물리쳐 남해의 제해권을 장악하였다.',
     choices: ['살수 대첩', '귀주 대첩', '한산도 대첩', '행주 대첩', '홍산 대첩'],
@@ -3390,7 +3405,7 @@ const KO_QUESTIONS = [
     explainBy: 'Sean', explainStatus: 'draft',
   },
   {
-    id: 'ko-0006', era: '조선 후기', person: '영조', system: '사회·경제', world: null,
+    id: 'ko-0006', level: 3, era: '조선 후기', person: '영조', system: '사회·경제', world: null,
     q: '다음 정책을 실시한 조선 왕의 재위 기간에 있었던 사실로 옳은 것은?',
     source: '군포를 1년에 2필에서 1필로 줄이고, 줄어든 재정은 결작과 선무군관포 등으로 보충하였다.',
     choices: ['『속대전』을 편찬하여 법전을 정비하였다.', '수원 화성을 쌓고 장용영을 설치하였다.', '규장각을 설치하여 학문 연구를 지원하였다.', '『대전회통』을 편찬하였다.', '서원을 대대적으로 철폐하였다.'],
@@ -3400,7 +3415,7 @@ const KO_QUESTIONS = [
     explainBy: 'Sean', explainStatus: 'draft',
   },
   {
-    id: 'ko-0007', era: '개항기', person: '흥선 대원군', system: '정치', world: '프랑스·미국의 침입',
+    id: 'ko-0007', level: 3, era: '개항기', person: '흥선 대원군', system: '정치', world: '프랑스·미국의 침입',
     q: '다음 정책을 추진한 인물이 집권한 시기에 있었던 사실로 옳은 것은?',
     source: '양반에게도 군포를 걷는 호포제를 시행하고, 전국의 서원을 47개만 남기고 철폐하였다.',
     choices: ['전국에 척화비를 세웠다.', '일본과 강화도 조약을 체결하였다.', '구식 군인들이 임오군란을 일으켰다.', '김옥균 등이 갑신정변을 일으켰다.', '군국기무처가 설치되어 갑오개혁이 시작되었다.'],
@@ -3410,7 +3425,7 @@ const KO_QUESTIONS = [
     explainBy: 'Sean', explainStatus: 'draft',
   },
   {
-    id: 'ko-0008', era: '일제강점기', person: null, system: '정치', world: '제1차 세계대전·민족 자결주의',
+    id: 'ko-0008', level: 5, era: '일제강점기', person: null, system: '정치', world: '제1차 세계대전·민족 자결주의',
     q: '다음 선언문이 발표된 민족 운동에 대한 설명으로 옳은 것은?',
     source: '“우리는 이에 우리 조선이 독립한 나라임과 조선인이 자주민임을 선언하노라.”',
     choices: ['미국 대통령 윌슨이 제시한 민족 자결주의의 영향을 받았다.', '의열단이 주도하여 전국적으로 전개되었다.', '신간회가 후원하여 일어났다.', '헤이그 특사 파견을 계기로 일어났다.', '동학 농민 운동의 영향으로 시작되었다.'],
@@ -3420,7 +3435,7 @@ const KO_QUESTIONS = [
     explainBy: 'Sean', explainStatus: 'draft',
   },
   {
-    id: 'ko-0009', era: '삼국시대', person: null, system: '정치', world: '당·동아시아 전쟁',
+    id: 'ko-0009', level: 2, era: '삼국시대', person: null, system: '정치', world: '당·동아시아 전쟁',
     q: '(가) 시기에 있었던 사실로 옳은 것은?',
     img: { src: koTimelineSvg, alt: '660년 백제 멸망, 668년 고구려 멸망, 676년 기벌포 전투가 표시된 연표. 668년과 676년 사이가 (가)', credit: '직접 그린 연표(실제 기출 그림 아님)' },
     choices: ['신라가 매소성에서 당의 군대를 격파하였다.', '계백이 이끈 결사대가 황산벌에서 신라군과 싸웠다.', '김춘추가 당에 건너가 군사 동맹을 맺었다.', '신라가 관산성 전투에서 백제 성왕을 전사시켰다.', '신라의 대야성이 백제에 함락되었다.'],
@@ -3437,12 +3452,12 @@ const KO_QUESTIONS = [
    - 풀이 🎋3, 정답이면 합계 🎋5(정답 보너스 +2). 문제마다 '처음 시도'만 해당(처음에 못 맞히면 그 문제는 3개까지).
    - 해설(Sean 선생의 명문해설)은 🎋5를 쓰고 한 번 열면 그 문제는 다시 열어도 무료.
    - 기록: S.ko.q[문제id] = { pick, ok, firstOk, tries, unlocked }  →  서버 private/{uid}.ko, subjrank/ko/members, events(kind: ko / koexp) */
-const KO_PTS = { tryPts: 3, okPts: 5, explainCost: 5 };
+const KO_PTS = { tryPts: 3, okPts: 5, explainCost: 2 };
 const koById = (id) => KO_QUESTIONS.find((q) => q.id === id);
 const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
 const koPeek = (id) => ((S.ko && S.ko.q && S.ko.q[id]) || null);
 const koState = (id) => { const r = koPeek(id); return !r || !r.tries ? 'new' : r.ok ? 'ok' : 'bad'; };
-function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked) }; }
+function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked), level: koMyLevel() }; }
 function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.rev++; save(); return true; }
 const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
 
@@ -3462,24 +3477,28 @@ function koNav() {
 let koShowRes = true;   // 오답 안내 상자를 보여 줄지('다시 풀기'를 누르면 감춘다)
 let koCur = null;       // 지금 보고 있는 문제 id
 let koBack = null;      // 문제 화면에서 '←' 를 눌렀을 때 돌아갈 곳: {v:'exam'|'study'|'cell', axis, tag}
-let koEra = 'all', koAxis = 'era';
+let koEra = 'all', koAxis = 'era', koLvF = 0;
 const koCirc = ['①', '②', '③', '④', '⑤'];
+const koGet = (A, q) => (A.get ? A.get(q) : q[A.key]);
+const koPassN = (g) => { const n = KO_QUESTIONS.filter((q) => q.level === g).length; return n ? Math.min(KO_PASS, n) : 0; };
+const koOkAt = (g) => KO_QUESTIONS.filter((q) => q.level === g && koState(q.id) === 'ok').length;
+function koMyLevel() {   // 6급부터 차례로 통과한 가장 높은 급수(하나도 통과 못 했으면 null)
+  let att = null;
+  for (const l of KO_LEVELS) { const need = koPassN(l.g); if (need && koOkAt(l.g) >= need) att = l.g; else break; }
+  return att;
+}
 const koTitleOf = (Q) => [Q.era, Q.person].filter(Boolean).join(' · ');
 
 // ---- 문제 화면(홈·기출·학습에서 공통) ----
 function koQuestionHtml(Q) {
   const r = koRec(Q.id), done = r.tries > 0 && koShowRes;
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
-  const res = !done ? '' : r.ok
-    ? `<div class="ko-res good"><b>정답입니다!</b> ${r.firstOk ? `${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개를 드렸어요.` : `(처음에 맞히지 못해 이 문제는 ${BAM.name} ${KO_PTS.tryPts}개까지만 받아요)`}</div>`
-    : `<div class="ko-res bad"><b>아쉬워요.</b> 처음 시도라면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개를 드렸어요. 다시 풀어도 이 문제는 ${KO_PTS.tryPts}개까지예요.<div class="row"><button type="button" data-ko="retry">다시 풀기</button></div></div>`;
-  const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
-  return `<div class="ko-top"><span class="chip on">${esc(koTitleOf(Q))}</span><span class="muted small">${Q.system ? esc(Q.system) + ' · ' : ''}기출 예제</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
+  const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvName(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
+  return `<div class="ko-top"><span class="chip on">${esc(koTitleOf(Q))}</span>${Q.level ? `<span class="chip ko-lvchip">${esc(koLvName(Q.level))} <small>${esc(koLv(Q.level).tier)}</small></span>` : ''}<span class="muted small">${Q.system ? esc(Q.system) + ' · ' : ''}기출 예제</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
     <h3 class="ko-q">${esc(Q.q)}</h3>
     ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
     ${Q.img ? `<figure class="ko-fig"><img src="${esc(Q.img.src)}" alt="${esc(Q.img.alt || '')}" loading="lazy"><figcaption>${esc(Q.img.credit || '')}</figcaption></figure>` : ''}
     <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${koCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
-    ${res}
     <p class="hint small">문제를 풀면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개, 정답이면 ${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개 드려요! (문제마다 처음 시도만 해당)</p>
     <button type="button" class="ko-expl" data-ko="expl">代替不可 Sean 先生의 名文解說</button>
     ${links}`;
@@ -3501,7 +3520,7 @@ function renderKoHome() { koCtx = 'home'; koCur = koHomePick(); koBack = null; k
 // ---- 묶음 지도 ----
 function koCells(axis) {
   const A = KO_AXES.find((a) => a.id === axis), map = {};
-  KO_QUESTIONS.forEach((q) => { const t = q[A.key]; if (t) (map[t] = map[t] || []).push(q); });
+  KO_QUESTIONS.forEach((q) => { const t = koGet(A, q); if (t) (map[t] = map[t] || []).push(q); });
   const tags = Object.keys(map);
   if (A.order) tags.sort((a, b) => { const ia = A.order.indexOf(a), ib = A.order.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   return tags.map((t) => ({ tag: t, list: map[t] }));
@@ -3515,7 +3534,10 @@ function koHomeExtra() {
   const sm = koSummary(), rate = sm.solved ? Math.round((sm.correct / sm.solved) * 100) + '%' : '-';
   let weak = null;   // 틀린 문제가 가장 많은 칸을 추천 (모든 축에서)
   KO_AXES.forEach((A) => koCells(A.id).forEach((c) => { const st = koStat(c.list); if (st.bad > 0 && (!weak || st.bad > weak.st.bad)) weak = { axis: A, tag: c.tag, st }; }));
-  return `<section class="panel"><h2>내 한국사</h2>
+  const my = koMyLevel(), nextG = my === null ? 6 : my - 1, nl = koLv(nextG);
+  const lvHtml = `<div class="ko-lvcard"><div><small>내 급수</small><b>${my ? esc(koLvName(my)) : '아직 없음'}</b>${my ? `<span class="muted small">${esc(koLv(my).tier)}</span>` : ''}</div>
+    <p class="muted small">${nl && koPassN(nextG) ? `다음 ${esc(koLvName(nextG))}: 이 급수 문제 ${koOkAt(nextG)}/${koPassN(nextG)}개 정답` : my === 1 ? '최고 급수에 올랐어요!' : '다음 급수 문제가 아직 준비 중이에요.'}</p></div>`;
+  return `<section class="panel"><h2>내 한국사</h2>${lvHtml}
     <div class="stats-row"><div class="stat"><b>${sm.solved}/${KO_QUESTIONS.length}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>정답률</div></div>
     ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-ko="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘학습’에서 시대·인물·제도·세계사별로 묶어 심화학습을 할 수 있어요.</p>'}
   </section>`;
@@ -3526,9 +3548,10 @@ function renderKoExam() {
   koCtx = 'exam'; ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
   const eras = KO_ERAS.filter((e) => KO_QUESTIONS.some((q) => q.era === e));
   if (koEra !== 'all' && !eras.includes(koEra)) koEra = 'all';
-  const list = KO_QUESTIONS.filter((q) => koEra === 'all' || q.era === koEra), st = koStat(list);
+  const list = KO_QUESTIONS.filter((q) => (koEra === 'all' || q.era === koEra) && (!koLvF || q.level === koLvF)), st = koStat(list);
   app.innerHTML = `<section class="panel"><h2>기출 풀이</h2>
     <div class="chips"><button type="button" class="chip${koEra === 'all' ? ' on' : ''}" data-ko="era:all">전체 ${KO_QUESTIONS.length}</button>${eras.map((e) => `<button type="button" class="chip${koEra === e ? ' on' : ''}" data-ko="era:${esc(e)}">${esc(e)} ${KO_QUESTIONS.filter((q) => q.era === e).length}</button>`).join('')}</div>
+    <div class="chips"><button type="button" class="chip${!koLvF ? ' on' : ''}" data-ko="lv:0">모든 급수</button>${KO_LEVELS.filter((l) => KO_QUESTIONS.some((q) => q.level === l.g)).map((l) => `<button type="button" class="chip${koLvF === l.g ? ' on' : ''}" data-ko="lv:${l.g}">${esc(koLvName(l.g))}</button>`).join('')}</div>
     <p class="muted small">${st.n}문제 · 푼 ${st.tried} · 정답 ${st.ok}</p>
     <ul class="ko-list">${list.map(koRow).join('')}</ul></section>`;
   window.scrollTo(0, 0);
@@ -3544,7 +3567,7 @@ function renderKoStudy() {
 }
 function renderKoCell(axisId, tag) {
   ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
-  const A = KO_AXES.find((a) => a.id === axisId) || KO_AXES[0], list = KO_QUESTIONS.filter((q) => q[A.key] === tag), st = koStat(list);
+  const A = KO_AXES.find((a) => a.id === axisId) || KO_AXES[0], list = KO_QUESTIONS.filter((q) => koGet(A, q) === tag), st = koStat(list);
   koAxis = A.id; koCell = { axis: A.id, tag }; koCtx = 'cell';
   app.innerHTML = `<section class="panel"><div class="det-head"><button class="back-btn" data-ko="study" aria-label="학습 지도로" title="학습 지도로">←</button><h2>${esc(A.name.replace('별', ''))} · ${esc(tag)}</h2></div>
     <div class="det-big"><b>${st.ok}/${st.n}</b><span>정답 · 푼 문제 ${st.tried}개</span></div>
@@ -3563,9 +3586,9 @@ function koShare() {   // 나눔방: '내 정보'의 방 패널로 바로 이동
 function koClick(str) {
   const i = str.indexOf(':'), k = i < 0 ? str : str.slice(0, i), v = i < 0 ? '' : str.slice(i + 1);
   if (k === 'pick') return koPick(+v);
-  if (k === 'retry') { koShowRes = false; return koDrawQuestion(); }
-  if (k === 'expl') return koExplain();
+    if (k === 'expl') return koExplain();
   if (k === 'era') { koEra = v; return renderKoExam(); }
+  if (k === 'lv') { koLvF = +v; return renderKoExam(); }
   if (k === 'axis') { koAxis = v; return renderKoStudy(); }
   if (k === 'study') return go('study');
   if (k === 'cell') { const j = v.indexOf('|'); return renderKoCell(v.slice(0, j), v.slice(j + 1)); }
@@ -3580,16 +3603,30 @@ function koClick(str) {
     return go('home');
   }
 }
+// 정답·오답 안내 팝업. 오답이면 '다시 풀기'(팝업 닫기 + 오답 표시 지우기), 정답이면 '확인'
+function koResultPopup(ok, r, gain, up) {
+  document.querySelectorAll('.ko-result').forEach((e) => e.remove());
+  const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
+  const body = ok
+    ? `<h4 class="good">🎉 정답입니다!</h4><p>${r.firstOk ? `${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개를 드렸어요.` : `처음에 맞히지 못해 이 문제는 ${BAM.name} ${KO_PTS.tryPts}개까지만 받아요.`}${gain ? ` (이번에 +${gain})` : ''}</p>`
+    : `<h4 class="bad">아쉬워요, 오답입니다</h4><p>처음 시도라면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개를 드렸어요.<br>다시 풀어도 이 문제는 ${BAM.name} ${KO_PTS.tryPts}개까지예요.</p>`;
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${body}${up ? `<p class="ko-up">⬆ 승급! <b>${esc(koLvName(up))}</b> 이(가) 되었어요.</p>` : ''}<div class="row"><button type="button" class="primary" data-ok>${ok ? '확인' : '다시 풀기'}</button></div></div>`;
+  const close = () => { ov.remove(); if (!ok) { koShowRes = false; koDrawQuestion(); } };
+  ov.querySelector('[data-ok]').onclick = close;
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  document.body.appendChild(ov); ov.querySelector('[data-ok]').focus();
+}
 function koPick(i) {
   const Q = koById(koCur), r = koRec(Q.id); if (r.ok) return;
-  const first = r.tries === 0;
+  const first = r.tries === 0, lvBefore = koMyLevel();
   r.pick = i; r.tries++; r.ok = i === Q.answer;
   if (first) r.firstOk = r.ok;   // 처음 시도에서 맞혔는지: 이 문제에서 받을 수 있는 밤부의 상한이 여기서 정해진다(맞히면 5개, 틀리면 3개)
   let g = 0;
   if (first) { g += bamOnce('ko:' + Q.id + ':try', KO_PTS.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', KO_PTS.okPts - KO_PTS.tryPts); }
   koShowRes = true; save(); koDrawQuestion();
-  window.scrollTo(0, document.querySelector('.ko-res') ? document.querySelector('.ko-res').getBoundingClientRect().top + scrollY - 140 : 0);
   if (g) { const el = document.getElementById('ko-bam'); if (el) el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); }
+  const lvAfter = koMyLevel();
+  koResultPopup(r.ok, r, g, lvAfter !== lvBefore && lvAfter ? lvAfter : null);
   koSync({ kind: 'ko', qid: Q.id, ok: r.ok, gain: g });
 }
 function koShowExplain(Q, fresh) {
@@ -3751,7 +3788,7 @@ const rankCol = (sj) => (sj === 'zh' ? 'public' : `subjrank/${sj}/members`);
 const statBox = (v, t) => `<div class="stat"><b>${v}</b>${t}</div>`;
 function koCloudSummary() {
   const k = koSummary();
-  return { solved: k.solved, correct: k.correct, rate: k.solved ? Math.round((k.correct / k.solved) * 100) : null, explained: k.unlocked.length };
+  return { solved: k.solved, correct: k.correct, rate: k.solved ? Math.round((k.correct / k.solved) * 100) : null, explained: k.unlocked.length, lvl: k.level || 0 };
 }
 const SUBJ_ADAPTER = {
   zh: {
@@ -3771,13 +3808,13 @@ const SUBJ_ADAPTER = {
   ko: {
     live: true, levelScope: false,
     summary: () => koCloudSummary(),
-    hero: (sm) => `<div class="stats-row">${statBox(sm.solved, '푼 문제')}${statBox(sm.correct, '정답')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '정답률')}${statBox(sm.explained, '명문해설 본 수')}</div>`,
+    hero: (sm) => `<div class="stats-row">${statBox(sm.lvl ? koLvName(sm.lvl) : '-', '내 급수')}${statBox(sm.solved, '푼 문제')}${statBox(sm.correct, '정답')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '정답률')}${statBox(sm.explained, '명문해설 본 수')}</div>`,
     note: '문제를 풀 때마다 결과가 서버에 자동 저장됩니다. (순위 기준 = 정답 수)',
     sorts: [['correct', '정답 수 순'], ['rate', '정답률 순']],
     sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.correct || 0)),
     tie: (r) => r.correct || 0,
-    cols: () => '<th>#</th><th>이름</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
-    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
+    cols: () => '<th>#</th><th>이름</th><th>급수</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
+    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.lvl ? esc(koLvName(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
   },
   ja: {
     live: false, levelScope: false,   // 준비 중: 일본어 담당자(Paul)가 summary/hero/sorts/cols/row 를 채우면 서버 저장·순위·방이 함께 켜진다
