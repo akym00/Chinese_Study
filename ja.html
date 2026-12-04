@@ -751,6 +751,20 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ko-gung { margin: 0 0 8px; font-family: "궁서", "궁서체", "Gungsuh", "GungsuhChe", "Batang", serif; font-size: 1.2rem; color: var(--accent); }
 .ko-exp { line-height: 1.65; margin: 0 0 8px; }
 .ko-top .bam-gain { font-size: .95rem; margin: 0; }
+.sub-h { margin: 0 0 6px; font-size: .95rem; color: var(--muted, #666); }
+/* 한국사: 기출 목록 · 학습 지도 · 그림 */
+.ko-fig { margin: 0 0 12px; text-align: center; } .ko-fig img { max-width: 100%; border-radius: 10px; border: 1px solid var(--line); } .ko-fig figcaption { font-size: .75rem; color: var(--muted, #777); margin-top: 4px; }
+.ko-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ko-links .chip { font-size: .85rem; padding: 6px 10px; }
+.ko-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.ko-row { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+@media (hover: hover) { .ko-row:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,.15); } }
+.ko-rt { display: grid; gap: 2px; min-width: 0; flex: 1; } .ko-rt small { color: var(--muted, #777); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ko-st { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); font-weight: 700; flex: none; } .ko-st.ok { background: #3a9d52; color: #fff; } .ko-st.bad { background: var(--accent); color: #fff; }
+.ko-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+.ko-cell { position: relative; overflow: hidden; display: grid; gap: 4px; text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); cursor: pointer; min-height: 72px; transition: transform .12s, box-shadow .12s; }
+@media (hover: hover) { .ko-cell:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0,0,0,.18); } }
+.ko-cell span { font-size: .85rem; color: var(--muted, #666); } .ko-cell i { position: absolute; left: 0; bottom: 0; height: 4px; background: #3a9d52; }
+.ko-cell.g1 { background: #e3f5e6; } .ko-cell.g2 { background: #fff3d6; } .ko-cell.g3 { background: #fde6e4; border-color: var(--accent); }
 
 </style>
 </head>
@@ -3123,7 +3137,7 @@ app.addEventListener('click', (e) => {
   if (say) return speak(say.dataset.say);
 
   const kb = e.target.closest('[data-ko]');
-  if (kb) { const [k, v] = kb.dataset.ko.split(':'); if (k === 'pick') koPick(+v); else if (k === 'retry') { koShowRes = false; renderKoHome(); } else if (k === 'expl') koExplain(); return; }
+  if (kb) return koClick(kb.dataset.ko);
   if (e.target.closest('[data-back]')) return go('home');
   const sdt = e.target.closest('[data-stat]');
   if (sdt) return renderStatDetail(sdt.dataset.stat);
@@ -3218,6 +3232,7 @@ function updateTitle() {
   const h1 = document.querySelector('h1'), btn = document.getElementById('subj-btn');
   if (h1) { const sj = SUBJECTS.find((s) => s.id === curSubject()) || SUBJECTS[0]; if (h1.dataset.sj !== sj.id) { h1.innerHTML = sj.html; h1.dataset.sj = sj.id; } }
   if (btn) btn.hidden = activeSubjects().length < 2;
+  if (typeof koNav === 'function') koNav();
   closeSubjMenu();
 }
 function closeSubjMenu() {
@@ -3248,88 +3263,13 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSubjMenu(); });
 
-/* ============ 한국사 시범 화면: 예제 문제 1개 + Sean 선생의 명문해설(밤부 5개) ============
-   - 풀이 🎋3, 정답이면 합계 🎋5(정답 보너스 +2). 문제마다 처음 한 번만 받는다.
-   - 해설을 열 때 🎋5를 쓰고, 한 번 열면 그 문제는 다시 열어도 무료.
-   - 기록: S.ko.q[문제id] = { pick, ok, tries, unlocked }  →  서버 private/{uid}.ko 와 events(kind: ko / koexp)
-   - 문제·해설은 나중에 Sean 선생이 직접 쓰도록 KO_QUESTIONS 한 곳에 모아 둔다. */
-const KO_PTS = { tryPts: 3, okPts: 5, explainCost: 5 };
-const KO_QUESTIONS = [{
-  id: 'ko-0001', era: '삼국시대', topic: '문무왕',
-  q: '다음 유언을 남긴 신라 왕의 재위 기간에 있었던 사실로 옳은 것은?',
-  source: '“내가 죽으면 불교식으로 화장하여 동해에 장사 지내라. 죽어서도 용이 되어 나라를 지키겠다.”',
-  choices: ['매소성과 기벌포 전투에서 당의 군대를 물리쳤다.', '유학 교육을 위해 국학을 설립하였다.', '관료전을 지급하고 녹읍을 폐지하였다.', '독서삼품과를 마련하여 관리를 선발하였다.', '황룡사 9층 목탑을 완성하였다.'],
-  answer: 0,
-  explain: ['문무왕은 고구려(668)를 멸망시킨 뒤 한반도를 차지하려는 당과 맞서 매소성(675)·기벌포(676)에서 승리해 삼국 통일을 완성했고, 유언에 따라 동해에 장사 지내 대왕암(문무대왕릉)이 전합니다.',
-    '②국학 설립(682)과 ③녹읍 폐지(689)는 아들 신문왕, ④독서삼품과(788)는 원성왕, ⑤황룡사 9층 목탑(645)은 선덕 여왕 때의 일이어서 오답입니다.'],
-  explainBy: 'Sean', explainStatus: 'draft',   // draft = 시범용(Claude 작성), reviewed = Sean 직접 작성·검수
-}];
-let koShowRes = true;   // 오답 안내 상자를 보여 줄지('다시 풀기'를 누르면 감춘다)
-const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
-function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked) }; }
-function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.rev++; save(); return true; }
-const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
-function renderKoHome() {
-  ++viewToken; stopRec(); hideTip(); session = null;
-  const Q = KO_QUESTIONS[0], r = koRec(Q.id), done = r.tries > 0 && koShowRes, circ = ['①', '②', '③', '④', '⑤'];
-  const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
-  const res = !done ? '' : r.ok
-    ? `<div class="ko-res good"><b>정답입니다!</b> ${r.firstOk ? `${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개를 드렸어요.` : `(처음에 맞히지 못해 이 문제는 ${BAM.name} ${KO_PTS.tryPts}개까지만 받아요)`}</div>`
-    : `<div class="ko-res bad"><b>아쉬워요.</b> 처음 시도라면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개를 드렸어요. 다시 풀어도 이 문제는 ${KO_PTS.tryPts}개까지예요.<div class="row"><button type="button" data-ko="retry">다시 풀기</button></div></div>`;
-  app.innerHTML = `<section class="panel ko">
-    <div class="ko-top"><span class="chip on">${esc(Q.era)} · ${esc(Q.topic)}</span><span class="muted small">기출 예제</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
-    <h3 class="ko-q">${esc(Q.q)}</h3>
-    <blockquote class="ko-src">${esc(Q.source)}</blockquote>
-    <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${circ[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
-    ${res}
-    <p class="hint small">문제를 풀면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개, 정답이면 ${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개 드려요! (문제마다 처음 시도만 해당)</p>
-    <button type="button" class="ko-expl" data-ko="expl">代替不可 Sean 先生의 名文解說</button>
-  </section>`;
-  window.scrollTo(0, 0);
-}
-function koPick(i) {
-  const Q = KO_QUESTIONS[0], r = koRec(Q.id); if (r.ok) return;
-  const first = r.tries === 0;
-  r.pick = i; r.tries++; r.ok = i === Q.answer;
-  if (first) r.firstOk = r.ok;   // 처음 시도에서 맞혔는지: 이 문제에서 받을 수 있는 밤부의 상한이 여기서 정해진다(맞히면 5개, 틀리면 3개)
-  let g = 0;
-  if (first) { g += bamOnce('ko:' + Q.id + ':try', KO_PTS.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', KO_PTS.okPts - KO_PTS.tryPts); }
-  koShowRes = true; save(); renderKoHome();
-  if (g) { const el = document.getElementById('ko-bam'); if (el) { el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); } }
-  koSync({ kind: 'ko', qid: Q.id, ok: r.ok, gain: g });
-}
-function koShowExplain(Q, fresh) {
-  const ov = document.createElement('div'); ov.className = 'modal-ov';
-  ov.innerHTML = `<div class="modal ko-modal" role="dialog" aria-modal="true"><h4 class="ko-gung">代替不可 Sean 先生의 名文解說</h4>
-    <p class="ko-exp"></p><p class="ko-exp"></p>
-    <p class="hint small">※ 시범용 해설입니다. 지금은 Claude가 간략히 작성했고, 나중에 Sean 선생이 직접 쓴 해설로 바뀝니다.${fresh ? '' : ' (이미 열어 본 해설이라 밤부가 들지 않았어요)'}</p>
-    <div class="row"><button type="button" class="primary" data-ok>닫기</button></div></div>`;
-  const ps = ov.querySelectorAll('.ko-exp'); Q.explain.forEach((t, i) => { ps[i].textContent = t; });
-  ov.querySelector('[data-ok]').onclick = () => ov.remove();
-  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
-  document.body.appendChild(ov); ov.querySelector('[data-ok]').focus();
-}
-async function koExplain() {
-  const Q = KO_QUESTIONS[0], r = koRec(Q.id);
-  if (r.unlocked) return koShowExplain(Q, false);
-  const have = B().bal;
-  if (have < KO_PTS.explainCost) {
-    return void await askConfirm(`명문해설을 보려면 ${BAM.name} ${KO_PTS.explainCost}개가 필요해요.\n지금은 ${have}개예요. 문제를 풀면 ${BAM.name}를 받을 수 있어요.`, { ok: '확인', no: '닫기' });
-  }
-  const ok = await askConfirm(`Sean 선생의 명문해설을 보면 ${BAM.name} ${KO_PTS.explainCost}개가 사용됩니다.\n(지금 ${have}개 보유 → ${have - KO_PTS.explainCost}개)\n\n보시겠어요?`, { ok: `${BAM.name} ${KO_PTS.explainCost}개 사용`, no: '취소' });
-  if (!ok || !bamSpend(KO_PTS.explainCost)) return;
-  r.unlocked = true; save();
-  koSync({ kind: 'koexp', qid: Q.id, spent: KO_PTS.explainCost });
-  const el = document.getElementById('ko-bam'); if (el) el.textContent = `${BAM.icon} ${B().bal}`;
-  koShowExplain(Q, true);
-}
-
 function go(view) {
   stopRec();
   hideTip();
   session = null;
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
-  ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre })[view]();
+  ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
+    exam: () => renderKoExam(), study: () => renderKoStudy(), share: () => koShare() })[view]();
 }
 // 마우스 올림 / 키보드 포커스 / 터치 길게 누름 중 어느 것으로도 툴팁이 뜨고 사라지게 한다
 app.addEventListener('mouseover', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
@@ -3363,6 +3303,319 @@ document.querySelector('nav').addEventListener('click', (e) => {
 // PWA: 서비스워커 등록 (http/https 에서만. 파일로 직접 열면 건너뜀)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+</script>
+<script>
+/* ============ 한국사 문제 은행 (여기만 고치면 문제가 늘어납니다) ============
+   문제 한 개의 형식:
+     id        'ko-0001' 처럼 겹치지 않게
+     era       시대 (KO_ERAS 중 하나)              ← '학습' 지도의 '시대별' 칸
+     person    인물(없으면 null)                    ← '인물별' 칸
+     system    제도 영역: '정치' | '사회·경제' | '문화'(없으면 null)   ← '제도별' 칸
+     world     세계사 연관 태그(예: '당·동아시아 전쟁', 없으면 null)    ← '세계사 연관별' 칸
+     q, source(사료·인용문, 없으면 생략), img(그림), choices(5개), answer(0부터), explain(문단 배열)
+   그림(img): { src: '이미지 주소 또는 data: 주소', alt: '그림 설명', credit: '출처·저작권 표시' }
+     · 실제 기출문제의 그림·사진은 저작권이 있을 수 있으니, 직접 그리거나 공공누리·퍼블릭 도메인 자료를 쓰세요.
+   explainBy/explainStatus: 해설 작성자와 상태(draft = Claude 초안, reviewed = Sean 선생 직접 작성·검수).
+   ※ 아래는 시범용 문제입니다. 사실관계는 Sean 선생 검수가 필요합니다. */
+const KO_ERAS = ['삼국시대', '남북국', '고려', '조선 전기', '조선 후기', '개항기', '일제강점기', '현대'];
+const KO_AXES = [
+  { id: 'era', name: '시대별', key: 'era', order: KO_ERAS },
+  { id: 'person', name: '인물별', key: 'person' },
+  { id: 'system', name: '제도별', key: 'system', order: ['정치', '사회·경제', '문화'] },
+  { id: 'world', name: '세계사 연관', key: 'world' },
+];
+// 그림 문제 예시: 직접 그린 연표 (실제 기출 그림이 아님)
+const koTimelineSvg = (() => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" font-family="sans-serif">'
+    + '<rect width="640" height="150" rx="10" fill="#fbf7ee"/><line x1="30" y1="70" x2="610" y2="70" stroke="#444" stroke-width="3"/>'
+    + '<g fill="#8f2a22"><circle cx="90" cy="70" r="7"/><circle cx="270" cy="70" r="7"/><circle cx="520" cy="70" r="7"/></g>'
+    + '<g text-anchor="middle" font-size="15" fill="#222"><text x="90" y="40">660</text><text x="90" y="105">백제 멸망</text>'
+    + '<text x="270" y="40">668</text><text x="270" y="105">고구려 멸망</text>'
+    + '<text x="520" y="40">676</text><text x="520" y="105">기벌포 전투</text></g>'
+    + '<rect x="305" y="52" width="180" height="36" rx="18" fill="#fff" stroke="#8f2a22" stroke-width="2.5"/>'
+    + '<text x="395" y="77" text-anchor="middle" font-size="20" font-weight="700" fill="#8f2a22">(가)</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+})();
+const KO_QUESTIONS = [
+  {
+    id: 'ko-0001', era: '삼국시대', person: '문무왕', system: '정치', world: '당·동아시아 전쟁',
+    q: '다음 유언을 남긴 신라 왕의 재위 기간에 있었던 사실로 옳은 것은?',
+    source: '“내가 죽으면 불교식으로 화장하여 동해에 장사 지내라. 죽어서도 용이 되어 나라를 지키겠다.”',
+    choices: ['매소성과 기벌포 전투에서 당의 군대를 물리쳤다.', '유학 교육을 위해 국학을 설립하였다.', '관료전을 지급하고 녹읍을 폐지하였다.', '독서삼품과를 마련하여 관리를 선발하였다.', '황룡사 9층 목탑을 완성하였다.'],
+    answer: 0,
+    explain: ['문무왕은 고구려(668)를 멸망시킨 뒤 한반도를 차지하려는 당과 맞서 매소성(675)·기벌포(676)에서 승리해 삼국 통일을 완성했고, 유언에 따라 동해에 장사 지내 대왕암(문무대왕릉)이 전합니다.',
+      '②국학 설립(682)과 ③녹읍 폐지(689)는 아들 신문왕, ④독서삼품과(788)는 원성왕, ⑤황룡사 9층 목탑(645)은 선덕 여왕 때의 일이어서 오답입니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+  {
+    id: 'ko-0002', era: '삼국시대', person: '광개토대왕', system: '정치', world: '5세기 동아시아(왜·북방)',
+    q: '다음 업적을 남긴 고구려 왕에 대한 설명으로 옳은 것은?',
+    source: '보병과 기병 5만을 보내 신라를 구원하고, 신라 땅에 들어온 왜군을 물리쳤다.',
+    choices: ['‘영락’이라는 독자적인 연호를 사용하였다.', '평양으로 도읍을 옮겼다.', '율령을 반포하여 통치 체제를 정비하였다.', '태학을 세워 유학 교육을 시작하였다.', '천리장성 축조를 시작하였다.'],
+    answer: 0,
+    explain: ['광개토대왕은 ‘영락’이라는 연호를 써서 고구려가 독자적인 천하관을 가졌음을 보여 주었고, 400년 신라의 요청으로 군대를 보내 왜군을 물리쳤습니다.',
+      '②평양 천도는 장수왕, ③율령 반포와 ④태학 설립은 소수림왕, ⑤천리장성은 영류왕 때 시작되었습니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+  {
+    id: 'ko-0003', era: '고려', person: '광종', system: '정치', world: null,
+    q: '다음 정책을 실시한 고려 왕의 재위 기간에 있었던 사실로 옳은 것은?',
+    source: '억울하게 노비가 된 사람을 조사하여 다시 양인으로 풀어 주었다.',
+    choices: ['과거제를 처음 시행하여 관리를 선발하였다.', '전국에 12목을 설치하고 지방관을 파견하였다.', '최충헌이 권력을 장악하여 무신 정권이 시작되었다.', '삼별초가 강화도에서 몽골에 맞서 항쟁하였다.', '쌍성총관부를 공격하여 영토를 되찾았다.'],
+    answer: 0,
+    explain: ['광종은 노비안검법(956)으로 호족의 경제·군사 기반을 약화시키고, 과거제(958)를 실시해 새로운 관료를 길렀으며, 왕권을 강화했습니다.',
+      '②12목 설치는 성종, ③무신 정권은 12세기 후반~13세기, ④삼별초 항쟁은 원 간섭기 직전, ⑤쌍성총관부 수복은 공민왕 때의 일입니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+  {
+    id: 'ko-0004', era: '조선 전기', person: '세종', system: '문화', world: null,
+    q: '다음 글을 남긴 조선 왕의 재위 기간에 있었던 사실로 옳은 것은?',
+    source: '“나라말이 중국과 달라 문자와 서로 통하지 아니하므로, 어린 백성이 말하고자 하는 바가 있어도 그 뜻을 능히 펴지 못하는 사람이 많다.”',
+    choices: ['압록강과 두만강 일대에 4군 6진을 설치하였다.', '『경국대전』을 완성하여 반포하였다.', '대동법을 경기도에서 처음 시행하였다.', '균역법을 시행하여 군포를 줄였다.', '직전법을 실시하여 수신전·휼양전을 없앴다.'],
+    answer: 0,
+    explain: ['글은 『훈민정음』 서문의 뜻으로 세종의 글입니다. 세종은 최윤덕·김종서를 보내 4군 6진을 개척해 오늘날과 비슷한 국경선을 확정했습니다.',
+      '②『경국대전』은 성종, ③대동법 경기도 시행은 광해군, ④균역법은 영조, ⑤직전법은 세조 때입니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+  {
+    id: 'ko-0005', era: '조선 전기', person: '이순신', system: null, world: '임진왜란(일본·명)',
+    q: '다음 인물이 임진왜란 때 거둔 승리로 옳은 것은?',
+    source: '거북선을 앞세우고 학익진 전법으로 일본 수군을 크게 물리쳐 남해의 제해권을 장악하였다.',
+    choices: ['살수 대첩', '귀주 대첩', '한산도 대첩', '행주 대첩', '홍산 대첩'],
+    answer: 2,
+    explain: ['학익진 전법과 거북선이 등장하는 승리는 1592년의 한산도 대첩이며, 이 승리로 일본의 수륙 병진 계획이 무너졌습니다.',
+      '①살수 대첩은 을지문덕(수), ②귀주 대첩은 강감찬(거란), ④행주 대첩은 권율(육전), ⑤홍산 대첩은 최영(왜구)의 승리입니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+  {
+    id: 'ko-0006', era: '조선 후기', person: '영조', system: '사회·경제', world: null,
+    q: '다음 정책을 실시한 조선 왕의 재위 기간에 있었던 사실로 옳은 것은?',
+    source: '군포를 1년에 2필에서 1필로 줄이고, 줄어든 재정은 결작과 선무군관포 등으로 보충하였다.',
+    choices: ['『속대전』을 편찬하여 법전을 정비하였다.', '수원 화성을 쌓고 장용영을 설치하였다.', '규장각을 설치하여 학문 연구를 지원하였다.', '『대전회통』을 편찬하였다.', '서원을 대대적으로 철폐하였다.'],
+    answer: 0,
+    explain: ['군포를 줄인 정책은 균역법(1750)으로 영조 때입니다. 영조는 탕평책을 펴고 『속대전』을 편찬했으며 청계천을 준설했습니다.',
+      '②화성과 장용영, ③규장각은 정조, ④『대전회통』과 ⑤서원 철폐는 고종 초 흥선 대원군 때의 일입니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+  {
+    id: 'ko-0007', era: '개항기', person: '흥선 대원군', system: '정치', world: '프랑스·미국의 침입',
+    q: '다음 정책을 추진한 인물이 집권한 시기에 있었던 사실로 옳은 것은?',
+    source: '양반에게도 군포를 걷는 호포제를 시행하고, 전국의 서원을 47개만 남기고 철폐하였다.',
+    choices: ['전국에 척화비를 세웠다.', '일본과 강화도 조약을 체결하였다.', '구식 군인들이 임오군란을 일으켰다.', '김옥균 등이 갑신정변을 일으켰다.', '군국기무처가 설치되어 갑오개혁이 시작되었다.'],
+    answer: 0,
+    explain: ['호포제와 서원 철폐는 흥선 대원군의 개혁입니다. 신미양요(1871) 후 통상 수교 거부 의지를 담은 척화비를 전국에 세웠습니다.',
+      '②강화도 조약(1876)은 고종 친정기, ③임오군란(1882), ④갑신정변(1884), ⑤갑오개혁(1894)은 모두 대원군 하야 이후의 일입니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+  {
+    id: 'ko-0008', era: '일제강점기', person: null, system: '정치', world: '제1차 세계대전·민족 자결주의',
+    q: '다음 선언문이 발표된 민족 운동에 대한 설명으로 옳은 것은?',
+    source: '“우리는 이에 우리 조선이 독립한 나라임과 조선인이 자주민임을 선언하노라.”',
+    choices: ['미국 대통령 윌슨이 제시한 민족 자결주의의 영향을 받았다.', '의열단이 주도하여 전국적으로 전개되었다.', '신간회가 후원하여 일어났다.', '헤이그 특사 파견을 계기로 일어났다.', '동학 농민 운동의 영향으로 시작되었다.'],
+    answer: 0,
+    explain: ['이 글은 1919년 3·1 운동의 기미독립선언서 첫 구절입니다. 제1차 세계대전 후 윌슨이 제시한 민족 자결주의와 고종의 죽음이 배경이 되었고, 이 운동의 결과로 대한민국 임시 정부가 세워졌습니다.',
+      '②의열단은 1919년 말 만주에서 결성되었고, ③신간회는 1927년, ④헤이그 특사는 1907년, ⑤동학 농민 운동은 1894년으로 모두 시기가 맞지 않습니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+  {
+    id: 'ko-0009', era: '삼국시대', person: null, system: '정치', world: '당·동아시아 전쟁',
+    q: '(가) 시기에 있었던 사실로 옳은 것은?',
+    img: { src: koTimelineSvg, alt: '660년 백제 멸망, 668년 고구려 멸망, 676년 기벌포 전투가 표시된 연표. 668년과 676년 사이가 (가)', credit: '직접 그린 연표(실제 기출 그림 아님)' },
+    choices: ['신라가 매소성에서 당의 군대를 격파하였다.', '계백이 이끈 결사대가 황산벌에서 신라군과 싸웠다.', '김춘추가 당에 건너가 군사 동맹을 맺었다.', '신라가 관산성 전투에서 백제 성왕을 전사시켰다.', '신라의 대야성이 백제에 함락되었다.'],
+    answer: 0,
+    explain: ['(가)는 고구려가 멸망한 668년부터 기벌포 전투가 있었던 676년 사이입니다. 이 사이인 675년에 신라가 매소성에서 당의 대군을 물리쳤습니다.',
+      '②황산벌 전투(660)·③나당 동맹(648)·④관산성 전투(554)·⑤대야성 함락(642)은 모두 이보다 앞선 일입니다.'],
+    explainBy: 'Sean', explainStatus: 'draft',
+  },
+];
+
+/* ============ 한국사 (韓國史 거기섯!) ============
+   화면: 홈(오늘의 문제·추천) / 기출(시대별 문제 목록) / 학습(시대·인물·제도·세계사 '묶음 지도') / 나눔방(방은 '내 정보' 쪽 방 패널로 이동) / 내 정보
+   문제 데이터는 ko-data.js. 이 파일은 화면과 기록(밤부·서버 저장)만 맡는다.
+   - 풀이 🎋3, 정답이면 합계 🎋5(정답 보너스 +2). 문제마다 '처음 시도'만 해당(처음에 못 맞히면 그 문제는 3개까지).
+   - 해설(Sean 선생의 명문해설)은 🎋5를 쓰고 한 번 열면 그 문제는 다시 열어도 무료.
+   - 기록: S.ko.q[문제id] = { pick, ok, firstOk, tries, unlocked }  →  서버 private/{uid}.ko, subjrank/ko/members, events(kind: ko / koexp) */
+const KO_PTS = { tryPts: 3, okPts: 5, explainCost: 5 };
+const koById = (id) => KO_QUESTIONS.find((q) => q.id === id);
+const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
+const koPeek = (id) => ((S.ko && S.ko.q && S.ko.q[id]) || null);
+const koState = (id) => { const r = koPeek(id); return !r || !r.tries ? 'new' : r.ok ? 'ok' : 'bad'; };
+function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked) }; }
+function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.rev++; save(); return true; }
+const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
+
+// ---- 상단 메뉴: 한국사일 때만 바꾼다 (중국어·일본어로 돌아가면 원래대로) ----
+const KO_NAV = [['home', '홈'], ['exam', '기출'], ['study', '학습'], ['share', '나눔방'], ['cloud', '내 정보']];
+let koNavOrig = null, koNavOn = false;
+function koNav() {
+  const nav = document.querySelector('nav'); if (!nav) return;
+  if (koNavOrig === null) koNavOrig = nav.innerHTML;
+  const want = curSubject() === 'ko';
+  if (want === koNavOn) return;
+  koNavOn = want;
+  nav.innerHTML = want ? KO_NAV.map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : koNavOrig;
+}
+
+// ---- 상태 ----
+let koShowRes = true;   // 오답 안내 상자를 보여 줄지('다시 풀기'를 누르면 감춘다)
+let koCur = null;       // 지금 보고 있는 문제 id
+let koBack = null;      // 문제 화면에서 '←' 를 눌렀을 때 돌아갈 곳: {v:'exam'|'study'|'cell', axis, tag}
+let koEra = 'all', koAxis = 'era';
+const koCirc = ['①', '②', '③', '④', '⑤'];
+const koTitleOf = (Q) => [Q.era, Q.person].filter(Boolean).join(' · ');
+
+// ---- 문제 화면(홈·기출·학습에서 공통) ----
+function koQuestionHtml(Q) {
+  const r = koRec(Q.id), done = r.tries > 0 && koShowRes;
+  const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
+  const res = !done ? '' : r.ok
+    ? `<div class="ko-res good"><b>정답입니다!</b> ${r.firstOk ? `${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개를 드렸어요.` : `(처음에 맞히지 못해 이 문제는 ${BAM.name} ${KO_PTS.tryPts}개까지만 받아요)`}</div>`
+    : `<div class="ko-res bad"><b>아쉬워요.</b> 처음 시도라면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개를 드렸어요. 다시 풀어도 이 문제는 ${KO_PTS.tryPts}개까지예요.<div class="row"><button type="button" data-ko="retry">다시 풀기</button></div></div>`;
+  const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
+  return `<div class="ko-top"><span class="chip on">${esc(koTitleOf(Q))}</span><span class="muted small">${Q.system ? esc(Q.system) + ' · ' : ''}기출 예제</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
+    <h3 class="ko-q">${esc(Q.q)}</h3>
+    ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
+    ${Q.img ? `<figure class="ko-fig"><img src="${esc(Q.img.src)}" alt="${esc(Q.img.alt || '')}" loading="lazy"><figcaption>${esc(Q.img.credit || '')}</figcaption></figure>` : ''}
+    <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${koCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
+    ${res}
+    <p class="hint small">문제를 풀면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개, 정답이면 ${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개 드려요! (문제마다 처음 시도만 해당)</p>
+    <button type="button" class="ko-expl" data-ko="expl">代替不可 Sean 先生의 名文解說</button>
+    ${links}`;
+}
+// 지금 문제를 그린다. 홈에서 열었으면(koBack 없음) 아래에 추천·요약을, 다른 곳에서 열었으면 '←' 를 붙인다.
+function koDrawQuestion() {
+  ++viewToken; stopRec(); hideTip(); session = null;
+  const Q = koById(koCur) || KO_QUESTIONS[0];
+  if (koBack) app.innerHTML = `<section class="panel ko"><div class="det-head"><button class="back-btn" data-ko="back" aria-label="돌아가기" title="돌아가기">←</button><h2>${esc(koTitleOf(Q))}</h2></div>${koQuestionHtml(Q)}</section>`;
+  else app.innerHTML = `<section class="panel ko">${koQuestionHtml(Q)}</section>${koHomeExtra()}`;
+  window.scrollTo(0, 0);
+}
+function koHomePick() {   // 오늘의 문제: 정답을 못 맞힌 첫 문제(안 풀었거나 틀린 것). 다 맞혔으면 첫 문제
+  const q = KO_QUESTIONS.find((x) => koState(x.id) !== 'ok') || KO_QUESTIONS[0];
+  return q.id;
+}
+function renderKoHome() { koCtx = 'home'; koCur = koHomePick(); koBack = null; koShowRes = true; koDrawQuestion(); }
+
+// ---- 묶음 지도 ----
+function koCells(axis) {
+  const A = KO_AXES.find((a) => a.id === axis), map = {};
+  KO_QUESTIONS.forEach((q) => { const t = q[A.key]; if (t) (map[t] = map[t] || []).push(q); });
+  const tags = Object.keys(map);
+  if (A.order) tags.sort((a, b) => { const ia = A.order.indexOf(a), ib = A.order.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  return tags.map((t) => ({ tag: t, list: map[t] }));
+}
+function koStat(list) {
+  const ok = list.filter((q) => koState(q.id) === 'ok').length, bad = list.filter((q) => koState(q.id) === 'bad').length;
+  return { n: list.length, ok, bad, tried: ok + bad };
+}
+const koHeat = (st) => (st.tried === 0 ? 'g0' : st.bad === 0 ? 'g1' : st.ok >= st.bad ? 'g2' : 'g3');
+function koHomeExtra() {
+  const sm = koSummary(), rate = sm.solved ? Math.round((sm.correct / sm.solved) * 100) + '%' : '-';
+  let weak = null;   // 틀린 문제가 가장 많은 칸을 추천 (모든 축에서)
+  KO_AXES.forEach((A) => koCells(A.id).forEach((c) => { const st = koStat(c.list); if (st.bad > 0 && (!weak || st.bad > weak.st.bad)) weak = { axis: A, tag: c.tag, st }; }));
+  return `<section class="panel"><h2>내 한국사</h2>
+    <div class="stats-row"><div class="stat"><b>${sm.solved}/${KO_QUESTIONS.length}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>정답률</div></div>
+    ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-ko="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘학습’에서 시대·인물·제도·세계사별로 묶어 심화학습을 할 수 있어요.</p>'}
+  </section>`;
+}
+const koRow = (q, i) => { const s = koState(q.id); return `<li><button type="button" class="ko-row" data-ko="open:${q.id}"><span class="ko-st ${s}">${s === 'ok' ? '✓' : s === 'bad' ? '✗' : '·'}</span><span class="ko-rt"><b>${esc(koTitleOf(q))}</b><small>${esc(q.q)}</small></span>${q.img ? '<span class="ko-ic" title="그림 문제">🖼</span>' : ''}</button></li>`; };
+
+function renderKoExam() {
+  koCtx = 'exam'; ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
+  const eras = KO_ERAS.filter((e) => KO_QUESTIONS.some((q) => q.era === e));
+  if (koEra !== 'all' && !eras.includes(koEra)) koEra = 'all';
+  const list = KO_QUESTIONS.filter((q) => koEra === 'all' || q.era === koEra), st = koStat(list);
+  app.innerHTML = `<section class="panel"><h2>기출 풀이</h2>
+    <div class="chips"><button type="button" class="chip${koEra === 'all' ? ' on' : ''}" data-ko="era:all">전체 ${KO_QUESTIONS.length}</button>${eras.map((e) => `<button type="button" class="chip${koEra === e ? ' on' : ''}" data-ko="era:${esc(e)}">${esc(e)} ${KO_QUESTIONS.filter((q) => q.era === e).length}</button>`).join('')}</div>
+    <p class="muted small">${st.n}문제 · 푼 ${st.tried} · 정답 ${st.ok}</p>
+    <ul class="ko-list">${list.map(koRow).join('')}</ul></section>`;
+  window.scrollTo(0, 0);
+}
+function renderKoStudy() {
+  ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
+  const cells = koCells(koAxis);
+  app.innerHTML = `<section class="panel"><h2>학습 지도</h2>
+    <p class="hint">같은 문제도 여러 묶음에 걸려 있어요. 묶는 방법을 골라 칸을 누르면 그 묶음만 모아서 심화학습을 합니다. (초록=잘함, 붉은색=다시 볼 곳)</p>
+    <div class="chips">${KO_AXES.map((a) => `<button type="button" class="chip${koAxis === a.id ? ' on' : ''}" data-ko="axis:${a.id}">${a.name}</button>`).join('')}</div>
+    <div class="ko-map">${cells.map((c) => { const st = koStat(c.list); return `<button type="button" class="ko-cell ${koHeat(st)}" data-ko="cell:${koAxis}|${esc(c.tag)}"><b>${esc(c.tag)}</b><span>${st.ok}/${st.n}</span><i style="width:${Math.round((st.ok / st.n) * 100)}%"></i></button>`; }).join('')}</div></section>`;
+  window.scrollTo(0, 0);
+}
+function renderKoCell(axisId, tag) {
+  ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
+  const A = KO_AXES.find((a) => a.id === axisId) || KO_AXES[0], list = KO_QUESTIONS.filter((q) => q[A.key] === tag), st = koStat(list);
+  koAxis = A.id; koCell = { axis: A.id, tag }; koCtx = 'cell';
+  app.innerHTML = `<section class="panel"><div class="det-head"><button class="back-btn" data-ko="study" aria-label="학습 지도로" title="학습 지도로">←</button><h2>${esc(A.name.replace('별', ''))} · ${esc(tag)}</h2></div>
+    <div class="det-big"><b>${st.ok}/${st.n}</b><span>정답 · 푼 문제 ${st.tried}개</span></div>
+    <ul class="ko-list">${list.map(koRow).join('')}</ul>
+    <p class="hint small">문제를 풀고 나면 ‘이어서 더 보기’에서 같은 인물·제도·세계사로 이어서 갈 수 있어요.</p></section>`;
+  window.scrollTo(0, 0);
+}
+let koCell = null, koCtx = 'home';   // koCtx: 문제 목록이 어느 화면인지(문제에서 ←를 누르면 돌아갈 곳)
+function koShare() {   // 나눔방: '내 정보'의 방 패널로 바로 이동
+  go('cloud');
+  let n = 0; const t = setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
+}
+
+// ---- 클릭 ----
+function koClick(str) {
+  const i = str.indexOf(':'), k = i < 0 ? str : str.slice(0, i), v = i < 0 ? '' : str.slice(i + 1);
+  if (k === 'pick') return koPick(+v);
+  if (k === 'retry') { koShowRes = false; return koDrawQuestion(); }
+  if (k === 'expl') return koExplain();
+  if (k === 'era') { koEra = v; return renderKoExam(); }
+  if (k === 'axis') { koAxis = v; return renderKoStudy(); }
+  if (k === 'study') return go('study');
+  if (k === 'cell') { const j = v.indexOf('|'); return renderKoCell(v.slice(0, j), v.slice(j + 1)); }
+  if (k === 'open') {
+    koBack = koCtx === 'cell' && koCell ? { v: 'cell', axis: koCell.axis, tag: koCell.tag } : { v: koCtx === 'exam' ? 'exam' : 'home' };
+    koCur = v; koShowRes = true; return koDrawQuestion();
+  }
+  if (k === 'back') {
+    const b = koBack; koBack = null;
+    if (b && b.v === 'cell') return renderKoCell(b.axis, b.tag);
+    if (b && b.v === 'exam') return renderKoExam();
+    return go('home');
+  }
+}
+function koPick(i) {
+  const Q = koById(koCur), r = koRec(Q.id); if (r.ok) return;
+  const first = r.tries === 0;
+  r.pick = i; r.tries++; r.ok = i === Q.answer;
+  if (first) r.firstOk = r.ok;   // 처음 시도에서 맞혔는지: 이 문제에서 받을 수 있는 밤부의 상한이 여기서 정해진다(맞히면 5개, 틀리면 3개)
+  let g = 0;
+  if (first) { g += bamOnce('ko:' + Q.id + ':try', KO_PTS.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', KO_PTS.okPts - KO_PTS.tryPts); }
+  koShowRes = true; save(); koDrawQuestion();
+  window.scrollTo(0, document.querySelector('.ko-res') ? document.querySelector('.ko-res').getBoundingClientRect().top + scrollY - 140 : 0);
+  if (g) { const el = document.getElementById('ko-bam'); if (el) el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); }
+  koSync({ kind: 'ko', qid: Q.id, ok: r.ok, gain: g });
+}
+function koShowExplain(Q, fresh) {
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal ko-modal" role="dialog" aria-modal="true"><h4 class="ko-gung">代替不可 Sean 先生의 名文解說</h4>
+    <p class="ko-exp"></p><p class="ko-exp"></p>
+    <p class="hint small">※ 시범용 해설입니다. 지금은 Claude가 간략히 작성했고, 나중에 Sean 선생이 직접 쓴 해설로 바뀝니다.${fresh ? '' : ' (이미 열어 본 해설이라 밤부가 들지 않았어요)'}</p>
+    <div class="row"><button type="button" class="primary" data-ok>닫기</button></div></div>`;
+  const ps = ov.querySelectorAll('.ko-exp'); Q.explain.forEach((t, i) => { if (ps[i]) ps[i].textContent = t; });
+  ov.querySelector('[data-ok]').onclick = () => ov.remove();
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov); ov.querySelector('[data-ok]').focus();
+}
+async function koExplain() {
+  const Q = koById(koCur), r = koRec(Q.id);
+  if (r.unlocked) return koShowExplain(Q, false);
+  const have = B().bal;
+  if (have < KO_PTS.explainCost) {
+    return void await askConfirm(`명문해설을 보려면 ${BAM.name} ${KO_PTS.explainCost}개가 필요해요.\n지금은 ${have}개예요. 문제를 풀면 ${BAM.name}를 받을 수 있어요.`, { ok: '확인', no: '닫기' });
+  }
+  const ok = await askConfirm(`Sean 선생의 명문해설을 보면 ${BAM.name} ${KO_PTS.explainCost}개가 사용됩니다.\n(지금 ${have}개 보유 → ${have - KO_PTS.explainCost}개)\n\n보시겠어요?`, { ok: `${BAM.name} ${KO_PTS.explainCost}개 사용`, no: '취소' });
+  if (!ok || !bamSpend(KO_PTS.explainCost)) return;
+  r.unlocked = true; save();
+  koSync({ kind: 'koexp', qid: Q.id, spent: KO_PTS.explainCost });
+  const el = document.getElementById('ko-bam'); if (el) el.textContent = `${BAM.icon} ${B().bal}`;
+  koShowExplain(Q, true);
 }
 
 </script>
@@ -3448,6 +3701,8 @@ const FRIENDLY = {
   'auth/cancelled-popup-request': '구글 로그인 창이 닫혔습니다. 다시 눌러 주세요.',
   'auth/operation-not-allowed': '구글 로그인이 아직 켜져 있지 않습니다(Firebase 콘솔 → Authentication → 로그인 방법).',
   'auth/web-storage-unsupported': '이 브라우저는 로그인 정보를 저장할 수 없습니다. 쿠키·사이트 데이터 차단을 확인해 주세요.',
+  'auth/requires-recent-login': '보안을 위해 다시 로그인한 뒤 시도해 주세요.',
+  'auth/email-change-needs-verification': '새 이메일로 확인 메일을 보냈습니다.',
   'permission-denied': '서버 접근 권한이 없습니다(Firestore 규칙을 확인하세요).',
 };
 const cloudErrText = (e) => FRIENDLY[e && e.code] || ('오류: ' + ((e && e.message) || e));
@@ -3903,6 +4158,7 @@ const myRooms = (sj) => Object.keys(CLOUD.rooms || {}).filter((k) => roomSubj(k)
 async function renderCloudIn(tk) {
   const u = CLOUD.user, sj = curSubject(), AD = adapterOf(sj), sm = AD.summary();
   const myName = u.displayName || u.email, sjn = subjName(sj);
+  const isPw = ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password') === 'password';
   if (!AD.sorts.some((x) => x[0] === CLOUD.sort)) CLOUD.sort = AD.sorts[0][0];
   app.innerHTML = `<section class="panel">
     <h2>${esc(myName)}님 <small class="muted">· ${esc(sjn)}</small></h2>
@@ -3912,6 +4168,13 @@ async function renderCloudIn(tk) {
   </section>
   <section class="panel"><h2>내 정보</h2>
     <div class="stats-row"><div class="stat"><b>${B().bal}</b>🎋 밤부</div></div>
+    <form id="ac-form" class="cl-form"><h3 class="sub-h">계정 정보</h3>
+      <label class="subj-field">이름<input id="ac-name" type="text" maxlength="20" value="${esc(u.displayName || '')}" autocomplete="nickname"></label>
+      ${isPw ? `<label class="subj-field">이메일<input id="ac-email" type="email" value="${esc(u.email || '')}" autocomplete="email"></label>
+      <label class="subj-field">새 비밀번호 <small class="muted">(바꿀 때만, 6자 이상)</small><input id="ac-pw" type="password" autocomplete="new-password"></label>
+      <label class="subj-field">현재 비밀번호 <small class="muted">(이메일·비밀번호를 바꿀 때 필요)</small><input id="ac-cur" type="password" autocomplete="current-password"></label>`
+      : `<p class="hint small">이 계정은 구글로 로그인합니다. 이메일·비밀번호는 구글 계정에서 관리합니다.</p>`}
+      <div class="row"><button type="submit">계정 정보 저장</button></div><p class="build-msg" id="ac-msg"></p></form>
     <form id="sj-form" class="cl-form">${subjectFields(activeSubjects())}
       <div class="row"><button type="submit">과목 저장</button></div><p class="build-msg" id="sj-msg"></p></form>
     <form id="pf-form" class="cl-form">${profileFields(S.profile)}
@@ -3923,7 +4186,7 @@ async function renderCloudIn(tk) {
     <div id="rk-me" class="rk-me"></div>
     <div id="cl-board"><p class="muted">불러오는 중…</p></div>
   </section>
-  <section class="panel"><h2>방 <small class="muted">· ${esc(sjn)}</small></h2>
+  <section class="panel" id="rm-panel"><h2>방 <small class="muted">· ${esc(sjn)}</small></h2>
     <p class="hint">${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.</p>
     <div class="cl-inline"><input id="rm-name" maxlength="20" placeholder="새 방 이름"><button id="rm-new" class="primary">방 만들기</button></div>
     <div class="cl-inline"><input id="rm-code" maxlength="6" placeholder="방 코드 6자리" autocapitalize="characters"><button id="rm-join">들어가기</button></div>
@@ -3950,6 +4213,30 @@ async function renderCloudIn(tk) {
     await cloudPush(null);
     st.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다.';
     CLOUD.cache = {}; loadBoard(tk);
+  };
+  document.getElementById('ac-form').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const am = document.getElementById('ac-msg'), say = (t, c) => { am.textContent = t; am.className = 'build-msg ' + (c || ''); };
+    const name = document.getElementById('ac-name').value.trim();
+    if (!name) return say('이름을 적어 주세요.', 'bad');
+    const emEl = document.getElementById('ac-email'), newEm = emEl ? emEl.value.trim() : '', newPw = emEl ? document.getElementById('ac-pw').value : '', cur = emEl ? document.getElementById('ac-cur').value : '';
+    const chgEm = !!emEl && newEm && newEm.toLowerCase() !== String(u.email || '').toLowerCase(), chgPw = !!newPw;
+    if (chgPw && newPw.length < 6) return say('새 비밀번호는 6자 이상으로 해 주세요.', 'bad');
+    if ((chgEm || chgPw) && !cur) return say('이메일·비밀번호를 바꾸려면 현재 비밀번호를 적어 주세요.', 'bad');
+    say('저장 중…'); const done = [];
+    try {
+      const au = CLOUD.auth.currentUser;
+      if (name !== (u.displayName || '')) { await au.updateProfile({ displayName: name }); done.push('이름'); }
+      if (chgEm || chgPw) await au.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, cur));
+      if (chgPw) { await au.updatePassword(newPw); done.push('비밀번호'); }
+      let mailSent = false;
+      if (chgEm) {   // 새 이메일 확인 메일의 링크를 눌러야 바뀐다(확인 안 된 주소로 바뀌는 것을 막기 위해)
+        if (au.verifyBeforeUpdateEmail) { await au.verifyBeforeUpdateEmail(newEm); mailSent = true; } else { await au.updateEmail(newEm); done.push('이메일'); }
+      }
+      await cloudPush(null);
+      say((done.length ? done.join('·') + ' 저장했습니다. ' : '') + (mailSent ? `${newEm} 로 확인 메일을 보냈습니다. 메일의 링크를 누르면 이메일이 바뀝니다.` : (done.length ? '' : '바뀐 내용이 없습니다.')), 'good');
+      document.getElementById('ac-pw') && (document.getElementById('ac-pw').value = ''); document.getElementById('ac-cur') && (document.getElementById('ac-cur').value = '');
+    } catch (e) { say(cloudErrText(e), 'bad'); }
   };
   document.getElementById('pf-form').onsubmit = async (ev) => {
     ev.preventDefault();
