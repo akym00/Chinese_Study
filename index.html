@@ -774,12 +774,18 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 .stats-row.ko-one { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .stats-row.ko-one .stat { min-width: 0; padding-left: 4px; padding-right: 4px; } .stats-row.ko-one .stat b { white-space: nowrap; } .stats-row.ko-one .stat { white-space: nowrap; font-size: .8rem; }
 .ko-up { display: flex; gap: 10px; align-items: center; background: #fff3d6; padding: 8px 12px; border-radius: 10px; margin: 8px 0; } .ko-up b { font-size: 1.1rem; }
 
-/* 한국사 문제 화면: 윗줄과 본문 사이 파란 입체 구분선, 해설 버튼 파란 테두리 */
-.ko-top { position: relative; padding-bottom: 14px; margin-bottom: 12px; }
-.ko-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-radius: 4px; background: linear-gradient(180deg, #7ab2fb 0, #3b82f6 50%, #1e56b8 52%, #1e56b8 100%); box-shadow: 0 3px 5px -1px rgba(30, 86, 184, .35); }
-.ko-expl { border: 2.5px solid #3b82f6; background: linear-gradient(180deg, #ffffff, #eaf2ff); box-shadow: 0 3px 0 #1e56b8, 0 6px 10px rgba(30, 86, 184, .22); }
+/* 한국사 문제 화면: 윗줄과 본문 사이 파란 입체 구분선(위→아래로 연하게→진하게), 해설 버튼 파란 테두리, 힌트 버튼 */
+.ko-top { position: relative; padding-bottom: 21px; margin-bottom: 24px; }
+.ko-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-radius: 4px; background: linear-gradient(180deg, #d6e6ff 0, #a9c9fa 50%, #6fa0ec 100%); box-shadow: 0 3px 5px -1px rgba(60, 120, 210, .25); }
+.ko-expl { border: 1px solid #3b82f6; background: linear-gradient(180deg, #ffffff, #eaf2ff); box-shadow: 0 3px 0 #1e56b8, 0 6px 10px rgba(30, 86, 184, .22); }
 @media (hover: hover) { .ko-expl:hover { box-shadow: 0 8px 0 #1e56b8, 0 12px 16px rgba(30, 86, 184, .3); } }
 .ko-expl:active { box-shadow: inset 0 2px 5px rgba(30, 86, 184, .35); }
+.ko-qrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ko-qrow .ko-q { flex: 1; min-width: 0; }
+.ko-hint { flex: none; margin-top: 12px; padding: 6px 12px; border: 1px solid #3b82f6; border-radius: 10px; background: linear-gradient(180deg, #ffffff, #eaf2ff); color: #1e56b8; font-weight: 700; font-size: .9rem; cursor: pointer; box-shadow: 0 2px 0 #1e56b8; transition: transform .18s ease, box-shadow .18s ease; }
+@media (hover: hover) { .ko-hint:hover { transform: translateY(-3px); box-shadow: 0 5px 0 #1e56b8, 0 9px 14px rgba(30, 86, 184, .28); } }
+.ko-hint:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(30, 86, 184, .35); }
+.ko-hintbox { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: #eaf2ff; border: 1px solid #b9d3fb; color: #1e3f78; font-size: .92rem; }
 
 </style>
 </head>
@@ -16392,7 +16398,8 @@ function koQuestionHtml(Q) {
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
   const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
   return `<div class="ko-top"><span class="chip on">${done ? esc(koTitleOf(Q)) : '한국사 기출'}</span>${Q.level ? `<span class="chip ko-lvchip">${esc(koLvFull(Q.level))} <small>${esc(koLv(Q.level).tier)}</small></span>` : ''}<span class="muted small">${done && Q.system ? esc(Q.system) + ' · ' : ''}기출 예제</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
-    <h3 class="ko-q">${esc(Q.q)}</h3>
+    <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : '<button type="button" class="ko-hint" data-ko="hint">💡 힌트</button>'}</div>
+    <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(Q.hint || ['시대: ' + Q.era, Q.system ? '분야: ' + Q.system : '', Q.world ? '관련: ' + Q.world : ''].filter(Boolean).join(' · '))}</p>
     ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
     ${Q.img ? `<figure class="ko-fig"><img src="${esc(Q.img.src)}" alt="${esc(Q.img.alt || '')}" loading="lazy"><figcaption>${esc(Q.img.credit || '')}</figcaption></figure>` : ''}
     <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${koCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
@@ -16541,6 +16548,7 @@ function koClick(str) {
   if (k === 'axis') { koAxis = v; return renderKoExam(); }
   if (k === 'wrong') { koWrongF = v === '1'; koExMode = 'list'; if (koWrongF) { koEra = 'all'; koLvF = 0; } return go('exam'); }
   if (k === 'learn') { const p = koStudyOf(v); document.querySelectorAll('.ko-result').forEach((e) => e.remove()); go('study'); return koStudyAt(p); }
+  if (k === 'hint') { const hb = document.getElementById('ko-hintbox'); if (hb) hb.hidden = !hb.hidden; return; }
   if (k === 'mode') { koExMode = v; return renderKoExam(); }
   if (k === 'mapback') { koExMode = 'map'; return renderKoExam(); }
   if (k === 'st') { const [e, n, it] = v.split('|'); return koStudyAt(e ? (n ? (it ? { era: e, node: n, item: it } : { era: e, node: n }) : { era: e }) : {}); }
