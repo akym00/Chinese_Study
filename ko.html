@@ -789,6 +789,7 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .ko-tabs{display:flex;gap:8px;margin:0 0 10px}.ko-tabs .chip{flex:1;text-align:center;justify-content:center;margin:0;padding:11px 8px;font-weight:700}
 .ko-tabs button{border-radius:12px;padding:11px 8px;font-size:1rem}.ko-tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:800}
+.ko-sep{border:0;height:3px;border-radius:2px;background:linear-gradient(#cfe0fb,#9bbcf3);margin:10px 0}
 
 </style>
 </head>
@@ -4152,7 +4153,7 @@ const koById = (id) => KO_QUESTIONS.find((q) => q.id === id);
 const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
 const koPeek = (id) => ((S.ko && S.ko.q && S.ko.q[id]) || null);
 const koState = (id) => { const r = koPeek(id); return !r || !r.tries ? 'new' : r.ok ? 'ok' : 'bad'; };
-function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked), level: koMyLevel() }; }
+function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.reduce((a, x) => a + (x.tries || 0), 0), tried: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked), level: koMyLevel() }; }
 function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.rev++; save(); return true; }
 const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
 
@@ -4265,11 +4266,11 @@ function koCells(axis) {
 }
 function koStat(list) {
   const ok = list.filter((q) => koState(q.id) === 'ok').length, bad = list.filter((q) => koState(q.id) === 'bad').length;
-  return { n: list.length, ok, bad, tried: ok + bad };
+  return { n: list.length, ok, bad, tried: list.reduce((a, q) => a + ((koPeek(q.id) || {}).tries || 0), 0) };   // tried = 푼 횟수(틀렸다 다시 푼 것도 센다)
 }
-const koHeat = (st) => (st.tried === 0 ? 'g0' : st.bad === 0 ? 'g1' : st.ok >= st.bad ? 'g2' : 'g3');
+const koHeat = (st) => (st.ok + st.bad === 0 ? 'g0' : st.bad === 0 ? 'g1' : st.ok >= st.bad ? 'g2' : 'g3');
 function koHomeExtra() {
-  const sm = koSummary(), rate = sm.solved ? Math.round((sm.correct / sm.solved) * 100) + '%' : '-';
+  const sm = koSummary(), rate = sm.tried ? Math.round((sm.correct / sm.tried) * 100) + '%' : '-';
   const my = koMyLevel(), nextG = my - 1, nl = koLv(nextG), wn = koWrongList().length;
   let weak = null;   // 틀린 문제가 가장 많은 칸을 추천 (모든 축에서)
   KO_AXES.forEach((A) => koCells(A.id).forEach((c) => { const st = koStat(c.list); if (st.bad > 0 && (!weak || st.bad > weak.st.bad)) weak = { axis: A, tag: c.tag, st }; }));
@@ -4277,7 +4278,7 @@ function koHomeExtra() {
     <p class="muted small ko-lvdesc">${esc(koLv(my).desc)}</p>
     <p class="muted small ko-lvnext">${nl ? `다음 ${esc(koLvFull(nextG))}: 맞힌 문제 ${koOkAll()}/${koNeedFor(nextG)}개 (전체 ${KO_QUESTIONS.length}문제의 ${6 - nextG}/6)` : '최고 급수에 올랐어요!'}</p></div>`;
   return `<section class="panel"><h2>내 한국사</h2>${lvHtml}
-    <div class="stats-row"><div class="stat"><b>${sm.solved}/${KO_QUESTIONS.length}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>정답률</div></div>
+    <div class="stats-row"><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>정답률</div></div>
     ${wn ? `<p class="hint">오답 노트 <button type="button" class="chip" data-ko="wrong:1">틀린 문제 ${wn}개 다시 풀기</button></p>` : ''}
     ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-ko="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘기출’의 ‘묶음별 보기’에서 시대·인물·제도·세계사별로 묶어 심화학습을 할 수 있어요.</p>'}
   </section>`;
@@ -4303,7 +4304,9 @@ function renderKoExam() {
   const list = KO_QUESTIONS.filter((q) => (koEra === 'all' || q.era === koEra) && (!koLvF || q.level === koLvF) && (!koWrongF || koState(q.id) === 'bad')), st = koStat(list), wn = koWrongList().length;
   app.innerHTML = `${tabs}<section class="panel">
     <div class="chips"><button type="button" class="chip${koWrongF ? ' on' : ''}" data-ko="wrong:${koWrongF ? 0 : 1}">오답 노트 ${wn}</button></div>
+    <hr class="ko-sep">
     <div class="chips"><button type="button" class="chip${koEra === 'all' ? ' on' : ''}" data-ko="era:all">전체 ${KO_QUESTIONS.length}</button>${eras.map((e) => `<button type="button" class="chip${koEra === e ? ' on' : ''}" data-ko="era:${esc(e)}">${esc(e)} ${KO_QUESTIONS.filter((q) => q.era === e).length}</button>`).join('')}</div>
+    <hr class="ko-sep">
     <div class="chips"><button type="button" class="chip${!koLvF ? ' on' : ''}" data-ko="lv:0">모든 급수</button>${KO_LEVELS.filter((l) => KO_QUESTIONS.some((q) => q.level === l.g)).map((l) => `<button type="button" class="chip${koLvF === l.g ? ' on' : ''}" data-ko="lv:${l.g}">${esc(koLvFull(l.g))}</button>`).join('')}</div>
     <p class="muted small">${st.n}문제 · 푼 ${st.tried} · 정답 ${st.ok}</p></section>
     <section class="panel">${koWrongF && !list.length ? '<p class="hint">오답 노트가 비었어요. 👏</p>' : ''}<ul class="ko-list">${list.map(koRow).join('')}</ul></section>`;
@@ -4360,7 +4363,7 @@ function renderKoCell(axisId, tag) {
   const A = KO_AXES.find((a) => a.id === axisId) || KO_AXES[0], list = KO_QUESTIONS.filter((q) => koGet(A, q) === tag), st = koStat(list);
   koAxis = A.id; koCell = { axis: A.id, tag }; koCtx = 'cell';
   app.innerHTML = `<section class="panel"><div class="det-head"><button class="back-btn" data-ko="mapback" aria-label="묶음별 보기로" title="묶음별 보기로">←</button><h2>${esc(A.name.replace('별', ''))} · ${esc(tag)}</h2></div>
-    <div class="det-big"><b>${st.ok}/${st.n}</b><span>정답 · 푼 문제 ${st.tried}개</span></div>
+    <div class="det-big"><b>${st.ok}/${st.n}</b><span>정답 · 푼 횟수 ${st.tried}번</span></div>
     <ul class="ko-list">${list.map(koRow).join('')}</ul>
     <p class="hint small">문제를 풀고 나면 ‘이어서 더 보기’에서 같은 인물·제도·세계사로 이어서 갈 수 있어요.</p></section>`;
   window.scrollTo(0, 0);
@@ -4643,7 +4646,7 @@ const rankCol = (sj) => (sj === 'zh' ? 'public' : `subjrank/${sj}/members`);
 const statBox = (v, t) => `<div class="stat"><b>${v}</b>${t}</div>`;
 function koCloudSummary() {
   const k = koSummary();
-  return { solved: k.solved, correct: k.correct, rate: k.solved ? Math.round((k.correct / k.solved) * 100) : null, explained: k.unlocked.length, lvl: k.level || 0 };
+  return { solved: k.solved, correct: k.correct, rate: k.tried ? Math.round((k.correct / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 0 };
 }
 const SUBJ_ADAPTER = {
   zh: {
