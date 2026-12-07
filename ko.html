@@ -816,6 +816,9 @@ window.SUBJECT_PAGES = { zh: 'index.html', ko: 'ko.html', ja: 'ja.html' };
 window.PAGE_SUBJECT = 'ko';
 </script>
 <script>
+/* 한자/문장 -> 녹음 파일 id (audio/zh/<id>.mp3). audio/zh-list.csv 와 같은 내용 */
+const ZH_IDS = {"你好": "w001", "谢谢": "w002", "不客气": "w003", "对不起": "w004", "没关系": "w005", "再见": "w006", "我": "w007", "你": "w008", "他": "w009", "是": "w010", "叫": "w011", "什么": "w012", "名字": "w013", "学生": "w014", "老师": "w015", "韩国人": "w016", "中国人": "w017", "认识": "w018", "高兴": "w019", "很": "w020", "也": "w021", "呢": "w022", "哪国人": "w023", "哪儿": "w024", "多大": "w025", "今年": "w026", "岁": "w027", "住": "w028", "在": "w029", "首尔": "w030", "喜欢": "w031", "吃": "w032", "喝": "w033", "米饭": "w034", "茶": "w035", "水": "w036", "想": "w037", "朋友": "w038", "的": "w039", "家": "w040", "一": "w041", "二": "w042", "三": "w043", "四": "w044", "五": "w045", "六": "w046", "七": "w047", "八": "w048", "九": "w049", "十": "w050", "零": "w051", "百": "w052", "多少": "w053", "几": "w054", "号码": "w055", "手机": "w056", "电话": "w057", "请问": "w058", "您": "w059", "好": "w060", "爸爸": "w061", "妈妈": "w062", "哥哥": "w063", "姐姐": "w064", "弟弟": "w065", "妹妹": "w066", "谁": "w067", "有": "w068", "没有": "w069", "吗": "w070", "个": "w071", "两": "w072", "她": "w073", "他们": "w074", "我们": "w075", "口": "w076", "和": "w077", "都": "w078", "孩子": "w079", "家人": "w080", "年": "w081", "月": "w082", "号": "w083", "星期": "w084", "今天": "w085", "明天": "w086", "昨天": "w087", "现在": "w088", "点": "w089", "分": "w090", "半": "w091", "上午": "w092", "下午": "w093", "晚上": "w094", "什么时候": "w095", "生日": "w096", "快乐": "w097", "起床": "w098", "睡觉": "w099", "吃饭": "w100", "买": "w101", "钱": "w102", "块": "w103", "这": "w104", "那": "w105", "苹果": "w106", "东西": "w107", "衣服": "w108", "杯子": "w109", "大": "w110", "小": "w111", "贵": "w112", "便宜": "w113", "要": "w114", "太": "w115", "斤": "w116", "看": "w117", "件": "w118", "不": "w119", "一点儿": "w120", "饭店": "w121", "服务员": "w122", "菜": "w123", "点菜": "w124", "面条": "w125", "牛肉": "w126", "鸡蛋": "w127", "咖啡": "w128", "啤酒": "w129", "请": "w130", "来": "w131", "碗": "w132", "杯": "w133", "好吃": "w134", "辣": "w135", "买单": "w136", "饿": "w137", "渴": "w138", "给": "w139", "你们": "w140", "去": "w141", "学校": "w142", "医院": "w143", "银行": "w144", "商店": "w145", "地铁": "w146", "车站": "w147", "前面": "w148", "后面": "w149", "左边": "w150", "右边": "w151", "旁边": "w152", "远": "w153", "近": "w154", "离": "w155", "走": "w156", "坐": "w157", "到": "w158", "怎么": "w159", "这儿": "w160", "电视": "w161", "电影": "w162", "听": "w163", "音乐": "w164", "说": "w165", "汉语": "w166", "韩语": "w167", "会": "w168", "写": "w169", "字": "w170", "做": "w171", "打": "w172", "篮球": "w173", "唱歌": "w174", "玩": "w175", "周末": "w176", "常常": "w177", "书": "w178", "一起": "w179", "学": "w180", "天气": "w181", "怎么样": "w182", "冷": "w183", "热": "w184", "雨": "w185", "下": "w186", "雪": "w187", "累": "w188", "忙": "w189", "感冒": "w190", "头": "w191", "疼": "w192", "药": "w193", "休息": "w194", "身体": "w195", "多": "w196", "伞": "w197", "带": "w198", "吧": "w199", "工作": "w200", "公司": "w201", "同事": "w202", "上班": "w203", "下班": "w204", "老板": "w205", "经理": "w206", "大学": "w207", "大学生": "w208", "专业": "w209", "学习": "w210", "电脑": "w211", "开会": "w212", "每天": "w213", "午饭": "w214", "同学": "w215", "英语": "w216", "还": "w217", "为什么": "w218", "因为": "w219", "可以": "w220", "能": "w221", "懂": "w222", "知道": "w223", "慢": "w224", "再": "w225", "遍": "w226", "一下": "w227", "帮": "w228", "等": "w229", "但是": "w230", "所以": "w231", "觉得": "w232", "欢迎": "w233", "有意思": "w234", "真": "w235", "最": "w236", "时间": "w237", "你好！我叫金敏。": "s001", "你叫什么名字？": "s002", "我是韩国人，他是中国人。": "s003", "我是学生，他是老师。": "s004", "认识你，我很高兴。": "s005", "对不起！没关系。": "s006", "你是哪国人？": "s007", "你今年多大？": "s008", "我今年三十岁。": "s009", "你住在哪儿？": "s010", "我住在首尔。": "s011", "你喜欢吃什么？": "s012", "我喜欢吃米饭，也喜欢喝茶。": "s013", "他是我的朋友。": "s014", "请问，你的手机号码是多少？": "s015", "我的号码是零一零，一二三四，五六七八。": "s016", "您今年多大？": "s017", "我今年二十五岁。": "s018", "你几岁？我七岁。": "s019", "一，二，三，四，五，六，七，八，九，十！": "s020", "你家有几口人？": "s021", "我家有四口人：爸爸、妈妈、姐姐和我。": "s022", "你有哥哥吗？": "s023", "我没有哥哥，我有两个妹妹。": "s024", "她是谁？她是我姐姐。": "s025", "我们都是学生。": "s026", "你有孩子吗？我有一个孩子。": "s027", "他们是我的家人。": "s028", "今天几月几号？": "s029", "今天十一月十八号，星期三。": "s030", "明天星期几？明天星期四。": "s031", "现在几点？现在八点半。": "s032", "你什么时候起床？我七点起床。": "s033", "你的生日是什么时候？": "s034", "我的生日是三月五号。": "s035", "我晚上十一点睡觉。": "s036", "今年是二零二六年。": "s037", "我上午七点起床，下午六点吃饭。": "s038", "这个多少钱？": "s039", "这个苹果五块钱一斤。": "s040", "太贵了！": "s041", "那件衣服很便宜。": "s042", "我想买两斤苹果。": "s043", "我要这个，不要那个。": "s044", "这个杯子太小了，那个大。": "s045", "我想看看那件衣服。": "s046", "我想买东西。": "s047", "服务员，我们想点菜。": "s048", "请给我一碗面条。": "s049", "我要一杯咖啡，一杯水。": "s050", "这个菜辣不辣？": "s051", "不辣，很好吃。": "s052", "我想吃面条和鸡蛋。": "s053", "我很渴，来一杯啤酒！": "s054", "服务员，买单！": "s055", "这个饭店的菜很好吃。": "s056", "你去哪儿？我去学校。": "s057", "银行在哪儿？银行在医院旁边。": "s058", "商店在车站前面。": "s059", "学校离我家很近。": "s060", "你家离学校远不远？": "s061", "去医院怎么走？": "s062", "你坐地铁去吗？我坐地铁去。": "s063", "我到车站了。": "s064", "我在学汉语。": "s065", "你会说汉语吗？": "s066", "我会说一点儿汉语。": "s067", "我会写这个字。": "s068", "你周末常常做什么？": "s069", "我周末常常看电影，听音乐。": "s070", "我喜欢打篮球，不喜欢看书。": "s071", "他会唱歌，我不会。": "s072", "我会说韩语，周末常常和朋友玩。": "s073", "今天天气怎么样？": "s074", "今天很冷，明天会下雪。": "s075", "现在在下雨，请带伞。": "s076", "我很累，也很忙。": "s077", "你怎么了？我感冒了。": "s078", "我头疼，身体不好。": "s079", "你去医院看医生吧。": "s080", "多喝水，多休息。": "s081", "你做什么工作？我在公司工作。": "s082", "我在公司上班，他是我的同事。": "s083", "我每天八点上班，六点下班。": "s084", "我们十二点一起吃午饭。": "s085", "你的专业是什么？我是大学生，我学习英语。": "s086", "今天我不想上班。": "s087", "你为什么不想上班？因为我很累，还要开会。": "s088", "我的老板很忙，他每天都开会。": "s089", "我的同学是经理。": "s090", "我的电脑在公司。": "s091", "对不起，我没听懂，请再说一遍。": "s092", "请说慢一点儿。": "s093", "你能帮我一下吗？": "s094", "请等一下。": "s095", "我可以坐这儿吗？": "s096", "我的汉语不太好，但是我很喜欢学习汉语。": "s097", "汉语很有意思，所以我每天学习。": "s098", "我觉得汉语真有意思。": "s099", "你知道他的名字吗？": "s100", "我是韩国人。": "g001", "他不是老师。": "g002", "我很高兴。": "g003", "我也是学生。": "g004", "我叫金敏，你呢？": "g005", "你的家在哪儿？": "g006", "我喜欢吃米饭。": "g007", "我想喝水。": "g008", "十一": "g009", "二十五": "g010", "九十九": "g011", "一百零五": "g012", "零一零": "g013", "你的电话号码是多少？": "g014", "你几岁？": "g015", "你的号码是多少？": "g016", "您好！": "g017", "请问，您今年多大？": "g018", "你是学生吗？": "g019", "你有姐姐吗？": "g020", "我有哥哥。": "g021", "我没有哥哥。": "g022", "我有两个妹妹。": "g023", "一个孩子": "g024", "他们都有哥哥。": "g025", "今天十一月十八号。": "g026", "昨天星期二。": "g027", "星期天": "g028", "八点十分": "g029", "八点半": "g030", "现在两点。": "g031", "我七点起床。": "g032", "七点我起床。": "g033", "你几点吃饭？": "g034", "你什么时候吃饭？": "g035", "这个杯子": "g036", "那件衣服": "g037", "太大了。": "g038", "不要": "g039", "不贵": "g040", "不小": "g041", "五块钱一斤": "g042", "便宜一点儿": "g043", "来一杯咖啡。": "g044", "我要两碗面条。": "g045", "请给我一杯水。": "g046", "请来一杯咖啡。": "g047", "你是不是学生？": "g048", "你有没有哥哥？": "g049", "我很饿。": "g050", "我想吃牛肉。": "g051", "银行在哪儿？": "g052", "医院在学校后面。": "g053", "你家离学校远吗？": "g054", "我坐地铁去。": "g055", "去银行怎么走？": "g056", "我到了。": "g057", "我会说汉语。": "g058", "我不会唱歌。": "g059", "他在看电视。": "g060", "我周末常常看电影。": "g061", "我喜欢听音乐。": "g062", "你的身体怎么样？": "g063", "明天会下雨。": "g064", "明天会很热。": "g065", "我感冒了。": "g066", "我吃药了。": "g067", "你怎么了？": "g068", "多喝水。": "g069", "你去医院吧。": "g070", "我在公司工作。": "g071", "他在大学学习。": "g072", "我每天八点在公司上班。": "g073", "你为什么学习英语？": "g074", "因为我想在公司工作。": "g075", "他很忙，还要开会。": "g076", "我每天都学习。": "g077", "请再说一遍。": "g078", "因为汉语有意思，所以我每天学习。": "g079", "我的汉语不好，但是我喜欢。": "g080", "我觉得汉语最有意思。": "g081", "你的汉语真好！": "g082", "你有时间吗？": "g083", "你好！你叫什么名字？": "d001", "你好！我叫王明。你呢？": "d002", "我叫金敏。认识你，我很高兴。": "d003", "我也很高兴。我是中国人，你呢？": "d004", "我是韩国人，我是学生。再见！": "d005", "再见！": "d006", "我是韩国人。你呢？": "d007", "我是中国人。你住在哪儿？": "d008", "我住在首尔。你喜欢吃什么？": "d009", "我也喜欢喝茶！你是我的朋友。": "d010", "我今年三十岁。你呢？": "d011", "我二十五岁。你的手机号码是多少？": "d012", "好，谢谢！": "d013", "不客气。": "d014", "我家有四口人：爸爸、妈妈、姐姐和我。你呢？": "d015", "我家有六口人。我有一个弟弟和两个妹妹。": "d016", "你的弟弟和妹妹都是学生吗？": "d017", "是，他们都是学生。": "d018", "认识你，我很高兴！": "d019", "我的生日是三月五号。你呢？": "d020", "我的生日是明天！": "d021", "明天星期四，生日快乐！": "d022", "你好！你要买什么？": "d023", "我想买苹果。这个多少钱？": "d024", "五块钱一斤。": "d025", "太贵了！那个呢？": "d026", "那个便宜，四块钱一斤。": "d027", "好，我要两斤。": "d028", "你好！请问，你们想吃什么？": "d029", "我很饿，我要一碗面条和两个鸡蛋。": "d030", "好的。这个菜不辣。你想喝什么？": "d031", "请给我一杯咖啡。你们有啤酒吗？": "d032", "有。": "d033", "好，我也要一杯啤酒。": "d034", "请问，去银行怎么走？": "d035", "银行在医院旁边。你坐地铁去。": "d036", "离这儿远吗？": "d037", "不远，很近。": "d038", "医院在左边吗？": "d039", "不是，在右边。": "d040", "我常常看电影，听音乐。你呢？": "d041", "我喜欢打篮球。你会打篮球吗？": "d042", "我不会，我想学。": "d043", "好！我们周末一起打篮球。": "d044", "太好了！": "d045", "我头疼，我感冒了。": "d046", "你去医院看医生吧，多休息。": "d047", "好。今天天气怎么样？": "d048", "今天很冷，在下雨，请带伞。": "d049", "谢谢！": "d050", "你做什么工作？": "d051", "我在公司上班。你呢？": "d052", "我是大学生，我学习英语。": "d053", "你每天都很忙吗？": "d054", "不太忙。你呢？": "d055", "我很忙，因为我的老板每天都开会。": "d056", "你好！欢迎你！你叫什么名字？": "d057", "我叫金敏，我是韩国人。我在学习汉语。": "d058", "你的汉语很好！": "d059", "不，我的汉语不太好，但是我觉得汉语很有意思。": "d060", "你为什么学习汉语？": "d061", "因为我想和中国朋友说汉语，所以我每天学习。": "d062", "早上好": "c001", "晚安": "c002", "医生": "c003", "韩国": "c004", "中国": "c005", "日本": "c006", "美国": "c007", "北京": "c008", "东京": "c009", "我二十岁。": "c010", "她十五岁。": "c011", "我三十五岁。": "c012", "二十": "c013", "三十五": "c014", "一百": "c015", "一千": "c016", "一万": "c017", "一一九": "c018", "三楼": "c019", "五零一号": "c020", "爷爷": "c021", "奶奶": "c022", "外公": "c023", "外婆": "c024", "儿子": "c025", "女儿": "c026", "我有一个哥哥。": "c027", "她是我妈妈。": "c028", "这是我奶奶。": "c029", "星期一": "c030", "星期五": "c031", "星期六": "c032", "春天": "c033", "夏天": "c034", "秋天": "c035", "冬天": "c036", "八点": "c037", "两点半": "c038", "香蕉": "c039", "西瓜": "c040", "葡萄": "c041", "草莓": "c042", "瓶": "c043", "多少钱": "c044", "十八块": "c045", "两百块": "c046", "饺子": "c047", "包子": "c048", "炒饭": "c049", "烤鸭": "c050", "可乐": "c051", "果汁": "c052", "请给我菜单。": "c053", "不要辣。": "c054", "公园": "c055", "超市": "c056", "邮局": "c057", "洗手间": "c058", "上面": "c059", "下面": "c060", "一直走": "c061", "左转": "c062", "右转": "c063", "红绿灯": "c064", "足球": "c065", "游泳": "c066", "跑步": "c067", "爬山": "c068", "看书": "c069", "旅游": "c070", "钢琴": "c071", "吉他": "c072", "我喜欢游泳。": "c073", "我会弹钢琴。": "c074", "眼睛": "c075", "耳朵": "c076", "鼻子": "c077", "嘴": "c078", "手": "c079", "肚子": "c080", "晴天": "c081", "下雨": "c082", "下雪": "c083", "我肚子疼。": "c084", "经济": "c085", "法律": "c086", "医学": "c087", "设计": "c088", "打印": "c089", "邮件": "c090", "文件": "c091", "办公室": "c092", "我每天九点上班。": "c093", "这是什么意思？": "c094", "怎么说？": "c095", "请慢一点儿。": "c096", "我不明白。": "c097", "我听不懂。": "c098", "说得太快了。": "c099", "我明白了。": "c100", "对吗？": "c101", "好的，我知道了。": "c102"};
+
 'use strict';
 
 /* ============ 설정 ============ */
@@ -1152,7 +1155,15 @@ function zhVoice() {
   return vs.find((v) => /zh[-_]cn/i.test(v.lang)) || vs.find((v) => /^zh/i.test(v.lang)) || vs.find((v) => /chinese|中文|普通话|mandarin/i.test(v.name)) || null;
 }
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* 무시 */ } }
+/* 성우 녹음(mp3): audio/zh/<id>.mp3 가 있으면 그 소리로, 없거나 실패하면 기기 음성(TTS)으로 읽는다. id 는 zh-ids.js(= audio/zh-list.csv)의 파일명 */
+let zhAudioEl = null; const zhMiss = {};
 function speak(text) {
+  const id = ZH_IDS[String(text).trim()];
+  if (!id || zhMiss[id]) return speakTTS(text);
+  try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+  try { if (zhAudioEl) zhAudioEl.pause(); const a = new Audio('audio/zh/' + id + '.mp3'); zhAudioEl = a; const fb = () => { zhMiss[id] = 1; speakTTS(text); }; a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch(fb); } catch (e) { speakTTS(text); }
+}
+function speakTTS(text) {
   if (!('speechSynthesis' in window)) { toast('이 기기·앱은 소리 재생을 지원하지 않아요. 크롬이나 사파리에서 열어 보세요.', 'bad'); return; }
   unlockAudio();
   try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
@@ -1304,7 +1315,36 @@ function pandaSVG(mood = 'happy', part = 'full') {
   return flat(`<svg class="panda full" viewBox="10 10 180 180" role="img" aria-label="판다">${defs}${body}${head}${sparkle}</svg>`);
 }
 
+/* ============ 효과음: 정답 '야호!' / 오답 '우우~' ============
+   sfx/yaho.mp3, sfx/uu.mp3 파일이 있으면 그 소리(성우 녹음 등)를 쓰고, 없으면 기기 음성(TTS)+간단한 효과음으로 대신한다. 내 정보에서 끌 수 있다. */
+const sfxOn = () => { try { return localStorage.getItem('cn-sfx') !== '0'; } catch (e) { return true; } };
+const sfxSet = (on) => { try { localStorage.setItem('cn-sfx', on ? '1' : '0'); } catch (e) { /* 무시 */ } };
+let sfxMissing = {}, sfxCtx = null;
+function sfxSynth(kind) {
+  try {   // 짧은 효과음: 정답=올라가는 도미솔도, 오답=내려가는 '뿌우' 소리
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw 0;
+    sfxCtx = sfxCtx || new AC(); const c = sfxCtx, t0 = c.currentTime + 0.02;
+    const notes = kind === 'yes' ? [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3]] : [[330, 0], [262, 0.28]];
+    notes.forEach(([f, dt]) => { const o = c.createOscillator(), g = c.createGain(); o.type = kind === 'yes' ? 'triangle' : 'sawtooth'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.12, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + (kind === 'yes' ? 0.16 : 0.5));
+      o.connect(g); g.connect(c.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.55); });
+  } catch (e) { /* 무시 */ }
+  try {   // 목소리: 기기의 한국어 음성으로 '야호!'(높고 빠르게) / '우우~'(낮고 느리게)
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(kind === 'yes' ? '야호!' : '우우~~');
+    const v = (speechSynthesis.getVoices() || []).find((x) => /^ko/i.test(x.lang));
+    if (v) u.voice = v; u.lang = 'ko-KR'; u.pitch = kind === 'yes' ? 1.8 : 0.4; u.rate = kind === 'yes' ? 1.15 : 0.55; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch (e) { /* 무시 */ }
+}
+function sfx(kind) {
+  if (!sfxOn()) return;
+  if (sfxMissing[kind]) return sfxSynth(kind);
+  let fell = false; const fb = () => { if (!fell) { fell = true; sfxMissing[kind] = 1; sfxSynth(kind); } };
+  try { const a = new Audio(kind === 'yes' ? 'sfx/yaho.mp3' : 'sfx/uu.mp3'); a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch(fb); } catch (e) { fb(); }
+}
 function toast(msg, kind) {
+  if ((kind === 'good' && /^정답/.test(msg)) || (kind === 'bad' && /^다시 선택/.test(msg))) sfx(kind === 'good' ? 'yes' : 'no');
   document.querySelectorAll('.toast').forEach((t) => t.remove());
   const t = document.createElement('div');
   t.className = 'toast ' + kind; t.setAttribute('role', 'status');
@@ -1317,6 +1357,7 @@ function toast(msg, kind) {
 }
 // 병음 쓰기용 큰 알림: 판다 표정 + 제목 + 한자·병음·뜻. ms 뒤에 저절로 사라진다. 긴 글은 줄바꿈된다.
 function answerPop(kind, o) {
+  sfx(kind === 'good' ? 'yes' : 'no');
   document.querySelectorAll('.toast, .apop').forEach((t) => t.remove());
   const d = document.createElement('div');
   d.className = 'apop ' + kind; d.setAttribute('role', 'status');
@@ -3924,7 +3965,7 @@ function koHomePick() {   // 오늘의 문제: 정답을 못 맞힌 첫 문제(�
   const q = KO_QUESTIONS.find((x) => koState(x.id) !== 'ok') || KO_QUESTIONS[0];
   return q.id;
 }
-function renderKoHome() { koCtx = 'home'; koCur = koHomePick(); koBack = null; koShowRes = true; koDrawQuestion(); }
+function renderKoHome() { koCtx = 'home'; koPlan = null; koCur = koHomePick(); koBack = null; koShowRes = true; koDrawQuestion(); }
 
 // ---- 묶음 지도 ----
 function koCells(axis) {
@@ -4060,6 +4101,7 @@ function koClick(str) {
   if (k === 'cell') { const j = v.indexOf('|'); return renderKoCell(v.slice(0, j), v.slice(j + 1)); }
   if (k === 'open') {
     koBack = koCtx === 'cell' && koCell ? { v: 'cell', axis: koCell.axis, tag: koCell.tag } : koCtx === 'study' ? { v: 'study', p: koSt } : { v: koCtx === 'exam' ? 'exam' : 'home' };
+    koPlan = koMakePlan();
     koCur = v; koShowRes = true; return koDrawQuestion();
   }
   if (k === 'back') {
@@ -4073,17 +4115,56 @@ function koClick(str) {
 // 정답·오답 안내 팝업. 오답이면 '다시 풀기'(팝업 닫기 + 오답 표시 지우기), 정답이면 '확인'
 function koResultPopup(ok, r, gain, up, qid) {
   document.querySelectorAll('.ko-result').forEach((e) => e.remove());
+  sfx(ok ? 'yes' : 'no');
   const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
   const body = ok
     ? `<h4 class="good">🎉 정답입니다!</h4><p>${r.firstOk ? `${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개를 드렸어요.` : `다시 풀어 맞혔어요! 오답 노트에서 빠져나왔어요.${gain ? '' : ` (이 문제의 ${BAM.name}는 이미 받았어요)`}`}${gain ? ` (이번에 +${gain})` : ''}</p>`
     : `<h4 class="bad">아쉬워요, 오답입니다</h4><p>처음 시도라면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개를 드렸어요.<br>이 문제는 ‘오답 노트’에 보관돼요. 다시 풀어 맞히면 ${BAM.name} ${KO_PTS.retryPts}개를 드려요.</p><p><b>이 문제와 관련한 심화 학습을 하시겠습니까?</b></p>`;
-  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${body}${up ? `<div class="ko-up">${koAvatar(up, 84)}<div>⬆ 승급!<br><b>${esc(koLvFull(up))}</b><br><small>${esc(koLv(up).up)}</small></div></div>` : ''}<div class="row">${ok ? '' : '<button type="button" class="primary" data-learn>심화 학습하기</button>'}<button type="button" ${ok ? 'class="primary" ' : ''}data-ok>${ok ? '확인' : '지금은 다시 풀기'}</button></div></div>`;
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${body}${up ? `<div class="ko-up">${koAvatar(up, 84)}<div>⬆ 승급!<br><b>${esc(koLvFull(up))}</b><br><small>${esc(koLv(up).up)}</small></div></div>` : ''}<div class="row ko-btns">${ok ? '<button type="button" class="primary" data-next>다음 문제 →</button>' : '<button type="button" class="primary" data-learn>심화 학습하기</button>'}<button type="button" data-ok>${ok ? '확인(이 문제에 머물기)' : '지금은 다시 풀기'}</button>${ok ? '' : '<button type="button" data-next>다음 문제 →</button>'}</div></div>`;
   const lb = () => ov.querySelector('[data-learn]');
   const close = () => { ov.remove(); if (!ok) { koShowRes = false; koDrawQuestion(); } };
   ov.querySelector('[data-ok]').onclick = close;
   if (lb()) lb().onclick = () => { ov.remove(); koClick('learn:' + qid); };
+  const nb = ov.querySelector('[data-next]'); if (nb) nb.onclick = () => { ov.remove(); koNext(); };
   ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
-  document.body.appendChild(ov); (lb() || ov.querySelector('[data-ok]')).focus();
+  document.body.appendChild(ov); (lb() || nb || ov.querySelector('[data-ok]')).focus();
+}
+// ---- 다음 문제: 고른 카테고리 안에서, 내 급수보다 쉬운(같은 급수 포함) 문제부터 ----
+let koPlan = null;   // { ids:[문제 id…], name } — 사용자가 카테고리를 골라 문제를 열었을 때(또는 팝업에서 방식을 골랐을 때)
+function koMakePlan() {   // 문제를 연 시점의 카테고리(칸·시대·급수·오답 노트 필터)를 기억. 고른 게 없으면 null
+  if (koCtx === 'cell' && koCell) { const A = KO_AXES.find((a) => a.id === koCell.axis) || KO_AXES[0]; return { ids: KO_QUESTIONS.filter((q) => koGet(A, q) === koCell.tag).map((q) => q.id), name: koCell.tag }; }
+  if (koCtx === 'exam' && koExMode === 'list' && (koEra !== 'all' || koLvF || koWrongF)) {
+    const nm = [koWrongF ? '오답 노트' : '', koEra !== 'all' ? koEra : '', koLvF ? koLvName(koLvF) : ''].filter(Boolean).join(' · ');
+    return { ids: KO_QUESTIONS.filter((q) => (koEra === 'all' || q.era === koEra) && (!koLvF || q.level === koLvF) && (!koWrongF || koState(q.id) === 'bad')).map((q) => q.id), name: nm };
+  }
+  return null;
+}
+function koNextIn(plan) {   // 아직 못 맞힌 문제 중, 내 급수와 같거나 쉬운 것을 쉬운 순서로 먼저
+  const my = koMyLevel();
+  return plan.ids.map(koById).filter((q) => q && q.id !== koCur && koState(q.id) !== 'ok')
+    .sort((a, b) => (a.level >= my ? 0 : 1) - (b.level >= my ? 0 : 1) || b.level - a.level);
+}
+function koGoTo(q) { koCur = q.id; koShowRes = true; koDrawQuestion(); }
+function koNext() {
+  if (!koPlan) return koAskPlan();
+  const list = koNextIn(koPlan);
+  if (!list.length) { toast(`‘${koPlan.name}’의 문제를 모두 풀었어요! 🎉`, 'good'); koPlan = null; return koAskPlan(true); }
+  koGoTo(list[0]);
+}
+function koAskPlan(done) {
+  const Q = koById(koCur), my = koMyLevel(), same = KO_QUESTIONS.filter((q) => q.era === Q.era).map((q) => q.id), mine = KO_QUESTIONS.filter((q) => q.level >= my).map((q) => q.id);
+  const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>${done ? '다음엔 어떻게 풀까요?' : '다음 문제는 어떻게 고를까요?'}</h4><p class="hint">고른 카테고리가 없어서 여쭤봐요.</p>
+    <div class="ko-btns col"><button type="button" class="primary" data-p="era">① 지금 문제의 시대(${esc(Q.era)})에서 계속</button><button type="button" data-p="pick">② 직접 문제를 고를래요</button><button type="button" data-p="mine">③ 내 급수(${esc(koLvName(my))}) 문제를 풀래요</button><button type="button" data-p="x">그만 풀기</button></div></div>`;
+  const go2 = (plan) => { const l = koNextIn(plan); if (!l.length) { toast('풀 수 있는 문제가 없어요. 다른 방식을 골라 보세요.', 'bad'); return; } ov.remove(); koPlan = plan; koGoTo(l[0]); };
+  ov.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => {
+    const p = b.dataset.p;
+    if (p === 'era') return go2({ ids: same, name: Q.era });
+    if (p === 'mine') return go2({ ids: mine, name: '내 급수' });
+    ov.remove(); if (p === 'pick') { koPlan = null; koWrongF = false; koEra = 'all'; koLvF = 0; return go('exam'); }
+  }; });
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov); ov.querySelector('[data-p]').focus();
 }
 function koPick(i) {
   const Q = koById(koCur), r = koRec(Q.id); if (r.ok) return;
@@ -4693,6 +4774,7 @@ async function renderCloudIn(tk) {
   </section>
   <section class="panel"><h2>내 정보</h2>
     <div class="stats-row"><div class="stat"><b>${B().bal}</b>🎋 밤부</div></div>
+    <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (정답 '야호!' · 오답 '우우~')</span></label>
     <form id="ac-form" class="cl-form"><h3 class="sub-h">계정 정보</h3>
       <label class="subj-field">이름<input id="ac-name" type="text" maxlength="20" value="${esc(u.displayName || '')}" autocomplete="nickname"></label>
       ${isPw ? `<label class="subj-field">이메일<input id="ac-email" type="email" value="${esc(u.email || '')}" autocomplete="email"></label>
@@ -4739,6 +4821,7 @@ async function renderCloudIn(tk) {
     st.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다.';
     CLOUD.cache = {}; loadBoard(tk);
   };
+  document.getElementById('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx('yes'); };
   document.getElementById('ac-form').onsubmit = async (ev) => {
     ev.preventDefault();
     const am = document.getElementById('ac-msg'), say = (t, c) => { am.textContent = t; am.className = 'build-msg ' + (c || ''); };
