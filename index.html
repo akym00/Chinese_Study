@@ -789,7 +789,19 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .ko-tabs{display:flex;gap:8px;margin:0 0 10px}.ko-tabs .chip{flex:1;text-align:center;justify-content:center;margin:0;padding:11px 8px;font-weight:700}
 .ko-tabs button{border-radius:12px;padding:11px 8px;font-size:1rem}.ko-tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:800}
-.ko-sep{border:0;height:3px;border-radius:2px;background:linear-gradient(#cfe0fb,#9bbcf3);margin:10px 0}
+.ko-sep{border:0;height:3px;border-radius:2px;background:var(--line);margin:10px 0}
+
+.stat-btn{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line)}.stat-btn:hover{border-color:var(--accent)}
+.bam-info{width:100%;border-collapse:collapse;margin:8px 0 14px}.bam-info td{padding:7px 4px;border-bottom:1px solid var(--line)}.bam-info td:last-child{text-align:right}.bam-info .sum td{border-bottom:0;font-weight:700}
+#bam-panel .stats-row .stat{flex:1 1 84px}
+
+.ko-lvg{font-weight:700;color:#8a6a2c}.ko-vbar{display:inline-block;width:1.5px;height:1em;background:#d3b568;margin:0 .5em;vertical-align:-2px;border-radius:1px}
+
+.acct-sum,.bam-strat summary{cursor:pointer;list-style:none;font-weight:700}.acct-sum{font-size:1.15rem}.acct-sum::-webkit-details-marker,.bam-strat summary::-webkit-details-marker{display:none}
+.acct-sum::after{content:' ▼';font-size:.8em;color:var(--muted,#666)}details[open]>.acct-sum::after{content:' ▲'}
+.acct-panel form{margin-top:12px}.bam-strat{margin-top:8px}.bam-strat summary{color:var(--accent);font-size:.95rem}.bam-strat summary::after{content:' ▼';font-size:.8em}.bam-strat[open] summary::after{content:' ▲'}
+.bam-ul{margin:4px 0 12px;padding-left:1.2em;font-size:.92rem;line-height:1.55}
+#bam-me .stats-row{flex-wrap:nowrap}#bam-me .stats-row .stat{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px}
 
 </style>
 </head>
@@ -13173,11 +13185,11 @@ const COSTUMES = [
   { id: 'dec', name: '12월 한정판', icon: '🎄', price: 80, limited: { month: 12 }, desc: '남자 판다 빨간 넥타이 · 여자 판다 빨간 모자' },
 ];
 function B() {
-  const b = S.bam = Object.assign({ rev: 0, bal: 0, total: 0, rest: 0, rested: {}, daily: {}, paid: {}, owned: {}, wear: null }, S.bam || {});
-  b.owned.spring = 1;
+  const b = S.bam = Object.assign({ rev: 0, bal: 0, total: 0, rest: 0, rested: {}, daily: {}, paid: {}, owned: {}, wear: null, gain: {}, spent: {} }, S.bam || {});
+  b.owned.spring = 1; b.gain = b.gain || {}; b.spent = b.spent || {};
   return b;
 }
-function bamPut(n) { const b = B(); b.bal += n; b.total += n; b.rev++; save(); return n; }
+function bamPut(n) { const b = B(), sj = (typeof curSubject === 'function' && curSubject()) || 'zh'; b.bal += n; b.total += n; b.gain[sj] = (b.gain[sj] || 0) + n; b.rev++; save(); return n; }   // gain: 과목별 획득 내역
 function bamDaily(kind, n, cap) {                 // 하루 상한이 있는 적립
   const b = B(), d = todayStr(), day = b.daily[d] || (b.daily[d] = {});
   const g = Math.max(0, Math.min(n, cap - (day[kind] || 0)));
@@ -13255,7 +13267,8 @@ function bamPanelHTML() {
   }).join('');
   return `<section class="panel" id="bam-panel">
     <h2>${BAM.icon} ${BAM.name}와 판다 옷장</h2>
-    <div class="stats-row"><div class="stat"><b>${b.bal}</b>내 ${BAM.name}</div><div class="stat"><b>${bamToday()}</b>오늘 모은 ${BAM.name}</div><div class="stat"><b>${b.total}</b>지금까지 모은 ${BAM.name}</div><div class="stat"><b>${b.rest}</b>쉬어가기 카드</div></div>
+    <div class="stats-row"><button type="button" class="stat stat-btn" data-bam="info:gain"><b>${b.total}</b>획득 ▸</button><button type="button" class="stat stat-btn" data-bam="info:use"><b>${b.total - b.bal}</b>사용 ▸</button><div class="stat"><b>${b.bal}</b>현재</div></div>
+    <p class="muted small">오늘 모은 ${BAM.name} ${bamToday()} · 🛡️ 쉬어가기 카드 ${b.rest}장 · '획득'·'사용'을 누르면 자세한 내역이 나와요</p>
     <details><summary><b>${BAM.name}는 이렇게 모아요</b></summary><ul class="bam-rules">
       <li>하루 학습을 모두 마치면 +${BAM.dayFirst} (그날 두 번째는 +${BAM.daySecond})</li>
       <li>복습 카드를 맞히면 카드당 +${BAM.srsEach} (하루 ${BAM.srsCap}까지)</li>
@@ -13272,15 +13285,38 @@ function bamPanelHTML() {
     <div class="row"><button data-bam="wear:auto" class="${b.wear ? '' : 'primary'}">${b.wear ? '계절에 맞게 자동으로' : '✓ 계절에 맞게 자동으로'}</button></div>
   </section>`;
 }
+const BAM_SUBJ = { zh: '중국어', ko: '한국사', ja: '일본어' };
+function bamInfo(kind) {
+  const b = B(), rows = [];
+  if (kind === 'gain') {
+    Object.keys(b.gain).filter((k) => b.gain[k] > 0).forEach((k) => rows.push([`${BAM_SUBJ[k] || k} 학습`, b.gain[k]]));
+    const known = Object.values(b.gain).reduce((x, y) => x + y, 0), rest = b.total - known;
+    if (rest > 0) rows.push(['과목 구분 기록 이전', rest]);
+  } else {
+    if (b.spent.kex) rows.push(['한국사 명문해설 보기', b.spent.kex]);
+    if (b.spent.rest) rows.push([`쉬어가기 카드 ${Math.round(b.spent.rest / BAM.restPrice)}장`, b.spent.rest]);
+    if (b.spent.cos) rows.push(['판다 옷(옷장)', b.spent.cos]);
+    const known = (b.spent.kex || 0) + (b.spent.rest || 0) + (b.spent.cos || 0), rest = b.total - b.bal - known;
+    if (rest > 0) rows.push(['사용처 구분 기록 이전', rest]);
+  }
+  const sum = rows.reduce((x, r) => x + r[1], 0);
+  const ov = document.createElement('div'); ov.className = 'modal-ov'; ov.dataset.baminfo = kind;
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h3>${BAM.icon} ${BAM.name} ${kind === 'gain' ? '획득 내역 (과목별)' : '사용 내역 (사용처별)'}</h3>
+    ${rows.length ? `<table class="bam-info">${rows.map(([n, v]) => `<tr><td>${esc(n)}</td><td><b>${v}</b></td></tr>`).join('')}<tr class="sum"><td>합계</td><td><b>${sum}</b></td></tr></table>` : `<p class="muted">아직 ${kind === 'gain' ? '획득' : '사용'}한 내역이 없어요.</p>`}
+    <div class="row"><button type="button" class="primary" data-ok>닫기</button></div></div>`;
+  ov.onclick = (e) => { if (e.target === ov || e.target.closest('[data-ok]')) ov.remove(); };
+  document.body.appendChild(ov);
+}
 function bamAction(act) {
+  if (act.startsWith('info:')) return bamInfo(act.slice(5));
   const b = B(); let msg = '';
   if (act === 'rest') {
     if (b.rest >= BAM.restMax) msg = `쉬어가기 카드는 ${BAM.restMax}장까지 가질 수 있어요`;
     else if (b.bal < BAM.restPrice) msg = `${BAM.name}가 부족해요`;
-    else { b.bal -= BAM.restPrice; b.rest++; b.rev++; msg = '쉬어가기 카드를 받았어요 🛡️'; }
+    else { b.bal -= BAM.restPrice; b.spent.rest = (b.spent.rest || 0) + BAM.restPrice; b.rest++; b.rev++; msg = '쉬어가기 카드를 받았어요 🛡️'; }
   } else if (act.startsWith('buy:')) {
     const c = COSTUMES.find((x) => x.id === act.slice(4));
-    if (c && !b.owned[c.id] && b.bal >= c.price) { b.bal -= c.price; b.owned[c.id] = 1; b.rev++; msg = `${c.icon} ${c.name}을(를) 옷장에 담았어요`; } else msg = `${BAM.name}가 부족해요`;
+    if (c && !b.owned[c.id] && b.bal >= c.price) { b.bal -= c.price; b.spent.cos = (b.spent.cos || 0) + c.price; b.owned[c.id] = 1; b.rev++; msg = `${c.icon} ${c.name}을(를) 옷장에 담았어요`; } else msg = `${BAM.name}가 부족해요`;
   } else if (act.startsWith('wear:')) {
     const id = act.slice(5);
     if (id === 'auto') { b.wear = null; b.rev++; msg = '계절에 맞게 자동으로 바꿨어요'; }
@@ -16322,8 +16358,8 @@ const koById = (id) => KO_QUESTIONS.find((q) => q.id === id);
 const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
 const koPeek = (id) => ((S.ko && S.ko.q && S.ko.q[id]) || null);
 const koState = (id) => { const r = koPeek(id); return !r || !r.tries ? 'new' : r.ok ? 'ok' : 'bad'; };
-function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.reduce((a, x) => a + (x.tries || 0), 0), tried: v.filter((x) => x.tries > 0).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked), level: koMyLevel() }; }
-function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.rev++; save(); return true; }
+function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.reduce((a, x) => a + (x.tries || 0), 0), tried: v.filter((x) => x.tries > 0).length, first: v.filter((x) => x.tries > 0 && (x.firstOk === undefined ? x.ok && x.tries === 1 : x.firstOk)).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked), level: koMyLevel() }; }
+function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.spent.kex = (b.spent.kex || 0) + n; b.rev++; save(); return true; }
 const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
 
 // ---- 상단 메뉴: 한국사일 때만 바꾼다 (중국어·일본어로 돌아가면 원래대로) ----
@@ -16401,13 +16437,12 @@ function koQuestionHtml(Q) {
   const r = koRec(Q.id), done = r.tries > 0 && koShowRes;
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
   const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
-  return `<div class="ko-top"><span class="chip on">${done ? esc(koTitleOf(Q)) : '한국사 기출'}</span>${Q.level ? `<span class="chip ko-lvchip">${esc(koLvFull(Q.level))} <small>${esc(koLv(Q.level).tier)}</small></span>` : ''}<span class="muted small">${done && Q.system ? esc(Q.system) + ' · ' : ''}기출 예제</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
+  return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLvName(Q.level))}</span>` : ''}<span class="muted small">${done && Q.system ? esc(Q.system) + ' · ' : ''}${Q.level ? esc(koLv(Q.level).tier) : ''}</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
     <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : '<button type="button" class="ko-hint" data-ko="hint">💡 힌트</button>'}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(Q.hint || ['시대: ' + Q.era, Q.system ? '분야: ' + Q.system : '', Q.world ? '관련: ' + Q.world : ''].filter(Boolean).join(' · '))}</p>
     ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
     ${Q.img ? `<figure class="ko-fig"><img src="${esc(Q.img.src)}" alt="${esc(Q.img.alt || '')}" loading="lazy"><figcaption>${esc(Q.img.credit || '')}</figcaption></figure>` : ''}
     <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${koCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
-    <p class="hint small">문제를 풀면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개, 정답이면 ${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개 드려요! (문제마다 처음 시도만 해당)</p>
     <button type="button" class="ko-expl" data-ko="expl">代替不可 Sean 先生의 名文解說</button>
     ${links}`;
 }
@@ -16415,7 +16450,7 @@ function koQuestionHtml(Q) {
 function koDrawQuestion() {
   ++viewToken; stopRec(); hideTip(); session = null;
   const Q = koById(koCur) || KO_QUESTIONS[0];
-  if (koBack) app.innerHTML = `<section class="panel ko"><div class="det-head"><button class="back-btn" data-ko="back" aria-label="돌아가기" title="돌아가기">←</button><h2>${koRec(Q.id).tries > 0 && koShowRes ? esc(koTitleOf(Q)) : '한국사 기출'}</h2></div>${koQuestionHtml(Q)}</section>`;
+  if (koBack) app.innerHTML = `<section class="panel ko"><div class="det-head"><button class="back-btn" data-ko="back" aria-label="돌아가기" title="돌아가기">←</button><h2>${koRec(Q.id).tries > 0 && koShowRes ? esc(koTitleOf(Q)) : ''}</h2></div>${koQuestionHtml(Q)}</section>`;
   else app.innerHTML = `<section class="panel ko">${koQuestionHtml(Q)}</section>${koHomeExtra()}`;
   window.scrollTo(0, 0);
 }
@@ -16439,7 +16474,7 @@ function koStat(list) {
 }
 const koHeat = (st) => (st.ok + st.bad === 0 ? 'g0' : st.bad === 0 ? 'g1' : st.ok >= st.bad ? 'g2' : 'g3');
 function koHomeExtra() {
-  const sm = koSummary(), rate = sm.tried ? Math.round((sm.correct / sm.tried) * 100) + '%' : '-';
+  const sm = koSummary(), rate = sm.tried ? Math.round((sm.first / sm.tried) * 100) + '%' : '-';
   const my = koMyLevel(), nextG = my - 1, nl = koLv(nextG), wn = koWrongList().length;
   let weak = null;   // 틀린 문제가 가장 많은 칸을 추천 (모든 축에서)
   KO_AXES.forEach((A) => koCells(A.id).forEach((c) => { const st = koStat(c.list); if (st.bad > 0 && (!weak || st.bad > weak.st.bad)) weak = { axis: A, tag: c.tag, st }; }));
@@ -16447,7 +16482,7 @@ function koHomeExtra() {
     <p class="muted small ko-lvdesc">${esc(koLv(my).desc)}</p>
     <p class="muted small ko-lvnext">${nl ? `다음 ${esc(koLvFull(nextG))}: 맞힌 문제 ${koOkAll()}/${koNeedFor(nextG)}개 (전체 ${KO_QUESTIONS.length}문제의 ${6 - nextG}/6)` : '최고 급수에 올랐어요!'}</p></div>`;
   return `<section class="panel"><h2>내 한국사</h2>${lvHtml}
-    <div class="stats-row"><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>정답률</div></div>
+    <div class="stats-row"><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>첫 도전 정답률</div></div>
     ${wn ? `<p class="hint">오답 노트 <button type="button" class="chip" data-ko="wrong:1">틀린 문제 ${wn}개 다시 풀기</button></p>` : ''}
     ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-ko="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘기출’의 ‘묶음별 보기’에서 시대·인물·제도·세계사별로 묶어 심화학습을 할 수 있어요.</p>'}
   </section>`;
@@ -16538,7 +16573,8 @@ function renderKoCell(axisId, tag) {
   window.scrollTo(0, 0);
 }
 let koCell = null, koCtx = 'home';   // koCtx: 문제 목록이 어느 화면인지(문제에서 ←를 누르면 돌아갈 곳)
-function koShare() {   // 나눔방: '내 정보'의 방 패널로 바로 이동
+function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
+  CLOUD.wantShare = true;
   go('cloud');
   let n = 0; const t = setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
@@ -16815,7 +16851,7 @@ const rankCol = (sj) => (sj === 'zh' ? 'public' : `subjrank/${sj}/members`);
 const statBox = (v, t) => `<div class="stat"><b>${v}</b>${t}</div>`;
 function koCloudSummary() {
   const k = koSummary();
-  return { solved: k.solved, correct: k.correct, rate: k.tried ? Math.round((k.correct / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 0 };
+  return { solved: k.solved, correct: k.correct, rate: k.tried ? Math.round(((k.first ?? k.correct) / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 0 };
 }
 const SUBJ_ADAPTER = {
   zh: {
@@ -16836,7 +16872,7 @@ const SUBJ_ADAPTER = {
     live: true, levelScope: false,
     summary: () => koCloudSummary(),
     hero: (sm) => `<div class="ko-lvcard">${koAvatar(sm.lvl || 0, 72)}<div class="ko-lvtxt"><small>내 급수</small><b>${sm.lvl ? esc(koLvName(sm.lvl)) : '아직 없음'}</b><span class="muted small">${sm.lvl ? esc(koLvFull(sm.lvl)) : ''}</span></div></div>
-      <div class="stats-row ko-one">${statBox(sm.solved, '푼 문제')}${statBox(sm.correct, '정답')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '정답률')}${statBox(sm.explained, '해설 본 수')}</div>`,
+      <div class="stats-row ko-one">${statBox(sm.solved, '푼 문제')}${statBox(sm.correct, '정답')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '첫 도전 정답률')}${statBox(sm.explained, '해설 본 수')}</div>`,
     note: '문제를 풀 때마다 결과가 서버에 자동 저장됩니다. (순위 기준 = 정답 수)',
     sorts: [['correct', '정답 수 순'], ['rate', '정답률 순']],
     sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.correct || 0)),
@@ -16928,6 +16964,12 @@ async function cloudOnAuth(u) {
     try {
       const snap = await CLOUD.db.doc(`private/${u.uid}`).get();
       const sd = snap.exists ? snap.data() : null;
+      if (sd && sd.status === 'suspended') {   // 관리자가 이용을 중단한 계정: 로그아웃시키고 안내
+        CLOUD.splash = false;
+        try { await CLOUD.auth.signOut(); } catch (e) { /* 무시 */ }
+        askConfirm('이 계정은 현재 이용이 중단되어 있어요.\n문의는 관리자에게 해 주세요.', { ok: '확인', no: '닫기' });
+        return;
+      }
       const st = sd ? (sd.state || null) : null;
       // 밤부: 다른 계정으로 쌓은 것은 가져오지 않고, 같은 계정이면 더 최근에 바뀐(rev가 큰) 쪽을 쓴다
       const sb = st && st.bam;
@@ -16982,6 +17024,7 @@ const KIND_LABEL = { real: '진도 학습', free: '복습·미리보기', practi
 
 async function renderCloud() {
   const tk = ++viewToken;
+  CLOUD.shareNow = !!CLOUD.wantShare; CLOUD.wantShare = false;   // 한국사 '나눔방' 탭에서 왔는지
   if (!cloudConfigured()) {
     app.innerHTML = `<section class="panel"><h2>함께 학습하기</h2>
       <p>가입하면 진척률이 서버에 저장되고, 다른 학습자의 진척 현황을 볼 수 있습니다.</p>
@@ -17227,45 +17270,67 @@ async function renderCloudIn(tk) {
   const myName = u.displayName || u.email, sjn = subjName(sj);
   const isPw = ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password') === 'password';
   if (!AD.sorts.some((x) => x[0] === CLOUD.sort)) CLOUD.sort = AD.sorts[0][0];
-  app.innerHTML = `<section class="panel">
+  const part = sj === 'ko' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 한국사는 '내 정보'와 '나눔방'을 나눈다
+  const $$ = (id) => document.getElementById(id) || {};
+  const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
+  const secHero = `<section class="panel">
     <h2>${esc(myName)}님 <small class="muted">· ${esc(sjn)}</small></h2>
     ${AD.hero(sm)}
     <p class="hint" id="cl-status">${esc(AD.note)}</p>
     <div class="row"><button id="cl-sync">지금 저장</button><button id="cl-out">로그아웃</button></div>
-  </section>
-  <section class="panel"><h2>내 정보</h2>
-    <div class="stats-row"><div class="stat"><b>${B().bal}</b>🎋 밤부</div></div>
-    <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (정답 야호 · 오답 우우)</span></label>
-    <form id="ac-form" class="cl-form"><h3 class="sub-h">계정 정보</h3>
+  </section>`;
+  const bb = B();
+  const secBam = `<section class="panel" id="bam-me"><h2>${BAM.icon} ${BAM.name}</h2>
+    <div class="stats-row"><button type="button" class="stat stat-btn" data-bam="info:gain"><b>${bb.total}</b>획득 ▸</button><button type="button" class="stat stat-btn" data-bam="info:use"><b>${bb.total - bb.bal}</b>사용 ▸</button><div class="stat"><b>${bb.bal}</b>현재</div></div>
+    <p class="muted small">'획득'·'사용'을 누르면 과목별·사용처별 내역이 나와요.</p>
+    <details class="bam-strat"><summary>${BAM.name}의 획득·사용 전략</summary>
+      <h3 class="sub-h">🌱 어떻게 모을까요</h3><ul class="bam-ul">
+        ${koTxt ? `<li><b>한국사</b> · 문제를 처음 풀면 ${koTxt.tryPts}개, 첫 시도에 맞히면 합계 ${koTxt.okPts}개 (문제마다 처음 시도만)</li>
+        <li><b>한국사</b> · 틀린 문제를 다시 풀어 맞히면 ${koTxt.retryPts}개 더 (문제당 한 번, 그 문제 합계 ${koTxt.tryPts + koTxt.retryPts}개)</li>` : ''}
+        <li><b>중국어</b> · 하루 첫 학습 +${BAM.dayFirst}, 두 번째 학습 +${BAM.daySecond} (하루 ${BAM.dayCap}까지)</li>
+        <li><b>중국어</b> · 복습 카드 정답 카드당 +${BAM.srsEach} (하루 ${BAM.srsCap}까지), 익숙한 단어가 되면 +${BAM.familEach} (하루 ${BAM.familCap}까지)</li>
+        <li><b>중국어</b> · 주간 점검 ${BAM.checkMin}점 이상 +${BAM.check}, HSK 모의 ${BAM.hskMin}점 이상 +${BAM.hsk}, ${BAM.backGap}일 넘게 쉬다 돌아오면 +${BAM.back}</li></ul>
+      <h3 class="sub-h">🛒 어디에 쓸까요</h3><ul class="bam-ul">
+        ${koTxt ? `<li><b>명문해설</b> ${koTxt.explainCost}개 · 문제를 푼 뒤 더 깊이 알고 싶을 때</li>` : ''}
+        <li><b>쉬어가기 카드</b> ${BAM.restPrice}개 (최대 ${BAM.restMax}장) · 하루 빠져도 연속 학습 기록을 지켜 줘요</li>
+        <li><b>판다 옷</b> · 12월 한정판은 ${BAM.icon} 80개, 또는 12월에 ${BAM.limitedDays}일 학습하면 무료</li></ul>
+      <h3 class="sub-h">💡 이렇게 해 보세요</h3><ul class="bam-ul">
+        ${koTxt ? '<li>힌트는 공짜예요. 먼저 힌트를 보고 첫 시도에 도전하면 가장 많이 모아요.</li><li>틀려도 괜찮아요. 관련 학습을 보고 다시 풀어 맞히면 보너스를 받아요.</li><li>명문해설은 풀고 나서 꼭 필요한 문제에만 쓰면 밤부가 오래 가요.</li>' : ''}
+        <li>매일 조금씩 이어가면 하루 보너스를 꾸준히 받고, 쉬어가기 카드로 연속 기록도 지킬 수 있어요.</li></ul>
+    </details></section>`;
+  const secSound = `<section class="panel"><h2>소리</h2>
+    <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (정답 야호 · 오답 우우)</span></label></section>`;
+  const secSubj = `<section class="panel"><h2>학습할 과목</h2>
+    <form id="sj-form" class="cl-form">${subjectFields(activeSubjects())}
+      <div class="row"><button type="submit">과목 저장</button></div><p class="build-msg" id="sj-msg"></p></form></section>`;
+  const secAcct = `<section class="panel acct-panel"><details><summary class="acct-sum">계정 정보 수정</summary>
+    <form id="ac-form" class="cl-form">
       <label class="subj-field">이름<input id="ac-name" type="text" maxlength="20" value="${esc(u.displayName || '')}" autocomplete="nickname"></label>
       ${isPw ? `<label class="subj-field">이메일<input id="ac-email" type="email" value="${esc(u.email || '')}" autocomplete="email"></label>
       <label class="subj-field">새 비밀번호 <small class="muted">(바꿀 때만, 6자 이상)</small><input id="ac-pw" type="password" autocomplete="new-password"></label>
       <label class="subj-field">현재 비밀번호 <small class="muted">(이메일·비밀번호를 바꿀 때 필요)</small><input id="ac-cur" type="password" autocomplete="current-password"></label>`
       : `<p class="hint small">이 계정은 구글로 로그인합니다. 이메일·비밀번호는 구글 계정에서 관리합니다.</p>`}
-      <div class="row"><button type="submit">계정 정보 저장</button></div><p class="build-msg" id="ac-msg"></p></form>
-    <form id="sj-form" class="cl-form">${subjectFields(activeSubjects())}
-      <div class="row"><button type="submit">과목 저장</button></div><p class="build-msg" id="sj-msg"></p></form>
-    <form id="pf-form" class="cl-form">${profileFields(S.profile)}
-      <div class="row"><button type="submit">저장</button></div><p class="build-msg" id="pf-msg"></p></form>
-  </section>
-  <section class="panel"><h2>순위 <small class="muted">· ${esc(sjn)}</small></h2>
+      ${profileFields(S.profile)}
+      <div class="row"><button type="submit">계정 정보 저장</button></div><p class="build-msg" id="ac-msg"></p></form></details></section>`;
+  const secRank = `<section class="panel"><h2>순위 <small class="muted">· ${esc(sjn)}</small></h2>
     <div class="chips" id="rk-scope"></div>
     <div class="chips" id="rk-sort">${AD.sorts.map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('')}</div>
     <div id="rk-me" class="rk-me"></div>
     <div id="cl-board"><p class="muted">불러오는 중…</p></div>
-  </section>
-  <section class="panel" id="rm-panel"><h2>방 <small class="muted">· ${esc(sjn)}</small></h2>
+  </section>`;
+  const secRoom = `<section class="panel" id="rm-panel"><h2>방 <small class="muted">· ${esc(sjn)}</small></h2>
     <p class="hint">${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.</p>
     <div class="cl-inline"><input id="rm-name" maxlength="20" placeholder="새 방 이름"><button id="rm-new" class="primary">방 만들기</button></div>
     <div class="cl-inline"><input id="rm-code" maxlength="6" placeholder="방 코드 6자리" autocapitalize="characters"><button id="rm-join">들어가기</button></div>
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  document.getElementById('cl-out').onclick = async () => {
+  app.innerHTML = part === 'share' ? secRank + secRoom : part === 'me' ? secHero + secBam + secSound + secSubj + secAcct : secHero + secBam + secSound + secSubj + secAcct + secRank + secRoom;
+  $$('cl-out').onclick = async () => {
     if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
     await CLOUD.auth.signOut(); renderCloud();
   };
-  document.getElementById('sj-form').onsubmit = async (ev) => {
+  $$('sj-form').onsubmit = async (ev) => {
     ev.preventDefault();
     const m = document.getElementById('sj-msg');
     if (!anySubjectChecked()) { m.textContent = '학습할 과목을 하나 이상 선택해 주세요.'; m.className = 'build-msg bad'; return; }
@@ -17276,18 +17341,18 @@ async function renderCloudIn(tk) {
     if (PAGE_SUBJECT && !S.subjects.includes(PAGE_SUBJECT)) return chooseSubject(S.subjects[0]);   // 지금 보던 과목을 뺐으면 남은 과목 페이지로
     m.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다. 과목이 2개 이상이면 제목 왼쪽 ▼로 바꿀 수 있어요.'; m.className = 'build-msg ' + (CLOUD.err ? 'bad' : 'good');
   };
-  document.getElementById('cl-sync').onclick = async () => {
+  $$('cl-sync').onclick = async () => {
     const st = document.getElementById('cl-status'); st.textContent = '저장 중…';
     await cloudPush(null);
     st.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다.';
     CLOUD.cache = {}; loadBoard(tk);
   };
-  document.getElementById('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx('yes'); };
-  document.getElementById('ac-form').onsubmit = async (ev) => {
+  $$('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx('yes'); };
+  $$('ac-form').onsubmit = async (ev) => {
     ev.preventDefault();
     const am = document.getElementById('ac-msg'), say = (t, c) => { am.textContent = t; am.className = 'build-msg ' + (c || ''); };
     const name = document.getElementById('ac-name').value.trim();
-    if (!name) return say('이름을 적어 주세요.', 'bad');
+    if (!name && u.displayName) return say('이름을 적어 주세요.', 'bad');
     const emEl = document.getElementById('ac-email'), newEm = emEl ? emEl.value.trim() : '', newPw = emEl ? document.getElementById('ac-pw').value : '', cur = emEl ? document.getElementById('ac-cur').value : '';
     const chgEm = !!emEl && newEm && newEm.toLowerCase() !== String(u.email || '').toLowerCase(), chgPw = !!newPw;
     if (chgPw && newPw.length < 6) return say('새 비밀번호는 6자 이상으로 해 주세요.', 'bad');
@@ -17295,31 +17360,25 @@ async function renderCloudIn(tk) {
     say('저장 중…'); const done = [];
     try {
       const au = CLOUD.auth.currentUser;
-      if (name !== (u.displayName || '')) { await au.updateProfile({ displayName: name }); done.push('이름'); }
+      if (name && name !== (u.displayName || '')) { await au.updateProfile({ displayName: name }); done.push('이름'); }
       if (chgEm || chgPw) await au.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, cur));
       if (chgPw) { await au.updatePassword(newPw); done.push('비밀번호'); }
       let mailSent = false;
       if (chgEm) {   // 새 이메일 확인 메일의 링크를 눌러야 바뀐다(확인 안 된 주소로 바뀌는 것을 막기 위해)
         if (au.verifyBeforeUpdateEmail) { await au.verifyBeforeUpdateEmail(newEm); mailSent = true; } else { await au.updateEmail(newEm); done.push('이메일'); }
       }
+      S.profile = readProfileFields(); save();
+      if (S.profile.gender && (S.panda || 'random') === 'random') { S.panda = 'gender'; save(); }
       await cloudPush(null);
       say((done.length ? done.join('·') + ' 저장했습니다. ' : '') + (mailSent ? `${newEm} 로 확인 메일을 보냈습니다. 메일의 링크를 누르면 이메일이 바뀝니다.` : (done.length ? '' : '바뀐 내용이 없습니다.')), 'good');
       document.getElementById('ac-pw') && (document.getElementById('ac-pw').value = ''); document.getElementById('ac-cur') && (document.getElementById('ac-cur').value = '');
     } catch (e) { say(cloudErrText(e), 'bad'); }
   };
-  document.getElementById('pf-form').onsubmit = async (ev) => {
-    ev.preventDefault();
-    S.profile = readProfileFields(); save();
-    if (S.profile.gender && (S.panda || 'random') === 'random') { S.panda = 'gender'; save(); }
-    const pm = document.getElementById('pf-msg'); pm.textContent = '저장 중…';
-    await cloudPush(null);
-    pm.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다.'; pm.className = 'build-msg ' + (CLOUD.err ? 'bad' : 'good');
-  };
   CLOUD.cache = {};
   drawRooms(tk); drawScope(tk); loadBoard(tk);
   document.querySelectorAll('#rk-sort button').forEach((b) => { b.onclick = () => { CLOUD.sort = b.dataset.s; drawScope(tk); loadBoard(tk); }; });
   const msg = (t, cls) => { const m = document.getElementById('rm-msg'); if (m) { m.textContent = t; m.className = 'build-msg ' + (cls || ''); } };
-  document.getElementById('rm-new').onclick = async () => {
+  $$('rm-new').onclick = async () => {
     const name = document.getElementById('rm-name').value.trim();
     if (!name) return msg('방 이름을 적어 주세요.', 'bad');
     msg('만드는 중…');
@@ -17335,7 +17394,7 @@ async function renderCloudIn(tk) {
       drawRooms(tk); drawScope(tk); loadBoard(tk);
     } catch (e) { msg(cloudErrText(e), 'bad'); }
   };
-  document.getElementById('rm-join').onclick = async () => {
+  $$('rm-join').onclick = async () => {
     const code = document.getElementById('rm-code').value.trim().toUpperCase();
     if (code.length !== 6) return msg('방 코드는 6자리입니다.', 'bad');
     if (CLOUD.rooms[code]) return msg(roomSubj(code) === sj ? '이미 들어간 방입니다.' : `이미 들어간 방입니다. (${subjName(roomSubj(code))} 방)`, 'bad');

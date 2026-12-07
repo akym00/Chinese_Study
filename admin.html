@@ -81,6 +81,7 @@ async function panel(u) {
   V.innerHTML = `<div class="card"><div class="row"><span>${esc(u.email)}</span><span style="flex:1"></span><button id="rf">새로고침</button><button id="mg">과목·기본값 정리</button><button id="out">로그아웃</button></div></div>
     <div class="card" id="ops"></div>
     <div id="mgbox"></div>
+    <div class="row" id="tabs" style="margin-bottom:10px"></div>
     <div class="card"><input id="q" placeholder="이름·이메일 검색" style="width:100%;margin-bottom:10px"><div id="tb" class="wrap"><p class="mut">불러오는 중…</p></div></div><div id="ev"></div>`;
   document.getElementById('out').onclick = () => auth.signOut();
   document.getElementById('rf').onclick = () => fetchRows();
@@ -151,14 +152,64 @@ function drawOps() {
     <div class="row" style="align-items:flex-start;gap:24px"><div style="flex:1 1 14rem"><b>읽기 ${t.r.toLocaleString()}건</b>${bar(t.r, LIM.r)}</div><div style="flex:1 1 14rem"><b>쓰기 ${t.w.toLocaleString()}건</b>${bar(t.w, LIM.w)}</div></div>
     <p class="mut" style="margin:10px 0 0">오늘 보고한 회원 ${t.n}명 · 어제는 읽기 ${y.r.toLocaleString()} / 쓰기 ${y.w.toLocaleString()}건(${y.n}명).<br>이 관리자 페이지에서 이번에 읽은 문서: ${myReads.toLocaleString()}건 (목록을 새로 읽을 때마다 회원 수만큼 늘어납니다).<br>정확한 값은 Firebase 콘솔 → Firestore → 사용량 탭에서 확인하세요. 이 합계는 새 버전 앱을 쓴 회원만 포함하고, 마지막 접속 때까지의 값이며, 한도 초기화 시각(태평양 표준시 자정)과 날짜 기준이 다를 수 있습니다.</p>`;
 }
+let view = 'active', removedRows = [];
+const isSusp = (r) => r.status === 'suspended';
+function drawTabs() {
+  const na = rows.filter((r) => !isSusp(r)).length, ns = rows.length - na;
+  document.getElementById('tabs').innerHTML = [['active', `현재 사용자 ${na}`], ['suspended', `중단 사용자 ${ns}`], ['removed', `제거된 사용자(보관) ${removedRows.length || ''}`]].map(([k, t]) => `<button data-view="${k}" class="${view === k ? 'p' : ''}">${t}</button>`).join('');
+  document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = async () => { view = b.dataset.view; if (view === 'removed') await fetchRemoved(); draw(); }; });
+}
+async function fetchRemoved() {
+  try { const snap = await db.collection('removed').orderBy('removedAt', 'desc').limit(300).get(); removedRows = []; snap.forEach((d) => removedRows.push({ id: d.id, ...d.data() })); myReads += Math.max(1, snap.size); }
+  catch (e) { document.getElementById('tb').innerHTML = `<p class="bad">${esc(errText(e))}</p>`; }
+}
+async function setStatus(id, status) {
+  const r = rows.find((x) => x.id === id); if (!r) return;
+  const nm = r.name || r.email || id;
+  if (!confirm(status === 'suspended' ? `${nm}님의 이용을 중단할까요?\n(앱에 로그인되지 않고, 기록은 그대로 남습니다.)` : `${nm}님의 이용을 다시 시작할까요?`)) return;
+  try { await db.collection('private').doc(id).update({ status }); r.status = status; draw(); }
+  catch (e) { alert(errText(e)); }
+}
+// 제거 = 기록을 removed/{uid}에 보관한 뒤 현재 목록(private·순위)에서 삭제. 로그인 계정(Authentication) 자체는 Firebase 콘솔에서 따로 삭제·비활성화해야 합니다.
+async function removeUser(id) {
+  const r = rows.find((x) => x.id === id); if (!r) return;
+  const nm = r.name || r.email || id;
+  if (!confirm(`${nm}님을 제거할까요?\n\n· 학습 기록·이력은 '제거된 사용자(보관)'에 그대로 남습니다.\n· 현재 목록과 순위에서는 빠집니다.\n· 로그인 계정 자체는 Firebase 콘솔에서 따로 삭제해야 합니다.`)) return;
+  try {
+    const evs = []; const es = await db.collection(`private/${id}/events`).limit(500).get(); es.forEach((d) => evs.push([d.id, d.data()])); myReads += Math.max(1, es.size);
+    const { id: _i, ...data } = r;
+    await db.collection('removed').doc(id).set({ ...data, uid: id, removedAt: Date.now(), removedBy: (auth.currentUser && auth.currentUser.email) || '', eventCount: evs.length });
+    for (let i = 0; i < evs.length; i += 400) { const b = db.batch(); evs.slice(i, i + 400).forEach(([eid, d]) => b.set(db.collection(`removed/${id}/events`).doc(eid), d)); await b.commit(); }
+    for (let i = 0; i < evs.length; i += 400) { const b = db.batch(); evs.slice(i, i + 400).forEach(([eid]) => b.delete(db.collection(`private/${id}/events`).doc(eid))); await b.commit(); }
+    const b2 = db.batch(); b2.delete(db.collection('private').doc(id)); b2.delete(db.collection('public').doc(id)); ['ko', 'ja'].forEach((sj) => b2.delete(db.doc(`subjrank/${sj}/members/${id}`))); await b2.commit();
+    rows = rows.filter((x) => x.id !== id); await fetchRemoved(); draw();
+  } catch (e) { alert(errText(e)); }
+}
+async function removedEvents(uid, nm) {
+  const box = document.getElementById('ev'); box.innerHTML = '<div class="card"><p class="mut">불러오는 중…</p></div>';
+  try {
+    const snap = await db.collection(`removed/${uid}/events`).orderBy('at', 'desc').limit(60).get();
+    const ev = []; snap.forEach((d) => ev.push(d.data())); myReads += Math.max(1, snap.size);
+    box.innerHTML = `<div class="card"><h3 style="margin-top:0">${esc(nm)}님(제거됨)의 보관 이력</h3>` + (ev.length ? `<div class="wrap"><table style="min-width:0"><thead><tr><th>시각</th><th>구분</th><th>주차·일차</th><th>점수</th></tr></thead><tbody>${ev.map((r) => `<tr><td>${fmt(r.at)}</td><td>${esc(KIND[r.kind] || r.kind || '-')}</td><td>${r.week ? `${r.week}주차${r.dayNo ? ' ' + r.dayNo + '일차' : ''}` : '-'}</td><td>${r.score != null ? esc(r.score) + '점' : r.ok != null ? (r.ok ? '정답' : '오답') : '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">보관된 이력이 없습니다.</p>') + '</div>';
+  } catch (e) { box.innerHTML = `<div class="card"><p class="bad">${esc(errText(e))}</p></div>`; }
+}
+function drawRemoved(q) {
+  const list = removedRows.filter((r) => !q || `${r.name || ''} ${r.email || ''}`.toLowerCase().includes(q));
+  document.getElementById('tb').innerHTML = `<p class="mut">${list.length}명 · 제거 시점의 기록을 그대로 보관한 목록입니다(앱에는 보이지 않음).</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>과목</th><th>진척</th><th>밤부(누적)</th><th>학습일</th><th>제거일</th><th>제거한 사람</th><th></th></tr></thead><tbody>
+    ${list.map((r) => `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${subjText(r.subjects)}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.bam ?? 0} (${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${fmt(r.removedAt)}</td><td>${esc(r.removedBy || '-')}</td><td><button data-rid="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력 ${r.eventCount ?? 0}</button></td></tr>`).join('')}</tbody></table>` : '');
+  document.querySelectorAll('[data-rid]').forEach((b) => { b.onclick = () => removedEvents(b.dataset.rid, b.dataset.nm); });
+}
 function draw() {
-  drawOps();
+  drawOps(); drawTabs();
   const q = (document.getElementById('q').value || '').trim().toLowerCase();
-  const list = rows.filter((r) => !q || `${r.name || ''} ${r.email || ''}`.toLowerCase().includes(q));
-  document.getElementById('tb').innerHTML = `<p class="mut">${list.length}명 (최대 300명 표시)</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>가입</th><th>과목</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검</th><th></th></tr></thead><tbody>
+  if (view === 'removed') return drawRemoved(q);
+  const list = rows.filter((r) => (view === 'suspended') === isSusp(r) && (!q || `${r.name || ''} ${r.email || ''}`.toLowerCase().includes(q)));
+  document.getElementById('tb').innerHTML = `<p class="mut">${view === 'suspended' ? '이용이 중단된 사용자 ' : ''}${list.length}명 (최대 300명 표시)</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>가입</th><th>과목</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검</th><th></th></tr></thead><tbody>
     ${list.map((r) => { const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
-      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${r.provider === 'google.com' ? '구글' : (!r.provider || r.provider === 'password') ? '이메일' : esc(r.provider)}</td><td>${subjText(r.subjects)}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button></td></tr>`; }).join('')}</tbody></table>` : '');
+      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}</td><td>${r.provider === 'google.com' ? '구글' : (!r.provider || r.provider === 'password') ? '이메일' : esc(r.provider)}</td><td>${subjText(r.subjects)}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button> <button data-st="${esc(r.id)}:${isSusp(r) ? 'active' : 'suspended'}">${isSusp(r) ? '재개' : '중단'}</button> <button class="bad" data-rm="${esc(r.id)}">제거</button></td></tr>`; }).join('')}</tbody></table>` : '');
   document.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => events(b.dataset.id, b.dataset.nm); });
+  document.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { const [id, st] = b.dataset.st.split(':'); setStatus(id, st); }; });
+  document.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => removeUser(b.dataset.rm); });
 }
 async function events(uid, nm) {
   const box = document.getElementById('ev'); box.innerHTML = '<div class="card"><p class="mut">불러오는 중…</p></div>';
