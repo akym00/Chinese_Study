@@ -774,6 +774,13 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 .stats-row.ko-one { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .stats-row.ko-one .stat { min-width: 0; padding-left: 4px; padding-right: 4px; } .stats-row.ko-one .stat b { white-space: nowrap; } .stats-row.ko-one .stat { white-space: nowrap; font-size: .8rem; }
 .ko-up { display: flex; gap: 10px; align-items: center; background: #fff3d6; padding: 8px 12px; border-radius: 10px; margin: 8px 0; } .ko-up b { font-size: 1.1rem; }
 
+/* 한국사 문제 화면: 윗줄과 본문 사이 파란 입체 구분선, 해설 버튼 파란 테두리 */
+.ko-top { position: relative; padding-bottom: 14px; margin-bottom: 12px; }
+.ko-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-radius: 4px; background: linear-gradient(180deg, #7ab2fb 0, #3b82f6 50%, #1e56b8 52%, #1e56b8 100%); box-shadow: 0 3px 5px -1px rgba(30, 86, 184, .35); }
+.ko-expl { border: 2.5px solid #3b82f6; background: linear-gradient(180deg, #ffffff, #eaf2ff); box-shadow: 0 3px 0 #1e56b8, 0 6px 10px rgba(30, 86, 184, .22); }
+@media (hover: hover) { .ko-expl:hover { box-shadow: 0 8px 0 #1e56b8, 0 12px 16px rgba(30, 86, 184, .3); } }
+.ko-expl:active { box-shadow: inset 0 2px 5px rgba(30, 86, 184, .35); }
+
 </style>
 </head>
 <body>
@@ -1320,20 +1327,48 @@ function pandaSVG(mood = 'happy', part = 'full') {
 const sfxOn = () => { try { return localStorage.getItem('cn-sfx') !== '0'; } catch (e) { return true; } };
 const sfxSet = (on) => { try { localStorage.setItem('cn-sfx', on ? '1' : '0'); } catch (e) { /* 무시 */ } };
 let sfxMissing = {}, sfxCtx = null;
+// 모음 소리를 직접 만든다: 톱니파(목소리의 원료)에 모음 특유의 공명(포르만트)을 걸어 '야·호'(높고 밝게 0.8초씩), '우·우'(낮게 0.7초씩)를 낸다
+function sfxVowel(c, out, t0, dur, f0, f0end, F1, F2, vol, opt) {
+  opt = opt || {};
+  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t0); o.frequency.linearRampToValueAtTime(f0end, t0 + dur);
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, t0); lg.gain.linearRampToValueAtTime(f0 * 0.012, t0 + dur * 0.5); lfo.connect(lg); lg.connect(o.frequency);   // 가벼운 떨림(비브라토)
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.05); g.gain.setValueAtTime(vol, t0 + dur - 0.16); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+  [[F1, 6, 1], [F2, 9, 0.6]].forEach(([f, q, gn], k) => {
+    const b = c.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = q;
+    const from = opt.from && opt.from[k]; if (from) { b.frequency.setValueAtTime(from, t0); b.frequency.linearRampToValueAtTime(f, t0 + 0.09); } else b.frequency.value = f;   // 'ㅑ' 처럼 이→아로 미끄러지는 시작
+    const bg = c.createGain(); bg.gain.value = gn * 3; o.connect(b); b.connect(bg); bg.connect(g);
+  });
+  g.connect(out); o.start(t0); lfo.start(t0); o.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05);
+  if (opt.breath) {   // 'ㅎ' 숨소리
+    const n = c.createBufferSource(), buf = c.createBuffer(1, Math.floor(c.sampleRate * 0.1), c.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / d.length);
+    n.buffer = buf; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = 0.8; const ng = c.createGain(); ng.gain.value = vol * 0.9;
+    n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t0);
+  }
+}
+function sfxVoice(c, kind, t0) {
+  const out = c.createDynamicsCompressor(); out.connect(c.destination);
+  if (kind === 'yes') {   // 야~ 호~ : 높은 '도'(C5, 523Hz)로 0.8초씩, 뒤 소리는 살짝 올라가며 기쁘게
+    sfxVowel(c, out, t0, 0.8, 523, 540, 800, 1300, 0.9, { from: [320, 2200] });
+    sfxVowel(c, out, t0 + 0.8, 0.8, 540, 560, 520, 900, 0.33, { breath: true });
+  } else {                // 우~ 우~ : 낮은 톤 그대로 0.7초씩
+    sfxVowel(c, out, t0, 0.7, 150, 135, 320, 800, 1.0);
+    sfxVowel(c, out, t0 + 0.7, 0.7, 135, 118, 320, 800, 1.0);
+  }
+  return 1.6;
+}
 function sfxSynth(kind) {
-  try {   // 짧은 효과음: 정답=올라가는 도미솔도, 오답=내려가는 '뿌우' 소리
+  try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw 0;
-    sfxCtx = sfxCtx || new AC(); const c = sfxCtx, t0 = c.currentTime + 0.02;
-    const notes = kind === 'yes' ? [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3]] : [[330, 0], [262, 0.28]];
-    notes.forEach(([f, dt]) => { const o = c.createOscillator(), g = c.createGain(); o.type = kind === 'yes' ? 'triangle' : 'sawtooth'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.12, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + (kind === 'yes' ? 0.16 : 0.5));
-      o.connect(g); g.connect(c.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.55); });
-  } catch (e) { /* 무시 */ }
-  try {   // 목소리: 기기의 한국어 음성으로 '야호!'(높고 빠르게) / '우우~'(낮고 느리게)
+    sfxCtx = sfxCtx || new AC(); if (sfxCtx.state === 'suspended') sfxCtx.resume();
+    sfxVoice(sfxCtx, kind, sfxCtx.currentTime + 0.03);
+    return;
+  } catch (e) { /* 소리를 못 만들면 기기 음성으로 */ }
+  try {
     if (!('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(kind === 'yes' ? '야호!' : '우우~~');
+    const u = new SpeechSynthesisUtterance(kind === 'yes' ? '야호' : '우우');
     const v = (speechSynthesis.getVoices() || []).find((x) => /^ko/i.test(x.lang));
-    if (v) u.voice = v; u.lang = 'ko-KR'; u.pitch = kind === 'yes' ? 1.8 : 0.4; u.rate = kind === 'yes' ? 1.15 : 0.55; u.volume = 1;
+    if (v) u.voice = v; u.lang = 'ko-KR'; u.pitch = kind === 'yes' ? 1.8 : 0.4; u.rate = kind === 'yes' ? 0.5 : 0.55;
     speechSynthesis.speak(u);
   } catch (e) { /* 무시 */ }
 }
@@ -1484,7 +1519,10 @@ async function hydrateRecs() {
 function buildSteps(w, type, practiceOnly, free) {
   const steps = [];
   if (!free) {
-    const due = dueCards();
+    // 오늘 공부할 단어는 복습 카드에서 뺀다(어제 단어 단계만 하고 일차를 마치지 못해 오늘 다시 같은 단어를 배우는 경우)
+    const vv = w && w.vocab ? w.vocab : [], hf = Math.ceil(vv.length / 2);
+    const todayZh = new Set(type && type.id === 'words1' ? vv.slice(0, hf).map((x) => x.zh) : type && type.id === 'words2' ? vv.slice(hf).map((x) => x.zh) : []);
+    const due = dueCards().filter((c) => !todayZh.has(c.zh));
     if (due.length) steps.push({ kind: 'srs', title: '복습 카드', min: 5, cards: due });
   }
   if (practiceOnly) return steps;
@@ -1843,6 +1881,7 @@ function stepSRS(st, next) {
       document.getElementById('ans').hidden = false;
       document.getElementById('rate').hidden = false;
       reveal.hidden = true;
+      speak(c.zh);   // 정답을 보면 자동으로 들려준다
     };
     document.getElementById('yes').onclick = () => { grade(c, true); i++; show(); };
     document.getElementById('no').onclick = () => { grade(c, false); i++; show(); };
@@ -2321,6 +2360,7 @@ function stepTrace(st, next) {
         <button id="p-done" class="primary" disabled>다 썼어요 →</button>
         <button id="p-skip" class="icon">건너뛰기</button>
       </div>`);
+    speak(it.zh);   // 단어가 바뀔 때마다 들려준다
     const done = document.getElementById('p-done');
     const area = document.getElementById('trace-area');
     const hint = document.getElementById('p-hint');
