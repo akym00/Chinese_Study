@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="每天30分钟">
+  <meta name="apple-mobile-web-app-title" content="每天15分钟">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
 :root {
@@ -841,12 +841,30 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ko-poster h4{margin:0 0 8px;font-size:1.25rem;color:#8f2a22;letter-spacing:.08em}.ko-poster p{margin:0 0 4px}
 .ko-book{font-family:'Noto Serif KR','Batang',serif}.ko-bk-title{font-weight:700;margin-bottom:6px}.ko-book p{margin:0 0 .5em}
 .ko-book cite{display:block;text-align:right;font-style:normal;font-size:.8rem;color:#666;margin-top:6px}
+.subj-panel .subj-head{margin-top:0}.subj-panel fieldset{border:0;padding:0;margin:0}.subj-panel legend{display:none}
+.tp-av{position:relative}.tp-badge{position:absolute;right:-2px;bottom:-2px;min-width:1.5em;height:1.5em;border-radius:99px;background:var(--accent);color:#fff;font-size:.78rem;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg,#fff)}
+.tp-langs{margin:0 0 6px}.tp-langs .chip{font-size:.8rem;padding:2px 10px}.tp-tr{margin:2px 0 8px;color:var(--muted)}
+.ko-lvcard .tp-badge,.tp-av .tp-badge{color:#fff;font-size:.8rem;line-height:1}
+.tp-expl{font-family:inherit!important;font-size:.95rem}
+.tp-listen{display:flex;gap:8px;margin:8px 0}.tp-script{margin:0 0 8px}
+body.hub nav{display:none}
+/* 시작 페이지 글자 모음 */
+.hub-words{position:relative;height:clamp(190px,32vh,250px);margin:0 auto;max-width:480px}
+.hw{position:absolute;white-space:nowrap;font-size:calc(var(--s,1) * clamp(.78rem, 4.3vw, 1rem));line-height:1.1;font-weight:700;transform:rotate(var(--r,0deg));animation:hwf 7s ease-in-out infinite;text-shadow:0 1px 0 rgba(255,255,255,.8),0 3px 10px rgba(255,255,255,.55)}
+.hw-sans{font-family:"Noto Sans SC","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif}
+.hw-serif{font-family:"Noto Serif CJK TC","Songti TC","Hiragino Mincho ProN","MingLiU",serif;font-weight:600}
+.hw-kr{font-family:inherit;font-weight:800}
+.hw-en{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;letter-spacing:.02em}
+.hw-c0{color:#a23b34}.hw-c1{color:#2f2927}.hw-c2{color:#c0392b}.hw-c3{color:#4f7b45}
+@keyframes hwf{0%,100%{transform:rotate(var(--r,0deg)) translateY(0)}50%{transform:rotate(calc(var(--r,0deg) + 1.5deg)) translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.hw{animation:none}}
+.hub-sub{margin:0;text-align:center;color:#4f7b45;font-size:1rem}
 
 </style>
 </head>
 <body>
   <header>
-    <div class="ttl-row"><button id="subj-btn" class="subj-btn" hidden aria-haspopup="listbox" aria-expanded="false" aria-label="과목 선택" title="과목 선택">▼</button><h1>每天30分钟 <small>중국어 회화</small></h1><div id="subj-menu" class="subj-menu" role="listbox" hidden></div></div>
+    <div class="ttl-row"><button id="subj-btn" class="subj-btn" hidden aria-haspopup="listbox" aria-expanded="false" aria-label="과목 선택" title="과목 선택">▼</button><h1>每天15分钟 <small>중국어 회화</small></h1><div id="subj-menu" class="subj-menu" role="listbox" hidden></div></div>
     <nav>
       <button data-view="home" class="on">오늘</button>
       <button data-view="roadmap">로드맵</button>
@@ -880,7 +898,7 @@ window.CN_CONFIG = {
 
 </script>
 <script>
-window.SUBJECT_PAGES = { zh: 'index.html', ko: 'ko.html', ja: 'ja.html' };
+window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html' };
 window.PAGE_SUBJECT = 'ko';
 </script>
 <script>
@@ -1155,7 +1173,7 @@ function bamPanelHTML() {
     <div class="row"><button data-bam="wear:auto" class="${b.wear ? '' : 'primary'}">${b.wear ? '계절에 맞게 자동으로' : '✓ 계절에 맞게 자동으로'}</button></div>
   </section>`;
 }
-const BAM_SUBJ = { zh: '중국어', ko: '한국사', ja: '일본어' };
+const BAM_SUBJ = { zh: '중국어', ko: '한국사', ja: '일본어', tp: '한국어(TOPIK)' };
 function bamInfo(kind) {
   const b = B(), rows = [];
   if (kind === 'gain') {
@@ -1164,9 +1182,10 @@ function bamInfo(kind) {
     if (rest > 0) rows.push(['과목 구분 기록 이전', rest]);
   } else {
     if (b.spent.kex) rows.push(['한국사 명문해설 보기', b.spent.kex]);
+    if (b.spent.tex) rows.push(['한국어 해설 보기', b.spent.tex]);
     if (b.spent.rest) rows.push([`쉬어가기 카드 ${Math.round(b.spent.rest / BAM.restPrice)}장`, b.spent.rest]);
     if (b.spent.cos) rows.push(['판다 옷(옷장)', b.spent.cos]);
-    const known = (b.spent.kex || 0) + (b.spent.rest || 0) + (b.spent.cos || 0), rest = b.total - b.bal - known;
+    const known = (b.spent.kex || 0) + (b.spent.tex || 0) + (b.spent.rest || 0) + (b.spent.cos || 0), rest = b.total - b.bal - known;
     if (rest > 0) rows.push(['사용처 구분 기록 이전', rest]);
   }
   const sum = rows.reduce((x, r) => x + r[1], 0);
@@ -1669,6 +1688,7 @@ const frame = (body) => `<section class="panel">
 /* ============ 화면: 홈 ============ */
 async function renderHome() {
   if (curSubject() === 'ko') return renderKoHome();
+  if (curSubject() === 'tp') return renderTpHome();
   if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   const bamMsgs = bamUpkeep();
@@ -1822,7 +1842,7 @@ function renderStatDetail(kind) {
     const mx = Math.max(1, ...days.map((x) => x[1]));
     html = `${statHead('오늘 완료')}
       <div class="det-big"><b>${n}</b><span>일차를 오늘 마쳤어요</span></div>
-      <p>${n ? '오늘도 해냈습니다! 더 하고 싶다면 다음 일차를 이어서 할 수 있어요.' : '오늘은 아직 학습 전이에요. 30분이면 충분합니다.'}</p>
+      <p>${n ? '오늘도 해냈습니다! 더 하고 싶다면 다음 일차를 이어서 할 수 있어요.' : '오늘은 아직 학습 전이에요. 15분이면 충분합니다.'}</p>
       <h3>최근 7일</h3>
       <div class="wbar">${days.map(([d, c]) => `<div class="wb"><div class="wb-col"><i style="height:${Math.round(c / mx * 100)}%"></i></div><b>${c}</b><span>${['일', '월', '화', '수', '목', '금', '토'][new Date(d + 'T00:00:00').getDay()]}</span></div>`).join('')}</div>
       <div class="row"><button class="primary" data-back>${n ? '홈에서 이어서 하기' : '홈에서 학습 시작'}</button></div>`;
@@ -3298,7 +3318,7 @@ function renderPreLesson(id) {
 }
 
 /* ============ 공통 이벤트 / 시작 ============ */
-// 상단 제목(每天30分钟)을 누르면 홈으로 (학습 중이면 중단 확인)
+// 상단 제목(每天15分钟)을 누르면 홈으로 (학습 중이면 중단 확인)
 const titleEl = document.querySelector('h1');
 if (titleEl) {
   titleEl.setAttribute('role', 'button'); titleEl.setAttribute('tabindex', '0'); titleEl.title = '홈으로';
@@ -3312,6 +3332,8 @@ app.addEventListener('click', (e) => {
 
   const kb = e.target.closest('[data-ko]');
   if (kb) return koClick(kb.dataset.ko);
+  const tb = e.target.closest('[data-tp]');
+  if (tb) return tpClick(tb.dataset.tp);
   if (e.target.closest('[data-back]')) return go('home');
   const sdt = e.target.closest('[data-stat]');
   if (sdt) return renderStatDetail(sdt.dataset.stat);
@@ -3386,24 +3408,27 @@ app.addEventListener('click', (e) => {
    - 계정에 학습할 과목이 저장된다(S.subjects, 서버 private/{uid}.subjects). 로그인하지 않았으면 중국어만.
    - 한국사·일본어는 아직 화면 틀(제목·상단 메뉴)만 있고 내용은 비어 있다. */
 const SUBJECTS = [
-  { id: 'zh', name: '중국어', html: '每天30分钟 <small>중국어 회화</small>' },
+  { id: 'zh', name: '중국어', html: '每天15分钟 <small>중국어 회화</small>' },
   { id: 'ko', name: '한국사', html: '韓國史 거기섯!' },
   { id: 'ja', name: '일본어', html: '일본어 마스터' },
+  { id: 'tp', name: '한국어(TOPIK)', html: '한국어 <small>TOPIK</small>' },
 ];
 let subjAuth = false;   // 로그인 중일 때만 과목 선택이 의미가 있다 (cloud.js가 설정)
 const subjName = (id) => (SUBJECTS.find((s) => s.id === id) || SUBJECTS[0]).name;
 const cleanSubjects = (arr) => { const a = SUBJECTS.map((s) => s.id).filter((id) => Array.isArray(arr) && arr.includes(id)); return a.length ? a : ['zh']; };
 const activeSubjects = () => (subjAuth ? cleanSubjects(S.subjects) : ['zh']);
-// 호스팅 버전은 과목마다 따로 페이지가 있다: index.html(중국어·시작 화면) / ko.html / ja.html.
+// 호스팅 버전은 과목마다 따로 페이지가 있다: index.html(시작·로그인·과목 선택) / zh.html(중국어) / ko.html / ja.html / topik.html.
 //   각 페이지가 window.PAGE_SUBJECT 를 정해 두고, window.SUBJECT_PAGES 가 있으면 과목을 바꿀 때 그 페이지로 이동한다.
 //   (단일 파일 chinese-study.html 에는 둘 다 없어서 예전처럼 한 페이지 안에서 과목만 바뀐다.)
 const PAGE_SUBJECT = window.PAGE_SUBJECT || null;
 const SUBJECT_PAGES = window.SUBJECT_PAGES || null;
-const onSubjectPage = () => !!(PAGE_SUBJECT && PAGE_SUBJECT !== 'zh');
-const curSubject = () => { if (PAGE_SUBJECT) return PAGE_SUBJECT; const a = activeSubjects(); return a.includes(S.subject) ? S.subject : a[0]; };
+const onHub = () => PAGE_SUBJECT === 'hub';   // index.html: 로그인·과목 선택만 하는 시작 페이지 (학습 화면 없음)
+const onSubjectPage = () => !!(PAGE_SUBJECT && PAGE_SUBJECT !== 'zh' && PAGE_SUBJECT !== 'hub');
+const curSubject = () => { if (PAGE_SUBJECT && PAGE_SUBJECT !== 'hub') return PAGE_SUBJECT; const a = activeSubjects(); return a.includes(S.subject) ? S.subject : a[0]; };
 function blankView() { ++viewToken; stopRec(); hideTip(); session = null; app.innerHTML = ''; }   // 한국사·일본어: 화면의 나머지는 비워 둔다
 function updateTitle() {
   const h1 = document.querySelector('h1'), btn = document.getElementById('subj-btn');
+  if (onHub()) { if (h1 && h1.dataset.sj !== 'hub') { h1.innerHTML = '하루 15분 <small>공부</small>'; h1.dataset.sj = 'hub'; } if (btn) btn.hidden = true; return; }
   if (h1) { const sj = SUBJECTS.find((s) => s.id === curSubject()) || SUBJECTS[0]; if (h1.dataset.sj !== sj.id) { h1.innerHTML = sj.html; h1.dataset.sj = sj.id; } }
   if (btn) btn.hidden = activeSubjects().length < 2;
   if (typeof koNav === 'function') koNav();
@@ -3437,13 +3462,20 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSubjMenu(); });
 
+// 시작 페이지에서 '시작'을 누르거나 로그인이 끝나면 마지막에 쓴 과목 페이지로 간다 (로그인 전이면 중국어 페이지에서 계정 없이 시작)
+function hubStart() {
+  const id = (CLOUD && CLOUD.user) ? curSubject() : 'zh';
+  try { sessionStorage.setItem('cn-skip-splash', '1'); } catch (e) { /* 무시 */ }
+  location.href = (SUBJECT_PAGES && SUBJECT_PAGES[id]) || 'zh.html';
+}
 function go(view) {
+  if (onHub() && view !== 'cloud') return hubStart();
   stopRec();
   hideTip();
   session = null;
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
-    exam: () => renderKoExam(), study: () => renderKoStudy(), share: () => koShare() })[view]();
+    exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
 }
 // 마우스 올림 / 키보드 포커스 / 터치 길게 누름 중 어느 것으로도 툴팁이 뜨고 사라지게 한다
 app.addEventListener('mouseover', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
@@ -3457,6 +3489,10 @@ document.querySelector('nav').addEventListener('click', (e) => {
 });
 
 (async () => {
+  if (onHub()) {   // index.html: 학습 데이터 없이 인사·로그인 화면만
+    if (document.readyState === 'loading') await new Promise((r) => document.addEventListener('DOMContentLoaded', r));
+    document.body.classList.add('hub'); updateTitle(); if (typeof startSplash === 'function') startSplash(); return;
+  }
   if (onSubjectPage()) {   // ko.html / ja.html: 중국어 학습 데이터는 싣지 않는다. 인사 화면 없이 바로 이 과목 화면.
     if (document.readyState === 'loading') await new Promise((r) => document.addEventListener('DOMContentLoaded', r));
     updateTitle(); go('home'); return;
@@ -3491,7 +3527,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
      world     세계사 연관 태그(예: '당·동아시아 전쟁', 없으면 null)    ← '세계사 연관별' 칸
      q, source(사료·인용문, 없으면 생략), img(그림), choices(5개), answer(0부터), explain(문단 배열)
    그림(img): { src: '이미지 주소 또는 data: 주소', alt: '그림 설명', credit: '출처·저작권 표시' }
-     · 실제 기출문제의 그림·사진은 저작권이 있을 수 있으니, 직접 그리거나 공공누리·퍼블릭 도메인 자료를 쓰세요.
+     · 실제 시험문제의 그림·사진은 저작권이 있을 수 있으니, 직접 그리거나 공공누리·퍼블릭 도메인 자료를 쓰세요.
    explainBy/explainStatus: 해설 작성자와 상태(draft = Claude 초안, reviewed = Sean 선생 직접 작성·검수).
    ※ 아래는 시범용 문제입니다. 사실관계는 Sean 선생 검수가 필요합니다. */
 const KO_ERAS = ['삼국시대', '남북국', '고려', '조선 전기', '조선 후기', '개항기', '일제강점기', '현대'];
@@ -3518,7 +3554,7 @@ const KO_AXES = [
   { id: 'world', name: '세계사 연관', key: 'world' },
   { id: 'level', name: '급수별', key: 'level', get: (q) => (q.level ? koLvFull(q.level) : null), order: KO_LEVELS.map((l) => koLvFull(l.g)) },
 ];
-// 그림 문제 예시: 직접 그린 연표 (실제 기출 그림이 아님)
+// 그림 문제 예시: 직접 그린 연표 (실제 시험 그림이 아님)
 const koTimelineSvg = (() => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" font-family="sans-serif">'
     + '<rect width="640" height="150" rx="10" fill="#fbf7ee"/><line x1="30" y1="70" x2="610" y2="70" stroke="#444" stroke-width="3"/>'
@@ -3531,7 +3567,7 @@ const koTimelineSvg = (() => {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 })();
 
-// 그림 문제용: 직접 그리는 연표/그림 (모두 직접 그린 것 — 실제 기출 그림이 아님)
+// 그림 문제용: 직접 그리는 연표/그림 (모두 직접 그린 것 — 실제 시험 그림이 아님)
 const koSvg = (body, vb) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (vb || '0 0 640 150') + '" font-family="sans-serif"><rect width="100%" height="100%" rx="10" fill="#fbf7ee"/>' + body + '</svg>');
 // pts: [[연도, 이름] 또는 '가'] — '가'는 빈칸(가) 자리
 function koTl(pts) {
@@ -3670,7 +3706,7 @@ const KO_QUESTIONS = [
   {
     id: 'ko-0009', hint: "연표에서 (가)는 668년 고구려 멸망 이후 ~ 676년 기벌포 전투 이전이에요. 고구려가 무너진 뒤 신라와 당이 서로 싸우던 시기의 전투를 찾으세요. 보기 중 660년 이전에 있었던 일은 먼저 지워 보세요.", level: 2, era: '삼국시대', person: null, system: '군사', world: '당·동아시아 전쟁',
     q: '(가) 시기에 있었던 사실로 옳은 것은?',
-    img: { src: koTimelineSvg, alt: '660년 백제 멸망, 668년 고구려 멸망, 676년 기벌포 전투가 표시된 연표. 668년과 676년 사이가 (가)', credit: '직접 그린 연표(실제 기출 그림 아님)' },
+    img: { src: koTimelineSvg, alt: '660년 백제 멸망, 668년 고구려 멸망, 676년 기벌포 전투가 표시된 연표. 668년과 676년 사이가 (가)', credit: '직접 그린 연표(실제 시험 그림 아님)' },
     choices: ['계백이 이끈 결사대가 황산벌에서 신라군과 싸웠다.', '김춘추가 당에 건너가 군사 동맹을 맺었다.', '신라가 매소성에서 당의 군대를 격파하였다.', '신라가 관산성 전투에서 백제 성왕을 전사시켰다.', '신라의 대야성이 백제에 함락되었다.'],
     answer: 2,
     explain: ['(가)는 고구려가 멸망한 668년부터 기벌포 전투가 있었던 676년 사이입니다. 이 사이인 675년에 신라가 매소성에서 당의 대군을 물리쳤습니다.',
@@ -3829,7 +3865,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0020", hint: "연표에서 (가)는 1884년 갑신정변 이후 ~ 1897년 대한제국 수립 이전이에요. 보기 중 1884년보다 먼저 일어난 일, 1897년보다 뒤에 일어난 일을 먼저 지워 보세요.", level: 2, era: "개항기", person: null, system: "정치", world: "청·일본의 개입",
     q: "(가) 시기에 있었던 사실로 옳은 것은?",
-    img: { src: koTl([['1876','강화도 조약'],['1884','갑신정변'],'가',['1897','대한제국 수립']]), alt: "1876년 강화도 조약, 1884년 갑신정변, (가), 1897년 대한제국 수립이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([['1876','강화도 조약'],['1884','갑신정변'],'가',['1897','대한제국 수립']]), alt: "1876년 강화도 조약, 1884년 갑신정변, (가), 1897년 대한제국 수립이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["전봉준 등이 이끈 동학 농민 운동이 일어났다.", "프랑스 군대가 강화도를 침략하였다(병인양요).", "구식 군인들이 봉기하였다(임오군란).", "고종이 헤이그에 특사를 보냈다.", "일본이 강제로 을사늑약을 체결하였다."],
     answer: 0,
     explain: ["1884년 갑신정변과 1897년 대한제국 수립 사이인 1894년에 동학 농민 운동이 일어났고, 곧이어 갑오개혁이 추진되었습니다.",
@@ -3839,7 +3875,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0021", hint: "(가)는 1950년 6·25 전쟁 이후 ~ 1960년 4·19 혁명 이전이에요. 전쟁이 끝나는 해(1953년)와 가까운 사건을 찾으세요.", level: 4, era: "현대", person: null, system: '군사', world: "냉전·유엔군 참전",
     q: "(가) 시기에 있었던 사실로 옳은 것은?",
-    img: { src: koTl([['1948','정부 수립'],['1950','6·25 전쟁'],'가',['1960','4·19 혁명']]), alt: "1948년 정부 수립, 1950년 6·25 전쟁, (가), 1960년 4·19 혁명이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([['1948','정부 수립'],['1950','6·25 전쟁'],'가',['1960','4·19 혁명']]), alt: "1948년 정부 수립, 1950년 6·25 전쟁, (가), 1960년 4·19 혁명이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["5·10 총선거가 실시되었다.", "5·16 군사 정변이 일어났다.", "정전 협정이 체결되었다.", "7·4 남북 공동 성명이 발표되었다."],
     answer: 2,
     explain: ["6·25 전쟁(1950)과 4·19 혁명(1960) 사이인 1953년에 정전 협정이 체결되었고 한미 상호 방위 조약도 맺어졌습니다.",
@@ -3849,7 +3885,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0022", hint: "(가)는 936년 후삼국 통일 이후 ~ 1170년 무신 정변 이전이에요. 거란과의 전쟁은 10~11세기, 몽골·원 간섭은 모두 1170년 이후입니다.", level: 2, era: "고려", person: null, system: '군사', world: "거란(요)과의 전쟁",
     q: "(가) 시기에 있었던 사실로 옳은 것은?",
-    img: { src: koTl([['936','후삼국 통일'],'가',['1170','무신 정변']]), alt: "936년 후삼국 통일, (가), 1170년 무신 정변이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([['936','후삼국 통일'],'가',['1170','무신 정변']]), alt: "936년 후삼국 통일, (가), 1170년 무신 정변이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["삼별초가 제주도에서 항쟁하였다.", "이성계가 위화도에서 군사를 돌렸다.", "공민왕이 쌍성총관부를 공격하였다.", "홍건적이 개경을 점령하였다.", "강감찬이 귀주에서 거란의 대군을 물리쳤다."],
     answer: 4,
     explain: ["후삼국 통일(936)과 무신 정변(1170) 사이인 1019년에 강감찬이 귀주 대첩에서 거란군을 크게 물리쳤습니다.",
@@ -3889,7 +3925,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0026", hint: "연표에서 (가)는 612년 살수 대첩 이후 ~ 660년 이전, (나)는 660년 이후 ~ 676년 이전이에요. 고구려가 수·당과 싸운 시기와 고구려가 멸망한 시기를 구별하세요.", level: 3, era: "삼국시대", person: null, system: '군사', world: "나당 연합",
     q: "(가), (나)에 들어갈 사실을 옳게 짝지은 것은?",
-    img: { src: koTl([["612", "살수 대첩"], "가", ["660", "백제 멸망"], "나", ["676", "기벌포 전투"]]), alt: "612년 살수 대첩, (가), 660년 백제 멸망, (나), 676년 기벌포 전투가 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["612", "살수 대첩"], "가", ["660", "백제 멸망"], "나", ["676", "기벌포 전투"]]), alt: "612년 살수 대첩, (가), 660년 백제 멸망, (나), 676년 기벌포 전투가 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["(가) 관산성 전투 - (나) 고구려 멸망", "(가) 안시성 전투 - (나) 후삼국 통일", "(가) 백강 전투 - (나) 안시성 전투", "(가) 발해 건국 - (나) 고구려 멸망", "(가) 안시성 전투 - (나) 고구려 멸망"],
     answer: 4,
     explain: ["안시성 전투(645)는 612~660년 사이이고, 고구려 멸망(668)은 660~676년 사이입니다.",
@@ -3959,7 +3995,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0033", hint: "연표의 (가)는 1019~1170년 사이(12세기 전반), (나)는 1170~1392년 사이예요. 1170년 이전·이후를 가르는 기준에 맞는 사건을 한 쌍씩 확인하세요.", level: 2, era: "고려", person: null, system: "정치", world: "몽골과의 전쟁",
     q: "(가), (나)에 들어갈 사실을 옳게 짝지은 것은?",
-    img: { src: koTl([["1019", "귀주 대첩"], "가", ["1170", "무신 정변"], "나", ["1392", "조선 건국"]]), alt: "1019년 귀주 대첩, (가), 1170년 무신 정변, (나), 1392년 조선 건국이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["1019", "귀주 대첩"], "가", ["1170", "무신 정변"], "나", ["1392", "조선 건국"]]), alt: "1019년 귀주 대첩, (가), 1170년 무신 정변, (나), 1392년 조선 건국이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["(가) 위화도 회군 - (나) 삼별초 항쟁", "(가) 쌍성총관부 수복 - (나) 홍건적의 침입", "(가) 만적의 난 - (나) 별무반 편성", "(가) 무신 정변 - (나) 이자겸의 난", "(가) 묘청의 난 - (나) 몽골의 침입"],
     answer: 4,
     explain: ["묘청의 난(1135)은 1019~1170년 사이이고, 몽골의 침입(1231~)은 1170~1392년 사이입니다.",
@@ -3989,7 +4025,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0036", hint: "연표에서 (가)는 1392~1592년, (나)는 1592~1636년이에요. 임진왜란 이전의 법전 편찬, 임진왜란과 병자호란 사이의 정치 변동을 구별하세요.", level: 2, era: "조선 전기", person: null, system: "정치", world: null,
     q: "(가), (나)에 들어갈 사실을 옳게 짝지은 것은?",
-    img: { src: koTl([["1392", "조선 건국"], "가", ["1592", "임진왜란"], "나", ["1636", "병자호란"]]), alt: "1392년 조선 건국, (가), 1592년 임진왜란, (나), 1636년 병자호란이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["1392", "조선 건국"], "가", ["1592", "임진왜란"], "나", ["1636", "병자호란"]]), alt: "1392년 조선 건국, (가), 1592년 임진왜란, (나), 1636년 병자호란이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["(가) 『경국대전』 완성 - (나) 인조반정", "(가) 인조반정 - (나) 『경국대전』 완성", "(가) 균역법 시행 - (나) 대동법 경기도 시행", "(가) 정묘호란 - (나) 훈민정음 반포", "(가) 4군 6진 개척 - (나) 병인양요"],
     answer: 0,
     explain: ["『경국대전』 완성(1485)은 1392~1592년 사이이고, 인조반정(1623)은 1592~1636년 사이입니다.",
@@ -4018,7 +4054,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0039", hint: "연표에서 (가)는 1882~1894년 사이, (나)는 1894~1907년 사이예요. 1884년과 1896년이 각각 어느 구간에 들어가는지 확인해 보세요.", level: 2, era: "개항기", person: null, system: "정치", world: "청·일본의 개입",
     q: "(가), (나)에 들어갈 사실을 옳게 짝지은 것은?",
-    img: { src: koTl([["1882", "임오군란"], "가", ["1894", "동학 농민 운동"], "나", ["1907", "헤이그 특사"]]), alt: "1882년 임오군란, (가), 1894년 동학 농민 운동, (나), 1907년 헤이그 특사가 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["1882", "임오군란"], "가", ["1894", "동학 농민 운동"], "나", ["1907", "헤이그 특사"]]), alt: "1882년 임오군란, (가), 1894년 동학 농민 운동, (나), 1907년 헤이그 특사가 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["(가) 운요호 사건 - (나) 대한제국 선포", "(가) 갑신정변 - (나) 아관 파천", "(가) 갑신정변 - (나) 105인 사건", "(가) 독립 협회 창립 - (나) 아관 파천", "(가) 병인양요 - (나) 을사늑약"],
     answer: 1,
     explain: ["갑신정변(1884)은 1882~1894년 사이이고, 아관 파천(1896)은 1894~1907년 사이입니다.",
@@ -4048,7 +4084,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0042", hint: "연표에서 (가)는 371~475년(4~5세기), (나)는 475~554년(5~6세기)이에요. 보기 중 612년 이후에 있는 사건은 지워도 좋습니다.", level: 1, era: "삼국시대", person: null, system: '군사', world: "삼국의 항쟁",
     q: "(가), (나)에 들어갈 사실을 옳게 짝지은 것은?",
-    img: { src: koTl([["371", "평양성 전투"], "가", ["475", "한성 함락"], "나", ["554", "관산성 전투"]]), alt: "371년 평양성 전투, (가), 475년 한성 함락, (나), 554년 관산성 전투가 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["371", "평양성 전투"], "가", ["475", "한성 함락"], "나", ["554", "관산성 전투"]]), alt: "371년 평양성 전투, (가), 475년 한성 함락, (나), 554년 관산성 전투가 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["(가) 장수왕의 평양 천도 - (나) 을지문덕의 살수 대첩", "(가) 성왕의 사비 천도 - (나) 광개토대왕릉비 건립", "(가) 광개토대왕릉비 건립 - (나) 성왕의 사비 천도", "(가) 고구려 멸망 - (나) 성왕의 사비 천도", "(가) 대가야 멸망 - (나) 신라 율령 반포"],
     answer: 2,
     explain: ["광개토대왕릉비 건립(414)은 371~475년 사이이고, 성왕의 사비 천도(538)는 475~554년 사이입니다.",
@@ -4058,7 +4094,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0043", hint: "(가)는 1960~1972년 사이, (나)는 1972~1987년 사이예요. 1950년대나 1990년대 사건은 먼저 지워 보세요.", level: 1, era: "현대", person: null, system: "정치", world: null,
     q: "(가), (나)에 들어갈 사실을 옳게 짝지은 것은?",
-    img: { src: koTl([["1960", "4·19 혁명"], "가", ["1972", "7·4 남북 공동 성명"], "나", ["1987", "6월 민주 항쟁"]]), alt: "1960년 4·19 혁명, (가), 1972년 7·4 남북 공동 성명, (나), 1987년 6월 민주 항쟁이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["1960", "4·19 혁명"], "가", ["1972", "7·4 남북 공동 성명"], "나", ["1987", "6월 민주 항쟁"]]), alt: "1960년 4·19 혁명, (가), 1972년 7·4 남북 공동 성명, (나), 1987년 6월 민주 항쟁이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["(가) 6·25 전쟁 - (나) 5·18 민주화 운동", "(가) 한일 협정 체결 - (나) 6·25 전쟁", "(가) 5·18 민주화 운동 - (나) 한일 협정 체결", "(가) 5·16 군사 정변 - (나) 외환 위기", "(가) 한일 협정 체결 - (나) 5·18 민주화 운동"],
     answer: 4,
     explain: ["한일 협정(1965)은 1960~1972년 사이이고, 5·18 민주화 운동(1980)은 1972~1987년 사이입니다.",
@@ -4106,7 +4142,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0048", hint: "연표에서 (가)는 1905~1910년, (나)는 1910~1919년 사이예요. 보기 중 1905년 이전의 사건, 1919년 이후의 사건을 먼저 지워 보세요.", level: 1, era: "일제강점기", person: null, system: '외교', world: "일제의 국권 침탈",
     q: "(가), (나)에 들어갈 사실을 옳게 짝지은 것은?",
-    img: { src: koTl([["1905", "을사늑약"], "가", ["1910", "국권 피탈"], "나", ["1919", "3·1 운동"]]), alt: "1905년 을사늑약, (가), 1910년 국권 피탈, (나), 1919년 3·1 운동이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["1905", "을사늑약"], "가", ["1910", "국권 피탈"], "나", ["1919", "3·1 운동"]]), alt: "1905년 을사늑약, (가), 1910년 국권 피탈, (나), 1919년 3·1 운동이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["(가) 임오군란 - (나) 105인 사건", "(가) 헤이그 특사 파견 - (나) 6·10 만세 운동", "(가) 아관 파천 - (나) 토지 조사 사업", "(가) 105인 사건 - (나) 헤이그 특사 파견", "(가) 헤이그 특사 파견 - (나) 105인 사건"],
     answer: 4,
     explain: ["헤이그 특사 파견(1907)은 1905~1910년 사이이고, 105인 사건(1911)은 1910~1919년 사이입니다.",
@@ -4126,7 +4162,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0050", hint: "연표에서 (가)는 1948~1960년, (나)는 1960~1972년 사이예요. 6월 민주 항쟁(1987)이나 6·15 선언(2000)처럼 1972년 이후 사건은 먼저 지워 보세요.", level: 1, era: "현대", person: null, system: "정치", world: null,
     q: "(가), (나)에 들어갈 사실을 옳게 짝지은 것은?",
-    img: { src: koTl([["1948", "정부 수립"], "가", ["1960", "4·19 혁명"], "나", ["1972", "10월 유신"]]), alt: "1948년 정부 수립, (가), 1960년 4·19 혁명, (나), 1972년 10월 유신이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["1948", "정부 수립"], "가", ["1960", "4·19 혁명"], "나", ["1972", "10월 유신"]]), alt: "1948년 정부 수립, (가), 1960년 4·19 혁명, (나), 1972년 10월 유신이 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["(가) 6월 민주 항쟁 - (나) 5·16 군사 정변", "(가) 발췌 개헌 - (나) 12·12 사태", "(가) 사사오입 개헌 - (나) 한일 협정 체결", "(가) 5·16 군사 정변 - (나) 한일 협정 체결", "(가) 6·15 남북 공동 선언 - (나) 새마을 운동 시작"],
     answer: 2,
     explain: ["사사오입 개헌(1954)은 1948~1960년 사이이고, 한일 협정 체결(1965)은 1960~1972년 사이입니다.",
@@ -4165,7 +4201,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0054", hint: "연표에서 (가)는 1170년 무신 정변 이후 ~ 1270년 개경 환도 이전이에요. 몽골의 침입에 맞서 도읍을 옮긴 일(1232)이 이 사이에 있어요. 귀주 대첩(1019)·위화도 회군(1388)은 구간 밖이에요.", level: 2, era: "고려", person: null, system: '군사', world: "몽골과의 전쟁",
     q: "(가) 시기에 있었던 사실로 옳은 것은?",
-    img: { src: koTl([["1170", "무신 정변"], "가", ["1270", "개경 환도"]]), alt: "1170년 무신 정변, (가), 1270년 개경 환도가 순서대로 표시된 연표", credit: "직접 그린 연표(실제 기출 그림 아님)" },
+    img: { src: koTl([["1170", "무신 정변"], "가", ["1270", "개경 환도"]]), alt: "1170년 무신 정변, (가), 1270년 개경 환도가 순서대로 표시된 연표", credit: "직접 그린 연표(실제 시험 그림 아님)" },
     choices: ["강감찬이 귀주에서 거란군을 크게 물리쳤다.", "광종이 노비안검법을 실시하였다.", "몽골의 침입에 맞서 강화도로 도읍을 옮겼다.", "이성계가 위화도에서 군대를 돌렸다.", "숙종 때 윤관의 건의로 별무반이 편성되었다."],
     answer: 2,
     explain: ["몽골의 침입에 맞서 고려 정부가 강화도로 도읍을 옮긴 때는 1232년으로, 1170~1270년 사이입니다.",
@@ -4386,7 +4422,7 @@ const KO_QUESTIONS = [
     id: "ko-0076", hint: "“화친을 주장하는 것은 나라를 파는 것이다”라고 새긴 비석이에요. 신미양요(1871) 직후 흥선 대원군이 전국에 세운 척화비예요.", level: 6, era: "개항기", person: "흥선 대원군", system: "외교", world: "서양 열강의 통상 요구",
     q: "다음 그림의 비석을 세운 인물에 대한 설명으로 옳은 것은?",
     docs: [{"k": "poster", "head": "비석에 새겨진 글 (풀이)", "lines": ["서양 오랑캐가 침범하는데 싸우지 않으면 화친하는 것이다.", "화친을 주장하는 것은 나라를 팔아먹는 것이다.", "우리 만년 자손에게 경계하노라."]}],
-    imgs: [{ src: koCheokhwabiSvg, alt: "‘洋夷侵犯 非戰則和 主和賣國’ 등의 글이 새겨진 비석 그림", credit: "직접 그린 도식(실제 기출 그림이 아님)" }],
+    imgs: [{ src: koCheokhwabiSvg, alt: "‘洋夷侵犯 非戰則和 主和賣國’ 등의 글이 새겨진 비석 그림", credit: "직접 그린 도식(실제 시험 그림이 아님)" }],
     choices: ["조선책략을 가져와 미국과 수교할 것을 주장하였다.", "독립 협회를 조직하여 자주독립을 주장하였다.", "3·1 운동 이후 상하이에서 임시 정부를 이끌었다.", "서원을 철폐하고 경복궁을 다시 지었다."],
     answer: 3,
     explain: ["척화비는 신미양요 직후 흥선 대원군이 통상 수교 거부 의지를 밝히려고 세운 비석입니다. 대원군은 서원을 철폐하고 경복궁을 다시 지었습니다.",
@@ -4407,7 +4443,7 @@ const KO_QUESTIONS = [
     id: "ko-0078", hint: "몽골의 침입을 부처의 힘으로 물리치려고 강화도에서 새긴 목판이에요. 지금은 해인사 장경판전에 보관되어 있고 유네스코 세계 기록 유산이에요.", level: 6, era: "고려", person: null, system: "문화", world: null,
     q: "다음 문화유산에 대한 설명으로 옳은 것은?",
     docs: [{"k": "quote", "title": "제작 배경", "paras": ["부처의 힘을 빌려 오랑캐를 물리치고자 하여, 강화도에 도감을 설치하고 경판을 새기기 시작하였다."], "cite": "(알기 쉽게 풀어 쓴 글)"}],
-    imgs: [{ src: koTripitakaSvg, alt: "작은 글자가 빽빽이 새겨진 나무판과 받침대 그림", credit: "직접 그린 도식(실제 기출 그림이 아님)" }],
+    imgs: [{ src: koTripitakaSvg, alt: "작은 글자가 빽빽이 새겨진 나무판과 받침대 그림", credit: "직접 그린 도식(실제 시험 그림이 아님)" }],
     choices: ["몽골의 침입을 물리치려는 염원으로 만들었고 해인사에 보관되어 있다.", "금속 활자로 인쇄한 현존하는 세계에서 가장 오래된 책이다.", "세종이 창제한 글자의 원리를 설명한 책이다.", "일연이 쓴 책으로 단군 신화가 실려 있다."],
     answer: 0,
     explain: ["팔만대장경은 몽골의 침입 때 부처의 힘으로 나라를 지키려는 뜻에서 강화도에서 새겼으며, 지금은 합천 해인사 장경판전에 보관되어 있습니다.",
@@ -4467,7 +4503,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0084", hint: "가·나·다·라는 각각 평양·서울(한성)·부여(사비)·경주예요. 장수왕이 427년 도읍을 옮긴 곳, 백제가 웅진으로 쫓기기 전의 수도, 사비에서의 천도, 신라의 수도를 하나씩 대응시켜 보세요.", level: 5, era: "삼국시대", person: null, system: "정치", world: null,
     q: "지도의 (가)~(라) 도읍에 대한 설명으로 옳은 것은?",
-    imgs: [{ src: koMapSvg([["가",125.7,39.0],["나",127.0,37.5],["다",126.9,36.3],["라",129.2,35.8]]), alt: "한반도 지도에 평양, 서울, 부여, 경주 위치를 (가)~(라)로 표시한 그림", credit: "직접 그린 도식(실제 기출 그림이 아님) · 위치는 대략적임" }],
+    imgs: [{ src: koMapSvg([["가",125.7,39.0],["나",127.0,37.5],["다",126.9,36.3],["라",129.2,35.8]]), alt: "한반도 지도에 평양, 서울, 부여, 경주 위치를 (가)~(라)로 표시한 그림", credit: "직접 그린 도식(실제 시험 그림이 아님) · 위치는 대략적임" }],
     choices: ["(나)는 무령왕이 도읍을 옮겨 중흥을 이룬 곳이다.", "(다)는 신라가 삼국 통일 후 도읍으로 삼은 곳이다.", "(라)는 성왕이 국호를 남부여로 고치며 옮긴 곳이다.", "(가)는 장수왕이 427년에 도읍을 옮긴 곳이다."],
     answer: 3,
     explain: ["(가)는 평양, (나)는 서울(한성), (다)는 부여(사비), (라)는 경주입니다. 장수왕은 427년 도읍을 국내성에서 평양으로 옮겼습니다.",
@@ -4517,7 +4553,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0089", hint: "나뭇가지와 사슴뿔 모양의 장식을 세운 금관이에요. 이런 금관과 천마총·황남대총은 신라의 돌무지덧널무덤에서 나왔어요.", level: 5, era: "삼국시대", person: null, system: "예술", world: null,
     q: "다음 유물을 만든 나라에 대한 설명으로 옳은 것은?",
-    imgs: [{ src: koGeumgwanSvg, alt: "나뭇가지 모양의 세움 장식과 곡옥이 달린 금관 그림", credit: "직접 그린 도식(실제 기출 그림이 아님) · 실물과 다를 수 있음" }],
+    imgs: [{ src: koGeumgwanSvg, alt: "나뭇가지 모양의 세움 장식과 곡옥이 달린 금관 그림", credit: "직접 그린 도식(실제 시험 그림이 아님) · 실물과 다를 수 있음" }],
     choices: ["제가 회의에서 국가의 중대사를 결정하였다.", "지방에 22담로를 설치하고 왕족을 파견하였다.", "골품제라는 엄격한 신분 제도를 운영하였다.", "정당성 아래 6부를 두어 정치를 운영하였다."],
     answer: 2,
     explain: ["나뭇가지·사슴뿔 모양 장식의 금관은 신라의 돌무지덧널무덤에서 나왔습니다. 신라는 골품제로 신분에 따라 관직·생활을 제한했습니다.",
@@ -4527,7 +4563,7 @@ const KO_QUESTIONS = [
   {
     id: "ko-0090", hint: "도르래의 원리로 무거운 돌을 들어 올리는 이 기구는 정약용이 설계했고, 정조 때 수원 화성을 쌓을 때 사용되었어요.", level: 5, era: "조선 후기", person: "정조", system: "문화", world: null,
     q: "다음 기구가 사용된 건축물로 옳은 것은?",
-    imgs: [{ src: koGeojunggiSvg, alt: "삼각대 위의 도르래와 줄로 돌을 들어 올리는 기구 그림", credit: "직접 그린 도식(실제 기출 그림이 아님)" }],
+    imgs: [{ src: koGeojunggiSvg, alt: "삼각대 위의 도르래와 줄로 돌을 들어 올리는 기구 그림", credit: "직접 그린 도식(실제 시험 그림이 아님)" }],
     choices: ["경복궁 근정전", "수원 화성", "해인사 장경판전", "불국사 다보탑"],
     answer: 1,
     explain: ["거중기는 정약용이 도르래의 원리를 활용해 설계했고, 정조 때 수원 화성을 쌓는 데 쓰여 공사 기간과 비용을 줄였습니다.",
@@ -4628,7 +4664,7 @@ const KO_QUESTIONS = [
     id: "ko-0100", hint: "강화도의 고려 정부가 몽골과 강화(1270)하고 개경으로 돌아가자 이에 맞선 삼별초는 배중손의 지휘로 서남해의 섬으로 옮겨 항전했어요. 그 뒤 제주도로 이동했어요.", level: 5, era: "고려", person: "배중손", system: "군사", world: "몽골과의 전쟁",
     q: "지도의 (가)~(라) 중 삼별초가 처음 근거지로 삼아 항전한 곳으로 옳은 것은?",
     docs: [{"k": "brief", "title": "몽골과의 전쟁 연표", "items": [["1231", "몽골의 1차 침입"], ["1232", "강화도로 도읍을 옮기고 장기 항전"], ["1270", "개경 환도 → 삼별초가 이에 반대"], ["1271~73", "삼별초, 새 근거지에서 항전 → 이후 제주도로 이동"]]}],
-    imgs: [{ src: koMapSvg([["가",126.4,37.7],["나",127.2,37.2],["다",126.3,34.5],["라",126.5,33.4]]), alt: "한반도 지도에 강화도, 용인, 진도, 제주도 위치를 (가)~(라)로 표시한 그림", credit: "직접 그린 도식(실제 기출 그림이 아님) · 위치는 대략적임" }],
+    imgs: [{ src: koMapSvg([["가",126.4,37.7],["나",127.2,37.2],["다",126.3,34.5],["라",126.5,33.4]]), alt: "한반도 지도에 강화도, 용인, 진도, 제주도 위치를 (가)~(라)로 표시한 그림", credit: "직접 그린 도식(실제 시험 그림이 아님) · 위치는 대략적임" }],
     choices: ["(다)", "(가)", "(나)", "(라)"],
     answer: 0,
     explain: ["삼별초는 배중손의 지휘로 진도(다)에 용장성을 쌓고 항전했으며, 이후 제주도(라)로 옮겨 싸우다 1273년에 진압되었습니다.",
@@ -4640,7 +4676,7 @@ const KO_QUESTIONS = [
 /* ============ 한국사 '학습' 내용 (시대 > 인물·주제 > 주요 정책·업적 > 상세 페이지) ============
    KO_STUDY = [ { era, note?, nodes: [ { id, name, sub, intro, items: [ { id, title, sum, body: [문단…], keys: [핵심어…], qs: [관련 기출 id…] } ] } ] } ]
    · 인물(왕) 10명 + 일제강점기·현대는 '주제'로 묶었다. 새 인물·주제는 nodes 에 한 덩어리를 더하면 된다.
-   · qs 에 ko-data.js 의 문제 id 를 적으면 그 페이지 아래에 '관련 기출 풀어보기'가 생긴다.
+   · qs 에 ko-data.js 의 문제 id 를 적으면 그 페이지 아래에 '관련 문제 풀어보기'가 생긴다.
    ※ 시범 내용입니다. 연도·사실관계는 Sean 선생 검수가 필요합니다. */
 const KO_STUDY = [
   { era: '삼국시대', nodes: [
@@ -4813,16 +4849,16 @@ const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; r
 const koPeek = (id) => ((S.ko && S.ko.q && S.ko.q[id]) || null);
 const koState = (id) => { const r = koPeek(id); return !r || !r.tries ? 'new' : r.ok ? 'ok' : 'bad'; };
 function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.reduce((a, x) => a + (x.tries || 0), 0), tried: v.filter((x) => x.tries > 0).length, first: v.filter((x) => x.tries > 0 && (x.firstOk === undefined ? x.ok && x.tries === 1 : x.firstOk)).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked), level: koMyLevel() }; }
-function bamSpend(n) { const b = B(); if (b.bal < n) return false; b.bal -= n; b.spent.kex = (b.spent.kex || 0) + n; b.rev++; save(); return true; }
+function bamSpend(n, key) { const b = B(); if (b.bal < n) return false; b.bal -= n; key = key || 'kex'; b.spent[key] = (b.spent[key] || 0) + n; b.rev++; save(); return true; }
 const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
 
-// ---- 상단 메뉴: 한국사일 때만 바꾼다 (중국어·일본어로 돌아가면 원래대로) ----
-const KO_NAV = [['home', '홈'], ['exam', '기출'], ['study', '학습'], ['share', '나눔방'], ['cloud', '내 정보']];
-let koNavOrig = null, koNavOn = false;
+// ---- 상단 메뉴: 한국사·한국어(TOPIK)일 때만 바꾼다 (중국어·일본어로 돌아가면 원래대로) ----
+const KO_NAV = [['home', '홈'], ['exam', '유형별 연습'], ['study', '학습'], ['share', '나눔방'], ['cloud', '내 정보']];
+let koNavOrig = null, koNavOn = '';
 function koNav() {
   const nav = document.querySelector('nav'); if (!nav) return;
   if (koNavOrig === null) koNavOrig = nav.innerHTML;
-  const want = curSubject() === 'ko';
+  const sj = curSubject(), want = sj === 'ko' || sj === 'tp' ? sj : '';
   if (want === koNavOn) return;
   koNavOn = want;
   nav.innerHTML = want ? KO_NAV.map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : koNavOrig;
@@ -4954,7 +4990,7 @@ function koHomeExtra() {
   return `<section class="panel"><h2>내 한국사</h2>${lvHtml}
     <div class="stats-row"><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>첫 도전 정답률</div></div>
     ${wn ? `<p class="hint">오답 노트 <button type="button" class="chip" data-ko="wrong:1">틀린 문제 ${wn}개 다시 풀기</button></p>` : ''}
-    ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-ko="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘기출’의 ‘묶음별 보기’에서 시대·인물·제도·세계사별로 묶어 심화학습을 할 수 있어요.</p>'}
+    ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-ko="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘유형별 연습’의 ‘묶음별 보기’에서 시대·인물·제도·세계사별로 묶어 심화학습을 할 수 있어요.</p>'}
   </section>`;
 }
 const koRow = (q, i) => { const s = koState(q.id); return `<li><button type="button" class="ko-row" data-ko="open:${q.id}"><span class="ko-st ${s}">${s === 'ok' ? '✓' : s === 'bad' ? '✗' : '·'}</span><span class="ko-rt"><b>${esc(koTitleOf(q, s !== 'new'))}</b><small>${esc(q.q)}</small></span>${q.img ? '<span class="ko-ic" title="그림 문제">🖼</span>' : ''}</button></li>`; };
@@ -5028,7 +5064,7 @@ function koStudyAt(p) {   // p: {} 시대 목록 · {era} 인물 목록 · {era,
       <p class="muted small">${esc(p.era)} › ${esc(N.name)} › ${idx + 1}/${N.items.length}</p>
       <p class="ko-sum"><b>${esc(I.sum)}</b></p>${I.body.map((t) => `<p>${esc(t)}</p>`).join('')}
       <div class="chips ko-keys">${I.keys.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
-      ${qs.length ? `<h3 class="sub-h">관련 기출 풀어보기</h3><ul class="ko-list">${qs.map(koRow).join('')}</ul>` : ''}
+      ${qs.length ? `<h3 class="sub-h">관련 문제 풀어보기</h3><ul class="ko-list">${qs.map(koRow).join('')}</ul>` : ''}
       <div class="row ko-pn">${pv ? `<button type="button" data-ko="st:${esc(p.era)}|${N.id}|${pv.id}">← ${esc(pv.title)}</button>` : '<span></span>'}${nx ? `<button type="button" class="primary" data-ko="st:${esc(p.era)}|${N.id}|${nx.id}">${esc(nx.title)} →</button>` : ''}</div></section>`;
   }
   app.innerHTML = h; window.scrollTo(0, 0);
@@ -5190,6 +5226,717 @@ function koMerge(remote) {
   return changed;
 }
 
+/* =====================================================================
+   한국어(TOPIK) 문제 데이터 — 외국인·재외동포 대상. (시범용: Claude가 작성, 한국어 교사·원어민 검수 필요)
+   · 실제 TOPIK 기출문제는 저작권이 있으므로 싣지 않는다. 모두 유형을 참고해 새로 만든 문제다.
+   · 급수: 1~2급 = TOPIK I, 3~6급 = TOPIK II.  보기는 4개.
+   · 문제 항목: id, level, area(어휘/문법/읽기/듣기), audio?(듣기 문제의 들려줄 말: 브라우저 음성 합성으로 읽어 주고 풀이 뒤에 대본으로 공개), point(핵심 문법·표현: 푼 뒤에 공개), topic(주제), kind(유형),
+     q(질문), source?(짧은 글), docs?(자료형 지문: poster/dialog/letter/brief/news/quote), choices, answer(0부터), hint{ko,en,zh}, explain{ko[2],en[2],zh[2]}
+   ===================================================================== */
+const TP_AREAS = ['어휘', '문법', '읽기', '듣기'];
+const TP_LEVELS = [
+  { g: 1, tier: 'TOPIK I', desc: '자기소개, 물건 사기, 음식 주문처럼 가장 기본적인 말과 짧은 글을 이해해요.', up: '1급 통과! 이제 기본 인사와 소개는 문제없어요.' },
+  { g: 2, tier: 'TOPIK I', desc: '전화, 부탁, 약속 같은 일상생활과 공공장소에서 쓰는 말을 이해하고 쉬운 글을 읽어요.', up: '2급! 일상생활 한국어가 편해졌어요.' },
+  { g: 3, tier: 'TOPIK II', desc: '일상생활에 큰 불편이 없고, 친숙한 사회적 주제의 글을 이해해요.', up: '3급! 중급 한국어에 들어섰어요.' },
+  { g: 4, tier: 'TOPIK II', desc: '뉴스·신문 기사의 내용을 이해하고 사회적 주제를 어느 정도 말하고 쓸 수 있어요.', up: '4급! 기사도 읽을 수 있어요.' },
+  { g: 5, tier: 'TOPIK II', desc: '정치·경제·사회·문화 주제의 글을 이해하고 격식에 맞게 표현해요.', up: '5급! 전문적인 글도 읽어요.' },
+  { g: 6, tier: 'TOPIK II', desc: '전문 분야의 글까지 이해하고 정확하고 자연스럽게 표현하는 최고 급수예요.', up: '6급 달성! 한국어 마스터!' },
+];
+const tpLv = (g) => TP_LEVELS.find((l) => l.g === g);
+const tpLvName = (g) => `${g}급`;
+const tpLvFull = (g) => `${g}급 ${tpLv(g) ? tpLv(g).tier : ''}`.trim();
+const TP_AXES = [
+  { id: 'area', name: '영역별', key: 'area', order: TP_AREAS },
+  { id: 'point', name: '문법·표현별', key: 'point' },
+  { id: 'topic', name: '주제별', key: 'topic', order: ['일상생활', '소개', '음식', '쇼핑', '약속', '공공장소', '교통', '건강', '환경', '사회', '문화'] },
+  { id: 'kind', name: '유형별', key: 'kind' },
+  { id: 'level', name: '급수별', key: 'level', get: (q) => (q.level ? tpLvFull(q.level) : null), order: TP_LEVELS.map((l) => tpLvFull(l.g)) },
+];
+const H = (ko, en, zh) => ({ ko, en, zh });
+const X = (ko, en, zh) => ({ ko, en, zh });
+const Q4 = (id, level, area, point, topic, kind, q, extra, choices, answer, hint, explain) => ({ id: 'tp-' + String(id).padStart(4, '0'), level, area, point, topic, kind, q, ...extra, choices, answer, hint, explain });
+const TP_QUESTIONS = [
+  // ---- 1급 ----
+  Q4(1, 1, '어휘', '단위 명사', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '저는 사과를 두 (   ) 샀어요.' }, ['개', '명', '권', '병'], 0,
+    H('세는 말(단위)은 세는 물건에 따라 달라요. 사과는 사람? 책? 음료?', 'Counters depend on what you count. Is an apple a person, a book, or a drink?', '量词要看数的东西。苹果是人、书还是饮料?'),
+    X(['사과 같은 물건은 ‘개’로 세요. ‘두 개’는 ‘2개’라는 뜻이에요.', '‘명’은 사람, ‘권’은 책, ‘병’은 병에 든 음료를 셀 때 써요.'],
+      ['Things like apples are counted with “개”. “두 개” means “two pieces”.', '“명” is for people, “권” for books, “병” for bottled drinks.'],
+      ['苹果这样的东西用“개”来数。“두 개”就是“两个”。', '“명”用于人,“권”用于书,“병”用于瓶装饮料。'])),
+  Q4(2, 1, '문법', '은/는', '소개', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '저(   ) 학생이에요.' }, ['는', '을', '에서', '에게'], 0,
+    H('‘저’로 끝나요. 받침이 없을 때 쓰는 조사는? 이야기의 주제를 나타내요.', 'It ends in “저” (no final consonant). Which particle marks the topic?', '“저”没有收音。表示话题的助词是?'),
+    X(['‘저’처럼 받침이 없으면 주제를 나타내는 ‘는’을 써요. “저는 학생이에요.”', '‘을’은 목적어, ‘에서’는 장소, ‘에게’는 사람에게 쓰는 조사라서 여기에는 안 맞아요.'],
+      ['After a word with no final consonant like “저”, use the topic particle “는”: “저는 학생이에요.” (I am a student.)', '“을” marks an object, “에서” a place, “에게” a person receiving something — none fit here.'],
+      ['像“저”这样没有收音,用表示话题的“는”:“저는 학생이에요。”(我是学生)', '“을”是宾语助词,“에서”是场所,“에게”是对象,都不合适。'])),
+  Q4(3, 1, '문법', '을/를', '음식', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '저는 매일 아침 물(   ) 마셔요.' }, ['을', '가', '에', '와'], 0,
+    H('‘마시다’의 대상(무엇을 마셔요?)을 나타내는 조사예요. ‘물’은 받침(ㄹ)이 있어요.', 'It marks what is being drunk (the object). “물” ends in a consonant (ㄹ).', '表示“喝什么”的宾语助词。“물”有收音(ㄹ)。'),
+    X(['먹다·마시다처럼 동작의 대상이 되는 말에는 ‘을/를’을 써요. ‘물’은 받침이 있으므로 ‘을’이에요. “물을 마셔요.”', '‘가’는 주어, ‘에’는 장소·시간, ‘와’는 ‘함께’를 나타내서 여기에는 맞지 않아요.'],
+      ['Objects of verbs like “eat/drink” take “을/를”. “물” has a final consonant, so use “을”: “물을 마셔요.”', '“가” marks a subject, “에” a place/time, “와” means “with”.'],
+      ['“吃/喝”等动作的对象用“을/를”。“물”有收音,所以用“을”:“물을 마셔요。”', '“가”是主语,“에”是场所/时间,“와”是“和”,都不合适。'])),
+  Q4(4, 1, '어휘', '장소', '공공장소', '표현 고르기', '알맞은 장소를 고르십시오.', { source: '아파서 약을 사요. 어디에 가요?' }, ['은행', '약국', '도서관', '우체국'], 1,
+    H('‘약’을 파는 곳이에요.', 'A place that sells medicine (약).', '卖药(약)的地方。'),
+    X(['약을 사는 곳은 ‘약국’이에요.', '은행은 돈, 도서관은 책, 우체국은 편지와 택배를 다루는 곳이에요.'],
+      ['You buy medicine at a “약국” (pharmacy).', '“은행” = bank, “도서관” = library, “우체국” = post office.'],
+      ['买药的地方是“약국”(药店)。', '“은행”=银行,“도서관”=图书馆,“우체국”=邮局。'])),
+  Q4(5, 1, '읽기', '안내문', '공공장소', '내용 일치', '글의 내용과 같은 것을 고르십시오.', { docs: [{ k: 'poster', head: '도서관 이용 안내', lines: ['평일 09:00 ~ 21:00', '토요일 10:00 ~ 17:00', '일요일은 쉽니다.'] }] },
+    ['일요일에 문을 열어요.', '평일에는 밤 아홉 시까지 열어요.', '토요일에는 아침 아홉 시에 열어요.', '주말에는 모두 쉬어요.'], 1,
+    H('시간 숫자를 먼저 찾아요. 21:00은 밤 아홉 시예요.', 'Find the times first. 21:00 is 9 p.m.', '先找时间数字。21:00是晚上九点。'),
+    X(['평일은 09:00부터 21:00까지, 즉 밤 아홉 시까지 열어요.', '토요일은 10시에 열고 일요일에는 쉬어요. 그래서 나머지 보기는 틀려요.'],
+      ['Weekdays: 09:00–21:00, so it is open until 9 p.m.', 'Saturday opens at 10:00 and Sunday is closed, so the other choices are wrong.'],
+      ['平日09:00到21:00,也就是开到晚上九点。', '周六10点开门,周日休息,所以其他选项不对。'])),
+  Q4(6, 1, '문법', '-고 싶다', '음식', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '저는 한국 음식을 먹(   ).' }, ['고 싶어요', '지 마세요', '으세요', '아서요'], 0,
+    H('‘원하는 것’을 말하는 표현이에요. “하고 싶다”의 ‘싶다’.', 'The pattern for wanting to do something: “-고 싶다”.', '表示“想做某事”的句型:-고 싶다。'),
+    X(['‘-고 싶어요’는 하고 싶은 일을 말할 때 써요. “한국 음식을 먹고 싶어요.”', '‘-지 마세요’는 금지, ‘-(으)세요’는 높임·요청이라서 주어가 ‘저’일 때는 어색해요.'],
+      ['“-고 싶어요” expresses something you want to do: “I want to eat Korean food.”', '“-지 마세요” is a prohibition, and “-(으)세요” is honorific/request — awkward with “저”.'],
+      ['“-고 싶어요”表示想做的事:“我想吃韩国菜。”', '“-지 마세요”是禁止,“-(으)세요”是敬语/请求,主语是“저”时不自然。'])),
+  Q4(7, 1, '읽기', '대화', '쇼핑', '내용 일치', '대화의 내용과 같은 것을 고르십시오.', { docs: [{ k: 'dialog', title: '모자 가게', turns: [['손님', '이 모자 얼마예요?'], ['점원', '만 오천 원이에요.'], ['손님', '조금 비싸요. 깎아 주세요.'], ['점원', '그럼 만 이천 원에 드릴게요.']] }] },
+    ['손님은 모자가 비싸다고 생각해요.', '점원이 모자를 선물로 줘요.', '모자는 이천 원이에요.', '손님은 모자를 안 사요.'], 0,
+    H('손님이 한 말: “조금 비싸요.”', 'What did the customer say? “조금 비싸요.” (It’s a bit expensive.)', '顾客说了什么?“조금 비싸요。”(有点贵)'),
+    X(['손님이 “조금 비싸요. 깎아 주세요.”라고 했어요. 그러니까 비싸다고 생각해요.', '점원은 만 이천 원에 주겠다고 했어요. 선물도 아니고 이천 원도 아니에요. 산다/안 산다는 대화에 나오지 않아요.'],
+      ['The customer said “조금 비싸요. 깎아 주세요.” — so they think it is expensive.', 'The clerk offered 12,000 won — not a gift, not 2,000 won. Whether they buy it is not stated.'],
+      ['顾客说“조금 비싸요。깎아 주세요。”,所以觉得贵。', '店员说一万二千元给他。不是礼物,也不是两千元。买不买对话里没说。'])),
+  // ---- 2급 ----
+  Q4(8, 2, '문법', '-아/어서(이유)', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '비가 많이 (   ) 집에 있었어요.' }, ['와서', '오고', '오면', '오지만'], 0,
+    H('앞의 일이 뒤의 일의 ‘이유’예요. 이유를 나타내는 연결 표현은?', 'The first part is the reason for the second. Which connector shows a reason?', '前面的事是后面的原因。表示原因的连接词是?'),
+    X(['‘-아/어서’는 이유를 나타내요. “비가 많이 와서 집에 있었어요.”', '‘-고’는 나열, ‘-(으)면’은 조건, ‘-지만’은 반대라서 의미가 맞지 않아요.'],
+      ['“-아/어서” shows a reason: “Because it rained a lot, I stayed home.”', '“-고” lists, “-(으)면” is conditional, “-지만” contrasts, so they do not fit.'],
+      ['“-아/어서”表示原因:“雨下得很大,所以待在家里。”', '“-고”是并列,“-(으)면”是条件,“-지만”是转折,都不合适。'])),
+  Q4(9, 2, '문법', '-(으)ㄹ 거예요', '약속', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '내일 친구하고 영화를 (   ).' }, ['봤어요', '볼 거예요', '보고 있어요', '보세요'], 1,
+    H('‘내일’은 미래예요. 미래 계획을 말하는 표현은?', '“내일” (tomorrow) is future. Pick the future-plan form.', '“내일”是将来。选表示将来计划的形式。'),
+    X(['‘-(으)ㄹ 거예요’는 앞으로의 계획을 말해요. “내일 영화를 볼 거예요.”', '‘봤어요’는 과거, ‘보고 있어요’는 지금 하는 중, ‘보세요’는 요청이에요.'],
+      ['“-(으)ㄹ 거예요” states a future plan: “I will watch a movie tomorrow.”', '“봤어요” is past, “보고 있어요” is ongoing, “보세요” is a request.'],
+      ['“-(으)ㄹ 거예요”表示将来的计划:“明天我要看电影。”', '“봤어요”是过去,“보고 있어요”是正在进行,“보세요”是请求。'])),
+  Q4(10, 2, '어휘', '시간 표현', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '지금은 오후 두 시예요. 한 시간 (   ) 친구를 만나요.' }, ['전에', '후에', '동안', '마다'], 1,
+    H('두 시 → 세 시. 시간이 지난 ‘다음’이에요.', '2 p.m. → 3 p.m. It is “after” an hour passes.', '两点→三点。是一小时“之后”。'),
+    X(['지금부터 한 시간이 지난 다음이라서 ‘한 시간 후에’가 맞아요.', '‘전에’는 이전, ‘동안’은 계속되는 기간, ‘마다’는 매번이라는 뜻이에요.'],
+      ['“한 시간 후에” = “in/after one hour”.', '“전에” = before, “동안” = during, “마다” = every.'],
+      ['“한 시간 후에”= 一小时以后。', '“전에”=之前,“동안”=期间,“마다”=每。'])),
+  Q4(11, 2, '문법', '못', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '저는 수영을 배운 적이 없어서 수영을 (   ) 해요.' }, ['안', '못', '잘', '더'], 1,
+    H('‘배운 적이 없어서’ → 할 수 있는 힘이 없어요. 능력이 없을 때 쓰는 말은?', 'You never learned, so you are unable. Which word expresses inability?', '没学过,所以不会。表示“做不到”的词是?'),
+    X(['능력이 없어서 할 수 없을 때는 ‘못’을 써요. “수영을 못 해요.”', '‘안’은 하고 싶지 않아서 안 하는 것, ‘잘’은 “잘 해요(능숙해요)”처럼 쓰여서 이 문장에는 맞지 않아요.'],
+      ['Use “못” when you are unable to do something: “수영을 못 해요.”', '“안” is a plain negation (won’t/don’t), and “잘 해요” means “do well”.'],
+      ['没能力做时用“못”:“수영을 못 해요。”(不会游泳)', '“안”是单纯否定(不做),“잘 해요”是“做得好”,都不合适。'])),
+  Q4(12, 2, '읽기', '문자 메시지', '약속', '글의 목적', '이 글을 쓴 이유를 고르십시오.', { docs: [{ k: 'letter', to: '민수 씨에게', paras: ['내일 약속 장소를 바꿔도 될까요? 학교 앞 카페는 사람이 너무 많아요.', '학교 뒤에 있는 공원에서 만나요. 세 시에 기다릴게요.'], from: '지은' }] },
+    ['약속 시간을 묻기 위해서', '약속 장소를 바꾸기 위해서', '카페를 소개하기 위해서', '공원 위치를 묻기 위해서'], 1,
+    H('첫 문장이 질문이에요. 무엇을 바꾸자고 해요?', 'The first sentence is a question. What does she ask to change?', '第一句是提问。她提议改什么?'),
+    X(['첫 문장 “약속 장소를 바꿔도 될까요?”가 글을 쓴 이유예요.', '시간(세 시)은 이미 정했고, 카페는 소개가 아니라 사람이 많은 이유로 나왔어요.'],
+      ['The first sentence, “약속 장소를 바꿔도 될까요?”, gives the purpose.', 'The time (3 p.m.) is already fixed, and the café is mentioned only as a reason, not introduced.'],
+      ['第一句“약속 장소를 바꿔도 될까요?”就是写这封信的目的。', '时间(三点)已经定了,咖啡馆只是作为理由出现。'])),
+  Q4(13, 2, '문법', '-(으)세요', '공공장소', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '병원에서 의사가 말해요. “여기에 (   ).”' }, ['앉으세요', '앉았어요', '앉고 싶어요', '앉을 거예요'], 0,
+    H('의사가 환자에게 정중하게 ‘부탁’해요.', 'The doctor politely asks the patient to do something.', '医生礼貌地请患者做某事。'),
+    X(['‘-(으)세요’는 높여서 요청하거나 명령할 때 써요. “여기에 앉으세요.”', '나머지 보기는 말하는 사람의 과거·희망·계획이라서 의사가 환자에게 하는 말로 어색해요.'],
+      ['“-(으)세요” politely asks or tells someone to do something: “Please sit here.”', 'The others express past/desire/plan of the speaker, which is odd for a doctor speaking to a patient.'],
+      ['“-(으)세요”用于礼貌地请求或指示:“请坐这里。”', '其他选项是说话人的过去/愿望/计划,医生对患者说不自然。'])),
+  Q4(14, 2, '읽기', '안내문', '교통', '내용 일치', '내용과 같은 것을 고르십시오.', { docs: [{ k: 'brief', title: '지하철 이용 안내', items: [['첫차', '05:30'], ['막차', '24:00'], ['어린이 요금', '반값']], note: '교통카드를 쓰면 환승 할인이 됩니다.' }] },
+    ['밤 열두 시까지 탈 수 있어요.', '어린이는 무료예요.', '첫차는 여섯 시예요.', '현금으로만 낼 수 있어요.'], 0,
+    H('‘막차’는 마지막 차예요. 24:00은 밤 열두 시.', "“막차” = last train. 24:00 is midnight.", '“막차”是末班车。24:00是午夜十二点。'),
+    X(['막차가 24:00(밤 열두 시)이라서 그때까지 탈 수 있어요.', '어린이는 반값이지 무료가 아니고, 첫차는 05:30이에요. 교통카드도 쓸 수 있어요.'],
+      ['The last train is at 24:00 (midnight), so you can ride until then.', 'Children pay half price, not free; the first train is 05:30; transit cards are accepted.'],
+      ['末班车是24:00(午夜12点),所以可以坐到那时。', '儿童半价不是免费,首班车是05:30,也可以用交通卡。'])),
+  // ---- 3급 ----
+  Q4(15, 3, '문법', '-는데/-(으)ㄴ데', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '시장에 갔는데 사람이 (   ).' }, ['많았어요', '많으면', '많도록', '많으려고'], 0,
+    H('‘-는데’는 뒤에 이어질 상황의 배경을 말해요. 뒤에는 결과·상황이 와요.', '“-는데” sets up background; what follows is the situation/result.', '“-는데”铺垫背景,后面接情况或结果。'),
+    X(['“시장에 갔는데 사람이 많았어요.”처럼 ‘-는데’ 뒤에는 그때의 상황이 와요.', '‘-(으)면’은 조건, ‘-도록’은 목적·정도, ‘-(으)려고’는 의도라서 문장이 어색해져요.'],
+      ['“시장에 갔는데 사람이 많았어요.” — after “-는데” comes the situation you found.', '“-(으)면” is conditional, “-도록” purpose/degree, “-(으)려고” intention, so they sound wrong.'],
+      ['“去了市场,人很多。”“-는데”后面接当时的情况。', '“-(으)면”是条件,“-도록”是目的/程度,“-(으)려고”是意图,都不自然。'])),
+  Q4(16, 3, '문법', '-(으)니까', '교통', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '길이 (   ) 택시를 타세요.' }, ['막히니까', '막히지만', '막혀도', '막히려고'], 0,
+    H('이유를 말하고 뒤에 ‘-세요’(권유)가 와요. 그럴 때 자연스러운 이유 표현은?', 'A reason, followed by a suggestion “-세요”. Which reason connector fits?', '说明理由后接建议“-세요”。哪个原因连接词自然?'),
+    X(['‘-(으)니까’는 이유를 말하며 뒤에 권유·명령이 올 수 있어요. “길이 막히니까 택시를 타세요.”', '‘-지만’은 반대, ‘-아/어도’는 양보, ‘-(으)려고’는 의도라서 맞지 않아요.'],
+      ['“-(으)니까” gives a reason and can be followed by a suggestion/command.', '“-지만” contrasts, “-아/어도” concedes, “-(으)려고” expresses intent.'],
+      ['“-(으)니까”说明理由,后面可以接建议/命令。', '“-지만”是转折,“-아/어도”是让步,“-(으)려고”是意图。'])),
+  Q4(17, 3, '어휘', '관용 표현', '일상생활', '표현 고르기', '밑줄 친 표현의 뜻으로 알맞은 것을 고르십시오.', { source: '우리 어머니는 손이 커서 음식을 항상 많이 만드세요.' }, ['손의 크기가 크다', '음식을 만들 때 양이 많다', '손으로 일을 잘한다', '요리를 싫어한다'], 1,
+    H('‘손이 크다’는 몸이 아니라 ‘씀씀이/양’에 대한 표현이에요.', '“손이 크다” is not about the hand size; it’s about generosity/amount.', '“손이 크다”不是说手的大小,而是出手大方/量多。'),
+    X(['관용 표현 ‘손이 크다’는 음식을 만들거나 돈을 쓸 때 양이 많고 넉넉하다는 뜻이에요.', '문장의 뒷부분 “음식을 항상 많이 만드세요”가 힌트예요.'],
+      ['The idiom “손이 크다” means someone is generous in amount — cooking or spending a lot.', 'The second half, “음식을 항상 많이 만드세요,” is the clue.'],
+      ['惯用语“손이 크다”指做饭或花钱量大、出手大方。', '后半句“음식을 항상 많이 만드세요”(总是做很多饭菜)是线索。'])),
+  Q4(18, 3, '읽기', '주제 찾기', '건강', '주제 찾기', '이 글의 중심 내용을 고르십시오.', { source: '요즘 저는 매일 아침 삼십 분씩 걷습니다. 처음에는 힘들었지만 지금은 몸이 가벼워지고 기분도 좋아졌습니다. 앞으로도 계속 걸을 생각입니다.' },
+    ['걷기 운동을 시작한 이유', '걷기 운동의 좋은 점과 앞으로의 계획', '아침에 일찍 일어나는 방법', '몸이 약해진 이유'], 1,
+    H('글 전체를 요약해요: 무엇을 했고, 어떻게 변했고, 앞으로 어떻게 할 거예요?', 'Summarize: what did they do, how did they change, what next?', '概括全文:做了什么、有什么变化、今后打算怎样?'),
+    X(['걷기를 하면서 몸과 기분이 좋아졌고(좋은 점), 앞으로도 걸을 생각(계획)이라고 해요.', '시작한 이유나 일찍 일어나는 방법, 몸이 약해진 이유는 글에 나오지 않아요.'],
+      ['Walking made their body and mood better (benefits) and they plan to keep going (plan).', 'The reason for starting, waking early, and being weak are not mentioned.'],
+      ['走路让身体和心情变好(好处),并打算继续(计划)。', '开始的原因、早起方法、身体变弱的原因文中都没有。'])),
+  Q4(19, 3, '문법', '-(으)ㄹ 때', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '저는 (   ) 할머니 댁에서 자주 놀았어요.' }, ['어릴 때', '어린데', '어리면', '어리고'], 0,
+    H('시기를 나타내는 표현이에요. “아이였던 시절에”.', 'Expresses a time period: “when I was a child”.', '表示时期:“小时候”。'),
+    X(['‘-(으)ㄹ 때’는 어떤 시기를 말해요. “어릴 때 할머니 댁에서 자주 놀았어요.”', '‘-는데’는 배경, ‘-(으)면’은 조건, ‘-고’는 나열이라서 의미가 달라요.'],
+      ['“-(으)ㄹ 때” marks a time: “When I was little, I often played at my grandmother’s.”', '“-는데” is background, “-(으)면” conditional, “-고” listing.'],
+      ['“-(으)ㄹ 때”表示时期:“小时候常在奶奶家玩。”', '“-는데”是铺垫,“-(으)면”是条件,“-고”是并列。'])),
+  Q4(20, 3, '읽기', '안내문', '문화', '내용 일치', '글의 내용과 같은 것을 고르십시오.', { docs: [{ k: 'poster', head: '한국어 말하기 대회', lines: ['날짜: 5월 20일(토) 오후 2시', '장소: 대학교 대강당', '대상: 한국어를 배우는 외국인', '신청: 5월 10일까지 이메일로'] }] },
+    ['한국 사람도 참가할 수 있다.', '5월 10일까지 신청해야 한다.', '대회는 5월 10일에 열린다.', '전화로 신청할 수 있다.'], 1,
+    H('‘신청’ 줄을 보세요. 날짜와 방법이 있어요.', 'Look at the “신청” (application) line: date and method.', '看“신청”(报名)一行:日期和方式。'),
+    X(['‘신청: 5월 10일까지 이메일로’라고 했으니 5월 10일까지 신청해야 해요.', '대상은 외국인이고, 대회는 5월 20일이며, 신청은 이메일로만 해요.'],
+      ['“신청: 5월 10일까지 이메일로” — you must apply by May 10.', 'It is for foreigners, the contest is on May 20, and applications are by email.'],
+      ['“신청: 5월 10일까지 이메일로”,所以要在5月10日前报名。', '对象是外国人,比赛在5月20日,报名只能用电子邮件。'])),
+  // ---- 4급 ----
+  Q4(21, 4, '문법', '-도록', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '아이가 잠을 잘 (   ) 불을 껐어요.' }, ['자도록', '자더라도', '자거나', '잤으면'], 0,
+    H('불을 끄는 ‘목적’이에요. 아이가 잘 수 있게 하려고.', 'The purpose of turning off the light: so the child can sleep.', '关灯的“目的”:为了让孩子能睡着。'),
+    X(['‘-도록’은 앞의 행동의 목적이나 결과를 나타내요. “아이가 잘 자도록 불을 껐어요.”', '‘-더라도’는 양보, ‘-거나’는 선택, ‘-았/었으면’은 바람이라서 맞지 않아요.'],
+      ['“-도록” expresses a purpose/aim: “I turned off the light so the child could sleep well.”', '“-더라도” concedes, “-거나” offers alternatives, “-았/었으면” wishes.'],
+      ['“-도록”表示目的:“为了让孩子睡好而关了灯。”', '“-더라도”是让步,“-거나”是选择,“-았/었으면”是希望。'])),
+  Q4(22, 4, '문법', '-는 바람에', '약속', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '갑자기 비가 오는 (   ) 약속에 늦었어요.' }, ['바람에', '덕분에', '대신에', '만큼'], 0,
+    H('뒤에 나쁜 결과(늦었어요)가 와요. 나쁜 결과의 이유를 나타내는 말은?', 'A bad result follows. Which phrase gives a reason for a negative result?', '后面是不好的结果(迟到)。表示负面结果原因的是?'),
+    X(['‘-는 바람에’는 예상하지 못한 일 때문에 나쁜 결과가 생겼을 때 써요.', '‘덕분에’는 좋은 결과의 이유에 써요. “비가 오는 덕분에”는 약속에 늦은 것과 맞지 않아요.'],
+      ['“-는 바람에” gives the cause of an unexpected, usually bad, result.', '“덕분에” is for a good outcome, so it does not fit being late.'],
+      ['“-는 바람에”用于意外原因造成不好的结果。', '“덕분에”用于好结果的原因,和迟到不搭。'])),
+  Q4(23, 4, '어휘', '한자어', '사회', '표현 고르기', '(   )에 알맞은 것을 고르십시오.', { source: '(   )은/는 회사에서 일하고 매달 받는 돈이다.' }, ['월급', '세금', '저금', '요금'], 0,
+    H('‘매달’ + ‘받는 돈’. 일의 대가예요.', '“Monthly” + “money received”: the payment for work.', '“每月”+“收到的钱”:工作的报酬。'),
+    X(['‘월급’은 일하고 매달 받는 돈이에요.', '‘세금’은 나라에 내는 돈, ‘저금’은 은행에 모으는 돈, ‘요금’은 서비스를 쓰고 내는 돈이에요.'],
+      ['“월급” is the pay you receive monthly for working.', '“세금” = tax (paid), “저금” = savings, “요금” = fee for a service.'],
+      ['“월급”是工作后每月得到的钱。', '“세금”=税(要交),“저금”=存款,“요금”=服务费。'])),
+  Q4(24, 4, '읽기', '기사', '환경', '내용 일치', '이 기사의 내용과 같은 것을 고르십시오.', { docs: [{ k: 'news', paper: '우리신문', date: '2026.05.03.', head: '일회용 컵 줄이기 캠페인', sub: '개인 컵 가져오면 300원 할인', paras: ['시청은 다음 달부터 카페에서 개인 컵을 가져오는 손님에게 300원을 깎아 주기로 했다.', '시청 관계자는 “작은 실천이 환경을 지킨다”며 많은 시민이 참여하기를 바란다고 말했다.'] }] },
+    ['개인 컵을 가져오면 값을 깎아 준다.', '일회용 컵은 앞으로 팔지 않는다.', '캠페인은 이번 달에 끝난다.', '시민은 시청에서 컵을 받는다.'], 0,
+    H('제목 아래 소제목과 첫 문장에 핵심이 있어요: 300원.', 'The key is in the sub-headline and first sentence: 300 won.', '关键在副标题和第一句:300元。'),
+    X(['개인 컵을 가져오는 손님에게 300원을 깎아 준다고 했어요.', '일회용 컵을 팔지 않는다는 말, 이번 달에 끝난다는 말, 컵을 받는다는 말은 기사에 없어요(캠페인은 다음 달부터).'],
+      ['Customers who bring their own cup get 300 won off.', 'Nothing about banning disposable cups, ending this month, or receiving cups (it starts next month).'],
+      ['自带杯子的顾客可减300元。', '文中没有“不再卖一次性杯”“本月结束”“领杯子”(活动从下个月开始)。'])),
+  Q4(25, 4, '문법', '-(으)ㄹ 뿐만 아니라', '음식', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '이 식당은 음식이 맛있을 (   ) 값도 싸다.' }, ['뿐만 아니라', '수밖에 없고', '만큼은', '는 바람에'], 0,
+    H('‘맛있다’에 ‘싸다’를 더해요. “A도 B도”의 뜻이에요.', 'Adds “cheap” to “tasty”: “not only A but also B”.', '在“好吃”上再加“便宜”:“不仅A,而且B”。'),
+    X(['‘-(으)ㄹ 뿐만 아니라’는 앞의 내용에 뒤의 내용을 더할 때 써요. “맛있을 뿐만 아니라 값도 싸다.”', '나머지는 필연·정도·나쁜 이유라서 의미가 맞지 않아요.'],
+      ['“-(으)ㄹ 뿐만 아니라” = “not only … but also …”.', 'The others mean inevitability, degree, or a bad cause, which do not fit.'],
+      ['“-(으)ㄹ 뿐만 아니라”=“不仅……而且……”。', '其他选项是必然、程度、负面原因,意思不对。'])),
+  Q4(26, 4, '읽기', '순서 배열', '건강', '순서 배열', '다음을 순서에 맞게 배열한 것을 고르십시오.', { docs: [{ k: 'poster', head: '글의 순서', lines: ['(가) 그래서 오늘은 일찍 일어나 운동을 했다.', '(나) 요즘 살이 많이 쪄서 걱정이었다.', '(다) 땀을 흘리고 나니 기분이 정말 좋았다.', '(라) 앞으로 매일 운동하기로 결심했다.'] }] },
+    ['(나)-(가)-(다)-(라)', '(가)-(나)-(다)-(라)', '(나)-(다)-(가)-(라)', '(다)-(가)-(나)-(라)'], 0,
+    H('‘그래서’(가)는 앞에 이유가 있어야 해요. 이유가 되는 문장을 먼저 찾아요.', '“그래서” (가) needs a reason before it. Find the reason sentence first.', '“그래서”(가)前面必须有原因。先找原因句。'),
+    X(['(나) 걱정 → (가) 그래서 운동 → (다) 기분 좋음 → (라) 앞으로의 결심 순서가 자연스러워요.', '‘그래서’는 앞 문장의 결과를 이끄므로 (가)가 첫 문장이 될 수 없어요.'],
+      ['(나) worry → (가) so exercised → (다) felt good → (라) resolution is the natural order.', '“그래서” introduces a result, so (가) cannot be first.'],
+      ['(나)担心→(가)所以运动→(다)心情好→(라)今后的决心,顺序最自然。', '“그래서”引出结果,所以(가)不能放在最前。'])),
+  // ---- 5급 ----
+  Q4(27, 5, '문법', '-기 마련이다', '사회', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '꾸준히 노력하면 좋은 결과가 나오(   ).' }, ['기 마련이다', '기 위해서이다', '는 척한다', '기로 했다'], 0,
+    H('당연히, 일반적으로 그렇게 되는 것을 말해요.', 'Describes something that naturally/generally happens.', '表示理所当然、一般都会那样。'),
+    X(['‘-기 마련이다’는 어떤 일이 당연히 그렇게 된다는 뜻이에요. “노력하면 좋은 결과가 나오기 마련이다.”', '‘-기 위해서’는 목적, ‘-는 척하다’는 거짓 행동, ‘-기로 했다’는 결정이에요.'],
+      ['“-기 마련이다” means something naturally turns out that way.', '“-기 위해서” is purpose, “-는 척하다” is pretending, “-기로 했다” is a decision.'],
+      ['“-기 마련이다”表示理所当然会那样。', '“-기 위해서”是目的,“-는 척하다”是假装,“-기로 했다”是决定。'])),
+  Q4(28, 5, '문법', '-(으)ㄹ 수밖에 없다', '교통', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '길이 너무 막혀서 약속에 (   ).' }, ['늦을 수밖에 없었다', '늦기는 했다', '늦을 뻔했다', '늦는 편이었다'], 0,
+    H('다른 방법이 없어서 그렇게 될 수밖에 없다는 표현이에요.', 'There was no other way — it was unavoidable.', '没有别的办法,只能那样。'),
+    X(['‘-(으)ㄹ 수밖에 없다’는 다른 방법이 없다는 뜻이에요. 길이 막혔으니 늦을 수밖에 없었어요.', '‘늦을 뻔했다’는 거의 늦을 뻔했지만 늦지 않았다는 뜻이라서 사실과 달라요.'],
+      ['“-(으)ㄹ 수밖에 없다” = “cannot help but / had no choice”.', '“늦을 뻔했다” means “almost was late (but wasn’t)”, which contradicts the situation.'],
+      ['“-(으)ㄹ 수밖에 없다”=只能、不得不。', '“늦을 뻔했다”是“差点迟到(但没迟到)”,和事实不符。'])),
+  Q4(29, 5, '어휘', '속담', '문화', '표현 고르기', '속담의 뜻과 비슷한 것을 고르십시오.', { source: '가는 말이 고와야 오는 말이 곱다.' },
+    ['내가 남에게 좋게 말해야 남도 나에게 좋게 말한다', '말을 많이 할수록 좋다', '말은 천천히 해야 한다', '남의 말을 잘 들어야 한다'], 0,
+    H('‘가는 말’은 내가 하는 말, ‘오는 말’은 상대가 하는 말이에요.', "“가는 말” = what I say, “오는 말” = what the other says back.", '“가는 말”是我说的话,“오는 말”是对方回的话。'),
+    X(['내가 곱게(좋게) 말해야 상대도 곱게 말한다는 뜻이에요.', '나머지 보기는 말의 양·속도·듣기에 대한 말이라서 속담과 관계가 없어요.'],
+      ['It means: speak kindly and others will speak kindly back.', 'The other options are about amount, speed, or listening — unrelated.'],
+      ['意思是:自己说话好听,别人也会好好回话。', '其他选项讲的是说话的量、速度、倾听,与谚语无关。'])),
+  Q4(30, 5, '읽기', '글의 목적', '사회', '글의 목적', '이 글을 쓴 목적으로 알맞은 것을 고르십시오.', { docs: [{ k: 'letter', to: '회원 여러분께', paras: ['안녕하십니까. 저희 체육관을 이용해 주셔서 감사합니다.', '다음 달부터 이용료가 소폭 인상되오니 양해 부탁드립니다. 대신 샤워실과 운동 기구를 새로 바꿀 예정입니다.'], from: '하늘체육관 드림' }] },
+    ['이용료 인상을 알리려고', '새 회원을 모으려고', '운동 기구를 팔려고', '이용 시간을 바꾸려고'], 0,
+    H('‘인상’은 올린다는 뜻이에요. 무엇을 올린다고 했어요?', "“인상” means a rise. What is going up?", '“인상”是上涨。什么要涨?'),
+    X(['“이용료가 소폭 인상되오니 양해 부탁드립니다”가 핵심이에요. 이용료가 오른다는 것을 알리는 글이에요.', '새 회원 모집, 기구 판매, 이용 시간 변경은 글에 나오지 않아요.'],
+      ['“이용료가 소폭 인상되오니 양해 부탁드립니다” is the point: it announces a fee increase.', 'Recruiting members, selling equipment, and changing hours are not mentioned.'],
+      ['“이용료가 소폭 인상되오니 양해 부탁드립니다”是核心:通知费用上涨。', '招收新会员、卖器材、改营业时间文中都没有。'])),
+  Q4(31, 5, '읽기', '접속 표현', '사회', '빈칸 채우기', '(   )에 들어갈 말로 알맞은 것을 고르십시오.', { source: '최근 혼자 사는 사람이 늘면서 작은 크기의 가전제품이 인기를 끌고 있다. (   ) 소형 냉장고와 1인용 밥솥의 판매량이 크게 늘었다.' },
+    ['예를 들어', '그렇지만', '반대로', '그래도'], 0,
+    H('뒤 문장은 앞 문장의 ‘구체적인 예’예요.', 'The second sentence gives a concrete example of the first.', '后句是前句的“具体例子”。'),
+    X(['작은 가전제품의 예로 소형 냉장고와 1인용 밥솥을 들었으니 ‘예를 들어’가 맞아요.', '‘그렇지만·반대로·그래도’는 앞뒤 내용이 반대일 때 쓰는 말이에요.'],
+      ['The second sentence gives examples of small appliances, so “예를 들어” (for example) fits.', '“그렇지만/반대로/그래도” connect contrasting ideas.'],
+      ['后句列举小家电的例子,所以用“예를 들어”(例如)。', '“그렇지만/반대로/그래도”用于前后相反的内容。'])),
+  // ---- 6급 ----
+  Q4(32, 6, '문법', '-는 셈이다', '교통', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '이 집은 지하철역에서 걸어서 일 분이니 역 바로 앞에 있는 (   ).' }, ['셈이다', '법이다', '뻔했다', '길이다'], 0,
+    H('결과적으로 거의 그렇다고 볼 수 있다는 표현이에요.', 'Expresses “it amounts to / you could say so”.', '表示“可以说差不多就是那样”。'),
+    X(['‘-는 셈이다’는 계산해 보면 사실상 그렇다는 뜻이에요. 걸어서 일 분이면 역 바로 앞에 있는 셈이에요.', '‘-는 법이다’는 당연한 이치, ‘-ㄹ 뻔했다’는 하마터면 그럴 뻔함이에요.'],
+      ['“-는 셈이다” means “it amounts to”. One minute on foot is practically right in front of the station.', '“-는 법이다” = a rule of nature; “-ㄹ 뻔했다” = almost happened.'],
+      ['“-는 셈이다”表示“算起来等于”。步行一分钟就等于就在车站前。', '“-는 법이다”是理所当然,“-ㄹ 뻔했다”是差点发生。'])),
+  Q4(33, 6, '어휘', '한자 성어', '일상생활', '표현 고르기', '(   )에 알맞은 것을 고르십시오.', { source: '그는 한 번의 출장으로 계약도 하고 친구도 만나 (   )의 효과를 거두었다.' }, ['일석이조', '설상가상', '우왕좌왕', '고진감래'], 0,
+    H('하나의 행동으로 두 가지 이익을 얻었어요.', 'One action, two benefits.', '一个行动,两个收获。'),
+    X(['‘일석이조(一石二鳥)’는 돌 하나로 새 두 마리를 잡는다, 즉 한 번에 두 가지 이익을 얻는다는 뜻이에요.', '‘설상가상’은 나쁜 일이 겹침, ‘우왕좌왕’은 갈피를 못 잡음, ‘고진감래’는 고생 끝에 즐거움이 옴이에요.'],
+      ['“일석이조” = one stone, two birds: two benefits from one action.', '“설상가상” = troubles pile up; “우왕좌왕” = confusion; “고진감래” = joy after hardship.'],
+      ['“일석이조”=一石二鸟,一个行动得到两种好处。', '“설상가상”=雪上加霜,“우왕좌왕”=慌乱,“고진감래”=苦尽甘来。'])),
+  Q4(34, 6, '읽기', '사설', '사회', '필자의 생각', '글쓴이의 생각으로 알맞은 것을 고르십시오.', { docs: [{ k: 'news', paper: '시민의 소리', date: '사설', head: '정보와 출처', paras: ['요즘 많은 사람이 스마트폰으로 정보를 얻지만, 정확하지 않은 내용도 적지 않다.', '정보를 받아들이기 전에 출처를 확인하는 습관이 필요하다.'] }] },
+    ['정보를 믿기 전에 출처를 확인해야 한다', '스마트폰 사용을 줄여야 한다', '뉴스는 신문으로만 봐야 한다', '정보가 많을수록 좋다'], 0,
+    H('마지막 문장에 필자의 주장이 있어요. “필요하다”라는 말을 찾아요.', 'The author’s claim is in the last sentence — look for “필요하다” (is needed).', '作者主张在最后一句。找“필요하다”(需要)。'),
+    X(['마지막 문장 “출처를 확인하는 습관이 필요하다”가 글쓴이의 생각이에요.', '스마트폰을 줄이자거나 신문으로만 보자는 말, 정보가 많을수록 좋다는 말은 없어요.'],
+      ['The last sentence — “a habit of checking sources is needed” — is the author’s view.', 'There is no call to use phones less, read only newspapers, or to have more information.'],
+      ['最后一句“需要养成确认出处的习惯”就是作者的想法。', '文中没有减少用手机、只看报纸、信息越多越好的说法。'])),
+  Q4(35, 6, '문법', '-(으)ㄴ/는 데다가', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '그 가게는 음식이 맛있는 (   ) 직원도 친절해서 인기가 많다.' }, ['데다가', '탓에', '반면에', '나머지'], 0,
+    H('좋은 점에 또 다른 좋은 점을 더해요.', 'Adds another good point to a good point.', '在一个优点上再加一个优点。'),
+    X(['‘-(으)ㄴ/는 데다가’는 비슷한 내용(주로 같은 종류의 좋은 점)을 더할 때 써요.', '‘탓에’는 나쁜 이유, ‘반면에’는 반대 내용, ‘나머지’는 남은 것이라서 문장에 맞지 않아요.'],
+      ['“-(으)ㄴ/는 데다가” adds a similar point (usually another good one).', '“탓에” = a bad cause, “반면에” = on the other hand, “나머지” = the rest.'],
+      ['“-(으)ㄴ/는 데다가”用于叠加同类内容(多为优点)。', '“탓에”是负面原因,“반면에”是相反,“나머지”是剩下的,都不合适。'])),
+  Q4(36, 6, '읽기', '내용 일치', '문화', '내용 일치', '글의 내용과 같은 것을 고르십시오.', { docs: [{ k: 'quote', title: '한글', paras: ['한글은 1443년에 세종 대왕이 만들었고, 1446년에 ‘훈민정음’이라는 이름으로 널리 알려졌다.', '글자를 만든 원리가 과학적이어서 배우기 쉽다는 평가를 받는다.'] }] },
+    ['한글은 만든 원리가 과학적이다.', '한글은 1446년에 처음 만들어졌다.', '세종 대왕은 한글을 숨겼다.', '한글은 배우기 어렵다고 알려져 있다.'], 0,
+    H('두 번째 문장: ‘과학적’, ‘배우기 쉽다’.', 'Second sentence: “과학적” (scientific), “easy to learn”.', '第二句:“科学的”“容易学”。'),
+    X(['글자를 만든 원리가 과학적이라고 평가받는다고 했어요.', '1443년에 만들었고 1446년에 널리 알려졌으며, 숨겼다는 말은 없고 배우기 쉽다고 했어요.'],
+      ['The text says the principles behind the letters are scientific.', 'Created in 1443, announced in 1446; nothing about hiding it, and it is described as easy to learn.'],
+      ['文中说创制文字的原理是科学的。', '1443年创制、1446年公布;没有“隐藏”一说,并且被评价为容易学。'])),
+];
+const E1 = (ko, en, zh) => ({ ko: [ko], en: [en], zh: [zh] });
+TP_QUESTIONS.push(
+  // ---- 1급 추가: 어휘·문법·읽기 ----
+  Q4(37, 1, '어휘', '시간 읽기', '일상생활', '표현 고르기', '알맞은 읽기를 고르십시오.', { source: '3:30' }, ['세 시 삼십 분', '삼 시 서른 분', '세 시 서른 분', '삼 시 삼십 분'], 0,
+    H('‘시’ 앞에는 하나·둘·셋(고유어), ‘분’ 앞에는 일·이·삼(한자어) 숫자를 써요.', 'Hours use native numbers (하나, 둘, 셋), minutes use Sino-Korean (일, 이, 삼).', '“시”前用固有数词(하나、둘、셋),“분”前用汉字数词(일、이、삼)。'),
+    E1('시간은 ‘세 시’(고유어), 분은 ‘삼십 분’(한자어)으로 읽어요. 그래서 3시 30분은 ‘세 시 삼십 분’이에요.', 'Hours are read with native numbers (세 시) and minutes with Sino-Korean numbers (삼십 분), so 3:30 is “세 시 삼십 분”.', '时用固有数词(세 시),分用汉字数词(삼십 분),所以3:30读作“세 시 삼십 분”。')),
+  Q4(38, 1, '어휘', '가족', '소개', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '(   )은/는 어머니의 어머니예요.' }, ['할머니', '이모', '고모', '언니'], 0,
+    H('어머니의 어머니 = 나의 ○○.', "Your mother's mother.", '妈妈的妈妈。'),
+    E1('어머니의 어머니는 ‘외할머니’, 흔히 ‘할머니’라고 불러요. 이모는 어머니의 여자 형제, 고모는 아버지의 여자 형제, 언니는 여자가 부르는 손위 여자 형제예요.', 'Your mother’s mother is your grandmother (외할머니). 이모 = mother’s sister, 고모 = father’s sister, 언니 = a woman’s older sister.', '妈妈的妈妈是外婆(외할머니),常叫“할머니”。이모=姨妈,고모=姑妈,언니=姐姐(女生称呼)。')),
+  Q4(39, 1, '문법', '에(시간)', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '저는 아침 일곱 시(   ) 일어나요.' }, ['에', '를', '가', '와'], 0,
+    H('시간(몇 시)을 말할 때 붙이는 조사예요.', 'The particle that goes after a clock time.', '说具体时间时加的助词。'),
+    E1('시간 뒤에는 ‘에’를 써요. “일곱 시에 일어나요.” ‘를’은 목적어, ‘가’는 주어, ‘와’는 ‘함께’예요.', 'After a time, use “에”: “일곱 시에 일어나요.” “를” marks objects, “가” subjects, “와” means “with”.', '时间后面用“에”:“일곱 시에 일어나요。”“를”是宾语,“가”是主语,“와”是“和”。')),
+  Q4(40, 1, '문법', '이에요/예요', '소개', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '저는 의사(   ).' }, ['예요', '이에요', '이야', '입니까'], 0,
+    H('‘의사’는 받침이 없어요(사).', '“의사” ends in a vowel (사), with no final consonant.', '“의사”没有收音。'),
+    E1('받침이 없는 말 뒤에는 ‘예요’, 받침이 있으면 ‘이에요’를 써요. “저는 의사예요.” “학생이에요.”', 'After a word with no final consonant use “예요”; with a final consonant use “이에요”: 저는 의사예요 / 학생이에요.', '无收音用“예요”,有收音用“이에요”:저는 의사예요 / 학생이에요。')),
+  Q4(41, 1, '어휘', '반대말', '일상생활', '반대말 찾기', '(   )에 알맞은 것을 고르십시오.', { source: '크다 ↔ (   )' }, ['작다', '많다', '높다', '길다'], 0,
+    H('크기가 반대인 말이에요.', 'The opposite in size.', '大小相反的词。'),
+    E1('‘크다’의 반대말은 ‘작다’예요. ‘많다’는 ‘적다’, ‘높다’는 ‘낮다’, ‘길다’는 ‘짧다’의 반대말이에요.', 'The opposite of 크다 (big) is 작다 (small). 많다↔적다, 높다↔낮다, 길다↔짧다.', '“크다”的反义词是“작다”。많다↔적다,높다↔낮다,길다↔짧다。')),
+  Q4(42, 1, '읽기', '메뉴', '음식', '내용 일치', '내용과 같은 것을 고르십시오.', { docs: [{ k: 'brief', title: '한식당 메뉴', items: [['김밥', '3,000원'], ['라면', '4,000원'], ['비빔밥', '8,000원']], note: '물은 무료입니다.' }] }, ['김밥이 가장 싸요.', '라면은 오천 원이에요.', '물은 돈을 내야 해요.', '비빔밥이 가장 싸요.'], 0,
+    H('가격 숫자를 비교해 보세요. 가장 작은 숫자는?', 'Compare the prices. Which number is the smallest?', '比较价格。最小的数字是哪个?'),
+    E1('김밥이 3,000원으로 가장 싸요. 라면은 4,000원, 비빔밥은 8,000원이고, 물은 무료예요.', 'Kimbap is cheapest at 3,000 won. Ramen is 4,000, bibimbap is 8,000, and water is free.', '紫菜包饭3,000元最便宜。拉面4,000元,拌饭8,000元,水免费。')),
+  Q4(43, 1, '읽기', '일기', '일상생활', '내용 일치', '오늘 한 일이 아닌 것을 고르십시오.', { docs: [{ k: 'quote', title: '일기', paras: ['오늘은 일요일이에요. 저는 친구와 공원에 갔어요. 공원에서 자전거를 탔어요. 정말 재미있었어요.'] }] }, ['공원에 갔어요', '자전거를 탔어요', '영화를 봤어요', '친구와 갔어요'], 2,
+    H('글에 나오는 일을 하나씩 지워 보세요. 나오지 않는 것이 답이에요.', 'Cross out each thing mentioned. The one not mentioned is the answer.', '把文中出现的事逐个划掉,没出现的就是答案。'),
+    E1('글에는 공원에 간 것, 자전거를 탄 것, 친구와 함께 간 것이 나와요. 영화를 본 이야기는 없어요.', 'The text mentions going to the park, riding a bike, and going with a friend — not watching a movie.', '文中提到去公园、骑自行车、和朋友同去,没有看电影。')),
+  Q4(44, 1, '읽기', '광고', '쇼핑', '내용 일치', '글의 내용과 같은 것을 고르십시오.', { docs: [{ k: 'poster', head: '문구점 세일', lines: ['공책 3권에 2,000원', '연필 한 자루 300원', '세일 기간: 3월 1일 ~ 3월 7일'] }] }, ['3월 7일까지 세일해요.', '공책은 한 권에 2,000원이에요.', '연필은 3,000원이에요.', '3월 1일에 세일이 끝나요.'], 0,
+    H('‘세일 기간’ 줄을 보세요. ‘~’ 뒤가 마지막 날이에요.', 'Look at the “세일 기간” line: the date after “~” is the last day.', '看“세일 기간”一行,“~”后面是最后一天。'),
+    E1('세일 기간이 3월 1일부터 7일까지예요. 공책은 세 권에 2,000원, 연필은 한 자루에 300원이에요.', 'The sale runs March 1–7. Notebooks are 2,000 won for three; a pencil is 300 won.', '促销期是3月1日到7日。笔记本三本2,000元,铅笔一支300元。')),
+  // ---- 2급 추가 ----
+  Q4(45, 2, '문법', '-(으)ㄹ까요?', '약속', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '내일 같이 영화를 (   )?' }, ['볼까요', '봤어요', '보세요', '봐서요'], 0,
+    H('함께 하자고 ‘제안’하는 질문이에요.', 'A question that suggests doing something together.', '提议一起做某事的疑问句。'),
+    E1('‘-(으)ㄹ까요?’는 상대에게 함께 하자고 제안하거나 의견을 물을 때 써요. “같이 영화를 볼까요?”', '“-(으)ㄹ까요?” suggests doing something together or asks for an opinion: “Shall we watch a movie together?”', '“-(으)ㄹ까요?”用于提议一起做或询问意见:“一起看电影好吗?”')),
+  Q4(46, 2, '문법', '-지 마세요', '공공장소', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '도서관에서는 큰 소리로 (   ).' }, ['말하지 마세요', '말하세요', '말했어요', '말할까요'], 0,
+    H('도서관에서는 조용히 해야 해요. 금지하는 표현은?', 'A library should be quiet. Which expression prohibits?', '图书馆要安静。表示禁止的是?'),
+    E1('‘-지 마세요’는 하지 말라는 금지의 표현이에요. “큰 소리로 말하지 마세요.”', '“-지 마세요” means “please don’t”: “Please don’t speak loudly.”', '“-지 마세요”表示“请不要”:“请不要大声说话。”')),
+  Q4(47, 2, '문법', '-(으)ㄴ + 명사', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '어제 (   ) 영화가 재미있었어요.' }, ['본', '보는', '볼', '보고'], 0,
+    H('‘어제’는 과거예요. 명사 ‘영화’를 꾸미는 과거 모양은?', '“어제” is past. Which form modifies the noun in the past tense?', '“어제”是过去。修饰名词的过去形是?'),
+    E1('과거에 한 일은 동사에 ‘-(으)ㄴ’을 붙여 명사를 꾸며요. “어제 본 영화.” ‘보는’은 현재, ‘볼’은 미래예요.', 'For past actions, add “-(으)ㄴ” to modify a noun: “어제 본 영화”. “보는” is present and “볼” is future.', '过去的动作在动词后加“-(으)ㄴ”修饰名词:“어제 본 영화”。“보는”是现在,“볼”是将来。')),
+  Q4(48, 2, '어휘', '날씨', '일상생활', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '비가 오고 바람이 많이 불어요. 날씨가 (   ).' }, ['나빠요', '좋아요', '더워요', '맛있어요'], 0,
+    H('비와 바람 → 좋은 날씨일까요?', 'Rain and strong wind — is that good weather?', '下雨又刮风,天气好吗?'),
+    E1('비가 오고 바람이 많이 불면 날씨가 ‘나빠요’. ‘맛있어요’는 음식에 쓰는 말이에요.', 'With rain and strong wind the weather is bad (나빠요). “맛있어요” is only for food.', '下雨又刮大风,天气“나빠요”(不好)。“맛있어요”只用于食物。')),
+  Q4(49, 2, '문법', '-아/어 주세요', '쇼핑', '빈칸 채우기', '(   )에 알맞은 것을 고르십시오.', { source: '(점원에게) 이것 좀 선물로 (   ).' }, ['포장해 주세요', '포장했어요', '포장할까요', '포장하고 싶어요'], 0,
+    H('남에게 부탁하는 표현이에요.', 'An expression to ask someone for a favor.', '请求别人帮忙的表达。'),
+    E1('‘-아/어 주세요’는 남에게 부탁할 때 써요. “선물로 포장해 주세요.”', '“-아/어 주세요” asks someone to do something for you: “Please gift-wrap this.”', '“-아/어 주세요”用于请求别人:“请帮我包成礼物。”')),
+  Q4(50, 2, '읽기', '안내문', '공공장소', '내용 일치', '알 수 있는 것을 고르십시오.', { docs: [{ k: 'poster', head: '수영장 이용 안내', lines: ['이용 시간: 오전 6시 ~ 오후 8시', '수영 모자를 꼭 써야 합니다.', '음식은 먹을 수 없습니다.'] }] }, ['수영 모자를 써야 한다.', '밤에도 이용할 수 있다.', '음식을 먹어도 된다.', '아침 여덟 시에 문을 연다.'], 0,
+    H('‘꼭 써야 합니다’는 반드시 해야 한다는 뜻이에요.', "“꼭 써야 합니다” means it is a must.", '“꼭 써야 합니다”意思是必须戴。'),
+    E1('“수영 모자를 꼭 써야 합니다”가 있어서 모자를 써야 해요. 이용 시간은 오전 6시~오후 8시, 음식은 먹을 수 없어요.', 'The sign says you must wear a swim cap. Hours are 6 a.m.–8 p.m., and food is not allowed.', '告示写着必须戴泳帽。开放时间是早6点到晚8点,不能吃东西。')),
+  Q4(51, 2, '읽기', '대화', '약속', '내용 일치', '대화의 내용과 같은 것을 고르십시오.', { docs: [{ k: 'dialog', title: '전화', turns: [['민수', '여보세요? 지은 씨, 지금 어디예요?'], ['지은', '지금 버스를 탔어요. 10분쯤 후에 도착해요.'], ['민수', '알겠어요. 카페에서 기다릴게요.']] }] }, ['지은 씨는 지금 버스 안에 있어요.', '민수 씨가 늦게 와요.', '두 사람은 집에서 만나요.', '지은 씨는 걸어서 가요.'], 0,
+    H('지은 씨의 말: “지금 버스를 탔어요.”', 'Jieun says: “지금 버스를 탔어요.”', '智恩说:“지금 버스를 탔어요。”'),
+    E1('지은 씨가 버스를 탔고 10분 후에 도착해요. 민수 씨는 카페에서 기다려요.', 'Jieun is on a bus and will arrive in 10 minutes. Minsu waits at the café.', '智恩坐上了公交车,10分钟后到。民秀在咖啡馆等。')),
+  Q4(52, 2, '읽기', '글의 목적', '일상생활', '글의 목적', '이 글을 쓴 이유를 고르십시오.', { docs: [{ k: 'letter', to: '선생님께', paras: ['선생님, 안녕하세요? 저는 내일 감기 때문에 학교에 갈 수 없어요.', '죄송하지만 숙제는 다음 주에 내도 될까요?'], from: '리나 올림' }] }, ['숙제를 늦게 내도 되는지 묻기 위해서', '병원을 소개하기 위해서', '수업 시간을 바꾸려고', '선생님께 선물을 드리려고'], 0,
+    H('마지막 문장이 질문이에요. 무엇을 물어요?', 'The last sentence is a question. What is asked?', '最后一句是提问。问了什么?'),
+    E1('마지막에 “숙제는 다음 주에 내도 될까요?”라고 물어요. 숙제를 늦게 내도 되는지 묻는 글이에요.', 'It ends with “숙제는 다음 주에 내도 될까요?” — asking permission to hand in homework late.', '最后问“숙제는 다음 주에 내도 될까요?”,是在询问能否晚交作业。')),
+  // ---- 듣기 (브라우저 음성 합성으로 들려줌) ----
+  Q4(53, 1, '듣기', '가격', '쇼핑', '내용 일치', '잘 듣고 알맞은 것을 고르십시오. 사과는 얼마예요?', { audio: '이 사과는 한 개에 이천 원이에요.' }, ['이백 원', '이천 원', '이만 원', '이십 원'], 1,
+    H('‘천’이 들렸는지 생각해 보세요. 이천 = 2,000.', 'Did you hear “천” (thousand)? 이천 = 2,000.', '听到“천”(千)了吗?이천=2,000。'),
+    E1('‘이천 원’은 2,000원이에요. 이백은 200, 이만은 20,000, 이십은 20이에요.', '“이천 원” is 2,000 won. 이백 = 200, 이만 = 20,000, 이십 = 20.', '“이천 원”是2,000元。이백=200,이만=20,000,이십=20。')),
+  Q4(54, 1, '듣기', '장소', '공공장소', '내용 일치', '잘 듣고 알맞은 것을 고르십시오. 이 사람은 어디에 있어요?', { audio: '저는 지금 도서관에 있어요. 책을 읽고 있어요.' }, ['식당', '은행', '도서관', '학교'], 2,
+    H('장소를 나타내는 말은 ‘-에 있어요’ 앞에 나와요.', 'The place comes right before “-에 있어요”.', '地点出现在“-에 있어요”前面。'),
+    E1('“도서관에 있어요”라고 했어요. 책을 읽고 있다는 말도 도서관과 어울려요.', 'The speaker says “도서관에 있어요” (I’m at the library) and is reading a book.', '说话人说“도서관에 있어요”(我在图书馆),并且在读书。')),
+  Q4(55, 1, '듣기', '시간 읽기', '약속', '내용 일치', '잘 듣고 알맞은 것을 고르십시오. 몇 시에 만나요?', { audio: '내일 아침 여덟 시에 만나요.' }, ['일곱 시', '여덟 시', '아홉 시', '열 시'], 1,
+    H('시간은 하나·둘·셋(고유어)으로 읽어요. 여덟 = 8.', 'Hours use native numbers. 여덟 = 8.', '钟点用固有数词。여덟=8。'),
+    E1('‘여덟 시’는 8시예요. 일곱은 7, 아홉은 9, 열은 10이에요.', '“여덟 시” is 8 o’clock. 일곱 = 7, 아홉 = 9, 열 = 10.', '“여덟 시”是8点。일곱=7,아홉=9,열=10。')),
+  Q4(56, 1, '듣기', '주문', '음식', '내용 일치', '잘 듣고 알맞은 것을 고르십시오. 손님은 무엇을 주문했어요?', { audio: '뭐 드릴까요? 비빔밥 하나 주세요. 음료는요? 물 주세요.' }, ['비빔밥과 물', '김밥과 물', '비빔밥과 커피', '라면과 주스'], 0,
+    H('음식 이름과 음료 이름, 두 가지를 들어 보세요.', 'Listen for two things: a dish and a drink.', '听两样东西:一道菜和一种饮料。'),
+    E1('손님이 “비빔밥 하나 주세요”, “물 주세요”라고 했어요.', 'The customer said “비빔밥 하나 주세요” and “물 주세요”.', '顾客说了“비빔밥 하나 주세요”和“물 주세요”。')),
+  Q4(57, 2, '듣기', '약속', '약속', '내용 일치', '잘 듣고 알맞은 것을 고르십시오. 두 사람은 토요일에 무엇을 해요?', { audio: '토요일에 시간 있어요? 네, 있어요. 그럼 영화 보러 갈까요? 좋아요. 두 시에 극장 앞에서 만나요.' }, ['영화를 봐요', '쇼핑을 해요', '운동을 해요', '공부를 해요'], 0,
+    H('‘-러 갈까요?’ 앞의 말이 하기로 한 일이에요.', 'What comes before “-러 갈까요?” is the plan.', '“-러 갈까요?”前面是要做的事。'),
+    E1('“영화 보러 갈까요?”, “좋아요”라고 해서 영화를 보기로 했어요. 극장 앞에서 두 시에 만나요.', 'They agree on “영화 보러 갈까요? – 좋아요,” and will meet at 2 p.m. in front of the theater.', '“영화 보러 갈까요?”“좋아요”,决定看电影,两点在影院前见面。')),
+  Q4(58, 2, '듣기', '안내 방송', '교통', '내용 일치', '잘 듣고 알맞은 것을 고르십시오. 이 방송의 내용은?', { audio: '지금 열차가 들어옵니다. 안전선 뒤로 한 걸음 물러나 주십시오.' }, ['열차가 들어오니 뒤로 물러나야 한다', '열차가 이미 출발했다', '표를 먼저 사야 한다', '출구가 바뀌었다'], 0,
+    H('‘들어옵니다’와 ‘물러나 주십시오’를 들어 보세요.', 'Listen for “들어옵니다” (is arriving) and “물러나 주십시오” (please step back).', '听“들어옵니다”(进站)和“물러나 주십시오”(请后退)。'),
+    E1('열차가 들어오고 있으니 안전선 뒤로 물러나 달라는 방송이에요.', 'The announcement says a train is arriving and asks passengers to step back behind the safety line.', '广播说列车进站,请退到安全线后面。')),
+  Q4(59, 2, '듣기', '조언', '건강', '내용 일치', '잘 듣고 의사가 한 말이 아닌 것을 고르십시오.', { audio: '감기에 걸렸어요? 약을 먹고 푹 쉬세요. 오늘은 운동하지 마세요.' }, ['약을 먹으세요', '푹 쉬세요', '운동하지 마세요', '병원에 입원하세요'], 3,
+    H('들은 말을 하나씩 지우고, 안 나온 말을 찾으세요.', 'Cross out what you heard; find what was not said.', '把听到的逐个划掉,找没说过的。'),
+    E1('의사는 약을 먹고, 쉬고, 운동하지 말라고 했어요. 입원하라는 말은 하지 않았어요.', 'The doctor said to take medicine, rest, and not exercise — nothing about being hospitalized.', '医生说要吃药、好好休息、不要运动,没说住院。')),
+  Q4(60, 2, '듣기', '교환', '쇼핑', '내용 일치', '잘 듣고 알맞은 것을 고르십시오. 여자는 왜 가게에 왔어요?', { audio: '이 가방은 지난주에 샀는데 너무 작아서 바꾸고 싶어요.' }, ['가방을 바꾸려고', '가방을 사려고', '가방을 팔려고', '가방을 고치려고'], 0,
+    H('마지막 말 ‘바꾸고 싶어요’의 뜻을 생각해 보세요.', 'Think about the meaning of “바꾸고 싶어요” at the end.', '想想最后一句“바꾸고 싶어요”的意思。'),
+    E1('지난주에 산 가방이 작아서 ‘바꾸고 싶어요’라고 했어요. 그래서 바꾸려고 왔어요.', 'The bag bought last week is too small, so she says “바꾸고 싶어요” — she came to exchange it.', '上周买的包太小,所以说“바꾸고 싶어요”(想换),是来换包的。')),
+);
+// 정답 위치가 한쪽으로 쏠리지 않게, 보기를 문제마다 일정한 규칙(고정)으로 돌려 놓는다 (실행할 때마다 같은 결과)
+TP_QUESTIONS.forEach((q, i) => { const k = (i * 5 + 2) % 4, o = q.choices; q.choices = o.map((_, j) => o[(j + 4 - k) % 4]); q.answer = (q.answer + k) % 4; });
+
+/* 한국어(TOPIK) 학습 내용 (시범용: Claude가 작성, 한국어 교사·원어민 검수 필요)
+   TP_STUDY = [ { era(급수 단계), lv:[급수…], nodes:[ { id, name, sub, intro, items:[ { id, title, sum, body:[문단…], keys:[…], qs:[tp 문제 id…], tr:{en,zh} } ] } ] } ]
+   · tr: 요약(sum)의 영어·중국어 풀이. 학습 화면에서 내 언어가 한국어가 아니면 요약 아래에 보인다. */
+const TP_STUDY = [
+  { era: '1~2급 · TOPIK I 기초', lv: [1, 2], nodes: [
+    { id: 'josa', name: '조사', sub: '은/는 · 이/가 · 을/를 · 에/에서', intro: '한국어는 단어 뒤에 조사를 붙여서 그 단어가 문장에서 하는 일을 나타내요.', items: [
+      { id: 'j1', title: '은/는 — 이야기의 주제', sum: '말하고 싶은 주제를 보여 줘요.', body: ['받침이 없으면 ‘는’, 있으면 ‘은’을 붙여요. 예) 저는 학생이에요. 책은 비싸요.', '이야기의 중심이 되는 것이나 다른 것과 비교할 때도 써요.'], keys: ['은', '는', '주제'], qs: ['tp-0002'], tr: { en: 'Marks the topic: 저는 학생이에요 = “As for me, I am a student.”', zh: '表示话题:저는 학생이에요 =“我是学生”。' } },
+      { id: 'j2', title: '이/가 — 주어', sum: '무엇이 그런 일을 하는지 나타내요.', body: ['받침이 없으면 ‘가’, 있으면 ‘이’를 붙여요. 예) 비가 와요. 사람이 많아요.', '새로운 정보를 말하거나 ‘누가/무엇이’를 강조할 때 써요.'], keys: ['이', '가', '주어'], qs: [], tr: { en: 'Marks the subject: 비가 와요 = “It rains.”', zh: '表示主语:비가 와요 =“下雨了”。' } },
+      { id: 'j3', title: '을/를 — 목적어', sum: '동작의 대상을 나타내요.', body: ['받침이 있으면 ‘을’, 없으면 ‘를’을 붙여요. 예) 물을 마셔요. 커피를 마셔요.', '‘먹다, 마시다, 보다, 읽다’ 같은 동사 앞에 자주 나와요.'], keys: ['을', '를', '목적어'], qs: ['tp-0003'], tr: { en: 'Marks the object: 물을 마셔요 = “I drink water.”', zh: '表示宾语:물을 마셔요 =“喝水”。' } },
+      { id: 'j4', title: '에 / 에서 — 장소와 시간', sum: '‘에’는 가는 곳·때, ‘에서’는 일하는 곳이에요.', body: ['‘에’는 가는 곳이나 있는 곳, 시간에 써요. 예) 학교에 가요. 세 시에 만나요.', '‘에서’는 어떤 행동을 하는 장소에 써요. 예) 도서관에서 공부해요.'], keys: ['에', '에서', '장소'], qs: ['tp-0004'], tr: { en: '에 = destination/time, 에서 = where an action happens.', zh: '“에”表示去向/时间,“에서”表示动作发生的场所。' } },
+    ] },
+    { id: 'basic', name: '기본 표현', sub: '-고 싶다 · -(으)세요 · 안/못 · -아/어서', intro: '일상 대화에 꼭 필요한 짧은 표현이에요.', items: [
+      { id: 'b1', title: '-고 싶다 — 하고 싶은 일', sum: '원하는 것을 말해요.', body: ['동사 뒤에 ‘-고 싶다’를 붙여요. 예) 한국 음식을 먹고 싶어요.', '‘제3자’의 마음을 말할 때는 ‘-고 싶어 하다’를 써요.'], keys: ['-고 싶다', '희망'], qs: ['tp-0006'], tr: { en: '“-고 싶다” = want to do: 먹고 싶어요 = “I want to eat.”', zh: '“-고 싶다”=想做:먹고 싶어요 =“想吃”。' } },
+      { id: 'b2', title: '-(으)세요 — 높임·요청', sum: '정중하게 부탁하거나 말해요.', body: ['받침이 없으면 ‘-세요’, 있으면 ‘-으세요’. 예) 가세요. 앉으세요.', '윗사람의 행동을 높일 때도 써요. 예) 선생님은 지금 책을 읽으세요.'], keys: ['-(으)세요', '높임', '요청'], qs: ['tp-0013'], tr: { en: 'Polite request/honorific: 앉으세요 = “Please sit.”', zh: '礼貌请求/敬语:앉으세요 =“请坐”。' } },
+      { id: 'b3', title: '안 / 못 — 부정', sum: '‘안’은 하지 않음, ‘못’은 할 수 없음이에요.', body: ['‘안’은 의지로 하지 않을 때: 오늘은 학교에 안 가요.', '‘못’은 능력이나 사정 때문에 할 수 없을 때: 수영을 못 해요.'], keys: ['안', '못', '부정'], qs: ['tp-0011'], tr: { en: '안 = won’t/doesn’t; 못 = can’t (unable).', zh: '“안”=不(不做),“못”=不能(做不到)。' } },
+      { id: 'b4', title: '-아/어서 — 이유', sum: '앞의 일이 뒤의 일의 이유가 돼요.', body: ['‘ㅏ, ㅗ’ 모음 뒤에는 ‘-아서’, 그 밖에는 ‘-어서’. 예) 비가 와서 집에 있었어요.', '뒤에는 ‘-세요, -(으)ㅂ시다’ 같은 요청·권유는 올 수 없어요.'], keys: ['-아서', '-어서', '이유'], qs: ['tp-0008'], tr: { en: 'Reason: 비가 와서 집에 있었어요 = “It rained, so I stayed home.”', zh: '原因:비가 와서 집에 있었어요 =“下雨,所以待在家里”。' } },
+    ] },
+  ] },
+  { era: '3~4급 · TOPIK II 중급', lv: [3, 4], nodes: [
+    { id: 'connect', name: '연결 어미', sub: '-는데 · -(으)니까 · -도록 · -는 바람에', intro: '문장과 문장을 이어 주며 이유·배경·목적 같은 관계를 보여 줘요.', items: [
+      { id: 'c1', title: '-는데 / -(으)ㄴ데 — 배경', sum: '뒤의 이야기를 위해 상황을 먼저 말해요.', body: ['동사는 ‘-는데’, 형용사는 ‘-(으)ㄴ데’. 예) 시장에 갔는데 사람이 많았어요.', '대조(비가 오는데 시원하지 않아요)나 질문의 배경(시간이 있는데 같이 갈래요?)으로도 써요.'], keys: ['-는데', '배경', '대조'], qs: ['tp-0015'], tr: { en: 'Sets up background for what follows.', zh: '为后面的内容铺垫背景。' } },
+      { id: 'c2', title: '-(으)니까 — 이유(권유 가능)', sum: '이유를 말하고 뒤에 권유·명령이 와도 돼요.', body: ['예) 길이 막히니까 택시를 타세요.', '‘-아/어서’와 달리 뒤에 ‘-(으)세요, -(으)ㅂ시다’ 같은 말을 쓸 수 있어요.'], keys: ['-(으)니까', '이유', '권유'], qs: ['tp-0016'], tr: { en: 'Reason; can be followed by a suggestion or command.', zh: '表示理由,后面可接建议或命令。' } },
+      { id: 'c3', title: '-(으)ㄹ 때 — 시기', sum: '어떤 일이 일어나는 때를 말해요.', body: ['예) 어릴 때 할머니 댁에서 자주 놀았어요.', '‘-(으)ㄹ 때’ 앞의 시제(과거/현재)로 뒤의 일과의 시간 관계를 알 수 있어요.'], keys: ['-(으)ㄹ 때', '시기'], qs: ['tp-0019'], tr: { en: '“when …”: 어릴 때 = “when I was little”.', zh: '“……的时候”:어릴 때 =“小时候”。' } },
+      { id: 'c4', title: '-도록 — 목적·정도', sum: '앞의 행동의 목적이나 결과를 나타내요.', body: ['예) 아이가 잘 자도록 불을 껐어요.', '‘-게’와 비슷하게 쓰이지만, 조금 더 격식 있는 말투에 많이 나와요.'], keys: ['-도록', '목적'], qs: ['tp-0021'], tr: { en: 'Purpose/result: “so that …”.', zh: '目的/结果:“为了……”。' } },
+      { id: 'c5', title: '-는 바람에 — 나쁜 결과의 이유', sum: '뜻밖의 일 때문에 나쁜 결과가 생겼어요.', body: ['예) 갑자기 비가 오는 바람에 약속에 늦었어요.', '좋은 결과에는 ‘덕분에’를 써요. 뒤에는 명령·청유를 쓸 수 없어요.'], keys: ['-는 바람에', '나쁜 결과'], qs: ['tp-0022'], tr: { en: 'Cause of an unexpected bad result.', zh: '意外原因导致不好的结果。' } },
+      { id: 'c6', title: '-(으)ㄹ 뿐만 아니라 — 더하기', sum: '앞의 내용에 뒤의 내용을 더해요.', body: ['예) 음식이 맛있을 뿐만 아니라 값도 싸요.', '뒤 문장에는 ‘도’를 자주 써요.'], keys: ['뿐만 아니라', '추가'], qs: ['tp-0025'], tr: { en: '“not only … but also …”.', zh: '“不仅……而且……”。' } },
+    ] },
+  ] },
+  { era: '5~6급 · TOPIK II 고급', lv: [5, 6], nodes: [
+    { id: 'adv', name: '고급 표현', sub: '-기 마련이다 · -(으)ㄹ 수밖에 없다 · -는 셈이다 · -는 데다가', intro: '신문·논설·시험 읽기에서 자주 만나는 격식 있는 표현이에요.', items: [
+      { id: 'a1', title: '-기 마련이다 — 당연한 일', sum: '그렇게 되는 것이 당연하다고 말해요.', body: ['예) 노력하면 좋은 결과가 나오기 마련이다.', '일반적인 진리나 법칙을 말할 때 써요.'], keys: ['-기 마련이다', '당연'], qs: ['tp-0027'], tr: { en: '“It is only natural that …”.', zh: '“理所当然会……”。' } },
+      { id: 'a2', title: '-(으)ㄹ 수밖에 없다 — 어쩔 수 없음', sum: '다른 방법이 없다는 뜻이에요.', body: ['예) 길이 막혀서 늦을 수밖에 없었다.', '‘-(으)ㄹ 뻔했다’(거의 그럴 뻔함)와 헷갈리지 않게 주의해요.'], keys: ['-(으)ㄹ 수밖에 없다'], qs: ['tp-0028'], tr: { en: '“cannot help but …”.', zh: '“只能……、不得不……”。' } },
+      { id: 'a3', title: '-는 셈이다 — 결과적으로 그렇다', sum: '계산해 보면 사실상 같다는 뜻이에요.', body: ['예) 걸어서 일 분이면 역 바로 앞에 있는 셈이다.', '비슷한 표현으로 ‘-다고 할 수 있다’가 있어요.'], keys: ['-는 셈이다'], qs: ['tp-0032'], tr: { en: '“it amounts to …”.', zh: '“算是……、等于……”。' } },
+      { id: 'a4', title: '-(으)ㄴ/는 데다가 — 더하기', sum: '비슷한 좋은(또는 나쁜) 점을 더해요.', body: ['예) 음식이 맛있는 데다가 직원도 친절하다.', '앞뒤가 같은 방향의 내용일 때 써요. 반대 내용에는 ‘반면에’를 써요.'], keys: ['-는 데다가'], qs: ['tp-0035'], tr: { en: '“on top of that …”.', zh: '“再加上……”。' } },
+    ] },
+  ] },
+];
+
+/* ============ 한국어 (TOPIK) — 외국인·재외동포 대상 ============
+   한국사(ko.js) 구조를 그대로 가져온 과목이다. 다른 점:
+   - 급수는 TOPIK 처럼 1급(쉬움) → 6급(어려움). 새로 시작하면 1급, 연습 문제를 맞힐수록 올라간다.
+   - 힌트·해설은 내 언어(한국어 / English / 中文)로 고를 수 있다: S.tp.lang. 문제의 hint·explain 은 {ko,en,zh} 형태.
+   - 문제 데이터는 tp-data.js, 학습 내용은 tp-study.js. 기록: S.tp.q[문제id] → 서버 private/{uid}.tp, subjrank/tp/members, events(kind: tp / tpexp) */
+const TP_PTS = { tryPts: 4, okPts: 10, explainCost: 4, retryPts: 4 };   // retryPts: 처음에 틀린 문제를 다시 풀어 맞혔을 때(문제당 한 번)
+const tpById = (id) => TP_QUESTIONS.find((q) => q.id === id);
+const tpRec = (id) => { const k = (S.tp = S.tp || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
+const tpPeek = (id) => ((S.tp && S.tp.q && S.tp.q[id]) || null);
+const tpState = (id) => { const r = tpPeek(id); return !r || !r.tries ? 'new' : r.ok ? 'ok' : 'bad'; };
+function tpSummary() { const q = (S.tp && S.tp.q) || {}, v = Object.values(q); return { solved: v.reduce((a, x) => a + (x.tries || 0), 0), tried: v.filter((x) => x.tries > 0).length, first: v.filter((x) => x.tries > 0 && (x.firstOk === undefined ? x.ok && x.tries === 1 : x.firstOk)).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked), level: tpMyLevel() }; }
+const tpSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
+
+// ---- 내 언어: 힌트·해설·학습 번역을 어느 언어로 보여 줄지 (S.tp.lang) ----
+const TP_LANGS = [['ko', '한국어'], ['en', 'English'], ['zh', '中文']];
+const tpLang = () => (S.tp && S.tp.lang) || 'en';
+const tpT = (x) => (x == null ? '' : typeof x === 'string' ? x : x[tpLang()] || x.ko || '');
+const TP_UI = { hint: { ko: '힌트', en: 'Hint', zh: '提示' }, expl: { ko: '선생님 해설', en: "Teacher's explanation", zh: '老师解说' }, tr: { ko: '', en: 'In English', zh: '中文意思' }, listen: { ko: '듣기', en: 'Listen', zh: '听' }, slow: { ko: '천천히', en: 'Slowly', zh: '慢速' } };
+const tpUi = (k) => TP_UI[k][tpLang()] || TP_UI[k].ko;
+function tpExplainOf(Q) {   // 고른 언어의 해설 뒤에 쉬운 한국어 해설을 덧붙인다
+  const e = Q.explain || {}, l = tpLang();
+  return Array.isArray(e) ? e : l === 'ko' ? e.ko || [] : [...(e[l] || []), ...(e.ko || [])];
+}
+const tpLangChips = () => `<div class="chips tp-langs">${TP_LANGS.map(([k, n]) => `<button type="button" class="chip${tpLang() === k ? ' on' : ''}" data-tp="lang:${k}">${n}</button>`).join('')}</div>`;
+const tpAvatar = (g, px) => `<span class="ko-av tp-av" style="width:${px || 64}px;height:${px || 64}px">${pandaSVG('happy', 'full')}${g ? `<b class="tp-badge">${g}</b>` : ''}</span>`;
+
+// ---- 상태 ----
+let tpShowRes = true;   // 오답 안내 상자를 보여 줄지('다시 풀기'를 누르면 감춘다)
+let tpCur = null;       // 지금 보고 있는 문제 id
+let tpBack = null;      // 문제 화면에서 '←' 를 눌렀을 때 돌아갈 곳: {v:'exam'|'study'|'cell', axis, tag}
+let tpArea = 'all', tpAxis = 'area', tpLvF = 0;
+const tpCirc = ['①', '②', '③', '④', '⑤'];
+const tpGet = (A, q) => (A.get ? A.get(q) : q[A.key]);
+// 급수: 전체 문제 수 N을 6등분. 맞힌 문제 수가 N의 1/6 미만이면 1급, 1/6~2/6이면 2급 … 5/6 이상이면 6급 (신규 가입자는 1급)
+const tpOkAll = () => TP_QUESTIONS.filter((q) => tpState(q.id) === 'ok').length;
+const tpNeedFor = (g) => Math.ceil(((g - 1) * TP_QUESTIONS.length) / 6);   // g급이 되기 위해 맞혀야 하는 문제 수
+function tpMyLevel() { const n = TP_QUESTIONS.length; if (!n) return 1; return Math.min(6, 1 + Math.floor((6 * tpOkAll()) / n)); }
+const tpWrongList = () => TP_QUESTIONS.filter((q) => tpState(q.id) === 'bad');   // 오답 노트: 틀리고 아직 못 맞힌 문제
+function tpStudyOf(qid) {   // 문제와 관련된 학습 항목(첫 번째)
+  for (const E of TP_STUDY) for (const N of E.nodes) for (const I of N.items) if ((I.qs || []).includes(qid)) return { era: E.era, node: N.id, item: I.id };
+  const q = tpById(qid), E = q && TP_STUDY.find((x) => (x.lv || []).includes(q.level));
+  return E ? (E.nodes.length ? { era: E.era } : {}) : {};
+}
+const tpTitleOf = (Q, reveal = true) => (reveal ? [Q.area, Q.point] : [Q.area]).filter(Boolean).join(' · ');   // 풀기 전에는 핵심 문법·표현을 가린다
+
+// ---- 문제 화면(홈·기출·학습에서 공통) ----
+
+// 사료·자료 상자: 신문 기사·편지·대화·만화·브리핑·책 인용·포스터 등 다양한 형식
+const tpParas = (a) => (a || []).map((t) => `<p>${esc(t)}</p>`).join('');
+function tpDocHtml(d) {
+  const k = d.k;
+  if (k === 'news') return `<article class="ko-doc ko-news"><div class="ko-news-top"><b>${esc(d.paper || '')}</b><span>${esc(d.date || '')}</span></div><h4>${esc(d.head)}</h4>${d.sub ? `<p class="ko-news-sub">${esc(d.sub)}</p>` : ''}<div class="ko-news-body">${tpParas(d.paras)}</div></article>`;
+  if (k === 'letter') return `<article class="ko-doc ko-letter">${d.to ? `<p class="ko-l-to">${esc(d.to)}</p>` : ''}${tpParas(d.paras)}${d.from ? `<p class="ko-l-from">${esc(d.date ? d.date + ' ' : '')}${esc(d.from)}</p>` : ''}</article>`;
+  if (k === 'dialog') { const first = d.turns[0][0]; return `<div class="ko-doc ko-dialog">${d.title ? `<div class="ko-d-title">${esc(d.title)}</div>` : ''}${d.turns.map((t) => `<div class="ko-turn ${t[0] === first ? 'l' : 'r'}"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join('')}</div>`; }
+  if (k === 'comic') return `<div class="ko-doc ko-comic${d.panels.length === 3 ? ' c3' : ''}">${d.panels.map((p, i) => `<div class="ko-panel"><em>${i + 1}</em><div class="ko-scene">${esc(p.icon || '')}</div>${p.cap ? `<small>${esc(p.cap)}</small>` : ''}${(p.says || []).map((s) => `<div class="ko-say"><b>${esc(s[0])}</b> ${esc(s[1])}</div>`).join('')}</div>`).join('')}</div>`;
+  if (k === 'brief') return `<div class="ko-doc ko-brief"><div class="ko-b-title">${esc(d.title)}</div><ul>${d.items.map((it) => `<li><b>${esc(it[0])}</b><span>${esc(it[1])}</span></li>`).join('')}</ul>${d.note ? `<p class="ko-b-note">${esc(d.note)}</p>` : ''}</div>`;
+  if (k === 'poster') return `<div class="ko-doc ko-poster"><h4>${esc(d.head)}</h4>${(d.lines || []).map((l) => `<p>${esc(l)}</p>`).join('')}</div>`;
+  return `<blockquote class="ko-src ko-book">${d.title ? `<div class="ko-bk-title">${esc(d.title)}</div>` : ''}${tpParas(d.paras)}${d.cite ? `<cite>${esc(d.cite)}</cite>` : ''}</blockquote>`;
+}
+const tpFigHtml = (im) => `<figure class="ko-fig"><img src="${esc(im.src)}" alt="${esc(im.alt || '')}" loading="lazy"><figcaption>${esc(im.credit || '')}</figcaption></figure>`;
+function tpQuestionHtml(Q) {
+  const r = tpRec(Q.id), done = r.tries > 0 && tpShowRes;
+  const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
+  const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['area', Q.area], ['point', Q.point], ['topic', Q.topic], ['kind', Q.kind], ['level', Q.level ? tpLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-tp="cell:${a}|${esc(t)}">${esc(TP_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
+  return `${tpLangChips()}<div class="ko-top">${done ? `<span class="chip on">${esc(tpTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(Q.area || tpLv(Q.level).tier)}</span>` : ''}<span class="ko-tier">${done && Q.topic ? esc(Q.topic) + ' · ' : ''}${Q.level ? esc(tpLv(Q.level).tier) : ''}</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
+    <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : `<button type="button" class="ko-hint" data-tp="hint">💡 ${esc(tpUi('hint'))}</button>`}</div>
+    <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(tpT(Q.hint) || ['영역: ' + Q.area, Q.topic ? '주제: ' + Q.topic : '', Q.kind ? '유형: ' + Q.kind : ''].filter(Boolean).join(' · '))}</p>
+    ${Q.audio ? `<div class="tp-listen"><button type="button" class="chip on" data-tp="say:1">🔊 ${esc(tpUi('listen'))}</button><button type="button" class="chip" data-tp="say:0.6">🐢 ${esc(tpUi('slow'))}</button></div>${done ? `<p class="muted small tp-script">📝 ${esc(Q.audio)}</p>` : ''}` : ''}
+    ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
+    ${(Q.docs || []).map(tpDocHtml).join('')}
+    ${Q.img ? tpFigHtml(Q.img) : ''}${(Q.imgs || []).map(tpFigHtml).join('')}
+    <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-tp="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${tpCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
+    <button type="button" class="ko-expl tp-expl" data-tp="expl">${esc(tpUi('expl'))}</button>
+    ${links}`;
+}
+// 지금 문제를 그린다. 홈에서 열었으면(tpBack 없음) 아래에 추천·요약을, 다른 곳에서 열었으면 '←' 를 붙인다.
+function tpDrawQuestion() {
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* 무시 */ }   // 새 문제에 앞 문제의 포커스 윤곽이 남지 않게
+  ++viewToken; stopRec(); hideTip(); session = null;
+  const Q = tpById(tpCur) || TP_QUESTIONS[0];
+  if (tpBack) app.innerHTML = `<section class="panel ko"><div class="det-head"><button class="back-btn" data-tp="back" aria-label="돌아가기" title="돌아가기">←</button><h2>${tpRec(Q.id).tries > 0 && tpShowRes ? esc(tpTitleOf(Q)) : ''}</h2></div>${tpQuestionHtml(Q)}</section>`;
+  else app.innerHTML = `<section class="panel ko">${tpQuestionHtml(Q)}</section>${tpHomeExtra()}`;
+  window.scrollTo(0, 0);
+}
+function tpHomePick() {   // 오늘의 문제: 정답을 못 맞힌 첫 문제(안 풀었거나 틀린 것). 다 맞혔으면 첫 문제
+  const q = TP_QUESTIONS.find((x) => tpState(x.id) !== 'ok') || TP_QUESTIONS[0];
+  return q.id;
+}
+function renderTpHome() { tpCtx = 'home'; tpPlan = null; tpCur = tpHomePick(); tpBack = null; tpShowRes = true; tpDrawQuestion(); }
+
+// ---- 묶음 지도 ----
+function tpCells(axis) {
+  const A = TP_AXES.find((a) => a.id === axis), map = {};
+  TP_QUESTIONS.forEach((q) => { const t = tpGet(A, q); if (t) (map[t] = map[t] || []).push(q); });
+  const tags = Object.keys(map);
+  if (A.order) tags.sort((a, b) => { const ia = A.order.indexOf(a), ib = A.order.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  return tags.map((t) => ({ tag: t, list: map[t] }));
+}
+function tpStat(list) {
+  const ok = list.filter((q) => tpState(q.id) === 'ok').length, bad = list.filter((q) => tpState(q.id) === 'bad').length;
+  return { n: list.length, ok, bad, tried: list.reduce((a, q) => a + ((tpPeek(q.id) || {}).tries || 0), 0) };   // tried = 푼 횟수(틀렸다 다시 푼 것도 센다)
+}
+const tpHeat = (st) => (st.ok + st.bad === 0 ? 'g0' : st.bad === 0 ? 'g1' : st.ok >= st.bad ? 'g2' : 'g3');
+function tpHomeExtra() {
+  const sm = tpSummary(), rate = sm.tried ? Math.round((sm.first / sm.tried) * 100) + '%' : '-';
+  const my = tpMyLevel(), nextG = my + 1, nl = tpLv(nextG), wn = tpWrongList().length;
+  let weak = null;   // 틀린 문제가 가장 많은 칸을 추천 (모든 축에서)
+  TP_AXES.forEach((A) => tpCells(A.id).forEach((c) => { const st = tpStat(c.list); if (st.bad > 0 && (!weak || st.bad > weak.st.bad)) weak = { axis: A, tag: c.tag, st }; }));
+  const lvHtml = `<div class="ko-lvcard">${tpAvatar(my, 84)}<div class="ko-lvtxt"><small>내 급수</small><b>${esc(tpLvName(my))}</b><span class="muted small">${esc(tpLvFull(my) + ' · ' + tpLv(my).tier)}</span></div>
+    <p class="muted small ko-lvdesc">${esc(tpLv(my).desc)}</p>
+    <p class="muted small ko-lvnext">${nl ? `다음 ${esc(tpLvFull(nextG))}: 맞힌 문제 ${tpOkAll()}/${tpNeedFor(nextG)}개 (전체 ${TP_QUESTIONS.length}문제의 ${nextG - 1}/6)` : '최고 급수(6급)에 올랐어요!'}</p></div>`;
+  return `<section class="panel"><h2>내 한국어</h2>${lvHtml}
+    <div class="stats-row"><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>첫 도전 정답률</div></div>
+    ${wn ? `<p class="hint">오답 노트 <button type="button" class="chip" data-tp="wrong:1">틀린 문제 ${wn}개 다시 풀기</button></p>` : ''}
+    ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-tp="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘유형별 연습’의 ‘묶음별 보기’에서 영역·문법·주제·유형별로 묶어 심화학습을 할 수 있어요.</p>'}
+  </section>`;
+}
+const tpRow = (q, i) => { const s = tpState(q.id); return `<li><button type="button" class="ko-row" data-tp="open:${q.id}"><span class="ko-st ${s}">${s === 'ok' ? '✓' : s === 'bad' ? '✗' : '·'}</span><span class="ko-rt"><b>${esc(tpTitleOf(q, s !== 'new'))}</b><small>${esc(q.q)}</small></span>${q.img ? '<span class="ko-ic" title="그림 문제">🖼</span>' : ''}</button></li>`; };
+
+let tpExMode = 'list', tpWrongF = false;   // 기출 화면: 'list'(문제 목록) | 'map'(묶음별 보기)
+function tpMapHtml() {
+  const cells = tpCells(tpAxis);
+  return `<p class="hint">같은 문제도 여러 묶음에 걸려 있어요. 묶는 방법을 골라 칸을 누르면 그 묶음의 문제만 모아서 풀 수 있어요. (초록=잘함, 붉은색=다시 볼 곳)</p>
+    <div class="chips">${TP_AXES.map((a) => `<button type="button" class="chip${tpAxis === a.id ? ' on' : ''}" data-tp="axis:${a.id}">${a.name}</button>`).join('')}</div>
+    <div class="ko-map">${cells.map((c) => { const st = tpStat(c.list); return `<button type="button" class="ko-cell ${tpHeat(st)}" data-tp="cell:${tpAxis}|${esc(c.tag)}"><b>${esc(c.tag)}</b><span>${st.ok}/${st.n}</span><i style="width:${Math.round((st.ok / st.n) * 100)}%"></i></button>`; }).join('')}</div>`;
+}
+function renderTpExam() {
+  tpCtx = 'exam'; ++viewToken; stopRec(); hideTip(); session = null; tpBack = null;
+  const tabs = `<div class="ko-tabs"><button type="button" class="chip${tpExMode === 'list' ? ' on' : ''}" data-tp="mode:list">문제 목록</button><button type="button" class="chip${tpExMode === 'map' ? ' on' : ''}" data-tp="mode:map">묶음별 보기</button></div>`;
+  if (tpExMode === 'map') {
+    app.innerHTML = `${tabs}<section class="panel">${tpMapHtml()}</section>`;
+    return void window.scrollTo(0, 0);
+  }
+  const eras = TP_AREAS.filter((e) => TP_QUESTIONS.some((q) => q.area === e));
+  if (tpArea !== 'all' && !eras.includes(tpArea)) tpArea = 'all';
+  const list = TP_QUESTIONS.filter((q) => (tpArea === 'all' || q.area === tpArea) && (!tpLvF || q.level === tpLvF) && (!tpWrongF || tpState(q.id) === 'bad')), st = tpStat(list), wn = tpWrongList().length;
+  app.innerHTML = `${tabs}<section class="panel">
+    <div class="chips"><button type="button" class="chip${tpWrongF ? ' on' : ''}" data-tp="wrong:${tpWrongF ? 0 : 1}">오답 노트 ${wn}</button></div>
+    <hr class="ko-sep">
+    <div class="chips"><button type="button" class="chip${tpArea === 'all' ? ' on' : ''}" data-tp="area:all">전체 ${TP_QUESTIONS.length}</button></div>
+    <div class="chips">${eras.map((e) => `<button type="button" class="chip${tpArea === e ? ' on' : ''}" data-tp="area:${esc(e)}">${esc(e)} ${TP_QUESTIONS.filter((q) => q.area === e).length}</button>`).join('')}</div>
+    <hr class="ko-sep">
+    <div class="chips"><button type="button" class="chip${!tpLvF ? ' on' : ''}" data-tp="lv:0">모든 급수</button></div>
+    <div class="chips">${TP_LEVELS.filter((l) => TP_QUESTIONS.some((q) => q.level === l.g)).map((l) => `<button type="button" class="chip${tpLvF === l.g ? ' on' : ''}" data-tp="lv:${l.g}">${l.g}급</button>`).join('')}</div>
+    <p class="muted small">${st.n}문제 · 푼 ${st.tried} · 정답 ${st.ok}</p></section>
+    <section class="panel">${tpWrongF && !list.length ? '<p class="hint">오답 노트가 비었어요. 👏</p>' : ''}<ul class="ko-list">${list.map(tpRow).join('')}</ul></section>`;
+  window.scrollTo(0, 0);
+}
+
+// ---- 학습: 급수 단계 > 주제 > 항목 > 상세 (TP_STUDY, tp-study.js) ----
+const tpRead = (id) => !!(S.tp && S.tp.read && S.tp.read[id]);
+function tpMarkRead(id) { S.tp = S.tp || { q: {} }; S.tp.read = S.tp.read || {}; if (!S.tp.read[id]) { S.tp.read[id] = 1; save(); } }
+function tpMergeRead(remote) {
+  if (!remote || typeof remote !== 'object') return false;
+  S.tp = S.tp || { q: {} }; S.tp.read = S.tp.read || {}; let ch = false;
+  Object.keys(remote).forEach((id) => { if (remote[id] && !S.tp.read[id]) { S.tp.read[id] = 1; ch = true; } });
+  return ch;
+}
+const tpAreaObj = (e) => TP_STUDY.find((x) => x.era === e);
+const tpNodeObj = (e, n) => { const E = tpAreaObj(e); return E && E.nodes.find((x) => x.id === n); };
+const tpReadN = (N) => N.items.filter((i) => tpRead(i.id)).length;
+function renderTpStudy() { tpStudyAt({}); }
+function tpStudyAt(p) {   // p: {} 단계 목록 · {era} 주제 목록 · {era,node} 항목 목록 · {era,node,item} 상세 (era = 급수 단계)
+  ++viewToken; stopRec(); hideTip(); session = null; tpBack = null; tpCtx = 'study';
+  tpSt = p;
+  const back = (to, label) => `<button class="back-btn" data-tp="${to}" aria-label="${label}" title="${label}">←</button>`;
+  let h = '';
+  if (!p.era) {
+    h = `<section class="panel"><h2>한국어 학습</h2><p class="hint">급수 단계를 고르고 → 주제를 고르고 → 항목을 눌러 자세히 읽어요. 읽은 곳은 ✓로 표시돼요.</p>
+      <ul class="ko-list">${TP_STUDY.map((E) => { const its = E.nodes.reduce((s, N) => s + N.items.length, 0), rd = E.nodes.reduce((s, N) => s + tpReadN(N), 0);
+        return `<li><button type="button" class="ko-row" data-tp="st:${esc(E.era)}"><span class="ko-st ${its && rd === its ? 'ok' : 'new'}">${its && rd === its ? '✓' : '·'}</span><span class="ko-rt"><b>${esc(E.era)}</b><small>${its ? `${E.nodes.length}개 항목 · 읽은 ${rd}/${its}` : esc(E.note || '준비 중')}</small></span></button></li>`; }).join('')}</ul></section>`;
+  } else if (!p.node) {
+    const E = tpAreaObj(p.era);
+    h = `<section class="panel"><div class="det-head">${back('st:', '단계 목록으로')}<h2>${esc(E.era)}</h2></div>${E.note ? `<p class="hint">${esc(E.note)}</p>` : ''}
+      ${E.nodes.length ? `<ul class="ko-list">${E.nodes.map((N) => { const rd = tpReadN(N); return `<li><button type="button" class="ko-row" data-tp="st:${esc(E.era)}|${N.id}"><span class="ko-st ${rd === N.items.length ? 'ok' : 'new'}">${rd === N.items.length ? '✓' : '·'}</span><span class="ko-rt"><b>${esc(N.name)}</b><small>${esc(N.sub)} · 읽은 ${rd}/${N.items.length}</small></span></button></li>`; }).join('')}</ul>` : '<p class="muted">이 단계 내용은 준비 중이에요.</p>'}</section>`;
+  } else if (!p.item) {
+    const N = tpNodeObj(p.era, p.node);
+    h = `<section class="panel"><div class="det-head">${back('st:' + esc(p.era), esc(p.era) + '로')}<h2>${esc(N.name)}</h2></div><p class="muted small">${esc(p.era)} · ${esc(N.sub)}</p><p>${esc(N.intro)}</p>
+      <h3 class="sub-h">학습 항목</h3>
+      <ul class="ko-list">${N.items.map((I) => `<li><button type="button" class="ko-row" data-tp="st:${esc(p.era)}|${N.id}|${I.id}"><span class="ko-st ${tpRead(I.id) ? 'ok' : 'new'}">${tpRead(I.id) ? '✓' : '·'}</span><span class="ko-rt"><b>${esc(I.title)}</b><small>${esc(I.sum)}</small></span></button></li>`).join('')}</ul></section>`;
+  } else {
+    const N = tpNodeObj(p.era, p.node), idx = N.items.findIndex((i) => i.id === p.item), I = N.items[idx];
+    tpMarkRead(I.id);
+    const qs = (I.qs || []).map(tpById).filter(Boolean), pv = N.items[idx - 1], nx = N.items[idx + 1];
+    h = `<section class="panel ko-study"><div class="det-head">${back('st:' + esc(p.era) + '|' + N.id, esc(N.name) + '의 항목 목록으로')}<h2>${esc(I.title)}</h2></div>
+      <p class="muted small">${esc(p.era)} › ${esc(N.name)} › ${idx + 1}/${N.items.length}</p>
+      ${tpLangChips()}<p class="ko-sum"><b>${esc(I.sum)}</b></p>${I.tr && tpLang() !== 'ko' && I.tr[tpLang()] ? `<p class="tp-tr"><small>${esc(tpUi('tr'))}</small> ${esc(I.tr[tpLang()])}</p>` : ''}${I.body.map((t) => `<p>${esc(t)}</p>`).join('')}
+      <div class="chips ko-keys">${I.keys.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
+      ${qs.length ? `<h3 class="sub-h">관련 문제 풀어보기</h3><ul class="ko-list">${qs.map(tpRow).join('')}</ul>` : ''}
+      <div class="row ko-pn">${pv ? `<button type="button" data-tp="st:${esc(p.era)}|${N.id}|${pv.id}">← ${esc(pv.title)}</button>` : '<span></span>'}${nx ? `<button type="button" class="primary" data-tp="st:${esc(p.era)}|${N.id}|${nx.id}">${esc(nx.title)} →</button>` : ''}</div></section>`;
+  }
+  app.innerHTML = h; window.scrollTo(0, 0);
+}
+let tpSt = {};
+function renderTpCell(axisId, tag) {
+  ++viewToken; stopRec(); hideTip(); session = null; tpBack = null;
+  const A = TP_AXES.find((a) => a.id === axisId) || TP_AXES[0], list = TP_QUESTIONS.filter((q) => tpGet(A, q) === tag), st = tpStat(list);
+  tpAxis = A.id; tpCell = { axis: A.id, tag }; tpCtx = 'cell';
+  app.innerHTML = `<section class="panel"><div class="det-head"><button class="back-btn" data-tp="mapback" aria-label="묶음별 보기로" title="묶음별 보기로">←</button><h2>${esc(A.name.replace('별', ''))} · ${esc(tag)}</h2></div>
+    <div class="det-big"><b>${st.ok}/${st.n}</b><span>정답 · 푼 횟수 ${st.tried}번</span></div>
+    <ul class="ko-list">${list.map(tpRow).join('')}</ul>
+    <p class="hint small">문제를 풀고 나면 ‘이어서 더 보기’에서 같은 문법·주제·유형으로 이어서 갈 수 있어요.</p></section>`;
+  window.scrollTo(0, 0);
+}
+let tpCell = null, tpCtx = 'home';   // tpCtx: 문제 목록이 어느 화면인지(문제에서 ←를 누르면 돌아갈 곳)
+function tpShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
+  CLOUD.wantShare = true;
+  go('cloud');
+  let n = 0; const t = setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
+}
+
+// ---- 클릭 ----
+function tpClick(str) {
+  const i = str.indexOf(':'), k = i < 0 ? str : str.slice(0, i), v = i < 0 ? '' : str.slice(i + 1);
+  if (k === 'pick') return tpPick(+v);
+  if (k === 'say') return tpSay(+v || 1);
+  if (k === 'lang') { S.tp = S.tp || { q: {} }; S.tp.lang = v; save(); const h = document.getElementById('ko-hintbox'), open = h && !h.hidden; if (tpCtx === 'study' && tpSt && tpSt.item) { tpStudyAt(tpSt); return; } tpDrawQuestion(); if (open) { const h2 = document.getElementById('ko-hintbox'); if (h2) h2.hidden = false; } return; }
+    if (k === 'expl') return tpExplain();
+  if (k === 'area') { tpArea = v; return renderTpExam(); }
+  if (k === 'lv') { tpLvF = +v; return renderTpExam(); }
+  if (k === 'axis') { tpAxis = v; return renderTpExam(); }
+  if (k === 'wrong') { tpWrongF = v === '1'; tpExMode = 'list'; if (tpWrongF) { tpArea = 'all'; tpLvF = 0; } return go('exam'); }
+  if (k === 'learn') { const p = tpStudyOf(v); document.querySelectorAll('.ko-result').forEach((e) => e.remove()); go('study'); return tpStudyAt(p); }
+  if (k === 'hint') { const hb = document.getElementById('ko-hintbox'); if (hb) hb.hidden = !hb.hidden; return; }
+  if (k === 'mode') { tpExMode = v; return renderTpExam(); }
+  if (k === 'mapback') { tpExMode = 'map'; return renderTpExam(); }
+  if (k === 'st') { const [e, n, it] = v.split('|'); return tpStudyAt(e ? (n ? (it ? { era: e, node: n, item: it } : { era: e, node: n }) : { era: e }) : {}); }
+  if (k === 'study') return go('study');
+  if (k === 'cell') { const j = v.indexOf('|'); return renderTpCell(v.slice(0, j), v.slice(j + 1)); }
+  if (k === 'open') {
+    tpBack = tpCtx === 'cell' && tpCell ? { v: 'cell', axis: tpCell.axis, tag: tpCell.tag } : tpCtx === 'study' ? { v: 'study', p: tpSt } : { v: tpCtx === 'exam' ? 'exam' : 'home' };
+    tpPlan = tpMakePlan();
+    tpCur = v; tpShowRes = true; return tpDrawQuestion();
+  }
+  if (k === 'back') {
+    const b = tpBack; tpBack = null;
+    if (b && b.v === 'cell') return renderTpCell(b.axis, b.tag);
+    if (b && b.v === 'exam') return renderTpExam();
+    if (b && b.v === 'study') return tpStudyAt(b.p || {});
+    return go('home');
+  }
+}
+// 정답·오답 안내 팝업. 오답이면 '다시 풀기'(팝업 닫기 + 오답 표시 지우기), 정답이면 '확인'
+function tpResultPopup(ok, r, gain, up, qid) {
+  document.querySelectorAll('.ko-result').forEach((e) => e.remove());
+  sfx(ok ? 'yes' : 'no');
+  const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
+  const body = ok
+    ? `<h4 class="good">🎉 정답입니다!</h4><p>${r.firstOk ? `${BAM.icon} ${BAM.name} ${TP_PTS.okPts}개를 드렸어요.` : `다시 풀어 맞혔어요! 오답 노트에서 빠져나왔어요.${gain ? '' : ` (이 문제의 ${BAM.name}는 이미 받았어요)`}`}${gain ? ` (이번에 +${gain})` : ''}</p>`
+    : `<h4 class="bad">아쉬워요, 오답입니다</h4><p>처음 시도라면 ${BAM.icon} ${BAM.name} ${TP_PTS.tryPts}개를 드렸어요.<br>이 문제는 ‘오답 노트’에 보관돼요. 다시 풀어 맞히면 ${BAM.name} ${TP_PTS.retryPts}개를 드려요.</p><p><b>이 문제와 관련한 심화 학습을 하시겠습니까?</b></p>`;
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${body}${up ? `<div class="ko-up">${tpAvatar(up, 84)}<div>⬆ 승급!<br><b>${esc(tpLvFull(up))}</b><br><small>${esc(tpLv(up).up)}</small></div></div>` : ''}<div class="row ko-btns">${ok ? '<button type="button" class="primary" data-next>다음 문제 →</button>' : '<button type="button" class="primary" data-learn>심화 학습하기</button>'}<button type="button" data-ok>${ok ? '확인(이 문제에 머물기)' : '지금은 다시 풀기'}</button>${ok ? '' : '<button type="button" data-next>다음 문제 →</button>'}</div></div>`;
+  const lb = () => ov.querySelector('[data-learn]');
+  const close = () => { ov.remove(); if (!ok) { tpShowRes = false; tpDrawQuestion(); } };
+  ov.querySelector('[data-ok]').onclick = close;
+  if (lb()) lb().onclick = () => { ov.remove(); tpClick('learn:' + qid); };
+  const nb = ov.querySelector('[data-next]'); if (nb) nb.onclick = () => { ov.remove(); tpNext(); };
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  document.body.appendChild(ov); (lb() || nb || ov.querySelector('[data-ok]')).focus();
+}
+// ---- 다음 문제: 고른 카테고리 안에서, 내 급수보다 쉬운(같은 급수 포함) 문제부터 ----
+let tpPlan = null;   // { ids:[문제 id…], name } — 사용자가 카테고리를 골라 문제를 열었을 때(또는 팝업에서 방식을 골랐을 때)
+function tpMakePlan() {   // 문제를 연 시점의 카테고리(칸·영역·급수·오답 노트 필터)를 기억. 고른 게 없으면 null
+  if (tpCtx === 'cell' && tpCell) { const A = TP_AXES.find((a) => a.id === tpCell.axis) || TP_AXES[0]; return { ids: TP_QUESTIONS.filter((q) => tpGet(A, q) === tpCell.tag).map((q) => q.id), name: tpCell.tag }; }
+  if (tpCtx === 'exam' && tpExMode === 'list' && (tpArea !== 'all' || tpLvF || tpWrongF)) {
+    const nm = [tpWrongF ? '오답 노트' : '', tpArea !== 'all' ? tpArea : '', tpLvF ? tpLvName(tpLvF) : ''].filter(Boolean).join(' · ');
+    return { ids: TP_QUESTIONS.filter((q) => (tpArea === 'all' || q.area === tpArea) && (!tpLvF || q.level === tpLvF) && (!tpWrongF || tpState(q.id) === 'bad')).map((q) => q.id), name: nm };
+  }
+  return null;
+}
+function tpNextIn(plan) {   // 아직 못 맞힌 문제 중, 내 급수와 같거나 쉬운 것을 쉬운 순서로 먼저
+  const my = tpMyLevel();
+  return plan.ids.map(tpById).filter((q) => q && q.id !== tpCur && tpState(q.id) !== 'ok')
+    .sort((a, b) => (a.level <= my ? 0 : 1) - (b.level <= my ? 0 : 1) || a.level - b.level);
+}
+function tpGoTo(q) { tpCur = q.id; tpShowRes = true; tpDrawQuestion(); }
+function tpNext() {
+  if (!tpPlan) return tpAskPlan();
+  const list = tpNextIn(tpPlan);
+  if (!list.length) { toast(`‘${tpPlan.name}’의 문제를 모두 풀었어요! 🎉`, 'good'); tpPlan = null; return tpAskPlan(true); }
+  tpGoTo(list[0]);
+}
+function tpAskPlan(done) {
+  const Q = tpById(tpCur), my = tpMyLevel(), same = TP_QUESTIONS.filter((q) => q.area === Q.area).map((q) => q.id), mine = TP_QUESTIONS.filter((q) => q.level <= my).map((q) => q.id);
+  const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>${done ? '다음엔 어떻게 풀까요?' : '다음 문제는 어떻게 고를까요?'}</h4><p class="hint">고른 카테고리가 없어서 여쭤봐요.</p>
+    <div class="ko-btns col"><button type="button" class="primary" data-p="era">① 지금 문제의 영역(${esc(Q.area)})에서 계속</button><button type="button" data-p="pick">② 직접 문제를 고를래요</button><button type="button" data-p="mine">③ 내 급수(${esc(tpLvName(my))}) 문제를 풀래요</button><button type="button" data-p="x">그만 풀기</button></div></div>`;
+  const go2 = (plan) => { const l = tpNextIn(plan); if (!l.length) { toast('풀 수 있는 문제가 없어요. 다른 방식을 골라 보세요.', 'bad'); return; } ov.remove(); tpPlan = plan; tpGoTo(l[0]); };
+  ov.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => {
+    const p = b.dataset.p;
+    if (p === 'era') return go2({ ids: same, name: Q.area });
+    if (p === 'mine') return go2({ ids: mine, name: '내 급수' });
+    ov.remove(); if (p === 'pick') { tpPlan = null; tpWrongF = false; tpArea = 'all'; tpLvF = 0; return go('exam'); }
+  }; });
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov); ov.querySelector('[data-p]').focus();
+}
+function tpSay(rate) {   // 듣기 문제: 브라우저 음성 합성(ko-KR)으로 읽어 준다. 음성이 없으면 안내
+  const Q = tpById(tpCur); if (!Q || !Q.audio) return;
+  if (!('speechSynthesis' in window)) return void toast('이 기기에서는 음성 듣기를 쓸 수 없어요. 아래 대본은 문제를 푼 뒤에 볼 수 있어요.', 'bad');
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(Q.audio); u.lang = 'ko-KR'; u.rate = rate || 1;
+    const v = speechSynthesis.getVoices().find((x) => /^ko/i.test(x.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) { toast('음성을 재생하지 못했어요.', 'bad'); }
+}
+function tpPick(i) {
+  const Q = tpById(tpCur), r = tpRec(Q.id); if (r.ok) return;
+  const first = r.tries === 0, lvBefore = tpMyLevel();
+  r.pick = i; r.tries++; r.ok = i === Q.answer;
+  if (first) r.firstOk = r.ok;   // 처음 시도에서 맞혔는지: 이 문제에서 받을 수 있는 밤부의 상한이 여기서 정해진다(맞히면 5개, 틀리면 3개)
+  let g = 0;
+  if (first) { g += bamOnce('tp:' + Q.id + ':try', TP_PTS.tryPts); if (r.ok) g += bamOnce('tp:' + Q.id + ':ok', TP_PTS.okPts - TP_PTS.tryPts); }
+  else if (r.ok && r.firstOk === false) g += bamOnce('tp:' + Q.id + ':retry', TP_PTS.retryPts);   // 오답 노트에서 다시 풀어 맞힘
+  tpShowRes = true; save(); tpDrawQuestion();
+  if (g) { const el = document.getElementById('ko-bam'); if (el) el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); }
+  const lvAfter = tpMyLevel();
+  tpResultPopup(r.ok, r, g, lvAfter > lvBefore ? lvAfter : null, Q.id);
+  tpSync({ kind: 'tp', qid: Q.id, ok: r.ok, gain: g });
+}
+function tpShowExplain(Q, fresh) {
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal ko-modal" role="dialog" aria-modal="true"><h4 class="ko-gung">${esc(tpUi('expl'))}</h4>
+    <div id="tp-exps"></div>
+    <p class="hint small">※ 시범용 해설입니다. 한국어 교사·원어민 검수 후에 정식 해설로 바뀝니다.${fresh ? '' : ' (이미 열어 본 해설이라 밤부가 들지 않았어요)'}</p>
+    <div class="row"><button type="button" class="primary" data-ok>닫기</button></div></div>`;
+  tpExplainOf(Q).forEach((t) => { const p = document.createElement('p'); p.className = 'ko-exp'; p.textContent = t; ov.querySelector('#tp-exps').appendChild(p); });
+  ov.querySelector('[data-ok]').onclick = () => ov.remove();
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov); ov.querySelector('[data-ok]').focus();
+}
+async function tpExplain() {
+  const Q = tpById(tpCur), r = tpRec(Q.id);
+  if (r.unlocked) return tpShowExplain(Q, false);
+  const have = B().bal;
+  if (have < TP_PTS.explainCost) {
+    return void await askConfirm(`해설을 보려면 ${BAM.name} ${TP_PTS.explainCost}개가 필요해요.\n지금은 ${have}개예요. 문제를 풀면 ${BAM.name}를 받을 수 있어요.`, { ok: '확인', no: '닫기' });
+  }
+  const ok = await askConfirm(`해설을 보면 ${BAM.name} ${TP_PTS.explainCost}개가 사용됩니다.\n(지금 ${have}개 보유 → ${have - TP_PTS.explainCost}개)\n\n보시겠어요?`, { ok: `${BAM.name} ${TP_PTS.explainCost}개 사용`, no: '취소' });
+  if (!ok || !bamSpend(TP_PTS.explainCost, 'tex')) return;
+  r.unlocked = true; save();
+  tpSync({ kind: 'tpexp', qid: Q.id, spent: TP_PTS.explainCost });
+  const el = document.getElementById('ko-bam'); if (el) el.textContent = `${BAM.icon} ${B().bal}`;
+  tpShowExplain(Q, true);
+}
+
+// 서버에 백업된 한국어 기록(S.tp.q)을 이 기기 기록과 합친다(문제별로 더 많이 푼·맞힌·해설 연 쪽을 살림). 바뀐 게 있으면 true
+function tpMerge(remote) {
+  if (!remote || typeof remote !== 'object') return false;
+  S.tp = S.tp || { q: {} }; S.tp.q = S.tp.q || {};
+  let changed = false;
+  Object.entries(remote).forEach(([id, r]) => {
+    if (!tpById(id) || !r) return;
+    const m = S.tp.q[id];
+    if (!m) { S.tp.q[id] = { pick: r.pick ?? null, ok: !!r.ok, firstOk: r.firstOk, tries: r.tries || 0, unlocked: !!r.unlocked }; changed = true; return; }
+    const n = { pick: (r.tries || 0) > (m.tries || 0) ? r.pick : m.pick, ok: !!(m.ok || r.ok), firstOk: m.firstOk || r.firstOk, tries: Math.max(m.tries || 0, r.tries || 0), unlocked: !!(m.unlocked || r.unlocked) };
+    if (n.ok !== !!m.ok || n.tries !== (m.tries || 0) || n.unlocked !== !!m.unlocked || n.firstOk !== m.firstOk) { S.tp.q[id] = n; changed = true; }
+  });
+  return changed;
+}
+
 </script>
 <script>
 'use strict';
@@ -5325,6 +6072,10 @@ function koCloudSummary() {
   const k = koSummary();
   return { solved: k.solved, correct: k.correct, rate: k.tried ? Math.round(((k.first ?? k.correct) / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 0 };
 }
+function tpCloudSummary() {
+  const k = tpSummary();
+  return { solved: k.solved, correct: k.correct, rate: k.tried ? Math.round(((k.first ?? k.correct) / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 1 };
+}
 const SUBJ_ADAPTER = {
   zh: {
     live: true, levelScope: true,
@@ -5351,6 +6102,18 @@ const SUBJ_ADAPTER = {
     tie: (r) => r.correct || 0,
     cols: () => '<th>#</th><th>이름</th><th>급수</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
     row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.lvl ? esc(koLvFull(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
+  },
+  tp: {
+    live: true, levelScope: false,
+    summary: () => tpCloudSummary(),
+    hero: (sm) => `<div class="ko-lvcard">${tpAvatar(sm.lvl || 1, 72)}<div class="ko-lvtxt"><small>내 급수 (연습 기준)</small><b>${esc(tpLvName(sm.lvl || 1))}</b><span class="muted small">${esc(tpLvFull(sm.lvl || 1))}</span></div></div>
+      <div class="stats-row ko-one">${statBox(sm.solved, '푼 문제')}${statBox(sm.correct, '정답')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '첫 도전 정답률')}${statBox(sm.explained, '해설 본 수')}</div>`,
+    note: '문제를 풀 때마다 결과가 서버에 자동 저장됩니다. (순위 기준 = 정답 수)',
+    sorts: [['correct', '정답 수 순'], ['rate', '정답률 순']],
+    sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.correct || 0)),
+    tie: (r) => r.correct || 0,
+    cols: () => '<th>#</th><th>이름</th><th>급수</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
+    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.lvl ? esc(tpLvFull(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
   },
   ja: {
     live: false, levelScope: false,   // 준비 중: 일본어 담당자(Paul)가 summary/hero/sorts/cols/row 를 채우면 서버 저장·순위·방이 함께 켜진다
@@ -5385,8 +6148,9 @@ async function cloudPush(event) {
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       bam: bam.bal, bamTotal: bam.total,
-      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {} } } : { state: { bam, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {} } }),   // 중국어 진도는 중국어 페이지에서만 올린다
+      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } } : { state: { bam, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ko: koSummary(),
+      tp: tpSummary(),
       ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
       ...opsSnapshot(),
       updated: ts,
@@ -5422,6 +6186,7 @@ async function cloudOnAuth(u) {
   if ((!u && prevUser) || (u && owner && owner !== u.uid)) { localReset(); if (!u) { subjAuth = false; updateTitle(); } }
   if (u) S.dataUid = u.uid;
   subjAuth = !!u;
+  if (u && onHub()) { save(); return hubStart(); }   // 시작 페이지: 로그인돼 있으면 바로 마지막 과목 페이지로
   if (!u) updateTitle();
   if (u && CLOUD.splash && document.querySelector('.welcome')) {   // 앱을 켠 직후 자동 로그인 확인 → 잠깐 인사하고 본 화면으로
     CLOUD.splash = false;
@@ -5449,7 +6214,10 @@ async function cloudOnAuth(u) {
       else if (sb && (sb.rev || 0) > B().rev) { S.bam = sb; B(); changed = true; }
       B().uid = u.uid;
       if (st && st.koq && koMerge(st.koq)) { save(); changed = true; }
-      if (st && st.koread && koMergeRead(st.koread)) { save(); changed = true; }   // PC·휴대폰에서 푼 한국사 기록(급수 포함)을 합친다
+      if (st && st.koread && koMergeRead(st.koread)) { save(); changed = true; }
+      if (st && st.tpq && tpMerge(st.tpq)) { save(); changed = true; }
+      if (st && st.tpread && tpMergeRead(st.tpread)) { save(); changed = true; }
+      if (st && st.tplang && !(S.tp && S.tp.lang)) { S.tp = S.tp || { q: {} }; S.tp.lang = st.tplang; save(); changed = true; }   // PC·휴대폰에서 푼 한국사 기록(급수 포함)을 합친다
       // 학습할 과목: 서버 값이 있으면 그대로, 없으면 방금 가입 때 고른 것 → 이 계정으로 저장해 둔 것 → 중국어만
       if (sd && Array.isArray(sd.subjects) && sd.subjects.length) { S.subjects = cleanSubjects(sd.subjects); CLOUD.subjDirty = false; }
       else { S.subjects = cleanSubjects(CLOUD.pendingSubjects || (S.subjectsUid === u.uid ? S.subjects : null)); CLOUD.subjDirty = true; }
@@ -5483,7 +6251,7 @@ async function cloudOnAuth(u) {
   if (SUBJECT_PAGES && PAGE_SUBJECT && !session && !document.querySelector('.welcome')) {   // 과목 페이지 지키기: 이 과목이 없는 계정·로그아웃 상태는 알맞은 페이지로
     const subs = activeSubjects();
     if (u && !subs.includes(PAGE_SUBJECT)) return chooseSubject(subs[0]);
-    if (!u && onSubjectPage() && CLOUD.authSeen) { location.replace(SUBJECT_PAGES.zh || 'index.html'); return; }
+    if (!u && onSubjectPage() && CLOUD.authSeen) { location.replace('index.html'); return; }
   }
   if (!PAGE_SUBJECT && u && !activeSubjects().includes(S.subject) && !session && !document.querySelector('.welcome') && !document.querySelector('nav button[data-view="cloud"].on')) { S.subject = activeSubjects()[0]; save(); updateTitle(); go('home'); return; }   // 이 계정에 없는 과목 화면이 떠 있으면 첫 과목으로
   if (document.querySelector('nav button[data-view="cloud"].on')) renderCloud();
@@ -5492,7 +6260,7 @@ async function cloudOnAuth(u) {
 
 /* ---------- 화면 ---------- */
 const fmtTime = (ms) => { if (!ms) return '-'; const d = new Date(ms); const p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-const KIND_LABEL = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인', ko: '한국사 문제', koexp: '한국사 해설 열람' };
+const KIND_LABEL = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인', ko: '한국사 문제', koexp: '한국사 해설 열람', tp: '한국어 문제', tpexp: '한국어 해설 열람' };
 
 async function renderCloud() {
   const tk = ++viewToken;
@@ -5581,6 +6349,15 @@ function startSplash() {
   CLOUD.splash = true; CLOUD.splashAt = Date.now();
   renderWelcome();
 }
+// 시작 페이지 인사 화면의 글자 모음: '매일 15분'을 여러 나라 글자·크기·각도로 흩어 놓는다
+function hubWords() {
+  const W = [   // [글자, 글꼴 종류, 기울기(도), 위치 left%, top%, 크기 배수, 색 번호]  — 판다 머리 위(위쪽 약 40%)에 모은다
+    ['每天15分钟', 'sans', -6, 3, 0, 1.45, 0], ['毎日15分', 'sans', 5, 58, 2, 1.2, 1], ['매일 15분', 'kr', -3, 12, 24, 2.1, 2],
+    ['每日十五分', 'serif', 6, 3, 52, 1.2, 3], ['一日十五分', 'serif', -7, 54, 46, 1.2, 0], ['15 minutes a day', 'en', -3, 22, 74, 1.1, 1],
+  ];
+  return `<div class="hub-words" aria-label="매일 15분 · 每天15分钟 · 毎日15分 · 15 minutes a day">${W.map(([t, f, r, x, y, sz, c], i) =>
+    `<span class="hw hw-${f} hw-c${c}" style="left:${x}%;top:${y}%;--s:${sz};--r:${r}deg;animation-delay:${-i * 0.9}s">${t}</span>`).join('')}</div>`;
+}
 function renderWelcome() {
   let { theme, key } = welcomePick();
   const fallbackKey = WELCOME_DEFAULT.imgs.any;
@@ -5592,7 +6369,7 @@ function renderWelcome() {
   // 그림은 나중에 도착해도 되도록 화면 틀(제목·버튼)을 먼저 그린다
   app.innerHTML = `<section class="welcome img loading" data-theme="${theme.id}" data-fx="${theme.fx}" style="--mk:${theme.mask};--org:${theme.origin}">
     <div class="wl-fx" aria-hidden="true"><div class="wl-panda"></div>${leaves}${sparks}</div>
-    <div class="wl-top"><h2>你好!<br>중국어 시작하기</h2><p>하루 30분, 2년이면 대화가 됩니다</p></div>
+    <div class="wl-top">${onHub() ? hubWords() : '<h2>你好!<br>중국어 시작하기</h2><p>하루 15분, 2년이면 대화가 됩니다</p>'}</div>
     <div class="wl-hill">
       <button id="wl-start" class="wl-btn">시작하기</button>
       <div class="wl-links"><button id="wl-in" class="wl-link">이미 계정이 있어요</button><span>·</span><button id="wl-up" class="wl-link">계정 만들기</button></div>
@@ -5742,7 +6519,7 @@ async function renderCloudIn(tk) {
   const myName = u.displayName || u.email, sjn = subjName(sj);
   const isPw = ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password') === 'password';
   if (!AD.sorts.some((x) => x[0] === CLOUD.sort)) CLOUD.sort = AD.sorts[0][0];
-  const part = sj === 'ko' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 한국사는 '내 정보'와 '나눔방'을 나눈다
+  const part = sj === 'ko' || sj === 'tp' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 한국사는 '내 정보'와 '나눔방'을 나눈다
   const $$ = (id) => document.getElementById(id) || {};
   const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
   const secHero = `<section class="panel">
@@ -5761,6 +6538,10 @@ async function renderCloudIn(tk) {
         <p><b>모으기</b> 처음 푸는 문제 ${koTxt.tryPts}개 · 첫 시도 정답이면 합계 ${koTxt.okPts}개 · 틀렸다 다시 맞히면 ${koTxt.retryPts}개 더</p>
         <p><b>쓰기</b> 명문해설 ${koTxt.explainCost}개</p>
         <p><b>요령</b> 힌트는 공짜예요. 힌트를 보고 첫 시도에 도전하면 가장 많이 모아요.</p></div>` : ''}
+      ${typeof TP_PTS !== 'undefined' ? `<div class="strat-sub"><h4>한국어(TOPIK)</h4>
+        <p><b>모으기</b> 처음 푸는 문제 ${TP_PTS.tryPts}개 · 첫 시도 정답이면 합계 ${TP_PTS.okPts}개 · 틀렸다 다시 맞히면 ${TP_PTS.retryPts}개 더</p>
+        <p><b>쓰기</b> 해설 ${TP_PTS.explainCost}개</p>
+        <p><b>요령</b> 힌트는 공짜예요. 내 언어로 힌트를 보고 첫 시도에 도전해 보세요.</p></div>` : ''}
       <div class="strat-sub"><h4>중국어</h4>
         <p><b>모으기</b> 하루 첫 학습 +${BAM.dayFirst}, 두 번째 +${BAM.daySecond} · 복습 카드 +${BAM.srsEach} · 익숙한 단어 +${BAM.familEach} · 주간 점검 +${BAM.check} · HSK +${BAM.hsk} · 오랜만에 복귀 +${BAM.back}</p>
         <p><b>요령</b> 매일 조금씩 이어가면 하루 보너스를 꾸준히 받아요.</p></div>
@@ -5770,9 +6551,9 @@ async function renderCloudIn(tk) {
     </details></section>`;
   const secSound = `<section class="panel"><h2>소리</h2>
     <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (정답 야호 · 오답 우우)</span></label></section>`;
-  const secSubj = `<div class="subj-plain"><form id="sj-form" class="cl-form">
+  const secSubj = `<section class="panel subj-panel"><form id="sj-form" class="cl-form">
     <div class="subj-head"><h3>학습할 과목</h3><button type="submit">저장</button></div>${subjectFields(activeSubjects())}
-    <p class="build-msg" id="sj-msg"></p></form></div>`;
+    <p class="build-msg" id="sj-msg"></p></form></section>`;
   const secAcct = `<section class="panel acct-panel"><details><summary class="acct-sum">계정 정보 수정</summary>
     <form id="ac-form" class="cl-form">
       <label class="subj-field">이름<input id="ac-name" type="text" maxlength="20" value="${esc(u.displayName || '')}" autocomplete="nickname"></label>

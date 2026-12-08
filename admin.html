@@ -51,7 +51,7 @@ window.CN_CONFIG = {
 const V = document.getElementById('v');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FB = '10.12.2', GENDER = { m: '남성', f: '여성' };
-const KIND = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인', ko: '한국사 문제', koexp: '한국사 해설 열람' };
+const KIND = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인', ko: '한국사 문제', koexp: '한국사 해설 열람', tp: '한국어 문제', tpexp: '한국어 해설 열람' };
 const fmt = (ms) => { if (!ms) return '-'; const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const errText = (e) => e && e.code === 'permission-denied' ? '관리자 권한이 없는 계정입니다. 관리자 계정으로 로그인해 주세요.'
   : e && /invalid-credential|wrong-password|user-not-found/.test(e.code || '') ? '이메일 또는 비밀번호가 맞지 않습니다.' : '오류: ' + ((e && e.message) || e);
@@ -96,7 +96,7 @@ async function fetchRows() {
     rows = []; snap.forEach((d) => rows.push({ id: d.id, ...d.data() })); myReads += Math.max(1, snap.size); draw();
   } catch (e) { tb.innerHTML = `<p class="bad">${esc(errText(e))}</p>`; }
 }
-const SUBJ = [['zh', '중국어', '중'], ['ko', '한국사', '한'], ['ja', '일본어', '일']];
+const SUBJ = [['zh', '중국어', '중'], ['ko', '한국사', '한'], ['ja', '일본어', '일'], ['tp', '한국어', '어']];
 const subjText = (a) => (Array.isArray(a) && a.length ? SUBJ.filter(([id]) => a.includes(id)).map((x) => x[2]).join('·') : '<span class="mut">미지정</span>');
 const FOUR = ['albert', 'sean', 'paul', 'jesse'], NOFILL = ['albert', 'sean'];
 const keyOf = (r) => String(r.name || '').trim().toLowerCase();
@@ -181,7 +181,7 @@ async function removeUser(id) {
     await db.collection('removed').doc(id).set({ ...data, uid: id, removedAt: Date.now(), removedBy: (auth.currentUser && auth.currentUser.email) || '', eventCount: evs.length });
     for (let i = 0; i < evs.length; i += 400) { const b = db.batch(); evs.slice(i, i + 400).forEach(([eid, d]) => b.set(db.collection(`removed/${id}/events`).doc(eid), d)); await b.commit(); }
     for (let i = 0; i < evs.length; i += 400) { const b = db.batch(); evs.slice(i, i + 400).forEach(([eid]) => b.delete(db.collection(`private/${id}/events`).doc(eid))); await b.commit(); }
-    const b2 = db.batch(); b2.delete(db.collection('private').doc(id)); b2.delete(db.collection('public').doc(id)); ['ko', 'ja'].forEach((sj) => b2.delete(db.doc(`subjrank/${sj}/members/${id}`))); await b2.commit();
+    const b2 = db.batch(); b2.delete(db.collection('private').doc(id)); b2.delete(db.collection('public').doc(id)); ['ko', 'ja', 'tp'].forEach((sj) => b2.delete(db.doc(`subjrank/${sj}/members/${id}`))); await b2.commit();
     rows = rows.filter((x) => x.id !== id); await fetchRemoved(); draw();
   } catch (e) { alert(errText(e)); }
 }

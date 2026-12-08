@@ -1,7 +1,7 @@
 {
-  "name": "每天30分钟 중국어 회화",
-  "short_name": "每天30分钟",
-  "description": "하루 30분, 2년 중국어 회화 학습",
+  "name": "每天15分钟 중국어 회화",
+  "short_name": "每天15分钟",
+  "description": "하루 15분, 2년 중국어 회화 학습",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

@@ -1,12 +1,12 @@
-/* 每天30分钟 — 서비스워커
+/* 每天15分钟 — 서비스워커
  * - 앱 화면(index.html): 인터넷이 되면 항상 새로 받고, 안 될 때만 저장본을 보여 줍니다. (파일을 덮어써서 올리면 바로 반영)
  * - 아이콘·문제 은행·외부 라이브러리(Hanzi Writer, Firebase): 한 번 받으면 저장해 두고 오프라인에서도 사용
  * - 로그인·동기화(Firestore/Auth) 통신은 저장하지 않고 그대로 통과
  * 문제가 생기면 이 파일을 sw-kill.js 내용으로 바꿔 올리면 스스로 삭제됩니다.
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'cn-study-' + VERSION;
-const SHELL = ['./', 'ko.html', 'ja.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+const SHELL = ['./', 'zh.html', 'ko.html', 'ja.html', 'topik.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'questions/hsk1.json', 'questions/hsk2-3.json'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js',
