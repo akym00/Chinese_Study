@@ -734,7 +734,7 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ko-choices { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
 .ko-ch { width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; line-height: 1.45; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
 .ko-ch > span { color: var(--accent); font-weight: 700; }
-@media (hover: hover) { .ko-ch:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,.14); } }
+@media (hover: hover) and (pointer: fine) { .ko-ch:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,.14); } }
 .ko-ch:disabled { cursor: default; }
 .ko-ch.right { background: #e3f5e6; border-color: #3a9d52; }
 .ko-ch.wrong { background: #fde6e4; border-color: var(--accent); }
@@ -780,12 +780,12 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ko-expl { border: 1px solid #3b82f6; background: linear-gradient(180deg, #ffffff, #eaf2ff); box-shadow: 0 3px 0 #1e56b8, 0 6px 10px rgba(30, 86, 184, .22); }
 @media (hover: hover) { .ko-expl:hover { box-shadow: 0 8px 0 #1e56b8, 0 12px 16px rgba(30, 86, 184, .3); } }
 .ko-expl:active { box-shadow: inset 0 2px 5px rgba(30, 86, 184, .35); }
-.ko-qrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ko-qrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ko-qrow .ko-q { flex: 1; min-width: 0; }
-.ko-hint { flex: none; margin-top: 12px; padding: 6px 12px; border: 1px solid #3b82f6; border-radius: 10px; background: linear-gradient(180deg, #ffffff, #eaf2ff); color: #1e56b8; font-weight: 700; font-size: .9rem; cursor: pointer; box-shadow: 0 2px 0 #1e56b8; transition: transform .18s ease, box-shadow .18s ease; }
-@media (hover: hover) { .ko-hint:hover { transform: translateY(-3px); box-shadow: 0 5px 0 #1e56b8, 0 9px 14px rgba(30, 86, 184, .28); } }
+.ko-hint { flex: none; margin: 0; padding: 4px 11px; border: 1px solid #3b82f6; border-radius: 10px; background: linear-gradient(180deg, #ffffff, #eaf2ff); color: #1e56b8; font-weight: 700; font-size: .9rem; cursor: pointer; box-shadow: 0 2px 0 #1e56b8; transition: transform .18s ease, box-shadow .18s ease; }
+@media (hover: hover) and (pointer: fine) { .ko-hint:hover { transform: translateY(-3px); box-shadow: 0 5px 0 #1e56b8, 0 9px 14px rgba(30, 86, 184, .28); } }
 .ko-hint:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(30, 86, 184, .35); }
-.ko-hintbox { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: #eaf2ff; border: 1px solid #b9d3fb; color: #1e3f78; font-size: .92rem; }
+.ko-hintbox { margin: 10px 0 8px; padding: 8px 12px; border-radius: 10px; background: #eaf2ff; border: 1px solid #b9d3fb; color: #1e3f78; font-size: .92rem; }
 
 .ko-tabs{display:flex;gap:8px;margin:0 0 10px}.ko-tabs .chip{flex:1;text-align:center;justify-content:center;margin:0;padding:11px 8px;font-weight:700}
 .ko-tabs button{border-radius:12px;padding:11px 8px;font-size:1rem}.ko-tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:800}
@@ -809,6 +809,10 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .ko-tier{font-size:1.1rem;font-weight:700;line-height:1.5;color:inherit}
 .acct-panel .build-msg:empty{display:none}.acct-panel .cl-form .row{margin:14px 0 0}
+
+.ko-ch, .ko-hint, .ko-expl { -webkit-tap-highlight-color: transparent; }
+.ko-ch:focus:not(:focus-visible) { outline: none; }
+.ko-ch:not(:disabled):active { transform: none; }
 
 </style>
 </head>
@@ -4427,10 +4431,10 @@ const KO_STUDY = [
 /* ============ 한국사 (韓國史 거기섯!) ============
    화면: 홈(오늘의 문제·추천) / 기출(시대별 문제 목록) / 학습(시대·인물·제도·세계사 '묶음 지도') / 나눔방(방은 '내 정보' 쪽 방 패널로 이동) / 내 정보
    문제 데이터는 ko-data.js. 이 파일은 화면과 기록(밤부·서버 저장)만 맡는다.
-   - 풀이 🎋3, 정답이면 합계 🎋5(정답 보너스 +2). 문제마다 '처음 시도'만 해당(처음에 못 맞히면 그 문제는 3개까지).
+   - 풀이 🎋4, 정답이면 합계 🎋10(KO_PTS 참고). 문제마다 처음 시도만 해당(처음에 못 맞히면 그 문제는 4개까지, 다시 맞히면 +4).
    - 해설(Sean 선생의 명문해설)은 🎋5를 쓰고 한 번 열면 그 문제는 다시 열어도 무료.
    - 기록: S.ko.q[문제id] = { pick, ok, firstOk, tries, unlocked }  →  서버 private/{uid}.ko, subjrank/ko/members, events(kind: ko / koexp) */
-const KO_PTS = { tryPts: 2, okPts: 5, explainCost: 2, retryPts: 2 };   // retryPts: 처음에 틀린 문제를 다시 풀어 맞혔을 때(문제당 한 번)
+const KO_PTS = { tryPts: 4, okPts: 10, explainCost: 4, retryPts: 4 };   // retryPts: 처음에 틀린 문제를 다시 풀어 맞혔을 때(문제당 한 번)
 const koById = (id) => KO_QUESTIONS.find((q) => q.id === id);
 const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
 const koPeek = (id) => ((S.ko && S.ko.q && S.ko.q[id]) || null);
@@ -4525,6 +4529,7 @@ function koQuestionHtml(Q) {
 }
 // 지금 문제를 그린다. 홈에서 열었으면(koBack 없음) 아래에 추천·요약을, 다른 곳에서 열었으면 '←' 를 붙인다.
 function koDrawQuestion() {
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* 무시 */ }   // 새 문제에 앞 문제의 포커스 윤곽이 남지 않게
   ++viewToken; stopRec(); hideTip(); session = null;
   const Q = koById(koCur) || KO_QUESTIONS[0];
   if (koBack) app.innerHTML = `<section class="panel ko"><div class="det-head"><button class="back-btn" data-ko="back" aria-label="돌아가기" title="돌아가기">←</button><h2>${koRec(Q.id).tries > 0 && koShowRes ? esc(koTitleOf(Q)) : ''}</h2></div>${koQuestionHtml(Q)}</section>`;
