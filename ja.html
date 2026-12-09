@@ -152,7 +152,7 @@ code { background: var(--soft); padding: 1px 6px; border-radius: 6px; }
 .small { font-size: 0.8rem; }
 
 /* 진척률 */
-.prog-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.prog-head { font-size: 1.15rem; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .prog-pct { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
 .bar { height: 12px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
 .bar > div { height: 100%; background: var(--accent); border-radius: 999px; min-width: 0; transition: width 0.3s; }
@@ -933,6 +933,34 @@ body.hub nav{display:none}
 /* 병음 쓰기: 글자(왼쪽) · 스피커(오른쪽)를 가운데로 모으고, 스피커는 2/3 크기 */
 .card.big.tp-card .icon{order:0;font-size:1.07rem;padding:5px 9px}
 
+/* 한국사 문제: 질문 아래 설명 박스와 보기 글자를 한 단계 키움 */
+.ko-src{font-size:1.1rem}
+.ko-doc{font-size:1.05rem}
+.ko-news-top{font-size:.92rem}.ko-news h4{font-size:1.22rem}.ko-news-sub{font-size:.96rem}
+.ko-d-title{font-size:.88rem}.ko-turn b{font-size:.86rem}
+.ko-say{font-size:.95rem}.ko-scene{font-size:2.2rem}.ko-panel small{font-size:.82rem}
+.ko-b-title{font-size:1.05rem}.ko-b-note{font-size:.93rem}
+.ko-poster h4{font-size:1.35rem}.ko-book cite{font-size:.88rem}
+.ko-ch{font-size:1.1rem}
+
+#cl-status:empty{display:none}
+.ko-rankinfo h2{font-size:1.3rem;margin:0 0 6px}
+.ko-rankinfo details{border-top:1px solid var(--line);padding:6px 0}
+.ko-rankinfo details:first-of-type{border-top:0}
+.ko-rankinfo summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}
+.ko-rankinfo summary::-webkit-details-marker{display:none}
+.ko-rankinfo summary::before{content:'▼';display:inline-block;font-size:.8em;margin-right:8px;transition:transform .15s}
+.ko-rankinfo details[open] summary::before{transform:rotate(180deg)}
+.ko-rankinfo p{margin:6px 0;line-height:1.6}
+.ko-rank-list{margin:6px 0 0;padding-left:1.1em;line-height:1.8}
+
+.hero-row { display: flex; gap: 10px; align-items: stretch; margin: 8px 0 12px; }
+.hero-row .bam-card { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line, #ddd); border-radius: 14px; padding: 8px 10px; }
+.hero-row .bam-face, .hero-row .bam-face .panda, .hero-row .bam-face img { width: 48px; height: 48px; }
+.hero-row .lv-card { flex: 1 1 0; min-width: 0; margin: 0; justify-content: flex-end; }
+.hero-row .bam-txt b { font-size: .95rem; }
+.hero-row .bam-txt .small { font-size: .78rem; }
+
 </style>
 </head>
 <body>
@@ -1212,6 +1240,12 @@ function bamMood() {
   if (missed <= 3) return { mood: 'disappointed', msg: '조금 보고 싶었어요. 오늘 다시 시작해요' };
   return { mood: 'sad', msg: `많이 보고 싶었어요${diffDays(t, last) >= BAM.backGap ? ` · 돌아오면 +${BAM.back} ${BAM.name} 보너스!` : ''}` };
 }
+function bamFaceCard() {
+  const b = B(), m = bamMood();
+  return `<div class="bam-card"><div class="bam-face">${pandaFace(m.mood)}</div>
+    <div class="bam-txt"><b>${BAM.icon} ${b.bal} ${BAM.name}</b><div class="muted small">${esc(m.msg)}</div>
+    <div class="muted small">오늘 +${bamToday()}${b.rest ? ` · 🛡️ 쉬어가기 카드 ${b.rest}장` : ''}</div></div></div>`;
+}
 function bamHomeBox() {
   const b = B(), m = bamMood();
   return `<section class="panel bambox"><div class="bam-face">${pandaFace(m.mood)}</div>
@@ -1268,7 +1302,7 @@ function bamPanelHTML() {
   return `<section class="panel" id="bam-panel">
     <h2>${BAM.icon} ${BAM.name}와 판다 옷장</h2>
     <div class="stats-row"><button type="button" class="stat stat-btn" data-bam="info:gain"><b>${b.total}</b>획득 ▸</button><button type="button" class="stat stat-btn" data-bam="info:use"><b>${b.total - b.bal}</b>사용 ▸</button><div class="stat"><b>${b.bal}</b>현재</div></div>
-    <p class="muted small">오늘 모은 ${BAM.name} ${bamToday()} · 🛡️ 쉬어가기 카드 ${b.rest}장 · '획득'·'사용'을 누르면 자세한 내역이 나와요</p>
+    <div class="bam-msg"><div class="muted small">${esc(bamMood().msg)}</div><div class="muted small">오늘 +${bamToday()}${b.rest ? ` · 🛡️ 쉬어가기 카드 ${b.rest}장` : ''}</div></div>
     <p class="hint">${BAM.name}는 현금으로 바꿀 수 없고, 판다 옷과 쉬어가기 카드, 해설 보기에만 쓰여요.</p>
     ${bamStratHTML()}
     <h3>👗 판다 옷장</h3>
@@ -1532,8 +1566,8 @@ function pandaSVG(mood = 'happy', part = 'full') {
 
 /* ============ 효과음: 정답 '야호!' / 오답 '우우~' ============
    sfx/yaho.mp3, sfx/uu.mp3 파일이 있으면 그 소리(성우 녹음 등)를 쓰고, 없으면 기기 음성(TTS)+간단한 효과음으로 대신한다. 내 정보에서 끌 수 있다. */
-const sfxOn = () => { try { return localStorage.getItem('cn-sfx') !== '0'; } catch (e) { return true; } };   // 녹음 파일(sfx/*.mp3) 사용. 내 정보에서 끌 수 있다
-const sfxSet = (on) => { try { localStorage.setItem('cn-sfx', on ? '1' : '0'); } catch (e) { /* 무시 */ } };
+const sfxOn = () => { try { return localStorage.getItem('cn-sfx2') !== '0'; } catch (e) { return true; } };   // 녹음 파일(sfx/*.mp3) 사용. 내 정보에서 끌 수 있다
+const sfxSet = (on) => { try { localStorage.setItem('cn-sfx2', on ? '1' : '0'); } catch (e) { /* 무시 */ } };
 let sfxMissing = {}, sfxCtx = null;
 // 모음 소리를 직접 만든다: 톱니파(목소리의 원료)에 모음 특유의 공명(포르만트)을 걸어 '야·호'(높고 밝게 0.8초씩), '우·우'(낮게 0.7초씩)를 낸다
 function sfxVowel(c, out, t0, dur, f0, f0end, F1, F2, vol, opt) {
@@ -1829,7 +1863,6 @@ async function renderHome() {
     <div class="prog-head"><b>전체 진척률</b><span class="prog-pct">${pct.toFixed(1)}%</span></div>
     <div class="lvbar">${segs}</div>
     <div class="lvlegend">${legend}</div>
-    <div class="muted small lvnote">구간 길이는 실제 학습 기간(주차)에 비례합니다 · 칸 아래 숫자는 주차</div>
     <div class="muted small">${Math.min(c, TOTAL_SESSIONS)} / ${TOTAL_SESSIONS} 학습일 완료 · ${curWeek} / ${TOTAL_WEEKS}주차 진행 중</div>
   </section>`;
 
@@ -1874,7 +1907,7 @@ async function renderHome() {
     <div class="muted small">${preAll ? '기초 과정을 마쳤어요. 필요하면 다시 복습할 수 있습니다.' : c === 0 && !preN ? '병음·성조가 처음이라면 1주차 전에 먼저 해 보세요. 진도에는 포함되지 않아요.' : `진도에 포함되지 않는 기초 과정 · ${preN} / 7 완료`}</div></div>
     <div class="row" style="margin:0"><button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기' : '시작하기'}</button>
     ${preAll ? '' : '<button id="skip-pre">건너뛰기</button>'}</div></section>`;
-  app.innerHTML = preBox + bamHomeBox() + progress + `
+  app.innerHTML = preBox + progress + `
     <section class="panel">
       <div class="lessons">${lessons}</div>
     </section>
@@ -3746,11 +3779,11 @@ const koTimelineSvg = (() => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" font-family="sans-serif">'
     + '<rect width="640" height="150" rx="10" fill="#fbf7ee"/><line x1="30" y1="70" x2="610" y2="70" stroke="#444" stroke-width="3"/>'
     + '<g fill="#8f2a22"><circle cx="90" cy="70" r="7"/><circle cx="270" cy="70" r="7"/><circle cx="520" cy="70" r="7"/></g>'
-    + '<g text-anchor="middle" font-size="15" fill="#222"><text x="90" y="40">660</text><text x="90" y="105">백제 멸망</text>'
+    + '<g text-anchor="middle" font-size="19" fill="#222"><text x="90" y="40">660</text><text x="90" y="105">백제 멸망</text>'
     + '<text x="270" y="40">668</text><text x="270" y="105">고구려 멸망</text>'
     + '<text x="520" y="40">676</text><text x="520" y="105">기벌포 전투</text></g>'
     + '<rect x="305" y="52" width="180" height="36" rx="18" fill="#fff" stroke="#8f2a22" stroke-width="2.5"/>'
-    + '<text x="395" y="77" text-anchor="middle" font-size="20" font-weight="700" fill="#8f2a22">(가)</text></svg>';
+    + '<text x="395" y="77" text-anchor="middle" font-size="24" font-weight="700" fill="#8f2a22">(가)</text></svg>';
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 })();
 
@@ -3758,14 +3791,25 @@ const koTimelineSvg = (() => {
 const koSvg = (body, vb) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (vb || '0 0 640 150') + '" font-family="sans-serif"><rect width="100%" height="100%" rx="10" fill="#fbf7ee"/>' + body + '</svg>');
 // pts: [[연도, 이름] 또는 '가'] — '가'는 빈칸(가) 자리
 function koTl(pts) {
-  const n = pts.length, x0 = 70, x1 = 570, step = (x1 - x0) / (n - 1);
-  let b = '<line x1="30" y1="70" x2="610" y2="70" stroke="#444" stroke-width="3"/>';
+  const n = pts.length;
+  if (n > 5) {   // 6개 이상: 세로 연표(가로로 그리면 글씨가 너무 작아져서). 폭 360 기준이라 휴대폰에서도 글씨가 크다
+    const gap = 62, top = 34, H = top * 2 + gap * (n - 1);
+    let b = '<line x1="104" y1="' + (top - 16) + '" x2="104" y2="' + (H - top + 16) + '" stroke="#444" stroke-width="3"/>';
+    pts.forEach((p, i) => {
+      const y = top + gap * i;
+      if (typeof p === 'string') b += '<rect x="64" y="' + (y - 19) + '" width="76" height="38" rx="19" fill="#fff" stroke="#8f2a22" stroke-width="2.5"/><text x="102" y="' + (y + 8) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#8f2a22">(' + p + ')</text>';
+      else b += '<circle cx="104" cy="' + y + '" r="8" fill="#8f2a22"/><text x="92" y="' + (y + 7) + '" text-anchor="end" font-size="20" font-weight="700" fill="#222">' + p[0] + '</text><text x="124" y="' + (y + 7) + '" font-size="20" fill="#222">' + p[1] + '</text>';
+    });
+    return koSvg(b, '0 0 360 ' + H);
+  }
+  const x0 = 70, x1 = 570, step = (x1 - x0) / (n - 1);   // 5개 이하: 가로 연표(글씨는 이전보다 두 단계 크게)
+  let b = '<line x1="30" y1="75" x2="610" y2="75" stroke="#444" stroke-width="3"/>';
   pts.forEach((p, i) => {
     const x = Math.round(x0 + step * i);
-    if (typeof p === 'string') b += '<rect x="' + (x - 42) + '" y="52" width="84" height="36" rx="18" fill="#fff" stroke="#8f2a22" stroke-width="2.5"/><text x="' + x + '" y="77" text-anchor="middle" font-size="20" font-weight="700" fill="#8f2a22">(' + p + ')</text>';
-    else b += '<circle cx="' + x + '" cy="70" r="7" fill="#8f2a22"/><text x="' + x + '" y="40" text-anchor="middle" font-size="15" fill="#222">' + p[0] + '</text><text x="' + x + '" y="105" text-anchor="middle" font-size="13" fill="#222">' + p[1] + '</text>';
+    if (typeof p === 'string') b += '<rect x="' + (x - 44) + '" y="55" width="88" height="40" rx="20" fill="#fff" stroke="#8f2a22" stroke-width="2.5"/><text x="' + x + '" y="83" text-anchor="middle" font-size="24" font-weight="700" fill="#8f2a22">(' + p + ')</text>';
+    else b += '<circle cx="' + x + '" cy="75" r="8" fill="#8f2a22"/><text x="' + x + '" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#222">' + p[0] + '</text><text x="' + x + '" y="115" text-anchor="middle" font-size="19" fill="#222">' + p[1] + '</text>';
   });
-  return koSvg(b);
+  return koSvg(b, '0 0 640 150');
 }
 // 측우기: 원통형 그릇과 받침대(측우대)
 const koRainGaugeSvg = koSvg('<ellipse cx="320" cy="128" rx="90" ry="9" fill="#d9cdb6"/><rect x="270" y="100" width="100" height="26" fill="#b9a98a" stroke="#6b5d44" stroke-width="2"/><rect x="292" y="34" width="56" height="68" fill="#c98a4b" stroke="#6b4a24" stroke-width="2.5"/><ellipse cx="320" cy="34" rx="28" ry="7" fill="#e3b27a" stroke="#6b4a24" stroke-width="2.5"/><path d="M308 60h24M308 72h24M308 84h24" stroke="#6b4a24" stroke-width="1.5"/><g stroke="#4a7fb0" stroke-width="2.5" stroke-linecap="round"><path d="M180 28l-8 18M210 14l-8 18M440 22l-8 18M470 40l-8 18M250 8l-8 18M395 6l-8 18"/></g>');
@@ -5130,7 +5174,7 @@ function koQuestionHtml(Q) {
   const r = koRec(Q.id), done = r.tries > 0 && koShowRes;
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
   const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
-  return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLvName(Q.level))}</span>` : ''}<span class="ko-tier">${done && Q.system ? esc(Q.system) + ' · ' : ''}${Q.level ? esc(koLv(Q.level).tier) : ''}</span><span class="ko-bamwrap"><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span>${koMis ? '' : '<button type="button" class="ko-refresh" data-ko="refresh" aria-label="다른 문제로" title="다른 문제로">↻</button>'}</span></div>
+  return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLv(Q.level).tier)}</span>` : ''}<span class="ko-tier">${done && Q.system ? esc(Q.system) : ''}</span><span class="ko-bamwrap"><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span>${koMis ? '' : '<button type="button" class="ko-refresh" data-ko="refresh" aria-label="다른 문제로" title="다른 문제로">↻</button>'}</span></div>
     <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : '<button type="button" class="ko-hint" data-ko="hint">💡 힌트</button>'}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(Q.hint || ['시대: ' + Q.era, Q.system ? '분야: ' + Q.system : '', Q.world ? '관련: ' + Q.world : ''].filter(Boolean).join(' · '))}</p>
     ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
@@ -5158,6 +5202,26 @@ let koEntryDone = false;
 function renderKoHome() {
   koCtx = 'home'; koPlan = null; koCur = koHomePick(); koBack = null; koShowRes = true; koDrawQuestion();
   if (!koEntryDone) { koEntryDone = true; if (!window.__koNoEntry && !/nosplash/.test(location.hash) && !koMis) koEntryPopup(); }   // 한국사 창이 처음 열릴 때 한 번
+}
+
+
+// '내 정보' 안내 프레임: 제목만 보이고, 항목은 ▼를 눌러 펼친다 (한능검 기준 · 이 앱의 기준 · 품계)
+function koRankInfoHtml() {
+  const n = KO_QUESTIONS.length, rows = KO_LEVELS.slice().sort((a, b) => b.g - a.g);
+  return `<section class="panel ko-rankinfo"><h2>급수와 품계 안내</h2>
+    <details><summary>한능검(한국사능력검정시험)의 급수</summary>
+      <p>시험은 <b>심화(1·2·3급)</b>와 <b>기본(4·5·6급)</b> 두 가지로 나뉘어 있고, 응시자가 하나를 골라 봅니다. 50문항(5지 선다), 100점 만점입니다.</p>
+      <p>심화: 80점 이상 1급 · 70~79점 2급 · 60~69점 3급<br>기본: 80점 이상 4급 · 70~79점 5급 · 60~69점 6급<br>60점 미만은 급수가 인정되지 않습니다.</p>
+    </details>
+    <details><summary>이 앱에서의 급수 기준</summary>
+      <p>실제 시험처럼 점수가 아니라 <b>맞힌 문제 수</b>로 정합니다. 전체 ${n}문제를 6등분해서, 맞힌 문제가 1/6씩 늘 때마다 한 급수씩 올라갑니다(6급에서 시작해 1급이 가장 높아요).</p>
+      <p>문제마다 급수가 붙어 있어요. 4·5·6급은 <b>기본</b>, 1·2·3급은 <b>심화</b> 문제이고, 정답이면 기본은 밤부 ${KO_PTS_BASIC.okPts}개, 심화는 ${KO_PTS.okPts}개를 받습니다(오답은 절반 비율).</p>
+    </details>
+    <details><summary>품계와 급수별 직함</summary>
+      <p>조선의 관리는 <b>정1품부터 종9품까지 18등급</b>의 품계로 나뉘었고, 숫자가 작을수록 높은 자리예요. 정3품 상(당상관) 이상이 나라의 큰 일을 정하는 고위직입니다.</p>
+      <ul class="ko-rank-list">${rows.map((l) => `<li><b>${l.g}급</b> ${esc(l.nick)} <span class="muted">${esc(l.rank)} · ${esc(l.tier)}</span></li>`).join('')}</ul>
+    </details>
+  </section>`;
 }
 
 // ---- 묶음 지도 ----
@@ -6368,8 +6432,8 @@ const SUBJ_ADAPTER = {
   zh: {
     live: true, levelScope: true,
     summary: () => cloudSummary(),
-    hero: (sm) => { const L = LV(sm.level); return `<div class="lv-card" style="--lc:${L.color};--lt:${L.tint}"><span class="lv-ic">${L.icon}</span>
-      <div><b>${L.name}</b><small>${esc(L.title)} · ${esc(L.hsk)}</small></div></div>
+    hero: (sm) => { const L = LV(sm.level); return `<div class="hero-row">${typeof bamFaceCard === 'function' ? bamFaceCard() : ''}<div class="lv-card" style="--lc:${L.color};--lt:${L.tint}"><span class="lv-ic">${L.icon}</span>
+      <div><b>${L.name}</b><small>${esc(L.title)} · ${esc(L.hsk)}</small></div></div></div>
     <div class="stats-row">${statBox(sm.pct + '%', '진척률')}${statBox(sm.cursor, '완료 일차')}${statBox(sm.score == null ? '-' : sm.score, '평균 성적')}${statBox(sm.hsk == null ? '-' : sm.hsk, 'HSK 모의')}${statBox(sm.streak, '연속 학습일')}</div>`; },
     note: '학습을 마칠 때마다 진척률이 서버에 자동 저장됩니다. (성적 = 주간 점검 점수의 평균)',
     sorts: [['pct', '진척율 순'], ['score', '성적 순']],
@@ -6384,7 +6448,7 @@ const SUBJ_ADAPTER = {
     summary: () => koCloudSummary(),
     hero: (sm) => `<div class="ko-lvcard">${koAvatar(sm.lvl || 0, 72)}<div class="ko-lvtxt"><small>내 급수</small><b>${sm.lvl ? esc(koLvName(sm.lvl)) : '아직 없음'}</b><span class="muted small">${sm.lvl ? esc(koLvFull(sm.lvl)) : ''}</span></div></div>
       <div class="stats-row ko-one">${statBox(sm.solved, '푼 문제')}${statBox(sm.correct, '정답')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '첫 도전 정답률')}${statBox(sm.explained, '해설 본 수')}</div>`,
-    note: '문제를 풀 때마다 결과가 서버에 자동 저장됩니다. (순위 기준 = 정답 수)',
+    note: '',
     sorts: [['correct', '정답 수 순'], ['rate', '정답률 순']],
     sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.correct || 0)),
     tie: (r) => r.correct || 0,
@@ -6396,7 +6460,7 @@ const SUBJ_ADAPTER = {
     summary: () => tpCloudSummary(),
     hero: (sm) => `<div class="ko-lvcard">${tpAvatar(sm.lvl || 1, 72)}<div class="ko-lvtxt"><small>내 급수 (연습 기준)</small><b>${esc(tpLvName(sm.lvl || 1))}</b><span class="muted small">${esc(tpLvFull(sm.lvl || 1))}</span></div></div>
       <div class="stats-row ko-one">${statBox(sm.solved, '푼 문제')}${statBox(sm.correct, '정답')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '첫 도전 정답률')}${statBox(sm.explained, '해설 본 수')}</div>`,
-    note: '문제를 풀 때마다 결과가 서버에 자동 저장됩니다. (순위 기준 = 정답 수)',
+    note: '',
     sorts: [['correct', '정답 수 순'], ['rate', '정답률 순']],
     sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.correct || 0)),
     tie: (r) => r.correct || 0,
@@ -6854,7 +6918,7 @@ async function renderCloudIn(tk) {
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  app.innerHTML = part === 'share' ? secRank + secRoom : part === 'me' ? secHero + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
+  app.innerHTML = part === 'share' ? secRank + secRoom : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
   $$('cl-out').onclick = async () => {
     if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
     await CLOUD.auth.signOut(); renderCloud();
