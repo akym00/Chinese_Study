@@ -799,7 +799,7 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .acct-sum,.bam-strat summary{cursor:pointer;list-style:none;font-weight:700}.acct-sum{font-size:1.15rem}.acct-sum::-webkit-details-marker,.bam-strat summary::-webkit-details-marker{display:none}
 .acct-sum::after{content:' ▼';font-size:.8em;color:var(--muted,#666)}details[open]>.acct-sum::after{content:' ▲'}
-.acct-panel form{margin-top:12px}.bam-strat{margin-top:8px}.bam-strat summary{color:var(--accent);font-size:.95rem}.bam-strat summary::after{content:' ▼';font-size:.8em}.bam-strat[open] summary::after{content:' ▲'}
+.acct-panel form{margin-top:12px}.bam-strat{margin-top:22px}.bam-strat summary{color:var(--accent);font-size:.95rem}.bam-strat summary::after{content:' ▼';font-size:.8em}.bam-strat[open] summary::after{content:' ▲'}
 .bam-ul{margin:4px 0 12px;padding-left:1.2em;font-size:.92rem;line-height:1.55}
 #bam-me .stats-row{flex-wrap:nowrap}#bam-me .stats-row .stat{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px}
 
@@ -877,11 +877,21 @@ body.hub nav{display:none}
 .ko-mis b{color:var(--accent)}.ko-mis span{margin-left:auto;font-weight:700}
 .ko-refresh{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:0 9px;height:30px;font-size:1.1rem;line-height:1;cursor:pointer;margin-left:2px}
 .ko-refresh:hover{border-color:var(--accent);color:var(--accent)}
-.ko-mislabel{font-weight:700}
+.ko-mislabel{font-size:1.3rem;font-weight:700;color:#3b7ddd}
 .ko-score{font-size:1.2rem;margin:4px 0}
 .subj-panel .build-msg:empty{display:none}.subj-panel .cl-form{margin-bottom:0}.subj-panel{padding-bottom:20px}
 .ko-bamwrap{margin-left:auto;display:flex;align-items:center;gap:8px}.ko-bamwrap .ko-bam{margin-left:0}
 .ko-mis .chip{padding:1px 12px;font-size:.85rem}
+
+.strat-sub h5{margin:10px 0 6px;font-size:.95rem}
+.strat-sub .bam-row{margin-top:4px}
+
+.hub-pick .modal{text-align:center}.hub-pick-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}.hub-pick-list .chip{width:100%;font-size:1.2rem}
+
+.tonepop{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--accent-soft)}
+.tonepop[hidden]{display:none}
+.tonepop .tp-lab{color:var(--muted);font-size:.95rem}
+.tonepop .tone{font-size:1.6rem;min-width:52px;min-height:48px;padding:4px 10px;border-radius:10px}
 
 </style>
 </head>
@@ -1183,11 +1193,12 @@ function soundHelpHTML() {
       </details>`;
 }
 function bamStratHTML() {
+  const b = B();
   const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
   return `<details class="bam-strat"><summary>${BAM.name}의 획득·사용 전략</summary>
       <div class="strat-body">
       ${koTxt ? `<div class="strat-sub"><h4>한국사</h4>
-        <p><b>모으기</b> 처음 푸는 문제 ${koTxt.tryPts}개 · 첫 시도 정답이면 합계 ${koTxt.okPts}개 · 틀렸다 다시 맞히면 ${koTxt.retryPts}개 더</p>
+        <p><b>모으기</b> 심화(1~3급) 처음 푸는 문제 ${koTxt.tryPts}개 · 첫 시도 정답이면 합계 ${koTxt.okPts}개 · 틀렸다 다시 맞히면 ${koTxt.retryPts}개 더<br>기본(4~6급)은 절반: 푸는 것 ${KO_PTS_BASIC.tryPts}개 · 첫 시도 정답 합계 ${KO_PTS_BASIC.okPts}개 · 다시 맞히면 ${KO_PTS_BASIC.retryPts}개 더</p>
         <p><b>쓰기</b> 명문해설 ${koTxt.explainCost}개</p>
         <p><b>요령</b> 힌트는 공짜예요. 힌트를 보고 첫 시도에 도전하면 가장 많이 모아요.</p></div>` : ''}
       ${typeof TP_PTS !== 'undefined' ? `<div class="strat-sub"><h4>한국어(TOPIK)</h4>
@@ -1196,9 +1207,13 @@ function bamStratHTML() {
         <p><b>요령</b> 힌트는 공짜예요. 내 언어로 힌트를 보고 첫 시도에 도전해 보세요.</p></div>` : ''}
       <div class="strat-sub"><h4>중국어</h4>
         <p><b>모으기</b> 하루 첫 학습 +${BAM.dayFirst}, 두 번째 +${BAM.daySecond} · 복습 카드 +${BAM.srsEach} · 익숙한 단어 +${BAM.familEach} · 주간 점검 +${BAM.check} · HSK +${BAM.hsk} · 오랜만에 복귀 +${BAM.back}</p>
-        <p><b>요령</b> 매일 조금씩 이어가면 하루 보너스를 꾸준히 받아요.</p></div>
+        <p><b>요령</b> 매일 조금씩 이어가면 하루 보너스를 꾸준히 받아요.</p>
+        <h5>🛡️ 쉬어가기 카드</h5>
+    <div class="bam-row"><span class="bam-ic">🛡️</span><div><b>하루 빠져도 연속 기록 유지</b><div class="muted small">쉬는 날이 생기면 자동으로 써서 연속 학습일을 지켜요. 일요일은 원래 쉬는 날이에요. 최대 ${BAM.restMax}장까지 가질 수 있어요.</div></div>
+      <button data-bam="rest" ${b.rest >= BAM.restMax || b.bal < BAM.restPrice ? 'disabled' : ''}>${BAM.icon} ${BAM.restPrice}로 받기</button></div>
+      </div>
       <div class="strat-sub"><h4>공통</h4>
-        <p><b>쓰기</b> 쉬어가기 카드 ${BAM.restPrice}개(최대 ${BAM.restMax}장) · 판다 옷 12월 한정판 80개(12월에 ${BAM.limitedDays}일 학습하면 무료)</p></div>
+        <p><b>쓰기</b> 판다 옷 12월 한정판 80개(12월에 ${BAM.limitedDays}일 학습하면 무료)</p></div>
       </div>
     </details>`;
 }
@@ -1216,9 +1231,6 @@ function bamPanelHTML() {
     <p class="muted small">오늘 모은 ${BAM.name} ${bamToday()} · 🛡️ 쉬어가기 카드 ${b.rest}장 · '획득'·'사용'을 누르면 자세한 내역이 나와요</p>
     <p class="hint">${BAM.name}는 현금으로 바꿀 수 없고, 판다 옷과 쉬어가기 카드, 해설 보기에만 쓰여요.</p>
     ${bamStratHTML()}
-    <h3>🛡️ 쉬어가기 카드</h3>
-    <div class="bam-row"><span class="bam-ic">🛡️</span><div><b>하루 빠져도 연속 기록 유지</b><div class="muted small">쉬는 날이 생기면 자동으로 써서 연속 학습일을 지켜요. 일요일은 원래 쉬는 날이에요. 최대 ${BAM.restMax}장까지 가질 수 있어요.</div></div>
-      <button data-bam="rest" ${b.rest >= BAM.restMax || b.bal < BAM.restPrice ? 'disabled' : ''}>${BAM.icon} ${BAM.restPrice}로 받기</button></div>
     <h3>👗 판다 옷장</h3>
     <p class="hint">시작 화면의 판다 옷입니다. 계절 옷은 그 기간에 누구에게나 자동으로 보이고, 옷장에 담으면 아무 때나 입을 수 있어요.</p>
     ${rows}
@@ -1672,6 +1684,21 @@ async function hydrateRecs() {
 }
 
 /* ============ 학습 단계 구성 ============ */
+// 복습용: 이전 주차에서 배운 단어를 고른다. 최근 주차 · 약한(낮은 상자) 단어를 먼저, 한 주차에 몰리지 않게 돌려 가며 뽑는다.
+function prevWeekWords(week, n, exclude) {
+  const skip = new Set(exclude || []);
+  const all = Object.entries(S.srs || {}).filter(([zh, c]) => !skip.has(zh) && (c.wk ? c.wk < week : true))
+    .map(([zh, c]) => ({ zh, py: c.py, ko: c.ko, wk: c.wk || 0, box: c.box || 0, r: Math.random() }));
+  const by = {};
+  all.forEach((x) => { (by[x.wk] = by[x.wk] || []).push(x); });
+  Object.values(by).forEach((l) => l.sort((p, q) => p.box - q.box || p.r - q.r));
+  const order = Object.keys(by).map(Number).sort((p, q) => q - p), out = [];
+  for (let k = 0; out.length < n && order.some((wk) => by[wk].length); k++) {
+    const wk = order[k % order.length];
+    if (by[wk].length) out.push(by[wk].shift());
+  }
+  return out.map(({ zh, py, ko }) => ({ zh, py, ko }));
+}
 function buildSteps(w, type, practiceOnly, free) {
   const steps = [];
   if (!free) {
@@ -1712,9 +1739,10 @@ function buildSteps(w, type, practiceOnly, free) {
     case 'review': {
       const cit = w.corner ? w.corner.groups.flatMap((g) => g.items) : [];
       if (!cit.length) {
-        steps.push({ kind: 'quiz', title: '복습 퀴즈', min: 25, items: shuffle(v).slice(0, 10), pool: v });
+        { const old = prevWeekWords(w.week, 5, v.map((x) => x.zh)); steps.push({ kind: 'quiz', title: '복습 퀴즈', min: 25, items: shuffle([...shuffle(v).slice(0, 10 - old.length), ...old]), pool: v.concat(old) }); }
       } else {
-        steps.push({ kind: 'quiz', title: '복습 퀴즈', min: 8, items: shuffle(v).slice(0, 8), pool: v },
+        const old4 = prevWeekWords(w.week, 4, v.map((x) => x.zh));
+        steps.push({ kind: 'quiz', title: '복습 퀴즈', min: 8, items: shuffle([...shuffle(v).slice(0, 8 - old4.length), ...old4]), pool: v.concat(old4) },
                    { kind: 'cread', title: '코너: 듣고 읽기', min: 8, corner: w.corner },
                    { kind: 'csay', title: '코너: 말하기', min: 8, corner: w.corner },
                    { kind: 'cquiz', title: '코너: 퀴즈', min: 6, items: shuffle(cit).slice(0, 8), pool: cit });
@@ -1802,7 +1830,7 @@ async function renderHome() {
   }
 
   const preN = preDoneCount(), preAll = preBasicDone();
-  const preBox = (S.preSkip && !preN) ? '' : `<section class="panel prebanner${preAll ? ' ok' : ''}"><div><b>🌱 사전학습 (0주차) · 한어병음과 4성</b>
+  const preBox = (preAll || (S.preSkip && !preN)) ? '' : `<section class="panel prebanner${preAll ? ' ok' : ''}"><div><b>🌱 사전학습 (0주차) · 한어병음과 4성</b>
     <div class="muted small">${preAll ? '기초 과정을 마쳤어요. 필요하면 다시 복습할 수 있습니다.' : c === 0 && !preN ? '병음·성조가 처음이라면 1주차 전에 먼저 해 보세요. 진도에는 포함되지 않아요.' : `진도에 포함되지 않는 기초 과정 · ${preN} / 7 완료`}</div></div>
     <div class="row" style="margin:0"><button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기' : '시작하기'}</button>
     ${preAll ? '' : '<button id="skip-pre">건너뛰기</button>'}</div></section>`;
@@ -1828,7 +1856,7 @@ async function renderHome() {
   bamMsgs.forEach((m, k) => setTimeout(() => toast(m, 'good'), 300 + k * 1800));
   const sk = document.getElementById('skip-pre');
   if (sk) sk.onclick = async () => {
-    if (await askConfirm('사전학습을 건너뛸까요?\n홈에서 안내 박스가 사라지며, 로드맵 탭의 "0주차 · 사전학습"에서 언제든 다시 할 수 있어요.')) { S.preSkip = true; save(); renderHome(); }
+    if (await askConfirm('사전학습을 건너뛸까요?\n홈에서 안내 박스가 사라지며, 로드맵 탭의 "0주차 · 사전학습"에서 언제든 다시 할 수 있어요.')) { S.preSkip = true; save(); if (typeof cloudSync === 'function') cloudSync(null); renderHome(); }
   };
   const tp = document.getElementById('to-pre');
   if (tp) tp.onclick = () => renderPre();
@@ -2054,7 +2082,7 @@ async function srsRebuild() {
     const d = c % DAYS_PER_WEEK; if (d > 1) continue;
     const w = await getJSON(weekPath(Math.floor(c / DAYS_PER_WEEK) + 1)); if (!w || !w.vocab) continue;
     const half = Math.ceil(w.vocab.length / 2);
-    (d === 0 ? w.vocab.slice(0, half) : w.vocab.slice(half)).forEach((it) => { if (!S.srs[it.zh]) S.srs[it.zh] = { py: it.py, ko: it.ko, box: 1, due }; });
+    (d === 0 ? w.vocab.slice(0, half) : w.vocab.slice(half)).forEach((it) => { if (!S.srs[it.zh]) S.srs[it.zh] = { py: it.py, ko: it.ko, box: 1, due, wk: Math.floor(c / DAYS_PER_WEEK) + 1 }; });
   }
   save(); return Object.keys(S.srs).length;
 }
@@ -2062,7 +2090,7 @@ function stepWords(st, next) {
   // 미리 보기(아직 진도가 안 된 주차)에서는 복습 카드에 단어를 등록하지 않는다
   if (!session.free || session.week <= weekOf(S.cursor)) {
     st.items.forEach((it) => {
-      if (!S.srs[it.zh]) S.srs[it.zh] = { py: it.py, ko: it.ko, box: 0, due: addDays(todayStr(), 1) };
+      if (!S.srs[it.zh]) S.srs[it.zh] = { py: it.py, ko: it.ko, box: 0, due: addDays(todayStr(), 1), wk: session.week };
     });
     save();
   }
@@ -2658,6 +2686,30 @@ function stepTrace(st, next) {
   show();
 }
 
+// 모음을 치면 바로 아래에 4성(ā á ǎ à)이 떠서 손가락·마우스로 고를 수 있게 한다(병음 입력기가 없는 키보드용). v는 ü로 취급.
+const TONE_OF = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', ü: 'ǖǘǚǜ', v: 'ǖǘǚǜ' };
+function attachToneHelper(input, box) {
+  if (!input || !box) return;
+  const upd = () => {
+    const pos = input.selectionStart == null ? input.value.length : input.selectionStart;
+    const ch = pos > 0 ? input.value[pos - 1] : '', low = ch.toLowerCase(), set = TONE_OF[low];
+    if (!set || input.disabled) { box.hidden = true; box.innerHTML = ''; return; }
+    const up = ch !== low;
+    box.innerHTML = `<span class="tp-lab">${esc(ch)} →</span>` + [...set].map((t) => `<button type="button" class="tone" data-tp="${up ? t.toUpperCase() : t}">${up ? t.toUpperCase() : t}</button>`).join('');
+    box.hidden = false;
+  };
+  box.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });   // 입력칸 포커스(키보드) 유지
+  box.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tp]'); if (!b) return;
+    const pos = input.selectionStart == null ? input.value.length : input.selectionStart;
+    input.value = input.value.slice(0, pos - 1) + b.dataset.tp + input.value.slice(pos);
+    input.focus(); input.setSelectionRange(pos, pos);
+    box.hidden = true; box.innerHTML = '';
+  });
+  ['input', 'keyup', 'click'].forEach((ev) => input.addEventListener(ev, upd));
+  input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) { box.hidden = true; } }, 200));
+}
 function stepTypePinyin(st, next) {
   // 한자를 보고 쓰기 / 뜻을 보고 쓰기를 번갈아 낸다
   const qs = shuffle(st.items).map((it, k) => ({ it, mode: k % 2 === 0 ? 'hz' : 'ko', attempts: 0, solved: false, msg: '', value: '' }));
@@ -2681,6 +2733,7 @@ function stepTypePinyin(st, next) {
           autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done">
         ${q.solved ? '' : '<button type="submit" class="primary">확인</button>'}
       </form>
+      ${q.solved ? '' : '<div class="tonepop" id="t-pop" hidden aria-label="성조 고르기"></div>'}
       ${q.solved ? '' : `<details class="tones" open><summary>성조 입력 도우미</summary>
         <div class="tonepad">${TONE_GROUPS.map((gp) => `<span class="tg">${[...gp].map((ch) =>
           `<button type="button" class="tone" data-ins="${ch}">${ch}</button>`).join('')}</span>`).join('')}</div></details>`}
@@ -2696,6 +2749,7 @@ function stepTypePinyin(st, next) {
     if (!q.solved) {
       input.focus();
       input.setSelectionRange(input.value.length, input.value.length);
+      attachToneHelper(input, document.getElementById('t-pop'));
       document.getElementById('t-form').onsubmit = (e) => {
         e.preventDefault();
         const val = input.value.trim();
@@ -3248,6 +3302,19 @@ const PRE_LESSONS = [
       { p: '一起 를 읽는 소리는?', o: ['yì qǐ', 'yí qǐ', 'yī qǐ', 'yǐ qǐ'], a: 0 } ] },
 ];
 
+function preMerge(sp, skip) {   // 서버의 사전학습 기록과 이 기기 것을 합친다: 과별 최고점, 더 최근 점수
+  S.pre = S.pre || {}; let ch = false;
+  Object.entries(sp || {}).forEach(([id, v]) => {
+    if (!v || typeof v !== 'object') return;
+    const m = S.pre[id];
+    if (!m) { S.pre[id] = { best: v.best || 0, last: v.last || 0, date: v.date || '' }; ch = true; return; }
+    const best = Math.max(m.best || 0, v.best || 0), later = (v.date || '') > (m.date || '');
+    if (best !== m.best || (later && (v.last !== m.last))) { m.best = best; if (later) { m.last = v.last; m.date = v.date; } ch = true; }
+  });
+  if (skip && !S.preSkip && !preDoneCount()) { S.preSkip = true; ch = true; }
+  if (S.preSkip && preDoneCount()) { S.preSkip = false; ch = true; }
+  return ch;
+}
 const preDoneCount = () => [1, 2, 3, 4, 5, 6, 7].filter((i) => S.pre && S.pre[i]).length;
 const preBasicDone = () => PRE_LESSONS.every((l) => S.pre && S.pre[l.id]);
 
@@ -3341,7 +3408,7 @@ function renderPreLesson(id) {
       const pct = Math.round((score / qs.length) * 100);
       const prev = S.pre[id];
       S.pre[id] = { best: Math.max(pct, prev ? prev.best : 0), last: pct, date: todayStr() };
-      save();
+      save(); if (typeof cloudSync === 'function') cloudSync(null);   // 사전학습 진척·완료도 서버에 저장(PC·휴대폰 공통)
       const nxt = id < 7 ? id + 1 : null;
       app.innerHTML = `<section class="panel center"><div class="resultpanda">${pandaFace(moodOf(score, qs.length))}</div><h2>${score} / ${qs.length} (${pct}점)</h2>
         <p class="muted">${pct >= 80 ? '훌륭해요! 👏' : '조금 아쉬워요. 설명을 다시 보고 한 번 더 풀어 보세요.'}</p>
@@ -3504,9 +3571,19 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSubjM
 
 // 시작 페이지에서 '시작'을 누르거나 로그인이 끝나면 마지막에 쓴 과목 페이지로 간다 (로그인 전이면 중국어 페이지에서 계정 없이 시작)
 function hubStart() {
-  const id = (CLOUD && CLOUD.user) ? curSubject() : 'zh';
-  try { sessionStorage.setItem('cn-skip-splash', '1'); } catch (e) { /* 무시 */ }
-  location.href = (SUBJECT_PAGES && SUBJECT_PAGES[id]) || 'zh.html';
+  if (!(CLOUD && CLOUD.user)) {   // 로그인 전: 바로 중국어로 시작
+    try { sessionStorage.setItem('cn-skip-splash', '1'); } catch (e) { /* 무시 */ }
+    location.href = (SUBJECT_PAGES && SUBJECT_PAGES.zh) || 'zh.html'; return;
+  }
+  hubPicker();   // 로그인돼 있으면 과목을 고르는 창을 띄운다(마지막 과목으로 자동 이동하지 않는다)
+}
+function hubPicker() {
+  document.querySelectorAll('.hub-pick').forEach((e) => e.remove());   // 다시 불리면 새 목록으로 교체(창은 항상 1개)
+  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷' }, last = curSubject();
+  const ov = document.createElement('div'); ov.className = 'modal-ov hub-pick';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>오늘은 어떤 과목을 공부할까요?</h4><div class="hub-pick-list">${activeSubjects().map((id) => `<button type="button" class="chip${id === last ? ' on' : ''}" data-hp="${id}">${icon[id] || '📘'} ${esc(subjName(id))}${id === last ? ' <small>(최근)</small>' : ''}</button>`).join('')}</div></div>`;
+  ov.querySelectorAll('[data-hp]').forEach((b) => { b.onclick = () => { ov.remove(); chooseSubject(b.dataset.hp); }; });
+  document.body.appendChild(ov);
 }
 function go(view) {
   if (onHub() && view !== 'cloud') return hubStart();
@@ -4884,7 +4961,9 @@ const KO_STUDY = [
    - 풀이 🎋4, 정답이면 합계 🎋10(KO_PTS 참고). 문제마다 처음 시도만 해당(처음에 못 맞히면 그 문제는 4개까지, 다시 맞히면 +4).
    - 해설(Sean 선생의 명문해설)은 🎋5를 쓰고 한 번 열면 그 문제는 다시 열어도 무료.
    - 기록: S.ko.q[문제id] = { pick, ok, firstOk, tries, unlocked }  →  서버 private/{uid}.ko, subjrank/ko/members, events(kind: ko / koexp) */
-const KO_PTS = { tryPts: 4, okPts: 10, explainCost: 4, retryPts: 4 };   // retryPts: 처음에 틀린 문제를 다시 풀어 맞혔을 때(문제당 한 번)
+const KO_PTS = { tryPts: 4, okPts: 10, explainCost: 4, retryPts: 4 };   // 심화 급수(1~3급) 기준
+const KO_PTS_BASIC = { tryPts: 2, okPts: 5, retryPts: 2 };   // 기본 급수(4~6급): 심화의 절반 — 정답 5, 오답 2(비율 동일)
+function koPts(Q) { return (Q && Q.level >= 4) ? { ...KO_PTS, ...KO_PTS_BASIC } : KO_PTS; }   // retryPts: 처음에 틀린 문제를 다시 풀어 맞혔을 때(문제당 한 번)
 const koById = (id) => KO_QUESTIONS.find((q) => q.id === id);
 const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
 const koPeek = (id) => ((S.ko && S.ko.q && S.ko.q[id]) || null);
@@ -5067,9 +5146,9 @@ function renderKoExam() {
     <div class="chips"><button type="button" class="chip${!koLvF ? ' on' : ''}" data-ko="lv:0">모든 급수</button></div>
     <div class="chips">${KO_LEVELS.filter((l) => KO_QUESTIONS.some((q) => q.level === l.g)).map((l) => `<button type="button" class="chip${koLvF === l.g ? ' on' : ''}" data-ko="lv:${l.g}">${l.g}급</button>`).join('')}</div>
     <hr class="ko-sep">
-    <div class="chips"><span class="muted small ko-mislabel">🎯 미션 문제 풀기</span></div>
+    <div class="chips"><span class="ko-mislabel">🎯 미션 문제 풀기</span></div>
     <div class="chips">${[5, 10, 15, 20].map((n) => `<button type="button" class="chip" data-ko="mis:${n}">${n}문제</button>`).join('')}</div>
-    <p class="muted small">${st.n}문제 · 푼 ${st.tried} · 정답 ${st.ok}</p></section>
+  </section>
     <section class="panel">${koWrongF && !list.length ? '<p class="hint">오답 노트가 비었어요. 👏</p>' : ''}<ul class="ko-list">${list.map(koRow).join('')}</ul></section>`;
   window.scrollTo(0, 0);
 }
@@ -5174,10 +5253,11 @@ function koClick(str) {
 function koResultPopup(ok, r, gain, up, qid) {
   document.querySelectorAll('.ko-result').forEach((e) => e.remove());
   sfx(ok ? 'yes' : 'no');
+  const Q = koById(qid || koCur);
   const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
   const body = ok
-    ? `<h4 class="good">🎉 정답입니다!</h4><p>${r.firstOk ? `${BAM.icon} ${BAM.name} ${KO_PTS.okPts}개를 드렸어요.` : `다시 풀어 맞혔어요! 오답 노트에서 빠져나왔어요.${gain ? '' : ` (이 문제의 ${BAM.name}는 이미 받았어요)`}`}${gain ? ` (이번에 +${gain})` : ''}</p>`
-    : `<h4 class="bad">아쉬워요, 오답입니다</h4><p>처음 시도라면 ${BAM.icon} ${BAM.name} ${KO_PTS.tryPts}개를 드렸어요.<br>이 문제는 ‘오답 노트’에 보관돼요. 다시 풀어 맞히면 ${BAM.name} ${KO_PTS.retryPts}개를 드려요.</p><p><b>이 문제와 관련한 심화 학습을 하시겠습니까?</b></p>`;
+    ? `<h4 class="good">🎉 정답입니다!</h4><p>${r.firstOk ? `${BAM.icon} ${BAM.name} ${koPts(Q).okPts}개를 드렸어요.` : `다시 풀어 맞혔어요! 오답 노트에서 빠져나왔어요.${gain ? '' : ` (이 문제의 ${BAM.name}는 이미 받았어요)`}`}${gain ? ` (이번에 +${gain})` : ''}</p>`
+    : `<h4 class="bad">아쉬워요, 오답입니다</h4><p>처음 시도라면 ${BAM.icon} ${BAM.name} ${koPts(Q).tryPts}개를 드렸어요.<br>이 문제는 ‘오답 노트’에 보관돼요. 다시 풀어 맞히면 ${BAM.name} ${koPts(Q).retryPts}개를 드려요.</p><p><b>이 문제와 관련한 심화 학습을 하시겠습니까?</b></p>`;
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${body}${up ? `<div class="ko-up">${koAvatar(up, 84)}<div>⬆ 승급!<br><b>${esc(koLvFull(up))}</b><br><small>${esc(koLv(up).up)}</small></div></div>` : ''}<div class="row ko-btns">${ok ? '<button type="button" class="primary" data-next>다음 문제 →</button>' : '<button type="button" class="primary" data-learn>심화 학습하기</button>'}<button type="button" data-ok>${ok ? '확인(이 문제에 머물기)' : '지금은 다시 풀기'}</button>${ok ? '' : '<button type="button" data-next>다음 문제 →</button>'}</div></div>`;
   const lb = () => ov.querySelector('[data-learn]');
   const close = () => { ov.remove(); if (!ok) { koShowRes = false; koDrawQuestion(); } };
@@ -5314,8 +5394,8 @@ function koPick(i) {
   r.pick = i; r.tries++; r.ok = i === Q.answer;
   if (first) r.firstOk = r.ok;   // 처음 시도에서 맞혔는지: 이 문제에서 받을 수 있는 밤부의 상한이 여기서 정해진다(맞히면 5개, 틀리면 3개)
   let g = 0;
-  if (first) { g += bamOnce('ko:' + Q.id + ':try', KO_PTS.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', KO_PTS.okPts - KO_PTS.tryPts); }
-  else if (r.ok && r.firstOk === false) g += bamOnce('ko:' + Q.id + ':retry', KO_PTS.retryPts);   // 오답 노트에서 다시 풀어 맞힘
+  if (first) { const P = koPts(Q); g += bamOnce('ko:' + Q.id + ':try', P.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', P.okPts - P.tryPts); }
+  else if (r.ok && r.firstOk === false) g += bamOnce('ko:' + Q.id + ':retry', koPts(Q).retryPts);   // 오답 노트에서 다시 풀어 맞힘
   if (koMis) { koMis.res[Q.id] = r.ok; if (r.ok) koMis.ok++; }
   koShowRes = true; save(); koDrawQuestion();
   if (g) { const el = document.getElementById('ko-bam'); if (el) el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); }
@@ -6287,7 +6367,7 @@ async function cloudPush(event) {
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       bam: bam.bal, bamTotal: bam.total,
-      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } } : { state: { bam, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
+      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } } : { state: { bam, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ko: koSummary(),
       tp: tpSummary(),
       ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
@@ -6325,7 +6405,13 @@ async function cloudOnAuth(u) {
   if ((!u && prevUser) || (u && owner && owner !== u.uid)) { localReset(); if (!u) { subjAuth = false; updateTitle(); } }
   if (u) S.dataUid = u.uid;
   subjAuth = !!u;
-  if (u && onHub()) { save(); return hubStart(); }   // 시작 페이지: 로그인돼 있으면 바로 마지막 과목 페이지로
+  if (u && onHub()) {   // 시작 페이지: 로그인돼 있으면 서버에서 내 과목만 읽어 '과목 선택' 창을 띄운다(마지막 과목으로 자동 이동하지 않음, 학습 기록은 건드리지 않음)
+    try {
+      const snap = await CLOUD.db.doc(`private/${u.uid}`).get(), sd = snap.exists ? snap.data() : null;
+      if (sd && Array.isArray(sd.subjects) && sd.subjects.length) { S.subjects = cleanSubjects(sd.subjects); S.subjectsUid = u.uid; }
+    } catch (e) { /* 서버를 못 읽으면 이 기기에 저장된 과목으로 */ }
+    save(); return hubStart();
+  }
   if (!u) updateTitle();
   if (u && CLOUD.splash && document.querySelector('.welcome')) {   // 앱을 켠 직후 자동 로그인 확인 → 잠깐 인사하고 본 화면으로
     CLOUD.splash = false;
@@ -6352,6 +6438,7 @@ async function cloudOnAuth(u) {
       if (B().uid && B().uid !== u.uid) { S.bam = sb || null; B(); }
       else if (sb && (sb.rev || 0) > B().rev) { S.bam = sb; B(); changed = true; }
       B().uid = u.uid;
+      if (st && (st.pre || st.preSkip) && preMerge(st.pre, st.preSkip)) { save(); changed = true; }
       if (st && st.koq && koMerge(st.koq)) { save(); changed = true; }
       if (st && st.koread && koMergeRead(st.koread)) { save(); changed = true; }
       if (st && st.tpq && tpMerge(st.tpq)) { save(); changed = true; }
