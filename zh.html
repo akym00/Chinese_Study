@@ -893,6 +893,12 @@ body.hub nav{display:none}
 .tonepop .tp-lab{color:var(--muted);font-size:.95rem}
 .tonepop .tone{font-size:1.6rem;min-width:52px;min-height:48px;padding:4px 10px;border-radius:10px}
 
+/* 문장 만들기: 한글 질문 박스(군청색·흰 글씨·여백은 글자 크기의 0.8배), 올려놓은 단어는 연노랑 */
+.card.big.bq{background:#1f2f5c;border-color:#1f2f5c;color:#fff;padding:1.2rem;min-height:0}
+.card.big.bq .ko.big{color:#fff}
+.card.big.bq .icon{background:#fff;color:#1f2f5c}
+.answer .chip:not(.ok):not(.bad){background:#fff7bf;border-color:#e6d46a;color:#2b2b2b}
+
 </style>
 </head>
 <body>
@@ -15058,7 +15064,7 @@ function stepBuild(st, next) {
 
     app.innerHTML = frame(`
       <p class="hint">${i + 1} / ${qs.length} · 뜻에 맞게 단어를 순서대로 눌러 문장을 만드세요. 정답에 쓰이지 않는 함정 단어가 ${BUILD_DISTRACTORS}개 섞여 있습니다.</p>
-      <div class="card big">
+      <div class="card big bq">
         <div class="ko big">${esc(q.line.ko)}</div>
       </div>
       <div class="answer">${q.picked.length
