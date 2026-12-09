@@ -1171,6 +1171,40 @@ function bamHomeBox() {
     <div class="bam-txt"><b>${BAM.icon} ${b.bal} ${BAM.name}</b><div class="muted small">${esc(m.msg)}</div>
     <div class="muted small">오늘 +${bamToday()}${b.rest ? ` · 🛡️ 쉬어가기 카드 ${b.rest}장` : ''}</div></div></section>`;
 }
+function pandaPrefHTML() {
+  return `<section class="panel" id="panda-sec">
+      <h2>🐼 시작 화면 판다</h2>
+      <p class="hint">앱을 켤 때 나오는 판다를 고릅니다. '랜덤'이면 켤 때마다 바뀌고, 기념일에는 그 계절 옷을 입은 판다가 나옵니다.</p>
+      <div class="chips" id="panda-pref">${[['random', '랜덤'], ['boy', '남자 판다'], ['girl', '여자 판다'], ['gender', '내 성별에 맞게']].map(([k, t]) => `<button class="chip${(S.panda || 'random') === k ? ' on' : ''}" data-panda="${k}">${t}</button>`).join('')}</div>
+    </section>`;
+}
+function soundHelpHTML() {
+  return `<details><summary><b>소리·마이크가 안 될 때</b></summary>
+        <p><b>소리가 안 나요</b><br>① 휴대폰 옆면 <b>무음 스위치</b>를 풀고 미디어 볼륨을 올리세요(iPhone은 무음이면 웹 소리가 안 나는 경우가 있어요). ② 카카오톡 같은 앱 안의 브라우저가 아니라 <b>사파리/크롬</b>에서 여세요. ③ 안드로이드는 설정 > 텍스트 음성 변환(TTS)에 중국어 음성을 설치하세요.</p>
+        <p><b>마이크가 안 돼요</b><br>${esc(micAdvice())}</p>
+        <p class="hint">말하기 인식(마이크 버튼)은 iPhone에서 Siri와 받아쓰기가 켜져 있어야 하고, 지원이 불안정할 수 있어요. 녹음 기능은 마이크 권한만 있으면 됩니다.</p>
+      </details>`;
+}
+function bamStratHTML() {
+  const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
+  return `<details class="bam-strat"><summary>${BAM.name}의 획득·사용 전략</summary>
+      <div class="strat-body">
+      ${koTxt ? `<div class="strat-sub"><h4>한국사</h4>
+        <p><b>모으기</b> 처음 푸는 문제 ${koTxt.tryPts}개 · 첫 시도 정답이면 합계 ${koTxt.okPts}개 · 틀렸다 다시 맞히면 ${koTxt.retryPts}개 더</p>
+        <p><b>쓰기</b> 명문해설 ${koTxt.explainCost}개</p>
+        <p><b>요령</b> 힌트는 공짜예요. 힌트를 보고 첫 시도에 도전하면 가장 많이 모아요.</p></div>` : ''}
+      ${typeof TP_PTS !== 'undefined' ? `<div class="strat-sub"><h4>한국어(TOPIK)</h4>
+        <p><b>모으기</b> 처음 푸는 문제 ${TP_PTS.tryPts}개 · 첫 시도 정답이면 합계 ${TP_PTS.okPts}개 · 틀렸다 다시 맞히면 ${TP_PTS.retryPts}개 더</p>
+        <p><b>쓰기</b> 해설 ${TP_PTS.explainCost}개</p>
+        <p><b>요령</b> 힌트는 공짜예요. 내 언어로 힌트를 보고 첫 시도에 도전해 보세요.</p></div>` : ''}
+      <div class="strat-sub"><h4>중국어</h4>
+        <p><b>모으기</b> 하루 첫 학습 +${BAM.dayFirst}, 두 번째 +${BAM.daySecond} · 복습 카드 +${BAM.srsEach} · 익숙한 단어 +${BAM.familEach} · 주간 점검 +${BAM.check} · HSK +${BAM.hsk} · 오랜만에 복귀 +${BAM.back}</p>
+        <p><b>요령</b> 매일 조금씩 이어가면 하루 보너스를 꾸준히 받아요.</p></div>
+      <div class="strat-sub"><h4>공통</h4>
+        <p><b>쓰기</b> 쉬어가기 카드 ${BAM.restPrice}개(최대 ${BAM.restMax}장) · 판다 옷 12월 한정판 80개(12월에 ${BAM.limitedDays}일 학습하면 무료)</p></div>
+      </div>
+    </details>`;
+}
 function bamPanelHTML() {
   const b = B(), lp = (c) => { const n = bamLimitedProgress(c); return n == null ? '' : ` · 이번 달 ${n}/${BAM.limitedDays}일`; };
   const rows = COSTUMES.map((c) => {
@@ -1183,13 +1217,8 @@ function bamPanelHTML() {
     <h2>${BAM.icon} ${BAM.name}와 판다 옷장</h2>
     <div class="stats-row"><button type="button" class="stat stat-btn" data-bam="info:gain"><b>${b.total}</b>획득 ▸</button><button type="button" class="stat stat-btn" data-bam="info:use"><b>${b.total - b.bal}</b>사용 ▸</button><div class="stat"><b>${b.bal}</b>현재</div></div>
     <p class="muted small">오늘 모은 ${BAM.name} ${bamToday()} · 🛡️ 쉬어가기 카드 ${b.rest}장 · '획득'·'사용'을 누르면 자세한 내역이 나와요</p>
-    <details><summary><b>${BAM.name}는 이렇게 모아요</b></summary><ul class="bam-rules">
-      <li>하루 학습을 모두 마치면 +${BAM.dayFirst} (그날 두 번째는 +${BAM.daySecond})</li>
-      <li>복습 카드를 맞히면 카드당 +${BAM.srsEach} (하루 ${BAM.srsCap}까지)</li>
-      <li>단어가 '익숙한 단어'가 되면 +${BAM.familEach} (하루 ${BAM.familCap}까지)</li>
-      <li>주간 점검 ${BAM.checkMin}점 이상 +${BAM.check} · HSK 모의 ${BAM.hskMin}점 이상 +${BAM.hsk} (주차마다 1번)</li>
-      <li>${BAM.backGap}일 넘게 쉬다 돌아오면 +${BAM.back} 환영 보너스</li></ul>
-      <p class="hint">${BAM.name}는 현금으로 바꿀 수 없고, 판다 옷과 쉬어가기 카드에만 쓰여요.</p></details>
+    <p class="hint">${BAM.name}는 현금으로 바꿀 수 없고, 판다 옷과 쉬어가기 카드, 해설 보기에만 쓰여요.</p>
+    ${bamStratHTML()}
     <h3>🛡️ 쉬어가기 카드</h3>
     <div class="bam-row"><span class="bam-ic">🛡️</span><div><b>하루 빠져도 연속 기록 유지</b><div class="muted small">쉬는 날이 생기면 자동으로 써서 연속 학습일을 지켜요. 일요일은 원래 쉬는 날이에요. 최대 ${BAM.restMax}장까지 가질 수 있어요.</div></div>
       <button data-bam="rest" ${b.rest >= BAM.restMax || b.bal < BAM.restPrice ? 'disabled' : ''}>${BAM.icon} ${BAM.restPrice}로 받기</button></div>
@@ -3009,19 +3038,6 @@ async function renderStats() {
       </div>
       <h2>주간 점검 점수</h2>
       ${checks.length ? checks.map(([w, p]) => `<div>${w}주차: <b>${p}점</b></div>`).join('') : '<p class="muted">아직 주간 점검 기록이 없습니다.</p>'}
-    </section>
-    ${bamPanelHTML()}
-    <section class="panel">
-      <h2>🐼 시작 화면 판다</h2>
-      <p class="hint">앱을 켤 때 나오는 판다를 고릅니다. '랜덤'이면 켤 때마다 바뀌고, 기념일에는 그 계절 옷을 입은 판다가 나옵니다.</p>
-      <div class="chips" id="panda-pref">${[['random', '랜덤'], ['boy', '남자 판다'], ['girl', '여자 판다'], ['gender', '내 성별에 맞게']].map(([k, t]) => `<button class="chip${(S.panda || 'random') === k ? ' on' : ''}" data-panda="${k}">${t}</button>`).join('')}</div>
-    </section>
-    <section class="panel">
-      <details><summary><b>소리·마이크가 안 될 때</b></summary>
-        <p><b>소리가 안 나요</b><br>① 휴대폰 옆면 <b>무음 스위치</b>를 풀고 미디어 볼륨을 올리세요(iPhone은 무음이면 웹 소리가 안 나는 경우가 있어요). ② 카카오톡 같은 앱 안의 브라우저가 아니라 <b>사파리/크롬</b>에서 여세요. ③ 안드로이드는 설정 > 텍스트 음성 변환(TTS)에 중국어 음성을 설치하세요.</p>
-        <p><b>마이크가 안 돼요</b><br>${esc(micAdvice())}</p>
-        <p class="hint">말하기 인식(마이크 버튼)은 iPhone에서 Siri와 받아쓰기가 켜져 있어야 하고, 지원이 불안정할 수 있어요. 녹음 기능은 마이크 권한만 있으면 됩니다.</p>
-      </details>
     </section>
     <section class="panel">
       <h2>학습 기록 백업 · 복원</h2>
@@ -6655,28 +6671,11 @@ async function renderCloudIn(tk) {
     <div class="row"><button id="cl-sync">지금 저장</button><button id="cl-out">로그아웃</button></div>
   </section>`;
   const bb = B();
-  const secBam = `<section class="panel" id="bam-me"><h2>${BAM.icon} ${BAM.name}</h2>
-    <div class="stats-row"><button type="button" class="stat stat-btn" data-bam="info:gain"><b>${bb.total}</b>획득 ▸</button><button type="button" class="stat stat-btn" data-bam="info:use"><b>${bb.total - bb.bal}</b>사용 ▸</button><div class="stat"><b>${bb.bal}</b>현재</div></div>
-    <p class="muted small">'획득'·'사용'을 누르면 과목별·사용처별 내역이 나와요.</p>
-    <details class="bam-strat"><summary>${BAM.name}의 획득·사용 전략</summary>
-      <div class="strat-body">
-      ${koTxt ? `<div class="strat-sub"><h4>한국사</h4>
-        <p><b>모으기</b> 처음 푸는 문제 ${koTxt.tryPts}개 · 첫 시도 정답이면 합계 ${koTxt.okPts}개 · 틀렸다 다시 맞히면 ${koTxt.retryPts}개 더</p>
-        <p><b>쓰기</b> 명문해설 ${koTxt.explainCost}개</p>
-        <p><b>요령</b> 힌트는 공짜예요. 힌트를 보고 첫 시도에 도전하면 가장 많이 모아요.</p></div>` : ''}
-      ${typeof TP_PTS !== 'undefined' ? `<div class="strat-sub"><h4>한국어(TOPIK)</h4>
-        <p><b>모으기</b> 처음 푸는 문제 ${TP_PTS.tryPts}개 · 첫 시도 정답이면 합계 ${TP_PTS.okPts}개 · 틀렸다 다시 맞히면 ${TP_PTS.retryPts}개 더</p>
-        <p><b>쓰기</b> 해설 ${TP_PTS.explainCost}개</p>
-        <p><b>요령</b> 힌트는 공짜예요. 내 언어로 힌트를 보고 첫 시도에 도전해 보세요.</p></div>` : ''}
-      <div class="strat-sub"><h4>중국어</h4>
-        <p><b>모으기</b> 하루 첫 학습 +${BAM.dayFirst}, 두 번째 +${BAM.daySecond} · 복습 카드 +${BAM.srsEach} · 익숙한 단어 +${BAM.familEach} · 주간 점검 +${BAM.check} · HSK +${BAM.hsk} · 오랜만에 복귀 +${BAM.back}</p>
-        <p><b>요령</b> 매일 조금씩 이어가면 하루 보너스를 꾸준히 받아요.</p></div>
-      <div class="strat-sub"><h4>공통</h4>
-        <p><b>쓰기</b> 쉬어가기 카드 ${BAM.restPrice}개(최대 ${BAM.restMax}장) · 판다 옷 12월 한정판 80개(12월에 ${BAM.limitedDays}일 학습하면 무료)</p></div>
-      </div>
-    </details></section>`;
+  const secBam = bamPanelHTML();   // 밤부·쉬어가기·판다 옷장: 모든 과목 '내 정보'에서 같은 모양
+  const secPanda = pandaPrefHTML();
   const secSound = `<section class="panel"><h2>소리</h2>
-    <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (정답 야호 · 오답 우우)</span></label></section>`;
+    <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (정답 야호 · 오답 우우)</span></label>
+    ${soundHelpHTML()}</section>`;
   const secSubj = `<section class="panel subj-panel"><form id="sj-form" class="cl-form">
     <div class="subj-head"><h3>학습할 과목</h3><button type="submit">저장</button></div>${subjectFields(activeSubjects())}
     <p class="build-msg" id="sj-msg"></p></form></section>`;
@@ -6702,7 +6701,7 @@ async function renderCloudIn(tk) {
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  app.innerHTML = part === 'share' ? secRank + secRoom : part === 'me' ? secHero + secBam + secSound + secAcct + secSubj : secHero + secBam + secSound + secAcct + secSubj + secRank + secRoom;
+  app.innerHTML = part === 'share' ? secRank + secRoom : part === 'me' ? secHero + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
   $$('cl-out').onclick = async () => {
     if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
     await CLOUD.auth.signOut(); renderCloud();
