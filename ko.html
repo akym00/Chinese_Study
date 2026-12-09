@@ -859,6 +859,29 @@ body.hub nav{display:none}
 @keyframes hwf{0%,100%{transform:rotate(var(--r,0deg)) translateY(0)}50%{transform:rotate(calc(var(--r,0deg) + 1.5deg)) translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){.hw{animation:none}}
 .hub-sub{margin:0;text-align:center;color:#4f7b45;font-size:1rem}
+/* 한국사 시작 팝업: 은은한 청자 빛 백자 */
+.ko-pot,.ko-potbtn,.ko-pot-msg{
+  background:
+    radial-gradient(circle at 28% 18%,rgba(255,255,255,.75),transparent 62%),
+    linear-gradient(160deg,#eef4ef,#dbe8e0);
+}
+.ko-pot{width:min(86vw,360px);padding:13.3px;border:1px solid #b7cdc0;border-radius:18px;box-shadow:0 10px 30px rgba(30,50,40,.30),inset 0 0 0 1px rgba(255,255,255,.7);display:flex;flex-direction:column;gap:10px}
+.ko-potbtn{font:inherit;font-size:1.08rem;font-weight:700;color:#2f4a3c;padding:14px 10px;border:1px solid #a9d3a0;border-radius:12px;cursor:pointer;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.8),inset -1px -1px 0 rgba(60,100,70,.12),0 2px 0 #c3dcbd,0 3px 6px rgba(30,50,40,.12);
+  transition:transform .12s,box-shadow .12s,border-color .12s}
+.ko-potbtn:hover{border:2px solid #78b866!important;padding:13px 9px;transform:translateY(-2px);box-shadow:inset 1px 1px 0 rgba(255,255,255,.85),0 4px 0 #9ccb92,0 8px 12px rgba(30,50,40,.2);outline:none}
+.ko-potbtn:active{transform:translateY(1px);box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),0 1px 0 #9ccb92}
+.ko-pot-msg{padding:22px 20px;border:1px solid #b7cdc0;border-radius:18px;text-align:center;color:#2f4a3c;font-size:1.15rem;line-height:1.6;max-width:min(86vw,340px)}
+.ko-pot-msg p{margin:0}
+.ko-mis{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.ko-mis b{color:var(--accent)}.ko-mis span{margin-left:auto;font-weight:700}
+.ko-refresh{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:0 9px;height:30px;font-size:1.1rem;line-height:1;cursor:pointer;margin-left:2px}
+.ko-refresh:hover{border-color:var(--accent);color:var(--accent)}
+.ko-mislabel{font-weight:700}
+.ko-score{font-size:1.2rem;margin:4px 0}
+.subj-panel .build-msg:empty{display:none}.subj-panel .cl-form{margin-bottom:0}.subj-panel{padding-bottom:20px}
+.ko-bamwrap{margin-left:auto;display:flex;align-items:center;gap:8px}.ko-bamwrap .ko-bam{margin-left:0}
+.ko-mis .chip{padding:1px 12px;font-size:.85rem}
 
 </style>
 </head>
@@ -3447,6 +3470,7 @@ function toggleSubjMenu() {
 }
 function chooseSubject(id) {
   if (!activeSubjects().includes(id)) return;
+  if (typeof koMissionBlock === 'function' && koMissionBlock(() => chooseSubject(id))) return;
   S.subject = id; save();
   if (CLOUD && CLOUD.splash) CLOUD.splash = false;
   if (SUBJECT_PAGES && SUBJECT_PAGES[id] && id !== PAGE_SUBJECT) {   // 다른 과목 페이지로 이동 (이동한 페이지는 인사 화면 없이 바로 시작)
@@ -3470,6 +3494,7 @@ function hubStart() {
 }
 function go(view) {
   if (onHub() && view !== 'cloud') return hubStart();
+  if (typeof koMissionBlock === 'function' && koMissionBlock(() => go(view))) return;   // 한국사 미션 도중이면 중단할지 먼저 묻는다
   stopRec();
   hideTip();
   session = null;
@@ -4941,7 +4966,7 @@ function koQuestionHtml(Q) {
   const r = koRec(Q.id), done = r.tries > 0 && koShowRes;
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
   const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
-  return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLvName(Q.level))}</span>` : ''}<span class="ko-tier">${done && Q.system ? esc(Q.system) + ' · ' : ''}${Q.level ? esc(koLv(Q.level).tier) : ''}</span><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span></div>
+  return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLvName(Q.level))}</span>` : ''}<span class="ko-tier">${done && Q.system ? esc(Q.system) + ' · ' : ''}${Q.level ? esc(koLv(Q.level).tier) : ''}</span><span class="ko-bamwrap"><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span>${koMis ? '' : '<button type="button" class="ko-refresh" data-ko="refresh" aria-label="다른 문제로" title="다른 문제로">↻</button>'}</span></div>
     <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : '<button type="button" class="ko-hint" data-ko="hint">💡 힌트</button>'}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(Q.hint || ['시대: ' + Q.era, Q.system ? '분야: ' + Q.system : '', Q.world ? '관련: ' + Q.world : ''].filter(Boolean).join(' · '))}</p>
     ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
@@ -4957,6 +4982,7 @@ function koDrawQuestion() {
   ++viewToken; stopRec(); hideTip(); session = null;
   const Q = koById(koCur) || KO_QUESTIONS[0];
   if (koBack) app.innerHTML = `<section class="panel ko"><div class="det-head"><button class="back-btn" data-ko="back" aria-label="돌아가기" title="돌아가기">←</button><h2>${koRec(Q.id).tries > 0 && koShowRes ? esc(koTitleOf(Q)) : ''}</h2></div>${koQuestionHtml(Q)}</section>`;
+  else if (koMis) app.innerHTML = `<div class="ko-mis"><b>🎯 미션 ${koMis.i + 1} / ${koMis.n}</b><span>정답 ${koMis.ok}</span><button type="button" class="chip" data-ko="misquit">중단</button></div><section class="panel ko">${koQuestionHtml(Q)}</section>`;
   else app.innerHTML = `<section class="panel ko">${koQuestionHtml(Q)}</section>${koHomeExtra()}`;
   window.scrollTo(0, 0);
 }
@@ -4964,7 +4990,11 @@ function koHomePick() {   // 오늘의 문제: 정답을 못 맞힌 첫 문제(�
   const q = KO_QUESTIONS.find((x) => koState(x.id) !== 'ok') || KO_QUESTIONS[0];
   return q.id;
 }
-function renderKoHome() { koCtx = 'home'; koPlan = null; koCur = koHomePick(); koBack = null; koShowRes = true; koDrawQuestion(); }
+let koEntryDone = false;
+function renderKoHome() {
+  koCtx = 'home'; koPlan = null; koCur = koHomePick(); koBack = null; koShowRes = true; koDrawQuestion();
+  if (!koEntryDone) { koEntryDone = true; if (!window.__koNoEntry && !/nosplash/.test(location.hash) && !koMis) koEntryPopup(); }   // 한국사 창이 처음 열릴 때 한 번
+}
 
 // ---- 묶음 지도 ----
 function koCells(axis) {
@@ -5020,6 +5050,9 @@ function renderKoExam() {
     <hr class="ko-sep">
     <div class="chips"><button type="button" class="chip${!koLvF ? ' on' : ''}" data-ko="lv:0">모든 급수</button></div>
     <div class="chips">${KO_LEVELS.filter((l) => KO_QUESTIONS.some((q) => q.level === l.g)).map((l) => `<button type="button" class="chip${koLvF === l.g ? ' on' : ''}" data-ko="lv:${l.g}">${l.g}급</button>`).join('')}</div>
+    <hr class="ko-sep">
+    <div class="chips"><span class="muted small ko-mislabel">🎯 미션 문제 풀기</span></div>
+    <div class="chips">${[5, 10, 15, 20].map((n) => `<button type="button" class="chip" data-ko="mis:${n}">${n}문제</button>`).join('')}</div>
     <p class="muted small">${st.n}문제 · 푼 ${st.tried} · 정답 ${st.ok}</p></section>
     <section class="panel">${koWrongF && !list.length ? '<p class="hint">오답 노트가 비었어요. 👏</p>' : ''}<ul class="ko-list">${list.map(koRow).join('')}</ul></section>`;
   window.scrollTo(0, 0);
@@ -5092,6 +5125,10 @@ function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
 function koClick(str) {
   const i = str.indexOf(':'), k = i < 0 ? str : str.slice(0, i), v = i < 0 ? '' : str.slice(i + 1);
   if (k === 'pick') return koPick(+v);
+  if (k === 'refresh') return koRefresh();
+  if (k === 'mis') return koMisMsg(+v);
+  if (k === 'misquit') return koMissionBlock(() => renderKoHome());
+  if (k === 'entry') { document.querySelectorAll('.ko-entry').forEach((e) => e.remove()); return v === 'free' ? undefined : koMisMsg(+v); }
     if (k === 'expl') return koExplain();
   if (k === 'era') { koEra = v; return renderKoExam(); }
   if (k === 'lv') { koLvF = +v; return renderKoExam(); }
@@ -5171,6 +5208,90 @@ function koAskPlan(done) {
   ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
   document.body.appendChild(ov); ov.querySelector('[data-p]').focus();
 }
+// ---- 다른 문제로 (새로고침 ↻): 같은 인물 > 같은 시대 > 비슷한 급수 순서로, 아직 못 맞힌 문제부터 ----
+const koShuf = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+function koRefresh() {
+  const Q = koById(koCur); if (!Q || koMis) return;
+  const pickFrom = (pool) => {
+    const same = pool.filter((q) => Q.person && q.person === Q.person);
+    if (same.length) return koShuf(same)[0];
+    const era = pool.filter((q) => q.era === Q.era);
+    if (era.length) return koShuf(era)[0];
+    if (!pool.length) return null;
+    const d = Math.min(...pool.map((q) => Math.abs((q.level || 0) - (Q.level || 0))));
+    return koShuf(pool.filter((q) => Math.abs((q.level || 0) - (Q.level || 0)) === d))[0];
+  };
+  const others = KO_QUESTIONS.filter((q) => q.id !== Q.id);
+  const next = pickFrom(others.filter((q) => koState(q.id) !== 'ok')) || pickFrom(others);
+  if (next) koGoTo(next);
+}
+// ---- 미션: 연속으로 N문제 → 점수 → 만점이면 보너스 밤부(문제당 10개), 80점 이상은 칭찬 ----
+let koMis = null;   // { n, ids, i, ok, res }
+function koMisPick(n) {
+  const my = koMyLevel(), open = (q) => koState(q.id) !== 'ok';
+  const pool = KO_QUESTIONS.filter((q) => q.level <= my && open(q));   // 내 급수 이상(같거나 더 어려운) 문제
+  const hard = koShuf(pool.filter((q) => q.level <= 2)), rest = koShuf(pool.filter((q) => q.level > 2));
+  const nh = Math.round(n * 0.6), nr = n - nh;   // 1·2급 60% + 나머지 40%
+  const pick = [...hard.slice(0, nh), ...rest.slice(0, nr)];
+  if (pick.length < n) pick.push(...koShuf([...hard.slice(nh), ...rest.slice(nr)]).slice(0, n - pick.length));
+  if (pick.length < n) pick.push(...koShuf(KO_QUESTIONS.filter((q) => open(q) && !pick.includes(q))).slice(0, n - pick.length));
+  return koShuf(pick);
+}
+function koMisMsg(n) {   // "N문제 정답 맞추면 밤부 ○개…" 를 1초 보여 준 뒤(누르면 바로) 미션 시작
+  const ov = document.createElement('div'); ov.className = 'modal-ov ko-result ko-misintro';
+  ov.innerHTML = `<div class="modal ko-pot-msg" role="dialog" aria-modal="true"><p><b>${n}문제를 모두 맞추면<br>${BAM.icon} ${BAM.name} ${n * 10}개를<br>추가로 드립니다!</b></p></div>`;
+  let gone = false; const go2 = () => { if (gone) return; gone = true; ov.remove(); koMisStart(n); };
+  ov.addEventListener('click', go2); document.body.appendChild(ov); setTimeout(go2, 1000);
+}
+function koMisStart(n) {
+  const ids = koMisPick(n).map((q) => q.id);
+  if (!ids.length) return void toast('미션으로 풀 문제가 없어요. 모두 맞히셨네요! 🎉', 'good');
+  koMis = { n: ids.length, ids, i: 0, ok: 0, res: {} };
+  koPlan = null; koBack = null; koCtx = 'mission'; koCur = ids[0]; koShowRes = true; koDrawQuestion();
+}
+function koMissionBlock(act) {   // 미션 도중에 화면을 벗어나려 할 때 한 번 묻는다. true = 가로챘다(답에 따라 act 실행)
+  if (!koMis) return false;
+  askConfirm('미션을 아직 다 풀지 않았어요.\n미션을 중단할까요?', { ok: '중단하기', no: '계속 풀기' }).then((yes) => { if (yes) { koMis = null; act(); } });
+  return true;
+}
+window.addEventListener('beforeunload', (e) => { if (koMis) { e.preventDefault(); e.returnValue = ''; } });
+function koMisResult(ok, gain, up) {   // 미션 중 문제마다 뜨는 짧은 결과 팝업
+  document.querySelectorAll('.ko-result').forEach((e) => e.remove());
+  sfx(ok ? 'yes' : 'no');
+  const last = koMis.i + 1 >= koMis.n;
+  const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${ok ? '<h4 class="good">🎉 정답입니다!</h4>' : `<h4 class="bad">아쉬워요, 오답입니다</h4><p class="muted small">정답은 ${koCirc[koById(koCur).answer]}번이에요. 오답 노트에 보관돼요.</p>`}${gain ? `<p>${BAM.icon} +${gain}</p>` : ''}${up ? `<div class="ko-up">${koAvatar(up, 84)}<div>⬆ 승급!<br><b>${esc(koLvFull(up))}</b></div></div>` : ''}<div class="row ko-btns"><button type="button" class="primary" data-next>${last ? '결과 보기 →' : '다음 문제 →'}</button></div></div>`;
+  ov.querySelector('[data-next]').onclick = () => { ov.remove(); koMisNext(); };
+  document.body.appendChild(ov); ov.querySelector('[data-next]').focus();
+}
+function koMisNext() {
+  koMis.i++;
+  if (koMis.i >= koMis.n) return koMisFinish();
+  koCur = koMis.ids[koMis.i]; koShowRes = true; koDrawQuestion();
+}
+function koMisFinish() {
+  const m = koMis; koMis = null;
+  const score = Math.round((100 * m.ok) / m.n), win = score >= 80, perfect = m.ok === m.n;
+  const bonus = perfect ? bamPut(m.n * 10) : 0;   // 문제별 밤부는 평소대로 이미 지급됨. 보너스는 만점일 때만
+  save(); koSync({ kind: 'ko', qid: 'mission' + m.n, ok: perfect, gain: bonus });
+  sfx(win ? 'yes' : 'no');
+  const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
+  const head = perfect ? '🏆 탁월하십니다!' : win ? '👏 잘 하셨습니다!' : '💪 수고하셨어요!';
+  const txt = perfect ? `미션 성공! ${BAM.icon} ${BAM.name} <b>${bonus}개</b>를 보너스로 드렸어요.<br>한 문제도 놓치지 않으셨네요. 정말 멋져요!` : win ? `80점 이상, 아주 잘 하셨어요!<br>만점이면 ${BAM.name} ${m.n * 10}개 보너스가 있으니 다음엔 만점에 도전해 보세요!` : `틀린 문제는 오답 노트에 있으니, 복습하고 다시 도전해 보세요!<br>만점이면 ${BAM.name} ${m.n * 10}개 보너스를 드려요.`;
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4 class="${win ? 'good' : ''}">${head}</h4><p class="ko-score"><b>${score}점</b> <span class="muted small">(${m.n}문제 중 ${m.ok}문제 정답)</span></p><p>${txt}</p><div class="row ko-btns"><button type="button" class="primary" data-ok>확인</button></div></div>`;
+  ov.querySelector('[data-ok]').onclick = () => { ov.remove(); renderKoHome(); };
+  document.body.appendChild(ov); ov.querySelector('[data-ok]').focus();
+}
+// ---- 한국사 창이 처음 열릴 때의 선택 팝업 (빗살무늬토기 무늬) ----
+function koEntryPopup() {
+  const ov = document.createElement('div'); ov.className = 'modal-ov ko-entry';
+  ov.innerHTML = `<div class="ko-pot" role="dialog" aria-modal="true" aria-label="문제 풀이 방식 선택">
+    <button type="button" class="ko-potbtn" data-ko="entry:free">자유롭게 문제 풀기</button>
+    <button type="button" class="ko-potbtn" data-ko="entry:5">미션 5문제 풀기</button>
+    <button type="button" class="ko-potbtn" data-ko="entry:10">미션 10문제 풀기</button></div>`;
+  ov.querySelectorAll('.ko-potbtn').forEach((b) => { b.onclick = () => koClick(b.dataset.ko); });   // 팝업은 body에 붙어 있어 화면 전체 클릭 처리 밖이라 직접 연결
+  document.body.appendChild(ov); ov.querySelector('.ko-potbtn').focus();
+}
 function koPick(i) {
   const Q = koById(koCur), r = koRec(Q.id); if (r.ok) return;
   const first = r.tries === 0, lvBefore = koMyLevel();
@@ -5179,10 +5300,12 @@ function koPick(i) {
   let g = 0;
   if (first) { g += bamOnce('ko:' + Q.id + ':try', KO_PTS.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', KO_PTS.okPts - KO_PTS.tryPts); }
   else if (r.ok && r.firstOk === false) g += bamOnce('ko:' + Q.id + ':retry', KO_PTS.retryPts);   // 오답 노트에서 다시 풀어 맞힘
+  if (koMis) { koMis.res[Q.id] = r.ok; if (r.ok) koMis.ok++; }
   koShowRes = true; save(); koDrawQuestion();
   if (g) { const el = document.getElementById('ko-bam'); if (el) el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); }
   const lvAfter = koMyLevel();
-  koResultPopup(r.ok, r, g, lvAfter < lvBefore ? lvAfter : null, Q.id);
+  if (koMis) koMisResult(r.ok, g, lvAfter < lvBefore ? lvAfter : null);
+  else koResultPopup(r.ok, r, g, lvAfter < lvBefore ? lvAfter : null, Q.id);
   koSync({ kind: 'ko', qid: Q.id, ok: r.ok, gain: g });
 }
 function koShowExplain(Q, fresh) {
