@@ -912,6 +912,12 @@ body.hub nav{display:none}
 
 .wcard{cursor:pointer;transition:background .15s}.wcard.seen{background:#fff7bf;border-color:#e6d46a;color:#2b2b2b}
 
+/* 한자 쓰기: 쓰는 칸은 연노랑, 위 카드는 병음 · 스피커 · 뜻을 세로로 크게 */
+.pad,.hw-cell{background-color:#fff7bf!important}
+.tr-py{font-size:1.9rem;line-height:1.3;margin-bottom:6px}
+.tr-say{margin:4px 0}.tr-say .icon{font-size:1.6rem;padding:8px 18px}
+.tr-ko{font-size:1.6rem;font-weight:700;line-height:1.35;margin-top:4px}
+
 </style>
 </head>
 <body>
@@ -14747,8 +14753,9 @@ function stepTrace(st, next) {
     app.innerHTML = frame(`
       <p class="hint" id="p-hint"></p>
       <div class="card">
-        <div class="py">${esc(it.py)}</div>
-        <div>${esc(it.ko)} <button class="icon" data-say="${esc(it.zh)}" aria-label="듣기">🔊</button></div>
+        <div class="py tr-py">${esc(it.py)}</div>
+        <div class="tr-say"><button class="icon" data-say="${esc(it.zh)}" aria-label="듣기">🔊</button></div>
+        <div class="tr-ko">${esc(it.ko)}</div>
       </div>
       <div class="seg" role="group" aria-label="쓰기 방식">
         <button type="button" data-mode="order">획순 따라 쓰기</button>
