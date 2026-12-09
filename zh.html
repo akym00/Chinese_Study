@@ -899,6 +899,19 @@ body.hub nav{display:none}
 .card.big.bq .icon{background:#fff;color:#1f2f5c}
 .answer .chip:not(.ok):not(.bad){background:#fff7bf;border-color:#e6d46a;color:#2b2b2b}
 
+/* HSK 모의 문제: 보기는 길이·유형과 상관없이 같은 글꼴·크기·색 */
+.hsk-opts .opt,.hsk-opts .opt.zh,.hsk-opts .opt.long,.hsk-opts .opt.zh.long{font-size:1.4rem!important;font-weight:400!important;line-height:1.35}
+.hsk-opts .opt:not(.right):not(.wrong){color:var(--text)}
+@media (max-height:780px){.hsk-opts .opt,.hsk-opts .opt.zh,.hsk-opts .opt.long,.hsk-opts .opt.zh.long{font-size:1.3rem!important}}
+
+/* HSK 모의 문제: 지문·질문·단어 배열 */
+.hsk-q .hsk-ask{margin-top:10px;font-size:1.15rem;font-weight:700;color:var(--text)}
+.card.big:has(+ .opts) .hanzi.hsk-pass{font-size:1.5rem;line-height:1.7;text-align:left}
+.hsk-words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
+.hsk-words span{padding:6px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:1.5rem;color:#222}
+
+.wcard{cursor:pointer;transition:background .15s}.wcard.seen{background:#fff7bf;border-color:#e6d46a;color:#2b2b2b}
+
 </style>
 </head>
 <body>
@@ -13458,11 +13471,11 @@ function bamAction(act) {
 }
 
 /* ============ 간격 반복(SRS) ============ */
-function dueCards() {
+function dueCards() {   // 같은 복습일이면 '살펴본(노랑) 단어'를 먼저
   const t = todayStr();
   return Object.entries(S.srs)
     .filter(([, c]) => c.due <= t)
-    .sort((a, b) => a[1].due.localeCompare(b[1].due))
+    .sort((a, b) => a[1].due.localeCompare(b[1].due) || (b[1].seen ? 1 : 0) - (a[1].seen ? 1 : 0))
     .slice(0, 12)
     .map(([zh, c]) => ({ zh, ...c }));
 }
@@ -13863,10 +13876,10 @@ async function hydrateRecs() {
 function prevWeekWords(week, n, exclude) {
   const skip = new Set(exclude || []);
   const all = Object.entries(S.srs || {}).filter(([zh, c]) => !skip.has(zh) && (c.wk ? c.wk < week : true))
-    .map(([zh, c]) => ({ zh, py: c.py, ko: c.ko, wk: c.wk || 0, box: c.box || 0, r: Math.random() }));
+    .map(([zh, c]) => ({ zh, py: c.py, ko: c.ko, wk: c.wk || 0, box: c.box || 0, seen: c.seen ? 0 : 1, r: Math.random() }));
   const by = {};
   all.forEach((x) => { (by[x.wk] = by[x.wk] || []).push(x); });
-  Object.values(by).forEach((l) => l.sort((p, q) => p.box - q.box || p.r - q.r));
+  Object.values(by).forEach((l) => l.sort((p, q) => p.seen - q.seen || p.box - q.box || p.r - q.r));
   const order = Object.keys(by).map(Number).sort((p, q) => q - p), out = [];
   for (let k = 0; out.length < n && order.some((wk) => by[wk].length); k++) {
     const wk = order[k % order.length];
@@ -14271,8 +14284,8 @@ function stepWords(st, next) {
   }
   app.innerHTML = frame(`
     <p class="hint">🔊를 눌러 듣고, 소리 내어 따라 읽으며 하나씩 눈에 익히세요.</p>
-    <div class="grid">${st.items.map((it) => `
-      <div class="card">
+    <div class="grid" id="wgrid">${st.items.map((it) => `
+      <div class="card wcard${(S.srs[it.zh] || {}).seen === todayStr() ? ' seen' : ''}" data-zh="${esc(it.zh)}">
         <div class="hanzi">${esc(it.zh)}</div>
         <div class="py">${esc(it.py)}</div>
         <div>${esc(it.ko)}</div>
@@ -14280,6 +14293,13 @@ function stepWords(st, next) {
       </div>`).join('')}</div>
     <div class="row"><button id="next" class="primary">다 봤어요 →</button></div>`);
   document.getElementById('next').onclick = next;
+  // 박스나 🔊를 누르면 연노랑으로: 살펴본 단어로 기록해 다음 복습(복습 퀴즈·복습 카드)에서 우선 나온다
+  document.getElementById('wgrid').addEventListener('click', (e) => {
+    const c = e.target.closest('.wcard'); if (!c) return;
+    c.classList.add('seen');
+    const w = S.srs[c.dataset.zh];
+    if (w && w.seen !== todayStr()) { w.seen = todayStr(); save(); }
+  });
 }
 
 const RV_LABEL = { zh: '한자', py: '한어병음', ko: '한글' };
@@ -14415,14 +14435,23 @@ async function hskLoad(i) {
   } catch (e) { /* 예비 문제 사용 */ }
   const b = hskBank(i); return b ? b.questions : [];
 }
+// 듣기용 글: 대화의 'A：' 'B：' 표시는 읽지 않고 줄 사이에 쉼표 간격을 둔다
+const hskSayText = (q) => String(q.zh || '').split('\n').map((l) => l.replace(/^[A-Za-z][：:]\s*/, '')).join('。 ');
 function hskPick(all, week, n) {
+  // 이번 주차 문제를 중심으로(약 60%), 바로 앞 1~2주차(20%), 그 이전(20%) 순으로 뽑는다. 부족하면 이번 주차 → 최근 → 이전 순으로 채운다.
   const pool = all.filter((q) => (q.w || 1) <= week && Array.isArray(q.opts) && q.opts.length >= 2);
   let seen = []; try { seen = JSON.parse(localStorage.getItem('cn-hsk-seen')) || []; } catch (e) { /* 무시 */ }
-  const fresh = shuffle(pool.filter((q) => !seen.includes(q.id))), old = shuffle(pool.filter((q) => seen.includes(q.id)));
-  const picked = [];                       // 유형이 골고루 섞이도록 유형별로 번갈아 뽑는다
-  const byType = {}; fresh.concat(old).forEach((q) => { (byType[q.type] = byType[q.type] || []).push(q); });
-  const types = shuffle(Object.keys(byType));
-  while (picked.length < n && types.some((t) => byType[t].length)) types.forEach((t) => { if (picked.length < n && byType[t].length) picked.push(byType[t].shift()); });
+  const tier = (list) => {   // 안 푼 문제를 먼저, 유형이 골고루 섞이도록 유형별로 번갈아
+    const byType = {}; shuffle(list.filter((q) => !seen.includes(q.id))).concat(shuffle(list.filter((q) => seen.includes(q.id)))).forEach((q) => { (byType[q.type] = byType[q.type] || []).push(q); });
+    const types = shuffle(Object.keys(byType)), out = [];
+    while (types.some((t) => byType[t].length)) types.forEach((t) => { if (byType[t].length) out.push(byType[t].shift()); });
+    return out;
+  };
+  const A = tier(pool.filter((q) => (q.w || 1) === week)), B = tier(pool.filter((q) => (q.w || 1) >= week - 2 && (q.w || 1) < week)), C = tier(pool.filter((q) => (q.w || 1) < week - 2));
+  const quota = [Math.ceil(n * 0.6), Math.round(n * 0.2), n - Math.ceil(n * 0.6) - Math.round(n * 0.2)];
+  const picked = [];
+  [[A, quota[0]], [B, quota[1]], [C, quota[2]]].forEach(([l, k]) => picked.push(...l.splice(0, k)));
+  [A, B, C].forEach((l) => { while (picked.length < n && l.length) picked.push(l.shift()); });
   try { localStorage.setItem('cn-hsk-seen', JSON.stringify(seen.concat(picked.map((q) => q.id)).slice(-300))); } catch (e) { /* 무시 */ }
   return shuffle(picked);
 }
@@ -14441,16 +14470,27 @@ async function stepHsk(st, next) {
     if (i >= qs.length) return result();
     const { q, opts } = qs[i];
     window.__hskQ = q;   // (테스트·점검용)
+    const say = hskSayText(q), cap = (x) => `<div class="hsk-ask">${esc(x)}</div>`, lines = (t) => esc(t).replace(/\n/g, '<br>');
     const prompt = q.type === 'listen'
-      ? `<p class="hint">🔊를 눌러 듣고, 알맞은 뜻을 고르세요.</p><button class="icon big-say" data-say="${esc(q.zh)}">🔊 다시 듣기</button>`
-      : q.type === 'cloze'
-        ? `<p class="hint">빈칸에 알맞은 말을 고르세요.</p><div class="hanzi">${esc(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`
-        : `<p class="hint">뜻에 맞는 중국어 문장을 고르세요.</p><div class="ko big">${esc(q.ko)}</div>`;
+      ? `<p class="hint">🔊를 눌러 듣고, 알맞은 뜻을 고르세요.</p><button class="icon big-say" data-say="${esc(say)}">🔊 다시 듣기</button>`
+      : q.type === 'dialog'
+        ? `<p class="hint">🔊 대화를 듣고 질문에 답하세요.</p><button class="icon big-say" data-say="${esc(say)}">🔊 다시 듣기</button>${cap(q.q)}`
+        : q.type === 'read'
+          ? `<p class="hint">글을 읽고 질문에 답하세요.</p><div class="hanzi hsk-pass">${lines(q.zh)}</div>${cap(q.q)}`
+          : q.type === 'reply'
+            ? `<p class="hint">알맞은 대답을 고르세요.</p><div class="hanzi hsk-pass">${lines(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`
+            : q.type === 'order'
+              ? `<p class="hint">단어를 알맞게 배열한 문장을 고르세요.</p><div class="hsk-words">${(q.words || []).map((w2) => `<span>${esc(w2)}</span>`).join('')}</div>${q.ko ? `<div class="ko">${esc(q.ko)}</div>` : ''}`
+              : q.type === 'error'
+                ? `<p class="hint">문법에 맞는 문장을 고르세요.</p><div class="ko big">${esc(q.ko)}</div>`
+                : q.type === 'cloze'
+                  ? `<p class="hint">빈칸에 알맞은 말을 고르세요.</p><div class="hanzi">${esc(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`
+                  : `<p class="hint">뜻에 맞는 중국어 문장을 고르세요.</p><div class="ko big">${esc(q.ko)}</div>`;
     app.innerHTML = frame(`<p class="hint">HSK 모의 문제 ${i + 1} / ${qs.length}</p>
       <div class="qframe"><div class="card big hsk-q">${prompt}</div>
-      <div class="opts">${opts.map((o, k) => `<button class="opt${q.type === 'listen' ? (o.t.length > 9 ? ' long' : '') : (o.t.length > 7 ? ' zh long' : ' zh')}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div></div>`);
+      <div class="opts hsk-opts">${opts.map((o, k) => `<button class="opt${['listen', 'dialog', 'read'].includes(q.type) ? (o.t.length > 9 ? ' long' : '') : (o.t.length > 7 ? ' zh long' : ' zh')}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div></div>`);
     fitFrame(document.querySelector('.qframe'));
-    if (q.type === 'listen') setTimeout(() => { if (tk === viewToken) speak(q.zh); }, 250);
+    if (q.type === 'listen' || q.type === 'dialog') setTimeout(() => { if (tk === viewToken) speak(hskSayText(q)); }, 250);
     const here = viewToken; let firstTry = true;
     document.querySelectorAll('.opt').forEach((b) => {
       b.onclick = () => {
@@ -14459,8 +14499,9 @@ async function stepHsk(st, next) {
         if (!ok) { b.disabled = true; b.classList.add('wrong'); toast('다시 선택해 주세요!', 'bad'); return; }
         document.querySelectorAll('.opt').forEach((x) => { x.disabled = true; });
         b.classList.add('right'); toast('정답입니다!', 'good');
-        if (q.type === 'listen') document.querySelector('.hsk-q').insertAdjacentHTML('beforeend', `<div class="hanzi sm">${esc(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`);
-        setTimeout(() => { if (here === viewToken) { i++; show(); } }, window.QUIZ_DELAY ?? (q.type === 'listen' ? 1600 : 800));
+        if (q.type === 'listen' || q.type === 'dialog') document.querySelector('.hsk-q').insertAdjacentHTML('beforeend', `<div class="hanzi sm">${esc(q.zh).replace(/\n/g, '<br>')}</div><div class="py">${esc(q.py || '').replace(/\n/g, '<br>')}</div>`);
+        if (q.type === 'read') document.querySelector('.hsk-q').insertAdjacentHTML('beforeend', `<div class="py">${esc(q.py || '')}</div>`);
+        setTimeout(() => { if (here === viewToken) { i++; show(); } }, window.QUIZ_DELAY ?? (['listen', 'dialog', 'read'].includes(q.type) ? 2200 : 800));
       };
     });
   };
