@@ -1276,8 +1276,9 @@ function bamStratHTML() {
       <div class="strat-body">
       ${koTxt ? `<div class="strat-sub"><h4>한국사</h4>
         <p><b>모으기</b> 심화(1~3급) 처음 푸는 문제 ${koTxt.tryPts}개 · 첫 시도 정답이면 합계 ${koTxt.okPts}개 · 틀렸다 다시 맞히면 ${koTxt.retryPts}개 더<br>기본(4~6급)은 절반: 푸는 것 ${KO_PTS_BASIC.tryPts}개 · 첫 시도 정답 합계 ${KO_PTS_BASIC.okPts}개 · 다시 맞히면 ${KO_PTS_BASIC.retryPts}개 더</p>
-        <p><b>쓰기</b> 명문해설 ${koTxt.explainCost}개</p>
-        <p><b>요령</b> 힌트는 공짜예요. 힌트를 보고 첫 시도에 도전하면 가장 많이 모아요.</p></div>` : ''}
+        <p><b>쓰기</b> 명문해설 ${koTxt.explainCost}개 · 힌트(한 문제에 한 번) 기본 ${KO_PTS_BASIC.hintCost}개, 심화 ${koTxt.hintCost}개 (한 번 연 힌트는 다시 볼 때 공짜)</p>
+        <p><b>미션 보너스</b> 5문제·10문제 미션에서 <b>만점(100점)</b>이면 문제 수 × 10개를 더 드려요(5문제 50개, 10문제 100개). 80점 이상은 칭찬만 있고 보너스는 없어요. 문제를 풀 때 받는 밤부는 미션이어도 평소대로 받아요.</p>
+        <p><b>요령</b> 힌트에 밤부가 들어가니, 아는 문제는 바로 풀고 헷갈릴 때만 쓰면 더 많이 모아요.</p></div>` : ''}
       ${typeof TP_PTS !== 'undefined' ? `<div class="strat-sub"><h4>한국어(TOPIK)</h4>
         <p><b>모으기</b> 처음 푸는 문제 ${TP_PTS.tryPts}개 · 첫 시도 정답이면 합계 ${TP_PTS.okPts}개 · 틀렸다 다시 맞히면 ${TP_PTS.retryPts}개 더</p>
         <p><b>쓰기</b> 해설 ${TP_PTS.explainCost}개</p>
@@ -5077,8 +5078,8 @@ const KO_STUDY = [
    - 풀이 🎋4, 정답이면 합계 🎋10(KO_PTS 참고). 문제마다 처음 시도만 해당(처음에 못 맞히면 그 문제는 4개까지, 다시 맞히면 +4).
    - 해설(Sean 선생의 명문해설)은 🎋5를 쓰고 한 번 열면 그 문제는 다시 열어도 무료.
    - 기록: S.ko.q[문제id] = { pick, ok, firstOk, tries, unlocked }  →  서버 private/{uid}.ko, subjrank/ko/members, events(kind: ko / koexp) */
-const KO_PTS = { tryPts: 4, okPts: 10, explainCost: 4, retryPts: 4 };   // 심화 급수(1~3급) 기준
-const KO_PTS_BASIC = { tryPts: 2, okPts: 5, retryPts: 2 };   // 기본 급수(4~6급): 심화의 절반 — 정답 5, 오답 2(비율 동일)
+const KO_PTS = { tryPts: 4, okPts: 10, explainCost: 4, retryPts: 4, hintCost: 2 };   // 심화 급수(1~3급) 기준
+const KO_PTS_BASIC = { tryPts: 2, okPts: 5, retryPts: 2, hintCost: 1 };   // 기본 급수(4~6급): 심화의 절반 — 정답 5, 오답 2(비율 동일)
 function koPts(Q) { return (Q && Q.level >= 4) ? { ...KO_PTS, ...KO_PTS_BASIC } : KO_PTS; }   // retryPts: 처음에 틀린 문제를 다시 풀어 맞혔을 때(문제당 한 번)
 const koById = (id) => KO_QUESTIONS.find((q) => q.id === id);
 const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
@@ -5178,7 +5179,7 @@ function koQuestionHtml(Q) {
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
   const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
   return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLv(Q.level).tier)}</span>` : ''}<span class="ko-tier">${done && Q.system ? esc(Q.system) : ''}</span><span class="ko-bamwrap"><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span>${koMis ? '' : '<button type="button" class="ko-refresh" data-ko="refresh" aria-label="다른 문제로" title="다른 문제로">↻</button>'}</span></div>
-    <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : '<button type="button" class="ko-hint" data-ko="hint">💡 힌트</button>'}</div>
+    <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : `<button type="button" class="ko-hint" data-ko="hint">💡 힌트${S.ko && S.ko.q && S.ko.q[Q.id] && S.ko.q[Q.id].hint ? '' : ` <small>${BAM.icon}${koPts(Q).hintCost}</small>`}</button>`}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(Q.hint || ['시대: ' + Q.era, Q.system ? '분야: ' + Q.system : '', Q.world ? '관련: ' + Q.world : ''].filter(Boolean).join(' · '))}</p>
     ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
     ${(Q.docs || []).map(koDocHtml).join('')}
@@ -5366,7 +5367,7 @@ function koClick(str) {
   if (k === 'axis') { koAxis = v; return renderKoExam(); }
   if (k === 'wrong') { koWrongF = v === '1'; koExMode = 'list'; if (koWrongF) { koEra = 'all'; koLvF = 0; } return go('exam'); }
   if (k === 'learn') { const p = koStudyOf(v); document.querySelectorAll('.ko-result').forEach((e) => e.remove()); go('study'); return koStudyAt(p); }
-  if (k === 'hint') { const hb = document.getElementById('ko-hintbox'); if (hb) hb.hidden = !hb.hidden; return; }
+  if (k === 'hint') return koHint();
   if (k === 'mode') { koExMode = v; return renderKoExam(); }
   if (k === 'mapback') { koExMode = 'map'; return renderKoExam(); }
   if (k === 'st') { const [e, n, it] = v.split('|'); return koStudyAt(e ? (n ? (it ? { era: e, node: n, item: it } : { era: e, node: n }) : { era: e }) : {}); }
@@ -5539,6 +5540,17 @@ function koPick(i) {
   if (koMis) koMisResult(r.ok, g, lvAfter < lvBefore ? lvAfter : null);
   else koResultPopup(r.ok, r, g, lvAfter < lvBefore ? lvAfter : null, Q.id);
   koSync({ kind: 'ko', qid: Q.id, ok: r.ok, gain: g });
+}
+async function koHint() {   // 힌트: 문제마다 처음 한 번 밤부를 쓴다(기본 1개·심화 2개). 한 번 연 힌트는 다시 볼 때 공짜
+  const hb = document.getElementById('ko-hintbox'); if (!hb) return;
+  const Q = koById(koCur), r = koRec(Q.id), cost = koPts(Q).hintCost;
+  if (r.hint) { hb.hidden = !hb.hidden; return; }
+  const have = B().bal;
+  if (have < cost) return void await askConfirm(`힌트를 보려면 ${BAM.name} ${cost}개가 필요해요.\n지금은 ${have}개예요. 문제를 풀면 ${BAM.name}를 받을 수 있어요.`, { ok: '확인', no: '닫기' });
+  const ok = await askConfirm(`힌트를 보면 ${BAM.name} ${cost}개가 사용됩니다.\n(지금 ${have}개 보유 → ${have - cost}개)\n\n보시겠어요?`, { ok: '보기', no: '취소' });
+  if (!ok || !bamSpend(cost, 'khint')) return;
+  r.hint = true; save(); hb.hidden = false;
+  const el = document.getElementById('ko-bam'); if (el) el.textContent = BAM.icon + ' ' + B().bal;
 }
 function koShowExplain(Q, fresh) {
   const ov = document.createElement('div'); ov.className = 'modal-ov';
