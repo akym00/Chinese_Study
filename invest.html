@@ -98,17 +98,16 @@ input.inl{width:96px;padding:4px 6px;border:1px solid var(--line);border-radius:
    1) Firebase 설정 — 중국어 앱과 같은 프로젝트의 설정값을 그대로 붙여 넣으세요.
       비워 두면(null) 이 기기 브라우저에만 저장되는 '로컬 모드'로 동작합니다.
    ===================================================================== */
-const firebaseConfig = window.__FB_CONFIG || null;
-/* 예)
+const firebaseConfig = window.__FB_CONFIG || 
 const firebaseConfig = {
-  apiKey: "AIza....",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project",
-  storageBucket: "your-project.appspot.com",
-  messagingSenderId: "....",
-  appId: "...."
-};
-*/
+    apiKey: "AIzaSyBSO_QTYXpGU29cSuvgov-BtW-Hcd_y4n4",
+    authDomain: "cn-study-4e619.firebaseapp.com",
+    projectId: "cn-study-4e619",
+    storageBucket: "cn-study-4e619.firebasestorage.app",
+    messagingSenderId: "99992054244",
+    appId: "1:99992054244:web:6a99507cf1b7605ea7fff1"
+  };
+
 const FB_VER = '10.12.2';
 const APP_VER = '2026-12-10d';
 
@@ -695,7 +694,7 @@ async function readFiles(e){
       const buf = await f.arrayBuffer();
       let text = new TextDecoder('utf-8').decode(buf);
       if (/DRM FILE/i.test(text.slice(0, 200))) { drm.push(f.name); continue; }
-      if (text.includes('�')) text = new TextDecoder('euc-kr').decode(buf);
+      if (text.includes(' ')) text = new TextDecoder('euc-kr').decode(buf);
       addPending(f.name, parseCSV(text.replace(/^﻿/, '')), '', f.name.toLowerCase());
     }
     e.target.value = '';
