@@ -999,7 +999,7 @@ window.CN_CONFIG = {
 
 </script>
 <script>
-window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html' };
+window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', iv: 'invest.html' };
 window.PAGE_SUBJECT = 'ko';
 </script>
 <script>
@@ -3621,7 +3621,8 @@ const SUBJECTS = [
   { id: 'ko', name: '한국사', html: '韓國史 거기섯!' },
   { id: 'ja', name: '일본어', html: '일본어 마스터' },
   { id: 'tp', name: '한국어(TOPIK)', html: '한국어 <small>TOPIK</small>' },
-];
+  { id: 'iv', name: '투자 자산관리', html: '투자 자산관리', ext: true },   // ext: 이 앱 안의 과목이 아니라 별도 페이지(invest.html)로 연결만 한다. 호스팅 버전에서만 보인다.
+].filter((s) => !s.ext || (window.SUBJECT_PAGES && window.SUBJECT_PAGES[s.id]));
 let subjAuth = false;   // 로그인 중일 때만 과목 선택이 의미가 있다 (cloud.js가 설정)
 const subjName = (id) => (SUBJECTS.find((s) => s.id === id) || SUBJECTS[0]).name;
 const cleanSubjects = (arr) => { const a = SUBJECTS.map((s) => s.id).filter((id) => Array.isArray(arr) && arr.includes(id)); return a.length ? a : ['zh']; };
@@ -3633,7 +3634,7 @@ const PAGE_SUBJECT = window.PAGE_SUBJECT || null;
 const SUBJECT_PAGES = window.SUBJECT_PAGES || null;
 const onHub = () => PAGE_SUBJECT === 'hub';   // index.html: 로그인·과목 선택만 하는 시작 페이지 (학습 화면 없음)
 const onSubjectPage = () => !!(PAGE_SUBJECT && PAGE_SUBJECT !== 'zh' && PAGE_SUBJECT !== 'hub');
-const curSubject = () => { if (PAGE_SUBJECT && PAGE_SUBJECT !== 'hub') return PAGE_SUBJECT; const a = activeSubjects(); return a.includes(S.subject) ? S.subject : a[0]; };
+const curSubject = () => { if (PAGE_SUBJECT && PAGE_SUBJECT !== 'hub') return PAGE_SUBJECT; const a = activeSubjects().filter((x) => x !== 'iv'); return a.includes(S.subject) ? S.subject : a[0]; };
 function blankView() { ++viewToken; stopRec(); hideTip(); session = null; app.innerHTML = ''; }   // 한국사·일본어: 화면의 나머지는 비워 둔다
 function updateTitle() {
   const h1 = document.querySelector('h1'), btn = document.getElementById('subj-btn');
@@ -3657,6 +3658,10 @@ function toggleSubjMenu() {
 function chooseSubject(id) {
   if (!activeSubjects().includes(id)) return;
   if (typeof koMissionBlock === 'function' && koMissionBlock(() => chooseSubject(id))) return;
+  if (id === 'iv') {   // 투자 자산관리: 별도 페이지로 이동만 한다(마지막 과목 기록은 바꾸지 않음). 같은 로그인이 이어진다.
+    if (SUBJECT_PAGES && SUBJECT_PAGES.iv) location.href = SUBJECT_PAGES.iv;
+    return;
+  }
   S.subject = id; save();
   if (CLOUD && CLOUD.splash) CLOUD.splash = false;
   if (SUBJECT_PAGES && SUBJECT_PAGES[id] && id !== PAGE_SUBJECT) {   // 다른 과목 페이지로 이동 (이동한 페이지는 인사 화면 없이 바로 시작)
@@ -3682,7 +3687,7 @@ function hubStart() {
 }
 function hubPicker() {
   document.querySelectorAll('.hub-pick').forEach((e) => e.remove());   // 다시 불리면 새 목록으로 교체(창은 항상 1개)
-  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷' }, last = curSubject();
+  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷', iv: '📈' }, last = curSubject();
   const ov = document.createElement('div'); ov.className = 'modal-ov hub-pick';
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>오늘은 어떤 과목을 공부할까요?</h4><div class="hub-pick-list">${activeSubjects().map((id) => `<button type="button" class="chip${id === last ? ' on' : ''}" data-hp="${id}">${icon[id] || '📘'} ${esc(subjName(id))}${id === last ? ' <small>(최근)</small>' : ''}</button>`).join('')}</div></div>`;
   ov.querySelectorAll('[data-hp]').forEach((b) => { b.onclick = () => { ov.remove(); chooseSubject(b.dataset.hp); }; });
