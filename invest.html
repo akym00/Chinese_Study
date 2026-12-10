@@ -78,6 +78,11 @@ td.l{text-align:left}
 input.inl{width:96px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font-size:13px;text-align:right}
 .hide{display:none!important}
 .warn{color:#b45309}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:16px;padding:6px 11px;font-size:14px;margin:0 6px 6px 0;cursor:pointer}
+.chip small{color:var(--sub);margin-left:2px}
+.chip.on{background:var(--key);border-color:var(--key);color:#fff}
+.chip.on small{color:#cfd8e6}
+#chips{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -108,7 +113,7 @@ const firebaseConfig = window.__FB_CONFIG || {
 };
 
 const FB_VER = '10.12.2';
-const APP_VER = '2026-12-10f';
+const APP_VER = '2026-12-10g';
 // 학습 앱(시작 화면) 주소. invest.html과 같은 폴더에 있으면 'index.html' 그대로 둡니다.
 const HOME_URL = 'index.html';
 
@@ -266,12 +271,24 @@ const years = () => uniq(S.profits.map(p=>p.date?.slice(0,4)).filter(Boolean)).r
 /* ===================== 잔고 반영 (앱에서 입력한 매매만) ===================== */
 async function applyTrade(t, dir = 1){        // dir 1: 반영, -1: 취소
   let h = findHolding(t.account, t.name);
-  if (!h) { if (dir === -1 && t.type === 'buy') return; h = { id:uid(), account:t.account, investor:t.investor, cat:t.cat||'주식', name:t.name, qty:0, cost:0 }; }
-  const s = (t.type === 'buy' ? 1 : -1) * dir;
-  h.qty = round6(h.qty + s * t.qty);
-  h.cost = Math.round(h.cost + s * (t.type === 'buy' ? t.amount : t.buyAmount));
-  h.date = t.date;
-  if (h.qty <= 0) await DB.del('holdings', h.id); else await DB.put('holdings', h);
+  if (h || !(dir === -1 && t.type === 'buy')) {
+    if (!h) h = { id:uid(), account:t.account, investor:t.investor, cat:t.cat||'주식', name:t.name, qty:0, cost:0 };
+    const s = (t.type === 'buy' ? 1 : -1) * dir;
+    h.qty = round6(h.qty + s * t.qty);
+    h.cost = Math.round(h.cost + s * (t.type === 'buy' ? t.amount : t.buyAmount));
+    h.date = t.date;
+    if (h.qty <= 0) await DB.del('holdings', h.id); else await DB.put('holdings', h);
+  }
+  // 예수금: 매수는 빠지고 매도는 들어옴 (이 기능 이후 입력한 기록만 cash 표시가 있음)
+  if (t.cash) await addCash(t.account, t.investor, (t.type === 'buy' ? -t.amount : t.amount) * dir, t.date);
+}
+const CASH_NAME = '예수금';
+const cashOf = acc => S.holdings.find(h => h.account === acc && h.name === CASH_NAME);
+async function addCash(acc, investor, delta, date){
+  if (!acc || !delta) return;
+  const h = cashOf(acc) || { id:uid(), account:acc, investor, cat:'현금', name:CASH_NAME, qty:1, cost:0 };
+  h.cost = Math.round(h.cost + delta); h.date = date || today();
+  await DB.put('holdings', h);
 }
 const round6 = x => Math.round(x*1e6)/1e6;
 
@@ -340,100 +357,163 @@ function itemHTML(x){
 }
 
 /* ---------- 입력 ---------- */
-let INMODE = 'buy';
+let INMODE = 'buy', INCAT = '주식', INACC = '';
+function accountsFor(cat){
+  const all = ACCOUNTS();
+  const has = new Set([...S.holdings, ...S.trades].filter(x => (x.cat || '') === cat).map(x => x.account));
+  const f = all.filter(a => has.has(a.account));
+  return f.length ? f : all;
+}
+const stocksIn = (acc, cat) => S.holdings.filter(h => h.account === acc && isStockLike(h) && (!cat || h.cat === cat)).sort((a,b) => a.name.localeCompare(b.name, 'ko'));
 function vInput(){
-  const accs = ACCOUNTS();
-  const last = S.meta.lastAccount && accs.find(a=>a.account===S.meta.lastAccount) ? S.meta.lastAccount : accs[0]?.account;
   app.innerHTML = `
   <div class="seg"><button data-m="buy">매수</button><button data-m="sell">매도</button><button data-m="inc">배당·기타</button></div>
   <div class="card" id="form">
     <div class="row2"><label class="f">날짜<input type="date" id="fDate" value="${today()}"></label>
-    <label class="f" id="wCat">구분<select id="fCat">${['주식','가상화폐','펀드','채권','기타'].map(c=>`<option>${c}</option>`).join('')}</select></label>
+    <label class="f" id="wCat">구분<select id="fCat">${['주식','가상화폐','펀드','채권','기타'].map(c=>`<option ${c===INCAT?'selected':''}>${c}</option>`).join('')}</select></label>
     <label class="f hide" id="wKind">종류<select id="fKind"><option>배당</option><option>기타</option></select></label></div>
-    <label class="f">계좌<select id="fAcc">${accs.map(a=>`<option value="${esc(a.account)}" ${a.account===last?'selected':''}>${esc(a.investor)} · ${esc(accLabel(a.account))}</option>`).join('')}<option value="__new">+ 새 계좌…</option></select></label>
+    <label class="f">계좌<select id="fAcc"></select></label>
     <div class="row2 hide" id="wNew"><label class="f">새 계좌번호<input id="fNewAcc"></label><label class="f">투자자<input id="fNewInv" list="dlInv"></label></div>
-    <label class="f">종목명<input id="fName" list="dlName" autocomplete="off" placeholder="예: 팜스코"></label>
+    <div id="cashInfo" class="muted" style="margin:-4px 0 10px"></div>
+    <div class="f" style="font-size:13px;color:var(--sub);margin-bottom:6px" id="lName">종목</div>
+    <div id="chips"></div>
+    <input id="fName" list="dlName" autocomplete="off" enterkeyhint="next" style="display:block;width:100%;padding:10px;font-size:16px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
     <div id="sellInfo" class="hint hide"></div>
-    <div class="row2" id="wQty"><label class="f">수량<input id="fQty" inputmode="decimal"></label><label class="f">단가<input id="fPrice" inputmode="decimal" placeholder="선택"></label></div>
-    <label class="f"><span id="lAmt">금액 (체결 총액)</span><input id="fAmt" inputmode="numeric"></label>
-    <div class="row2 hide" id="wSell"><label class="f">매입금액 (자동)<input id="fBuyAmt" inputmode="numeric"></label><label class="f">실현손익 (수정 가능)<input id="fProfit" inputmode="numeric"></label></div>
+    <div class="row2" id="wQty"><label class="f"><span id="lQty">수량</span><input id="fQty" inputmode="decimal" enterkeyhint="next"></label>
+      <label class="f">단가 (자동)<input id="fPrice" readonly tabindex="-1" style="background:#f6f7f9"></label></div>
+    <label class="f"><span id="lAmt">금액</span><input id="fAmt" inputmode="numeric" enterkeyhint="next"></label>
+    <div class="row2 hide" id="wSell"><label class="f">매입금액 (자동)<input id="fBuyAmt" readonly tabindex="-1" style="background:#f6f7f9"></label><label class="f"><span id="lProfit">실현손익</span><input id="fProfit" inputmode="numeric"></label></div>
+    <div id="formWarn" class="warn" style="font-size:13px;margin:-4px 0 10px"></div>
     <label class="f">메모<input id="fMemo" placeholder="선택"></label>
     <button class="btn full" id="save">저장</button>
   </div>
   <datalist id="dlName"></datalist><datalist id="dlInv">${INVESTORS().map(i=>`<option>${esc(i)}</option>`).join('')}</datalist>
   <div class="card"><h2>방금 입력한 기록</h2><div class="list" id="recentIn"></div></div>`;
 
+  let SEL = '';                                       // 고른 보유 종목
   const segs = app.querySelectorAll('.seg button');
+  const isNew = () => $('#fAcc').value === '__new';
+  const curAcc = () => isNew() ? $('#fNewAcc').value.trim() : $('#fAcc').value;
+  const curInv = () => isNew() ? $('#fNewInv').value.trim() : (ACCOUNTS().find(a=>a.account===$('#fAcc').value)?.investor || '');
+  const curCat = () => INMODE === 'inc' ? '주식' : $('#fCat').value;
+  const curName = () => INMODE === 'sell' ? SEL : $('#fName').value.trim();
+  const holding = () => INMODE === 'sell' && SEL ? findHolding(curAcc(), SEL) : null;
+  const warn = t => $('#formWarn').textContent = t || '';
+
+  function fillAccounts(){
+    const accs = accountsFor(curCat());
+    const keep = accs.find(a => a.account === INACC) ? INACC : (accs.find(a => a.account === S.meta.lastAccount)?.account || accs[0]?.account || '__new');
+    $('#fAcc').innerHTML = accs.map(a=>`<option value="${esc(a.account)}" ${a.account===keep?'selected':''}>${esc(a.investor)} · ${esc(accLabel(a.account))}</option>`).join('') + `<option value="__new" ${keep==='__new'?'selected':''}>+ 새 계좌…</option>`;
+    onAccount();
+  }
+  function onAccount(){
+    INACC = $('#fAcc').value;
+    $('#wNew').classList.toggle('hide', !isNew());
+    SEL = ''; $('#fName').value = '';
+    drawChips(); showCash(); calc();
+  }
+  function showCash(){
+    const c = cashOf(curAcc()), amt = num($('#fAmt').value);
+    if (!curAcc()) { $('#cashInfo').innerHTML = ''; return; }
+    const now = c ? c.cost : 0, delta = INMODE === 'buy' ? -amt : amt, after = now + delta;
+    $('#cashInfo').innerHTML = `예수금 <b>${won(now)}원</b>${amt ? ` → 저장 후 <b class="${after<0?'down':''}">${won(after)}원</b>` : ''}${c ? '' : ' <span class="pill">예수금 줄 없음: 저장 시 새로 만듦</span>'}`;
+  }
+  function drawChips(){
+    const list = stocksIn(curAcc(), curCat());
+    const box = $('#chips');
+    if (!list.length) box.innerHTML = `<p class="muted" style="margin:0 0 8px">${INMODE==='sell' ? '이 계좌에 매도할 수 있는 보유 종목이 없습니다.' : '이 계좌의 보유 종목이 없습니다.'}</p>`;
+    else box.innerHTML = list.map(h => `<button type="button" class="chip ${curName()===h.name?'on':''}" data-n="${esc(h.name)}">${esc(h.name)} <small>${won(h.qty)}</small></button>`).join('');
+    box.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+      if (INMODE === 'sell') SEL = (SEL === b.dataset.n ? '' : b.dataset.n); else $('#fName').value = b.dataset.n;
+      drawChips(); calc(); $('#fQty').focus();
+    });
+    // 매수·배당은 새 종목 직접 입력 가능, 매도는 보유 종목에서만 선택
+    $('#fName').classList.toggle('hide', INMODE === 'sell');
+    $('#fName').placeholder = INMODE === 'buy' ? '목록에 없는 종목은 여기에 입력 후 Enter' : '배당 받은 종목 (목록에서 고르거나 입력)';
+    $('#lName').textContent = INMODE === 'sell' ? '매도할 종목 (보유 종목에서 선택 · 숫자는 보유 수량)' : '종목 (보유 종목을 누르거나 새로 입력 · 숫자는 보유 수량)';
+    $('#dlName').innerHTML = uniq([...S.holdings, ...S.trades].filter(x => (x.cat||'') === curCat() && x.name).map(x=>x.name)).map(n=>`<option>${esc(n)}</option>`).join('');
+  }
+  function calc(src){
+    warn('');
+    const h = holding();
+    let q = num($('#fQty').value);
+    if (INMODE === 'sell' && h && q > h.qty){ q = h.qty; $('#fQty').value = q; warn(`보유 수량(${won(h.qty)}주)까지만 매도할 수 있습니다.`); }
+    $('#lQty').textContent = INMODE === 'sell' && h ? `수량 (최대 ${won(h.qty)})` : '수량';
+    const amt = num($('#fAmt').value);
+    $('#fPrice').value = q && amt ? (Math.round(amt / q * 100) / 100).toLocaleString('ko-KR') : '';
+    showCash();
+    const info = $('#sellInfo');
+    if (INMODE !== 'sell'){ info.classList.add('hide'); return; }
+    info.classList.remove('hide');
+    if (!h){ info.innerHTML = '위에서 매도할 종목을 고르세요.'; $('#fBuyAmt').value = ''; $('#fProfit').value = ''; $('#lProfit').textContent = '실현손익'; return; }
+    const avg = h.cost / h.qty;
+    info.innerHTML = `보유 <b>${won(h.qty)}주</b> · 매입 ${won(h.cost)}원 · 평균단가 <b>${won(avg)}</b> <button type="button" class="btn sm sub" id="allQty">전량</button>`;
+    $('#allQty').onclick = () => { $('#fQty').value = h.qty; calc('qty'); $('#fAmt').focus(); };
+    const ba = q ? (q === h.qty ? h.cost : Math.round(avg * q)) : '';
+    $('#fBuyAmt').value = ba === '' ? '' : ba;
+    const diff = (ba !== '' && amt) ? amt - ba : null;
+    $('#lProfit').textContent = diff === null ? '실현손익' : `실현손익 (최대 ${won(diff)})`;
+    if (diff === null){ $('#fProfit').value = ''; return; }
+    if (src !== 'profit' || $('#fProfit').value === '') $('#fProfit').value = diff;
+    else if (num($('#fProfit').value) > diff){ $('#fProfit').value = diff; warn(`실현손익은 매도금액 − 매입금액(${won(diff)}원)을 넘을 수 없습니다.`); }
+  }
   const setMode = m => { INMODE = m; segs.forEach(b=>b.classList.toggle('on', b.dataset.m===m));
     $('#wCat').classList.toggle('hide', m==='inc'); $('#wKind').classList.toggle('hide', m!=='inc');
     $('#wQty').classList.toggle('hide', m==='inc'); $('#wSell').classList.toggle('hide', m!=='sell');
-    $('#lAmt').textContent = m==='inc' ? '받은 금액 (세후)' : m==='sell' ? '금액 (매도 정산액)' : '금액 (매수 총액)';
-    $('#fName').placeholder = m==='inc' ? '예: 팜스코 (배당 종목)' : '예: 팜스코';
-    refresh(); };
+    $('#lAmt').textContent = m==='inc' ? '받은 금액 (세후) → 예수금에 더함' : m==='sell' ? '금액 (매도 정산액) → 예수금에 더함' : '금액 (매수 총액) → 예수금에서 뺌';
+    $('#fQty').value = ''; $('#fAmt').value = '';
+    fillAccounts(); refreshRecent(); };
   segs.forEach(b => b.onclick = () => setMode(b.dataset.m));
-
-  const curAcc = () => $('#fAcc').value === '__new' ? $('#fNewAcc').value.trim() : $('#fAcc').value;
-  const curInv = () => $('#fAcc').value === '__new' ? $('#fNewInv').value.trim() : (accs.find(a=>a.account===$('#fAcc').value)?.investor || '');
-  function refresh(){
-    $('#wNew').classList.toggle('hide', $('#fAcc').value !== '__new');
-    const acc = curAcc();
-    const mine = S.holdings.filter(h=>h.account===acc && h.qty>0).map(h=>h.name);
-    const all = INMODE==='sell' ? mine : uniq([...mine, ...S.holdings.map(h=>h.name), ...S.trades.slice(-400).map(t=>t.name)]);
-    $('#dlName').innerHTML = uniq(all).map(n=>`<option>${esc(n)}</option>`).join('');
-    calc();
+  function refreshRecent(){
     $('#recentIn').innerHTML = [...S.trades.filter(t=>!t.legacy).map(t=>({...t,_k:'t'})), ...S.profits.filter(p=>!p.legacy && p.kind!=='매매').map(p=>({...p,_k:'p'}))]
       .sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5).map(itemHTML).join('') || '<p class="muted">아직 없음</p>';
   }
-  function calc(src){
-    const q = num($('#fQty').value), pr = num($('#fPrice').value);
-    if (src === 'price' && q && pr) $('#fAmt').value = Math.round(q*pr);
-    if (src === 'amt' && q && num($('#fAmt').value)) $('#fPrice').value = Math.round(num($('#fAmt').value)/q*100)/100;
-    if (src === 'qty' && q && pr) $('#fAmt').value = Math.round(q*pr);
-    const info = $('#sellInfo');
-    if (INMODE !== 'sell'){ info.classList.add('hide'); return; }
-    const h = findHolding(curAcc(), $('#fName').value.trim());
-    info.classList.remove('hide');
-    if (!$('#fName').value.trim()){ info.innerHTML = '종목을 고르면 이 계좌의 보유 수량과 평균단가가 보입니다.'; return; }
-    if (!h){ info.innerHTML = '<span class="warn">이 계좌에 해당 종목 보유 기록이 없습니다. 매입금액을 직접 넣으세요.</span>'; return; }
-    const avg = h.cost / h.qty;
-    info.innerHTML = `보유 <b>${won(h.qty)}주</b> · 매입 ${won(h.cost)}원 · 평균단가 <b>${won(avg)}</b> <button class="btn sm sub" id="allQty">전량</button>`;
-    $('#allQty').onclick = () => { $('#fQty').value = h.qty; calc('qty'); };
-    if (src !== 'profit' && src !== 'buyAmt'){
-      const ba = q ? Math.round(avg * Math.min(q, h.qty)) : '';
-      $('#fBuyAmt').value = ba;
-      $('#fProfit').value = (ba !== '' && num($('#fAmt').value)) ? num($('#fAmt').value) - ba : '';
-    }
-    if (src === 'buyAmt') $('#fProfit').value = num($('#fAmt').value) - num($('#fBuyAmt').value);
-  }
-  $('#fAcc').onchange = refresh; $('#fNewAcc').oninput = refresh;
-  $('#fName').oninput = () => calc();
-  $('#fQty').oninput = () => calc('qty'); $('#fPrice').oninput = () => calc('price'); $('#fAmt').oninput = () => calc('amt');
-  $('#fBuyAmt').oninput = () => calc('buyAmt'); $('#fProfit').oninput = () => calc('profit');
+  $('#fCat').onchange = () => { INCAT = $('#fCat').value; fillAccounts(); };
+  $('#fAcc').onchange = onAccount; $('#fNewAcc').oninput = () => { drawChips(); showCash(); };
+  $('#fName').oninput = () => { drawChips(); calc(); };
+  $('#fName').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('#fQty').focus(); } };
+  $('#fQty').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('#fAmt').focus(); } };
+  $('#fAmt').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); (INMODE==='sell' ? $('#fProfit') : $('#fMemo')).focus(); } };
+  $('#fQty').oninput = () => calc('qty'); $('#fAmt').oninput = () => calc('amt'); $('#fProfit').oninput = () => calc('profit');
+  $('#fProfit').onblur = () => calc('profit');
 
   $('#save').onclick = async () => {
-    const date = $('#fDate').value, account = curAcc(), investor = curInv(), name = $('#fName').value.trim();
+    calc('profit');
+    const date = $('#fDate').value, account = curAcc(), investor = curInv(), name = curName();
     const qty = num($('#fQty').value), amount = num($('#fAmt').value), memo = $('#fMemo').value.trim();
-    if (!date || !name || !amount || !investor) return toast('날짜·계좌(투자자)·종목·금액을 확인하세요');
+    if (!date || !account || !investor) return toast('날짜·계좌·투자자를 확인하세요');
+    if (!name) return toast(INMODE === 'sell' ? '매도할 종목을 고르세요' : '종목을 고르거나 입력하세요');
+    if (!amount) return toast('금액을 입력하세요');
+    if (INMODE !== 'inc' && !qty) return toast('수량을 입력하세요');
+    const h = holding();
+    if (INMODE === 'sell'){
+      if (!h) return toast('보유 종목에서 고르세요');
+      if (qty > h.qty) return toast(`보유 수량(${won(h.qty)}주)까지만 매도할 수 있습니다`);
+      const diff = amount - num($('#fBuyAmt').value);
+      if (num($('#fProfit').value) > diff) return toast(`실현손익은 ${won(diff)}원을 넘을 수 없습니다`);
+    }
+    if (INMODE === 'buy'){
+      const c = cashOf(account); if ((c ? c.cost : 0) - amount < 0 && !confirm(`예수금이 부족합니다 (현재 ${won(c ? c.cost : 0)}원). 그래도 저장할까요?`)) return;
+    }
     $('#save').disabled = true;
     try {
       if (INMODE === 'inc'){
-        await DB.put('profits', { id:uid(), date, kind:$('#fKind').value, name, profit:amount, invest:null, investor, account, memo, ts:Date.now() });
+        await DB.put('profits', { id:uid(), date, kind:$('#fKind').value, name, profit:amount, invest:null, investor, account, memo, cash:true, ts:Date.now() });
+        await addCash(account, investor, amount, date);
       } else {
-        if (!qty) return toast('수량을 입력하세요');
-        const t = { id:uid(), type:INMODE, date, cat:$('#fCat').value, investor, name, qty, amount, account, memo, ts:Date.now() };
+        const t = { id:uid(), type:INMODE, date, cat:curCat(), investor, name, qty, amount, account, memo, cash:true, ts:Date.now() };
         if (INMODE === 'sell'){
-          t.buyAmount = num($('#fBuyAmt').value); t.profit = $('#fProfit').value === '' ? amount - t.buyAmount : num($('#fProfit').value);
-          const h = findHolding(account, name); if (h && qty > h.qty) { if (!confirm(`보유(${h.qty})보다 많이 매도합니다. 계속할까요?`)) return; }
+          t.buyAmount = num($('#fBuyAmt').value); t.profit = num($('#fProfit').value);
           t.profitId = uid();
           await DB.put('profits', { id:t.profitId, date, kind:'매매', name, profit:t.profit, invest:t.buyAmount, investor, account, tradeId:t.id, ts:t.ts });
         }
         await DB.put('trades', t);
         await applyTrade(t, 1);
       }
-      S.meta.lastAccount = account; DB.saveMeta();
+      S.meta.lastAccount = account; INACC = account; DB.saveMeta();
       toast('저장했습니다');
       ['fName','fQty','fPrice','fAmt','fBuyAmt','fProfit','fMemo'].forEach(i=>$('#'+i).value='');
-      refresh();
+      SEL = ''; fillAccounts(); refreshRecent();
     } catch(e){ toast('저장 실패: ' + e.message); }
     finally { $('#save').disabled = false; }
   };
@@ -529,14 +609,15 @@ function vLog(){
 async function removeRecord(kind, id){
   if (kind === 'trade'){
     const t = S.trades.find(x=>x.id===id);
-    if (!confirm(`${t.date} ${t.name} ${t.type==='buy'?'매수':'매도'} 기록을 삭제할까요?${t.legacy?'':'\n(보유 잔고도 되돌립니다)'}`)) return;
+    if (!confirm(`${t.date} ${t.name} ${t.type==='buy'?'매수':'매도'} 기록을 삭제할까요?${t.legacy?'':'\n(보유 잔고'+(t.cash?'와 예수금':'')+'도 되돌립니다)'}`)) return;
     if (!t.legacy) await applyTrade(t, -1);
     if (t.profitId) await DB.del('profits', t.profitId);
     await DB.del('trades', id);
   } else {
     const p = S.profits.find(x=>x.id===id);
     if (p.tradeId) return toast('매도로 생긴 손익은 매도 기록을 삭제하세요');
-    if (!confirm(`${p.date} ${p.name} ${won(p.profit)}원 기록을 삭제할까요?`)) return;
+    if (!confirm(`${p.date} ${p.name} ${won(p.profit)}원 기록을 삭제할까요?${p.cash?'\n(예수금도 되돌립니다)':''}`)) return;
+    if (p.cash) await addCash(p.account, p.investor, -p.profit, p.date);
     await DB.del('profits', id);
   }
   toast('삭제했습니다');
