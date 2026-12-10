@@ -31,7 +31,8 @@ nav button.on{color:var(--key);font-weight:700}
 .stat .v{font-size:17px;font-weight:700;margin-top:2px}
 .up{color:var(--up)} .down{color:var(--down)}
 .seg{display:flex;background:var(--key2);border-radius:10px;padding:3px;margin-bottom:12px}
-.seg button{flex:1;border:0;background:none;padding:9px;border-radius:8px;font-size:14px;cursor:pointer;color:var(--key)}
+.seg button{flex:1;border:0;background:none;padding:9px 2px;border-radius:8px;font-size:14px;cursor:pointer;color:var(--key);white-space:nowrap}
+select.sel{width:100%;padding:10px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0}
 .seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
 label.f{display:block;margin-bottom:10px;font-size:13px;color:var(--sub)}
 label.f input,label.f select{display:block;width:100%;margin-top:4px;padding:10px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
@@ -115,7 +116,7 @@ const firebaseConfig = window.__FB_CONFIG || {
 };
 
 const FB_VER = '10.12.2';
-const APP_VER = '2026-12-10j';
+const APP_VER = '2026-12-10l';
 // 엑셀 시작 때 한꺼번에 넣은 기초 잔고 매수의 마지막 날짜 (자금 흐름에서 뺄 수 있음)
 const OPENING_END = '2023-10-31';
 // 학습 앱(시작 화면) 주소. invest.html과 같은 폴더에 있으면 'index.html' 그대로 둡니다.
@@ -139,8 +140,8 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add
 
 /* ===================== 데이터 저장소 =====================
    컬렉션: trades(매수·매도), profits(실현손익·배당), holdings(보유 잔고), prices(현재가), meta(설정) */
-const COLS = ['trades','profits','holdings','prices'];
-const S = { trades:[], profits:[], holdings:[], prices:[], meta:{ alias:{} } };
+const COLS = ['trades','profits','holdings','prices','moves'];
+const S = { trades:[], profits:[], holdings:[], prices:[], moves:[], meta:{ alias:{} } };
 let DB;   // { mode, put(col,obj), del(col,id), bulkPut(col,arr), bulkDel(col,ids), saveMeta() }
 
 const LS_KEY = 'invest-v1';
@@ -158,7 +159,7 @@ function makeLocalDB(){
     async saveMeta(){ flush(); }
   };
 }
-const metaOut = () => ({ alias: S.meta.alias || {}, lastAccount: S.meta.lastAccount || null, codes: S.meta.codes || {}, renames: S.meta.renames || {} });
+const metaOut = () => ({ alias: S.meta.alias || {}, lastAccount: S.meta.lastAccount || null, codes: S.meta.codes || {}, renames: S.meta.renames || {}, accType: S.meta.accType || {} });
 function upsert(col,o){ const i = S[col].findIndex(x=>x.id===o.id); if (i>=0) S[col][i] = o; else S[col].push(o); }
 
 /* ---- Firebase 저장 구조 (사용자별 · 연 단위 묶음) ----
@@ -201,7 +202,7 @@ async function makeFirebaseDB(){
     Object.keys(cache.docs).forEach(id => { if (!ids.includes(id)) { delete cache.docs[id]; delete cache.ver[id]; } });
     COLS.forEach(c => S[c] = []);
     ids.forEach(id => S[colOf(id)]?.push(...cache.docs[id]));
-    S.meta = { alias: meta.alias || {}, lastAccount: meta.lastAccount || null, codes: meta.codes || {}, renames: meta.renames || {} };
+    S.meta = { alias: meta.alias || {}, lastAccount: meta.lastAccount || null, codes: meta.codes || {}, renames: meta.renames || {}, accType: meta.accType || {} };
     saveCache();
     return need.length;
   }
@@ -264,6 +265,16 @@ const ACCOUNTS = () => {   // 계좌 → 주 투자자
   return Object.entries(m).map(([a,c]) => ({ account:a, investor:Object.entries(c).sort((p,q)=>q[1]-p[1])[0][0] }))
     .sort((p,q)=> p.investor.localeCompare(q.investor,'ko') || p.account.localeCompare(q.account));
 };
+/* 계좌 용도: 설정에서 고른 값, 없으면 보유 자산 구분으로 추정 */
+const ACC_TYPES = ['주식','연금','예금','보험','주택','차량','대출','펀드','가상화폐','기타'];
+const CAT2TYPE = { 주식:'주식', 연금:'연금', 현금:'예금', 보험:'보험', 부동산:'주택', 차량:'차량', 채권:'대출', 펀드:'펀드', 가상화폐:'가상화폐' };
+function inferType(acc){
+  const rows = [...S.holdings, ...S.trades].filter(x => x.account === acc);
+  if (rows.some(x => x.cat === '주식')) return '주식';
+  const c = {}; rows.forEach(x => { const t = CAT2TYPE[x.cat] || '기타'; c[t] = (c[t]||0) + 1; });
+  return Object.entries(c).sort((a,b) => b[1]-a[1])[0]?.[0] || '기타';
+}
+const accTypeOf = acc => S.meta.accType?.[acc] || inferType(acc);
 const accLabel = a => (S.meta.alias?.[a] ? S.meta.alias[a] + ' · ' : '') + a;
 function uniq(a){ return [...new Set(a)].sort((x,y)=>String(x).localeCompare(String(y),'ko')); }
 /* ---- 시세: GitHub Actions가 만든 prices.json(같은 폴더)을 읽음. 직접 넣은 현재가가 더 최근이면 그 값을 씀 ---- */
@@ -312,7 +323,7 @@ async function applyTrade(t, dir = 1){        // dir 1: 반영, -1: 취소
   if (t.cash) await addCash(t.account, t.investor, (t.type === 'buy' ? -t.amount : t.amount) * dir, t.date);
 }
 const CASH_NAME = '예수금';
-const cashOf = acc => S.holdings.find(h => h.account === acc && h.name === CASH_NAME);
+const cashOf = acc => S.holdings.find(h => h.account === acc && h.name === CASH_NAME) || S.holdings.find(h => h.account === acc && h.cat === '현금');
 async function addCash(acc, investor, delta, date){
   if (!acc || !delta) return;
   const h = cashOf(acc) || { id:uid(), account:acc, investor, cat:'현금', name:CASH_NAME, qty:1, cost:0 };
@@ -355,6 +366,7 @@ function vHome(){
     <div class="stat"><div class="muted">${y}년 배당·기타</div><div class="v ${sign(yDiv)}">${short(yDiv)}</div></div>
   </div>
   <div class="card"><h2>구분별 자산</h2>${barTable(byCat, {fmt:short})}</div>
+  <div class="card"><h2>용도별 자산<small>예수금 등 현금은 '현금'</small></h2>${barTable(group(S.holdings, h=>h.cat==='현금' ? '현금' : accTypeOf(h.account), valueOf), {fmt:short})}</div>
   <div class="card"><h2>투자자별 자산</h2>${barTable(byInv, {fmt:short})}</div>
   <div class="card"><h2>최근 입력 <small><a href="#" onclick="go('log');return false">전체 보기</a></small></h2><div class="list">${recent.map(itemHTML).join('') || '<p class="muted">아직 없음</p>'}</div></div>`;
 }
@@ -389,6 +401,8 @@ function itemHTML(x){
 let INMODE = 'buy', INCAT = '주식', INACC = '';
 function accountsFor(cat){
   const all = ACCOUNTS();
+  const want = { 주식:'주식', 펀드:'펀드', 가상화폐:'가상화폐' }[cat];
+  if (want){ const t = all.filter(a => accTypeOf(a.account) === want); if (t.length) return t; }
   const has = new Set([...S.holdings, ...S.trades].filter(x => (x.cat || '') === cat).map(x => x.account));
   const f = all.filter(a => has.has(a.account));
   return f.length ? f : all;
@@ -398,9 +412,8 @@ const stocksIn = (acc, cat) => S.holdings.filter(h => h.account === acc && isSto
 document.addEventListener('focusin', e => { if (!e.target.closest?.('.combo')) $('#dd')?.classList.add('hide'); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.combo')) $('#dd')?.classList.add('hide'); });
 const RO = 'readonly tabindex="-1" style="background:#f6f7f9"';
-function vInput(){
-  app.innerHTML = `
-  <div class="seg"><button data-m="buy">매수</button><button data-m="sell">매도</button><button data-m="inc">배당·기타</button></div>
+function vTradeInput(){
+  app.innerHTML = segHTML() + `
   <div class="card" id="form">
     <div class="row2"><label class="f">날짜<input type="date" id="fDate" value="${today()}"></label>
     <label class="f" id="wCat">구분<select id="fCat">${['주식','가상화폐','펀드','채권','기타'].map(c=>`<option ${c===INCAT?'selected':''}>${c}</option>`).join('')}</select></label>
@@ -422,7 +435,7 @@ function vInput(){
   <datalist id="dlInv">${INVESTORS().map(i=>`<option>${esc(i)}</option>`).join('')}</datalist>
   <div class="card"><h2>방금 입력한 기록</h2><div class="list" id="recentIn"></div></div>`;
 
-  const segs = app.querySelectorAll('.seg button');
+  const segs = app.querySelectorAll('#inSeg button');
   const isNew = () => $('#fAcc').value === '__new';
   const curAcc = () => isNew() ? $('#fNewAcc').value.trim() : $('#fAcc').value;
   const curInv = () => isNew() ? $('#fNewInv').value.trim() : (ACCOUNTS().find(a=>a.account===$('#fAcc').value)?.investor || '');
@@ -510,7 +523,7 @@ function vInput(){
     $('#fName').placeholder = m === 'sell' ? '눌러서 보유 종목 선택' : '보유 종목 선택 또는 새 종목 입력';
     $('#lAmt').textContent = m==='inc' ? '받은 금액 (세후)' : m==='sell' ? '금액 (매입금액 + 손익)' : '금액 (매수 총액)';
     fillAccounts(); refreshRecent(); };
-  segs.forEach(b => b.onclick = () => setMode(b.dataset.m));
+  segs.forEach(b => b.onclick = () => { if (b.dataset.m === 'asset' || b.dataset.m === 'xfer'){ INMODE = b.dataset.m; vInput(); } else setMode(b.dataset.m); });
   function refreshRecent(){
     $('#recentIn').innerHTML = [...S.trades.filter(t=>!t.legacy).map(t=>({...t,_k:'t'})), ...S.profits.filter(p=>!p.legacy && p.kind!=='매매').map(p=>({...p,_k:'p'}))]
       .sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5).map(itemHTML).join('') || '<p class="muted">아직 없음</p>';
@@ -576,6 +589,161 @@ function vInput(){
   setMode(INMODE);
 }
 
+/* ---------- 입력: 자산(주식 외) · 이체 ----------
+   moves 기록: val(평가 갱신·신규·처분), xfer(내 계좌 간), in(외부에서 입금), out(외부로 출금)
+   저장하면 보유 항목 금액에 바로 반영하고, 기록을 지우면 되돌립니다. */
+const ASSET_CATS = ['현금','보험','연금','부동산','차량','채권','펀드','가상화폐','기타'];
+const TYPE2CAT = { 예금:'현금', 보험:'보험', 연금:'연금', 주택:'부동산', 차량:'차량', 대출:'채권', 펀드:'펀드', 가상화폐:'가상화폐', 주식:'현금' };
+const catLabel = c => c === '채권' ? '채권(대출)' : c;
+const itemsIn = acc => S.holdings.filter(h => h.account === acc && h.cat !== '주식').sort((a,b) => (a.cat==='현금'?-1:0) - (b.cat==='현금'?-1:0) || String(a.name).localeCompare(String(b.name),'ko'));
+const holdingById = id => S.holdings.find(h => h.id === id);
+function defaultItem(acc){
+  const it = itemsIn(acc);
+  if (accTypeOf(acc) === '대출') return it.find(h => h.cat === '채권')?.id || it[0]?.id || '__cash';
+  return cashOf(acc)?.id || '__cash';
+}
+function itemOptions(acc, sel){
+  const it = itemsIn(acc);
+  return it.map(h => `<option value="${h.id}" ${h.id===sel?'selected':''}>${esc(h.name || h.cat)} · ${esc(catLabel(h.cat))} · ${won(h.cost)}원</option>`).join('')
+    + (cashOf(acc) ? '' : `<option value="__cash" ${sel==='__cash'?'selected':''}>예수금 (새로 만듦)</option>`);
+}
+function accOptions(sel, withNew){
+  return ACCOUNTS().map(a => `<option value="${esc(a.account)}" ${a.account===sel?'selected':''}>${esc(a.investor)} · ${esc(accLabel(a.account))} (${esc(accTypeOf(a.account))})</option>`).join('')
+    + (withNew ? `<option value="__new">+ 새 계좌…</option>` : '');
+}
+async function bumpItem(side, delta, date){          // side: {account, investor, hid}
+  let h = holdingById(side.hid);
+  if (!h){ h = { id:side.hid, account:side.account, investor:side.investor, cat:'현금', name:CASH_NAME, qty:1, cost:0 }; }
+  h.cost = Math.round(h.cost + delta); h.date = date || today();
+  await DB.put('holdings', h);
+}
+async function applyMove(m, dir = 1){
+  if (m.type === 'val'){
+    const before = dir === 1 ? m.before : m.after, after = dir === 1 ? m.after : m.before;
+    const h = holdingById(m.hid);
+    if (after === null){ if (h) await DB.del('holdings', m.hid); return; }
+    const o = h || { id:m.hid, account:m.account, investor:m.investor, cat:m.cat, name:m.name, qty:1, cost:0 };
+    o.cost = after; o.date = m.date; await DB.put('holdings', o);
+    return;
+  }
+  if (m.from) await bumpItem(m.from, -m.amount * dir, m.date);
+  if (m.to) await bumpItem(m.to, m.amount * dir, m.date);
+}
+const MOVE_NAME = { val:'평가', xfer:'이체', in:'입금', out:'출금' };
+function moveHTML(m){
+  const tag = m.type === 'val' ? (m.before === null ? '신규' : m.after === null ? '처분' : '평가') : MOVE_NAME[m.type];
+  const side = s => s ? `${esc(accLabel(s.account))}${s.name ? ' ' + esc(s.name) : ''}` : '';
+  const title = m.type === 'val' ? esc(m.name) : m.type === 'xfer' ? `${side(m.from)} → ${side(m.to)}` : m.type === 'in' ? `외부 → ${side(m.to)}` : `${side(m.from)} → 외부`;
+  const amt = m.type === 'val' ? `${m.before===null?'':won(m.before)+' → '}${m.after===null?'0':won(m.after)}` : won(m.amount);
+  return `<div class="it"><span class="tag ${m.type==='in'?'buy':m.type==='out'?'sell':''}">${tag}</span><div class="m"><div class="n" style="white-space:normal">${title}</div><div class="muted">${m.date} · ${esc(m.investor||'')}${m.memo?' · '+esc(m.memo):''}</div></div><div class="r">${amt}</div></div>`;
+}
+
+function vAssetForm(){
+  const accs = ACCOUNTS();
+  const first = accs.find(a => accTypeOf(a.account) !== '주식')?.account || accs[0]?.account || '__new';
+  app.innerHTML = segHTML() + `
+  <div class="card">
+    <label class="f">날짜<input type="date" id="aDate" value="${today()}"></label>
+    <label class="f">계좌<select id="aAcc">${accOptions(first, true)}</select></label>
+    <div class="row2 hide" id="aNew"><label class="f">새 계좌번호<input id="aNewAcc"></label><label class="f">투자자<input id="aNewInv" list="dlInv2"></label></div>
+    <label class="f">항목<select id="aItem"></select></label>
+    <div class="row2 hide" id="aNewItem"><label class="f">새 항목 이름<input id="aName" placeholder="예: 삼성생명 연금보험"></label>
+      <label class="f">구분<select id="aCat">${ASSET_CATS.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join('')}</select></label></div>
+    <div id="aNow" class="hint"></div>
+    <label class="f"><span id="aLbl">새 평가금액</span><input id="aAmt" inputmode="numeric" placeholder="대출은 남은 금액을 -로"></label>
+    <label class="f">메모<input id="aMemo" placeholder="선택 (예: 해지환급금 조회)"></label>
+    <div class="row2"><button class="btn" id="aSave">저장</button><button class="btn del" id="aDel">이 항목 처분·삭제</button></div>
+  </div>
+  <datalist id="dlInv2">${INVESTORS().map(i=>`<option>${esc(i)}</option>`).join('')}</datalist>
+  <div class="card"><h2>최근 자산·이체 기록</h2><div class="list">${recentMoves()}</div></div>`;
+  bindSeg();
+  const isNewAcc = () => $('#aAcc').value === '__new';
+  const acc = () => isNewAcc() ? $('#aNewAcc').value.trim() : $('#aAcc').value;
+  const inv = () => isNewAcc() ? $('#aNewInv').value.trim() : (ACCOUNTS().find(a => a.account === $('#aAcc').value)?.investor || '');
+  function fillItems(){
+    $('#aNew').classList.toggle('hide', !isNewAcc());
+    const it = isNewAcc() ? [] : itemsIn(acc());
+    $('#aItem').innerHTML = it.map(h => `<option value="${h.id}">${esc(h.name || h.cat)} · ${esc(catLabel(h.cat))}</option>`).join('') + `<option value="__new">+ 새 항목…</option>`;
+    if (!isNewAcc()) $('#aCat').value = TYPE2CAT[accTypeOf(acc())] || '기타';
+    show();
+  }
+  function show(){
+    const nw = $('#aItem').value === '__new', h = nw ? null : holdingById($('#aItem').value);
+    $('#aNewItem').classList.toggle('hide', !nw); $('#aDel').classList.toggle('hide', nw);
+    $('#aLbl').textContent = nw ? '금액 (현재 평가액)' : '새 평가금액';
+    const v = num($('#aAmt').value);
+    $('#aNow').innerHTML = h ? `지금 <b>${won(h.cost)}원</b>${$('#aAmt').value.trim() ? ` → <b>${won(v)}원</b> (<span class="${sign(v-h.cost)}">${v-h.cost>0?'+':''}${won(v-h.cost)}</span>)` : ''}` : '새 항목을 등록합니다.';
+  }
+  $('#aAcc').onchange = fillItems; $('#aNewAcc').oninput = show; $('#aItem').onchange = show; $('#aAmt').oninput = show;
+  $('#aSave').onclick = async () => {
+    const a = acc(), iv = inv(), raw = $('#aAmt').value.trim();
+    if (!a || !iv) return toast('계좌와 투자자를 확인하세요');
+    if (raw === '') return toast('금액을 입력하세요');
+    const nw = $('#aItem').value === '__new', h = nw ? null : holdingById($('#aItem').value);
+    const name = nw ? $('#aName').value.trim() : h.name, cat = nw ? $('#aCat').value : h.cat;
+    if (!name) return toast('항목 이름을 입력하세요');
+    const m = { id:uid(), type:'val', date:$('#aDate').value, account:a, investor:iv, hid: h ? h.id : uid(), name, cat, before: h ? h.cost : null, after: num(raw), memo:$('#aMemo').value.trim(), ts:Date.now() };
+    await DB.put('moves', m); await applyMove(m, 1);
+    if (isNewAcc() && !S.meta.accType?.[a]) { (S.meta.accType ||= {})[a] = Object.entries(TYPE2CAT).find(([t,c]) => c === cat && t !== '주식')?.[0] || '기타'; await DB.saveMeta(); }
+    toast('저장했습니다'); vInput();
+  };
+  $('#aDel').onclick = async () => {
+    const h = holdingById($('#aItem').value); if (!h) return;
+    if (!confirm(`'${h.name}' 항목을 처분·삭제할까요? (금액 ${won(h.cost)}원 → 0)\n기록에 남고, 기록을 지우면 되돌아옵니다.`)) return;
+    const m = { id:uid(), type:'val', date:$('#aDate').value, account:h.account, investor:h.investor, hid:h.id, name:h.name, cat:h.cat, before:h.cost, after:null, memo:$('#aMemo').value.trim(), ts:Date.now() };
+    await DB.put('moves', m); await applyMove(m, 1); toast('처리했습니다'); vInput();
+  };
+  fillItems();
+}
+
+let XMODE = 'xfer';
+function vXferForm(){
+  const accs = ACCOUNTS(), stockAcc = accs.find(a => accTypeOf(a.account) === '주식')?.account || accs[0]?.account;
+  app.innerHTML = segHTML() + `
+  <div class="seg" id="xSeg" style="background:#f1f3f6"><button data-x="xfer">내 계좌 간</button><button data-x="out">외부로 출금</button><button data-x="in">외부에서 입금</button></div>
+  <div class="card">
+    <label class="f">날짜<input type="date" id="xDate" value="${today()}"></label>
+    <div id="xFromBox"><div class="f" style="font-size:13px;color:var(--sub);margin-bottom:4px"><b>보내는 쪽</b></div>
+      <select id="xFrom" class="sel"></select><select id="xFromItem" class="sel" style="margin-top:6px"></select></div>
+    <div id="xToBox" style="margin-top:12px"><div class="f" style="font-size:13px;color:var(--sub);margin-bottom:4px"><b>받는 쪽</b></div>
+      <select id="xTo" class="sel"></select><select id="xToItem" class="sel" style="margin-top:6px"></select></div>
+    <label class="f" style="margin-top:12px">금액<input id="xAmt" inputmode="numeric"></label>
+    <div id="xPrev" class="hint hide"></div>
+    <label class="f">메모<input id="xMemo" placeholder="예: 생활비, 급여, 대출 상환, 보험료"></label>
+    <button class="btn full" id="xSave">저장</button>
+  </div>
+  <div class="card"><h2>최근 자산·이체 기록</h2><div class="list">${recentMoves()}</div></div>`;
+  bindSeg();
+  app.querySelectorAll('#xSeg button').forEach(b => { b.classList.toggle('on', b.dataset.x === XMODE); b.onclick = () => { XMODE = b.dataset.x; vXferForm(); }; });
+  $('#xFromBox').classList.toggle('hide', XMODE === 'in'); $('#xToBox').classList.toggle('hide', XMODE === 'out');
+  $('#xFrom').innerHTML = accOptions(stockAcc); $('#xTo').innerHTML = accOptions(XMODE === 'xfer' ? (accs.find(a => a.account !== stockAcc)?.account) : stockAcc);
+  const fillF = () => { $('#xFromItem').innerHTML = itemOptions($('#xFrom').value, defaultItem($('#xFrom').value)); prev(); };
+  const fillT = () => { $('#xToItem').innerHTML = itemOptions($('#xTo').value, defaultItem($('#xTo').value)); prev(); };
+  const side = (accSel, itemSel) => { const a = $(accSel).value, hid = $(itemSel).value === '__cash' ? null : $(itemSel).value, h = hid && holdingById(hid);
+    return { account:a, investor:ACCOUNTS().find(x => x.account === a)?.investor || '', hid, name: h ? h.name : CASH_NAME, now: h ? h.cost : 0 }; };
+  function prev(){
+    const amt = num($('#xAmt').value), box = $('#xPrev');
+    if (!amt){ box.classList.add('hide'); return; }
+    const f = XMODE !== 'in' ? side('#xFrom', '#xFromItem') : null, t = XMODE !== 'out' ? side('#xTo', '#xToItem') : null;
+    box.classList.remove('hide');
+    box.innerHTML = [f && `보내는 쪽 ${esc(f.name)}: ${won(f.now)} → <b class="${f.now-amt<0?'down':''}">${won(f.now - amt)}원</b>`, t && `받는 쪽 ${esc(t.name)}: ${won(t.now)} → <b>${won(t.now + amt)}원</b>`].filter(Boolean).join('<br>');
+  }
+  $('#xFrom').onchange = fillF; $('#xTo').onchange = fillT; $('#xFromItem').onchange = prev; $('#xToItem').onchange = prev; $('#xAmt').oninput = prev;
+  fillF(); fillT();
+  $('#xSave').onclick = async () => {
+    const amt = num($('#xAmt').value); if (!(amt > 0)) return toast('금액을 입력하세요');
+    const f = XMODE !== 'in' ? side('#xFrom', '#xFromItem') : null, t = XMODE !== 'out' ? side('#xTo', '#xToItem') : null;
+    if (f && t && f.account === t.account && f.hid === t.hid) return toast('보내는 쪽과 받는 쪽이 같습니다');
+    [f, t].forEach(s => { if (s && !s.hid) s.hid = uid(); delete s?.now; });
+    const m = { id:uid(), type:XMODE, date:$('#xDate').value, amount:amt, from:f, to:t, investor:(f || t).investor, memo:$('#xMemo').value.trim(), ts:Date.now() };
+    await DB.put('moves', m); await applyMove(m, 1); toast('저장했습니다'); vInput();
+  };
+}
+const recentMoves = () => [...S.moves].sort((a,b) => (b.ts||0) - (a.ts||0)).slice(0, 5).map(moveHTML).join('') || '<p class="muted">아직 없음</p>';
+const segHTML = () => `<div class="seg" id="inSeg"><button data-m="buy">매수</button><button data-m="sell">매도</button><button data-m="inc">배당</button><button data-m="asset">자산</button><button data-m="xfer">이체</button></div>`;
+function bindSeg(){ app.querySelectorAll('#inSeg button').forEach(b => { b.classList.toggle('on', b.dataset.m === INMODE); b.onclick = () => { INMODE = b.dataset.m; vInput(); }; }); }
+function vInput(){ if (INMODE === 'asset') return vAssetForm(); if (INMODE === 'xfer') return vXferForm(); return vTradeInput(); }
+
 /* ---------- 보유 ---------- */
 let HF = { inv:'', cat:'주식', view:'stock', q:'' };
 function vHold(){
@@ -608,7 +776,7 @@ function vHold(){
       const byAcc = {}; rows.forEach(h => (byAcc[h.account] ||= []).push(h));
       html += Object.entries(byAcc).sort((a,b)=>a[1][0].investor.localeCompare(b[1][0].investor,'ko')).map(([a, hs]) => {
         const c = hs.reduce((s,h)=>s+h.cost,0), v = hs.reduce((s,h)=>s+valueOf(h),0);
-        return `<div class="card scroll"><h2>${esc(hs[0].investor)} · ${esc(accLabel(a))}<small>${won(v)}원</small></h2><table><tr><th>종목</th><th>수량</th><th>매입금액</th><th>평균단가</th><th>평가</th></tr>` +
+        return `<div class="card scroll"><h2>${esc(hs[0].investor)} · ${esc(accLabel(a))} <span class="pill">${esc(accTypeOf(a))}</span><small>${won(v)}원</small></h2><table><tr><th>종목</th><th>수량</th><th>매입금액</th><th>평균단가</th><th>평가</th></tr>` +
           hs.sort((x,y)=>y.cost-x.cost).map(h => `<tr><td class="l">${esc(h.name||h.cat)} <span class="pill">${esc(h.cat)}</span></td><td>${isStockLike(h)?won(h.qty):''}</td>
           <td>${isStockLike(h)? won(h.cost) : `<input class="inl" data-h="${h.id}" value="${h.cost}" inputmode="numeric">`}</td><td>${isStockLike(h)?won(h.cost/h.qty):''}</td><td class="${sign(valueOf(h)-h.cost)}">${won(valueOf(h))}</td></tr>`).join('') + `</table></div>`;
       }).join('');
@@ -631,7 +799,7 @@ let LF = { kind:'trade', y:'', inv:'', q:'', n:100 };
 function vLog(){
   const ys = uniq([...S.trades, ...S.profits].map(x=>x.date?.slice(0,4)).filter(Boolean)).reverse();
   app.innerHTML = `
-  <div class="seg"><button data-k="trade">매수·매도</button><button data-k="profit">실현손익·배당</button></div>
+  <div class="seg"><button data-k="trade">매수·매도</button><button data-k="profit">손익·배당</button><button data-k="move">자산·이체</button></div>
   <div class="filters"><select id="lY"><option value="">전체 연도</option>${ys.map(y=>`<option ${LF.y===y?'selected':''}>${y}</option>`).join('')}</select>
   <select id="lInv"><option value="">전체 투자자</option>${INVESTORS().map(i=>`<option ${LF.inv===i?'selected':''}>${esc(i)}</option>`).join('')}</select>
   <input id="lQ" placeholder="종목·계좌 검색" value="${esc(LF.q)}"></div>
@@ -642,10 +810,14 @@ function vLog(){
   $('#lQ').oninput = e => { LF.q = e.target.value; LF.n=100; draw(); };
   $('#more').onclick = () => { LF.n += 200; draw(); };
   function draw(){
-    const src = LF.kind === 'trade' ? S.trades : S.profits;
-    const rows = src.filter(x => (!LF.y || x.date?.startsWith(LF.y)) && (!LF.inv || x.investor===LF.inv) && (!LF.q || (x.name||'').includes(LF.q) || canon(x.name||'').includes(LF.q) || (x.account||'').includes(LF.q)))
+    const src = LF.kind === 'trade' ? S.trades : LF.kind === 'move' ? S.moves : S.profits;
+    const txt = x => [x.name, x.name && canon(x.name), x.account, x.from?.account, x.from?.name, x.to?.account, x.to?.name, x.memo].filter(Boolean).join(' ');
+    const rows = src.filter(x => (!LF.y || x.date?.startsWith(LF.y)) && (!LF.inv || x.investor===LF.inv) && (!LF.q || txt(x).includes(LF.q)))
       .sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.ts||0)-(a.ts||0));
-    if (LF.kind === 'trade'){
+    if (LF.kind === 'move'){
+      const i = rows.filter(r=>r.type==='in').reduce((s,r)=>s+r.amount,0), o = rows.filter(r=>r.type==='out').reduce((s,r)=>s+r.amount,0);
+      $('#lSum').innerHTML = `${rows.length}건 · 외부 입금 ${short(i)} · 외부 출금 ${short(o)}`;
+    } else if (LF.kind === 'trade'){
       const b = rows.filter(r=>r.type==='buy').reduce((s,r)=>s+r.amount,0), s = rows.filter(r=>r.type==='sell'), sa = s.reduce((t,r)=>t+r.amount,0), sp = s.reduce((t,r)=>t+(r.profit||0),0);
       $('#lSum').innerHTML = `${rows.length}건 · 매수 ${short(b)} · 매도 ${short(sa)} · 매도손익 <span class="${sign(sp)}">${short(sp)}</span>`;
     } else {
@@ -653,6 +825,7 @@ function vLog(){
       $('#lSum').innerHTML = `${rows.length}건 · 합계 <span class="${sign(t)}">${won(t)}원</span>`;
     }
     $('#lList').innerHTML = rows.slice(0, LF.n).map(x => {
+      if (LF.kind === 'move') return moveHTML(x) + `<div class="muted" style="font-size:11px;margin:-6px 0 6px 0"><a href="#" data-del="${x.id}" style="color:var(--up)">삭제(되돌리기)</a></div>`;
       const base = itemHTML(LF.kind==='trade' ? x : {...x,_k:'p'});
       const meta = `<div class="muted" style="font-size:11px;margin:-6px 0 6px 0">${esc(accLabel(x.account||''))}${x.memo?' · '+esc(x.memo):''}${x.legacy?' · 엑셀':''} <a href="#" data-del="${x.id}" style="color:var(--up);margin-left:6px">삭제</a></div>`;
       return base + meta;
@@ -663,6 +836,11 @@ function vLog(){
   draw();
 }
 async function removeRecord(kind, id){
+  if (kind === 'move'){
+    const m = S.moves.find(x=>x.id===id);
+    if (!confirm(`${m.date} ${MOVE_NAME[m.type]} 기록을 삭제할까요?\n(금액 변동도 되돌립니다)`)) return;
+    await applyMove(m, -1); await DB.del('moves', id); toast('삭제했습니다'); return;
+  }
   if (kind === 'trade'){
     const t = S.trades.find(x=>x.id===id);
     if (!confirm(`${t.date} ${t.name} ${t.type==='buy'?'매수':'매도'} 기록을 삭제할까요?${t.legacy?'':'\n(보유 잔고'+(t.cash?'와 예수금':'')+'도 되돌립니다)'}`)) return;
@@ -761,7 +939,7 @@ function vStats(){
           <div class="stat"><div class="muted">순매수 (매수 − 매도)</div><div class="v">${short(net)}</div><div class="muted">${net>=0?'주식에 더 넣음':'주식에서 회수'}</div></div>
           <div class="stat"><div class="muted">현금 흐름 (매도 + 배당 − 매수)</div><div class="v ${sign(cashF)}">${short(cashF)}</div><div class="muted">예수금이 ${cashF>=0?'늘어난':'줄어든'} 몫</div></div>
         </div>
-        <p class="muted" style="margin:8px 0 10px">매도분 매입원가 ${short(cost)} · 매도 손익 ${short(SL-cost)} · 배당·기타 ${short(D)}<br>매수·매도 기록은 2023-10부터 있어서, 그 전 연도는 손익만 보입니다.</p>`;
+        <p class="muted" style="margin:8px 0 10px">매도분 매입원가 ${short(cost)} · 매도 손익 ${short(SL-cost)} · 배당·기타 ${short(D)}<br>${(() => { const M = S.moves.filter(m => inRange(m.date) && (!AF.inv || m.investor === AF.inv)); const i = M.filter(m=>m.type==='in').reduce((s,m)=>s+m.amount,0), o = M.filter(m=>m.type==='out').reduce((s,m)=>s+m.amount,0); return i || o ? `외부 입금 ${short(i)} · 외부 출금 ${short(o)} · 순입금 ${short(i-o)}<br>` : ''; })()}매수·매도 기록은 2023-10부터 있어서, 그 전 연도는 손익만 보입니다.</p>`;
       const F = {}; const slot = k => (F[k] ||= {b:0,s:0,p:0,d:0});
       buy.forEach(t => slot(periodKey(t.date,u)).b += t.amount);
       sell.forEach(t => slot(periodKey(t.date,u)).s += t.amount);
@@ -833,8 +1011,11 @@ function vSet(){
   <datalist id="dlQ"></datalist>
   <div class="card"><h2>데이터 점검</h2><div id="chk"></div></div>
 
-  <div class="card"><h2>계좌 별칭</h2><p class="muted">예: 키움, 미래에셋 ISA. 입력 화면 계좌 목록에 함께 보입니다.</p>
-    <table>${accs.map(a=>`<tr><td class="l">${esc(a.investor)}</td><td class="l">${esc(a.account)}</td><td><input class="inl" style="width:130px;text-align:left" data-a="${esc(a.account)}" value="${esc(S.meta.alias?.[a.account]||'')}"></td></tr>`).join('')}</table></div>
+  <div class="card"><h2>계좌 용도 · 별칭</h2><p class="muted" style="margin-top:0">용도를 고르면 입력 화면에서 구분에 맞는 계좌만 보입니다(예: 주식 → 주식 계좌). 고르지 않은 계좌는 보유 자산으로 추정한 값(흐린 글씨)을 씁니다. 별칭은 '키움', '미래에셋 ISA'처럼 알아보기 쉬운 이름입니다.</p>
+    <div class="scroll"><table><tr><th>투자자</th><th>계좌</th><th>용도</th><th>별칭</th></tr>${accs.map(a=>{ const set = S.meta.accType?.[a.account];
+      return `<tr><td class="l">${esc(a.investor)}</td><td class="l">${esc(a.account)}</td>
+      <td><select data-t="${esc(a.account)}" style="padding:4px;border:1px solid var(--line);border-radius:6px;font-size:13px;${set?'':'color:var(--sub)'}">${ACC_TYPES.map(t=>`<option ${(set||inferType(a.account))===t?'selected':''}>${t}</option>`).join('')}</select></td>
+      <td><input class="inl" style="width:110px;text-align:left" data-a="${esc(a.account)}" value="${esc(S.meta.alias?.[a.account]||'')}"></td></tr>`; }).join('')}</table></div></div>
 
   <div class="card"><h2>내보내기 (엑셀용 CSV)</h2><p class="muted">엑셀에서 바로 열리는 형식으로 내려받습니다. 백업용으로도 쓰세요.</p>
     <div class="filters"><button class="btn sub sm" data-x="inventories">보유</button><button class="btn sub sm" data-x="purchasing">매수</button><button class="btn sub sm" data-x="selling">매도</button><button class="btn sub sm" data-x="profiting">수익</button></div></div>
@@ -842,6 +1023,7 @@ function vSet(){
   <p class="muted" style="text-align:center">앱 버전 ${APP_VER}</p>
   <div class="card"><h2>전체 삭제</h2><button class="btn del" id="wipe">모든 투자 데이터 삭제</button></div>`;
   if (DB.mode==='firebase') $('#out').onclick = DB.signOut;
+  app.querySelectorAll('select[data-t]').forEach(sel => sel.onchange = async () => { (S.meta.accType ||= {})[sel.dataset.t] = sel.value; sel.style.color = ''; await DB.saveMeta(); toast('저장했습니다'); });
   app.querySelectorAll('input[data-a]').forEach(i => i.onchange = async () => { (S.meta.alias ||= {})[i.dataset.a] = i.value.trim(); await DB.saveMeta(); toast('저장했습니다'); });
   app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => exportCSV(b.dataset.x));
   $('#wipe').onclick = async () => { if (!confirm('보유·매매·손익·현재가를 모두 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) return;
