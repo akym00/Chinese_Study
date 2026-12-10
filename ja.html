@@ -961,6 +961,78 @@ body.hub nav{display:none}
 .hero-row .bam-txt b { font-size: .95rem; }
 .hero-row .bam-txt .small { font-size: .78rem; }
 
+/* ===== 한국사 '분석' 탭: 어두운 대시보드 느낌 ===== */
+.ka { --k-bg: #0f1b33; --k-card: #16264a; --k-line: #2a3f6b; --k-tx: #e8eefc; --k-mu: #9fb2d9; --k-n: #5b8cff; --k-ok: #2dd4bf; --k-am: #fbbf24; --k-hi: #34d399; --k-mid: #fbbf24; --k-lo: #fb7185;
+  background: var(--k-bg); margin: -4px -4px 0; padding: 10px; border-radius: 16px; color: var(--k-tx); font-variant-numeric: tabular-nums; }
+.ka .ka-card { background: var(--k-card); border: 1px solid var(--k-line); color: var(--k-tx); box-shadow: none; margin: 0 0 10px; padding: 12px; }
+.ka-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.ka-title b { font-size: 1.08rem; letter-spacing: .02em; }
+.ka-title small, .ka small { color: var(--k-mu); }
+.ka-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+.ka-chip { background: transparent; color: var(--k-mu); border: 1px solid var(--k-line); border-radius: 999px; padding: 5px 12px; font-size: .88rem; cursor: pointer; }
+.ka-chip.on { background: var(--k-n); border-color: var(--k-n); color: #fff; font-weight: 700; }
+.ka-chips.sm .ka-chip { padding: 3px 10px; font-size: .82rem; }
+.ka-kpis { display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; gap: 8px; align-items: stretch; }
+.ka-kpi { background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 12px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.ka-kpi b { font-size: 1.7rem; line-height: 1.1; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.ka-kpi small { font-size: .78rem; }
+.ka-ring { background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 12px; padding: 6px; text-align: center; }
+.ka-ring svg { width: 62px; height: 62px; display: block; margin: 0 auto; }
+.ka-rg { fill: none; stroke: var(--k-line); stroke-width: 7; }
+.ka-rv { fill: none; stroke-width: 7; stroke-linecap: round; }
+.ka-rt { fill: var(--k-tx); font-size: 15px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+.ka-ring b { display: block; font-size: .8rem; }
+.ka-ring small { font-size: .7rem; }
+.ka-sub { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .88rem; color: var(--k-mu); }
+.ka-sub b { color: var(--k-tx); font-family: ui-monospace, Menlo, monospace; }
+.ka-note, .ka-foot, .ka-empty { color: var(--k-mu); font-size: .82rem; margin: 8px 0 0; }
+.ka-foot { text-align: center; padding: 4px 8px 10px; }
+.ka-t-hi { color: var(--k-hi); } .ka-t-mid { color: var(--k-mid); } .ka-t-lo { color: var(--k-lo); } .ka-t-na { color: var(--k-mu); }
+rect.ka-t-hi, circle.ka-t-hi { fill: var(--k-hi); stroke: none; } rect.ka-t-mid { fill: var(--k-mid); } rect.ka-t-lo { fill: var(--k-lo); }
+circle.ka-rv.ka-t-hi { stroke: var(--k-hi); fill: none; } circle.ka-rv.ka-t-mid { stroke: var(--k-mid); fill: none; } circle.ka-rv.ka-t-lo { stroke: var(--k-lo); fill: none; } circle.ka-rv.ka-t-na { stroke: var(--k-mu); fill: none; }
+.ka-svg { width: 100%; height: auto; display: block; }
+.ka-grid { stroke: var(--k-line); stroke-dasharray: 3 3; stroke-width: 1; }
+.ka-ax, .ka-sb { fill: var(--k-mu); font-size: 9px; }
+.ka-lb { fill: var(--k-mu); font-size: 11px; } .ka-lb.on { fill: var(--k-tx); font-weight: 700; }
+.ka-val { fill: var(--k-tx); font-size: 9px; }
+.ka-b-n { fill: var(--k-n); background: var(--k-n); } .ka-b-ok { fill: var(--k-ok); background: var(--k-ok); }
+.ka-bar { cursor: pointer; } .ka-bar.on rect:not([fill="transparent"]) { filter: brightness(1.35); } .ka-bar.on .ka-lb { text-decoration: underline; }
+.ka-line { fill: none; stroke: var(--k-am); stroke-width: 2; stroke-linejoin: round; } .ka-dot { fill: var(--k-am); }
+.ka-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: .78rem; color: var(--k-mu); }
+.ka-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; }
+.ka-legend i.ka-t-hi { background: var(--k-hi); } .ka-legend i.ka-t-mid { background: var(--k-mid); } .ka-legend i.ka-t-lo { background: var(--k-lo); }
+.ka-legend i.ka-lg { height: 3px; border-radius: 0; background: var(--k-am); }
+.ka-pick { margin: 8px 0 0; font-size: .9rem; color: var(--k-mu); } .ka-pick b { color: var(--k-tx); }
+.ka-goal { display: flex; align-items: center; gap: 10px; } .ka-goal b { font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+.ka-gbar { flex: 1; height: 14px; background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 999px; overflow: hidden; }
+.ka-gbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--k-n), var(--k-ok)); border-radius: 999px; }
+.ka-row { display: grid; grid-template-columns: 4.6em 1fr auto 3em; gap: 6px; align-items: center; padding: 4px 0; font-size: .86rem; }
+.ka-rn small { font-size: .7rem; } .ka-rv2 { color: var(--k-mu); font-size: .78rem; white-space: nowrap; } .ka-rv2 b { color: var(--k-tx); }
+.ka-track { position: relative; height: 12px; background: var(--k-bg); border-radius: 6px; overflow: hidden; }
+.ka-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+.ka-pc { text-align: right; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+.ka-scroll { overflow-x: auto; }
+.ka-heat { min-width: 300px; }
+.ka-h0 { fill: #1d2f57; } .ka-h1 { fill: #1e6b6b; background: #1e6b6b; } .ka-h2 { fill: #20998f; background: #20998f; } .ka-h3 { fill: #2dd4bf; background: #2dd4bf; } .ka-h4 { fill: #a7f3d0; background: #a7f3d0; }
+.ka-heat rect { cursor: pointer; } .ka-heat rect.sel { stroke: #fff; stroke-width: 2; }
+.ka-mini { margin: 6px 0 10px; } .ka-mini > b { font-size: .88rem; color: var(--k-mu); font-weight: 600; }
+.ka-cols { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin-top: 6px; }
+.ka-cols > div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.ka-cols i { display: block; width: 100%; min-height: 2px; background: #3a5aa8; border-radius: 3px 3px 0 0; }
+.ka-cols .top i { background: var(--k-am); }
+.ka-cols span { font-size: .7rem; color: var(--k-mu); height: 14px; } .ka-cols em { position: absolute; top: -2px; font-size: .62rem; color: var(--k-mu); font-style: normal; }
+.ka-cols.h24 { gap: 2px; }
+.ka-ins { list-style: none; margin: 0; padding: 0; } .ka-ins li { padding: 6px 0; border-top: 1px dashed var(--k-line); font-size: .93rem; } .ka-ins li:first-child { border-top: 0; }
+.ka-recs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ka-rec { background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.ka-rec span { font-size: 1.2rem; } .ka-rec small { font-size: .74rem; } .ka-rec b { font-size: .95rem; font-family: ui-monospace, Menlo, monospace; }
+.ka-wr { display: grid; grid-template-columns: 1.6em 1fr auto auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--k-line); font-size: .9rem; }
+.ka-wr:first-of-type { border-top: 0; } .ka-no { color: var(--k-am); font-weight: 800; font-family: ui-monospace, monospace; }
+.ka-wq small { display: block; color: var(--k-mu); font-size: .74rem; }
+@media (max-width: 380px) { .ka-kpis { grid-template-columns: repeat(3, 1fr); } .ka-ring { grid-column: 1 / -1; } }
+
+nav.ko6 { gap: 2px; } nav.ko6 button { padding-left: 7px; padding-right: 7px; font-size: .86rem; white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -3701,7 +3773,7 @@ function go(view) {
   session = null;
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
-    exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
+    analysis: () => renderKoAnalysis(), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
 }
 // 마우스 올림 / 키보드 포커스 / 터치 길게 누름 중 어느 것으로도 툴팁이 뜨고 사라지게 한다
 app.addEventListener('mouseover', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
@@ -5092,15 +5164,15 @@ function bamSpend(n, key) { const b = B(); if (b.bal < n) return false; b.bal -=
 const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
 
 // ---- 상단 메뉴: 한국사·한국어(TOPIK)일 때만 바꾼다 (중국어·일본어로 돌아가면 원래대로) ----
-const KO_NAV = [['home', '홈'], ['exam', '유형별 연습'], ['study', '학습'], ['share', '나눔방'], ['cloud', '내 정보']];
+const KO_NAV = [['home', '홈'], ['exam', '유형별 연습'], ['study', '학습'], ['analysis', '분석'], ['share', '나눔방'], ['cloud', '내 정보']];
 let koNavOrig = null, koNavOn = '';
 function koNav() {
   const nav = document.querySelector('nav'); if (!nav) return;
   if (koNavOrig === null) koNavOrig = nav.innerHTML;
   const sj = curSubject(), want = sj === 'ko' || sj === 'tp' ? sj : '';
   if (want === koNavOn) return;
-  koNavOn = want;
-  nav.innerHTML = want ? KO_NAV.map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : koNavOrig;
+  koNavOn = want; nav.classList.toggle('ko6', want === 'ko');
+  nav.innerHTML = want ? KO_NAV.filter(([v]) => v !== 'analysis' || want === 'ko').map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : koNavOrig;
 }
 
 
@@ -5358,6 +5430,7 @@ function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
 // ---- 클릭 ----
 function koClick(str) {
   const i = str.indexOf(':'), k = i < 0 ? str : str.slice(0, i), v = i < 0 ? '' : str.slice(i + 1);
+  if (k === 'ka') return kaClick(v);
   if (k === 'pick') return koPick(+v);
   if (k === 'refresh') return koRefresh();
   if (k === 'mis') return koMisMsg(+v);
@@ -5508,6 +5581,7 @@ function koMisFinish() {
   const m = koMis; koMis = null;
   const score = Math.round((100 * m.ok) / m.n), win = score >= 80, perfect = m.ok === m.n;
   const bonus = perfect ? bamPut(m.n * 10) : 0;   // 문제별 밤부는 평소대로 이미 지급됨. 보너스는 만점일 때만
+  koLogExtra('m', 1); if (perfect) { koLogExtra('mp', 1); koLogExtra('bam', bonus); }
   save(); koSync({ kind: 'ko', qid: 'mission' + m.n, ok: perfect, gain: bonus });
   sfx(win ? 'yes' : 'no');
   const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
@@ -5535,6 +5609,7 @@ function koPick(i) {
   let g = 0;
   if (first) { const P = koPts(Q); g += bamOnce('ko:' + Q.id + ':try', P.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', P.okPts - P.tryPts); }
   else if (r.ok && r.firstOk === false) g += bamOnce('ko:' + Q.id + ':retry', koPts(Q).retryPts);   // 오답 노트에서 다시 풀어 맞힘
+  koLog(Q, r.ok, first, g);
   if (koMis) { koMis.res[Q.id] = r.ok; if (r.ok) koMis.ok++; }
   koShowRes = true; save(); koDrawQuestion();
   if (g) { const el = document.getElementById('ko-bam'); if (el) el.insertAdjacentHTML('afterend', `<span class="bam-gain">+${g}</span>`); }
@@ -5551,7 +5626,7 @@ async function koHint() {   // 힌트: 문제마다 처음 한 번 밤부를 쓴
   if (have < cost) return void await askConfirm(`힌트를 보려면 ${BAM.name} ${cost}개가 필요해요.\n지금은 ${have}개예요. 문제를 풀면 ${BAM.name}를 받을 수 있어요.`, { ok: '확인', no: '닫기' });
   const ok = await askConfirm(`힌트를 보면 ${BAM.name} ${cost}개가 사용됩니다.\n(지금 ${have}개 보유 → ${have - cost}개)\n\n보시겠어요?`, { ok: '보기', no: '취소' });
   if (!ok || !bamSpend(cost, 'khint')) return;
-  r.hint = true; save(); hb.hidden = false;
+  r.hint = true; koLogExtra('hint', 1); save(); hb.hidden = false;
   const el = document.getElementById('ko-bam'); if (el) el.textContent = BAM.icon + ' ' + B().bal;
 }
 function koShowExplain(Q, fresh) {
@@ -5593,6 +5668,209 @@ function koMerge(remote) {
     if (n.ok !== !!m.ok || n.tries !== (m.tries || 0) || n.unlocked !== !!m.unlocked || n.firstOk !== m.firstOk) { S.ko.q[id] = n; changed = true; }
   });
   return changed;
+}
+
+/* 한국사 '분석' 탭 — 푼 문제·정답·정답률을 오늘/7일/월/연도/급수/시대/분야/시간대로 본다.
+   기록: S.ko.days[YYYY-MM-DD] = { n 푼 횟수, ok 정답 횟수, f 첫 시도 수, fo 첫 시도 정답 수, bam 얻은 밤부, hint 힌트 수, m 미션 수, mp 만점 미션 수,
+            lv:{급수:[n,ok]}, era:{시대:[n,ok]}, sys:{분야:[n,ok]}, h:{시:[n,ok]} }.  (이 탭을 넣은 날부터 쌓인다. 그 전 기록은 문제별 누적만 있다.)
+   서버 state.kodays 로 백업·합치기(날짜별로 더 많이 푼 쪽을 살림). */
+const koDays = () => { S.ko = S.ko || { q: {} }; return (S.ko.days = S.ko.days || {}); };
+function koLog(Q, ok, first, gain) {
+  if (!Q) return;
+  const d = koDays(), key = todayStr(), e = (d[key] = d[key] || { n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} });
+  const add = (o, k) => { if (!k && k !== 0) return; const a = (o[k] = o[k] || [0, 0]); a[0]++; if (ok) a[1]++; };
+  e.n++; if (ok) e.ok++; if (first) { e.f++; if (ok) e.fo++; }
+  e.bam = (e.bam || 0) + (gain || 0);
+  add(e.lv, Q.level); add(e.era, Q.era); add(e.sys, Q.system); add(e.h, new Date().getHours());
+}
+function koLogExtra(f, v) { const d = koDays(), key = todayStr(), e = (d[key] = d[key] || { n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} }); e[f] = (e[f] || 0) + v; }
+function koMergeDays(remote) {
+  if (!remote || typeof remote !== 'object') return false;
+  const d = koDays(); let ch = false;
+  Object.entries(remote).forEach(([k, r]) => { if (!r || typeof r.n !== 'number') return; if (!d[k] || (d[k].n || 0) < r.n) { d[k] = r; ch = true; } });
+  return ch;
+}
+
+// ---------- 화면 ----------
+let kaP = 'week', kaM = 'n', kaDim = 'lv', kaSel = {}, kaHeat = '';
+const KA_WD = ['일', '월', '화', '수', '목', '금', '토'];
+const kaEmpty = () => ({ n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} });
+function kaSum(list) {
+  const t = kaEmpty();
+  list.forEach((e) => { if (!e) return;
+    ['n', 'ok', 'f', 'fo', 'bam', 'hint', 'm', 'mp'].forEach((f) => { t[f] += e[f] || 0; });
+    ['lv', 'era', 'sys', 'h'].forEach((g) => Object.entries(e[g] || {}).forEach(([k, v]) => { const a = (t[g][k] = t[g][k] || [0, 0]); a[0] += v[0]; a[1] += v[1]; }));
+  });
+  return t;
+}
+const kaPct = (a, b) => (b ? Math.round((a / b) * 100) : null);
+const kaTone = (p) => (p == null ? 'na' : p >= 80 ? 'hi' : p >= 60 ? 'mid' : 'lo');
+const kaDate = (s) => { const d = new Date(s + 'T00:00:00'); return `${d.getMonth() + 1}/${d.getDate()}(${KA_WD[d.getDay()]})`; };
+function kaBuckets() {
+  const D = koDays(), t = todayStr();
+  if (kaP === 'today') {
+    const e = D[t] || kaEmpty();
+    return Array.from({ length: 24 }, (_, h) => { const v = (e.h || {})[h] || [0, 0]; return { label: String(h), full: `${h}시`, a: { ...kaEmpty(), n: v[0], ok: v[1] } }; });
+  }
+  if (kaP === 'week') return Array.from({ length: 7 }, (_, i) => { const k = addDays(t, i - 6); return { label: KA_WD[new Date(k + 'T00:00:00').getDay()], sub: k.slice(8), full: kaDate(k), key: k, a: kaSum([D[k]]) }; });
+  const keys = Object.keys(D);
+  if (kaP === 'month') {
+    const now = new Date(); const out = [];
+    for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); const pre = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; out.push({ label: `${d.getMonth() + 1}월`, sub: d.getMonth() === 0 || i === 11 ? String(d.getFullYear()).slice(2) : '', full: `${d.getFullYear()}년 ${d.getMonth() + 1}월`, a: kaSum(keys.filter((k) => k.startsWith(pre)).map((k) => D[k])) }); }
+    return out;
+  }
+  const y1 = new Date().getFullYear(), y0 = Math.min(y1, ...keys.map((k) => +k.slice(0, 4)), y1 - 2);
+  return Array.from({ length: y1 - y0 + 1 }, (_, i) => { const y = y0 + i; return { label: `${y}`, full: `${y}년`, a: kaSum(keys.filter((k) => k.startsWith(y + '-')).map((k) => D[k])) }; });
+}
+function kaQAgg() {   // 전체: 문제별 누적(이 탭 이전 기록 포함)에서 계산 — 문제 단위
+  const q = (S.ko && S.ko.q) || {}, a = kaEmpty();
+  Object.entries(q).forEach(([id, r]) => { const Q = koById(id); if (!Q || !(r.tries > 0)) return;
+    a.n++; if (r.ok) a.ok++; a.f++; if (r.firstOk) a.fo++;
+    const put = (g, k) => { if (k == null) return; const x = (a[g][k] = a[g][k] || [0, 0]); x[0]++; if (r.ok) x[1]++; };
+    put('lv', Q.level); put('era', Q.era); put('sys', Q.system); });
+  return a;
+}
+function kaBarsSvg(bs, sel) {
+  const W = 340, H = 176, L = 30, R = 8, T = 16, Bt = 34, cw = (W - L - R) / bs.length, bw = Math.max(3, Math.min(26, cw * 0.62));
+  const val = (b) => (kaM === 'rate' ? kaPct(b.a.ok, b.a.n) : kaM === 'first' ? kaPct(b.a.fo, b.a.f) : kaM === 'bam' ? b.a.bam : b.a.n);
+  const isPct = kaM === 'rate' || kaM === 'first';
+  let mx = isPct ? 100 : Math.max(5, ...bs.map((b) => b.a.n), ...(kaM === 'bam' ? bs.map((b) => b.a.bam) : [0]));
+  mx = isPct ? 100 : Math.ceil(mx / 5) * 5;
+  const y = (v) => T + (H - T - Bt) * (1 - v / mx), x = (i) => L + cw * i + cw / 2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="ka-svg" role="img" aria-label="추이 그래프">`;
+  [0, 0.5, 1].forEach((f) => { const yy = y(mx * f); s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="ka-grid"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end" class="ka-ax">${Math.round(mx * f)}${isPct ? '%' : ''}</text>`; });
+  bs.forEach((b, i) => {
+    const v = val(b), on = i === sel;
+    s += `<g data-ko="ka:s${i}" class="ka-bar${on ? ' on' : ''}"><rect x="${x(i) - cw / 2}" y="${T}" width="${cw}" height="${H - T - Bt + 28}" fill="transparent"/>`;
+    if (v != null) {
+      const cls = isPct ? 'ka-t-' + kaTone(v) : 'ka-b-n';
+      s += `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(0, y(0) - y(v))}" rx="2" class="${cls}"/>`;
+      if (!isPct && kaM === 'n') s += `<rect x="${x(i) - bw / 2}" y="${y(b.a.ok)}" width="${bw}" height="${Math.max(0, y(0) - y(b.a.ok))}" rx="2" class="ka-b-ok"/>`;
+      if (bs.length <= 12 && v > 0) s += `<text x="${x(i)}" y="${y(v) - 3}" text-anchor="middle" class="ka-val">${v}${isPct ? '' : ''}</text>`;
+    }
+    s += `<text x="${x(i)}" y="${H - 18}" text-anchor="middle" class="ka-lb${on ? ' on' : ''}">${bs.length > 12 ? (i % 3 === 0 ? b.label : '') : b.label}</text>`;
+    if (b.sub) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" class="ka-sb">${b.sub}</text>`;
+    s += '</g>';
+  });
+  if (!isPct && kaM !== 'bam') {   // 정답률 선(오른쪽 눈금 0~100%)
+    const pts = bs.map((b, i) => (b.a.n ? [x(i), T + (H - T - Bt) * (1 - b.a.ok / b.a.n)] : null));
+    const path = pts.map((p, i) => (p ? `${pts.slice(0, i).some(Boolean) && pts[i - 1] ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}` : '')).join(' ');
+    s += `<path d="${path}" class="ka-line"/>` + pts.map((p) => (p ? `<circle cx="${p[0]}" cy="${p[1]}" r="2.4" class="ka-dot"/>` : '')).join('');
+  }
+  return s + '</svg>';
+}
+function kaRing(p, big, label, sub) {
+  const r = 26, c = 2 * Math.PI * r, f = p == null ? 0 : Math.min(1, p / 100);
+  return `<div class="ka-ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" class="ka-rg"/><circle cx="32" cy="32" r="${r}" class="ka-rv ka-t-${kaTone(p)}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" class="ka-rt">${big}</text></svg><b>${label}</b><small>${sub}</small></div>`;
+}
+function kaDimRows(a, dim) {
+  const src = a[dim] || {}, names = dim === 'lv' ? [6, 5, 4, 3, 2, 1] : dim === 'era' ? KO_ERAS : Object.keys(src).sort((x, y) => (src[y][0] - src[x][0]));
+  const rows = names.map((k) => ({ k, v: src[k] || [0, 0] }));
+  const mx = Math.max(1, ...rows.map((r) => r.v[0]));
+  return rows.map(({ k, v }) => { const p = kaPct(v[1], v[0]), nm = dim === 'lv' ? `${k}급 <small>${esc(koLv(k).tier)}</small>` : esc(k);
+    return `<div class="ka-row"><span class="ka-rn">${nm}</span><span class="ka-track"><i class="ka-fill ka-b-n" style="width:${(v[0] / mx) * 100}%"></i><i class="ka-fill ka-b-ok" style="width:${(v[1] / mx) * 100}%"></i></span><span class="ka-rv2"><b>${v[0]}</b>/${v[1]}</span><span class="ka-pc ka-t-${kaTone(p)}">${p == null ? '-' : p + '%'}</span></div>`; }).join('');
+}
+function kaStreaks() {
+  const D = koDays(), t = todayStr(); let cur = 0, k = D[t] && D[t].n ? t : addDays(t, -1);
+  while (D[k] && D[k].n) { cur++; k = addDays(k, -1); }
+  const ks = Object.keys(D).filter((x) => D[x].n).sort(); let best = 0, run = 0, prev = null;
+  ks.forEach((x) => { run = prev && addDays(prev, 1) === x ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+  return { cur, best, days: ks.length };
+}
+function kaHeatSvg() {
+  const D = koDays(), t = todayStr(), dow = (new Date(t + 'T00:00:00').getDay() + 6) % 7, WK = 16;   // 월요일 시작
+  const start = addDays(t, -(dow + (WK - 1) * 7)); const cell = 15, gap = 3, L = 18;
+  let s = `<svg viewBox="0 0 ${L + WK * (cell + gap)} ${7 * (cell + gap) + 14}" class="ka-svg ka-heat">`;
+  ['월', '', '수', '', '금', '', '일'].forEach((c, i) => { if (c) s += `<text x="0" y="${14 + i * (cell + gap) + 11}" class="ka-ax">${c}</text>`; });
+  for (let w = 0; w < WK; w++) for (let d = 0; d < 7; d++) {
+    const k = addDays(start, w * 7 + d); if (k > t) continue;
+    const n = (D[k] && D[k].n) || 0, lv = n === 0 ? 0 : n < 5 ? 1 : n < 10 ? 2 : n < 20 ? 3 : 4;
+    s += `<rect data-ko="ka:h${k}" x="${L + w * (cell + gap)}" y="${14 + d * (cell + gap)}" width="${cell}" height="${cell}" rx="3" class="ka-h${lv}${kaHeat === k ? ' sel' : ''}"/>`;
+    if (d === 0 && k.slice(8) <= '07') s += `<text x="${L + w * (cell + gap)}" y="9" class="ka-ax">${+k.slice(5, 7)}월</text>`;
+  }
+  return s + '</svg>';
+}
+function renderKoAnalysis() {
+  koCtx = 'analysis'; ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
+  const D = koDays(), t = todayStr(), bs = kaBuckets();
+  const sel = Math.min(kaSel[kaP] == null ? bs.length - 1 : kaSel[kaP], bs.length - 1);
+  const todayAgg = kaSum([D[t]]);
+  const main = kaP === 'today' ? todayAgg : kaP === 'all' ? kaQAgg() : bs[sel].a;
+  const label = kaP === 'today' ? '오늘' : kaP === 'all' ? '전체(문제 단위)' : bs[sel].full;
+  const goal = (S.ko && S.ko.goal) || 10, gp = Math.min(100, Math.round((todayAgg.n / goal) * 100));
+  const rate = kaPct(main.ok, main.n), first = kaPct(main.fo, main.f), st = kaStreaks();
+  const chips = (cur, arr, pre) => arr.map(([v, tx]) => `<button type="button" class="ka-chip${cur === v ? ' on' : ''}" data-ko="ka:${pre}${v}">${tx}</button>`).join('');
+  // 요일·시간대 패턴(전체 기록)
+  const all = Object.entries(D), wdN = Array(7).fill(0), wdD = Array(7).fill(0), hh = Array.from({ length: 24 }, () => [0, 0]);
+  all.forEach(([k, e]) => { if (!e.n) return; const w = new Date(k + 'T00:00:00').getDay(); wdN[w] += e.n; wdD[w]++; Object.entries(e.h || {}).forEach(([h, v]) => { hh[h][0] += v[0]; hh[h][1] += v[1]; }); });
+  const wdAvg = wdN.map((n, i) => (wdD[i] ? n / wdD[i] : 0)), wdMax = Math.max(1, ...wdAvg);
+  const bestWd = wdAvg.some((x) => x) ? wdAvg.indexOf(Math.max(...wdAvg)) : -1;
+  const hMax = Math.max(1, ...hh.map((x) => x[0])), bestH = hh.some((x) => x[0]) ? hh.map((x) => x[0]).indexOf(Math.max(...hh.map((x) => x[0]))) : -1;
+  // 인사이트
+  const tot = kaSum(all.map(([, e]) => e)), wk = kaSum(Array.from({ length: 7 }, (_, i) => D[addDays(t, -i)])), pw = kaSum(Array.from({ length: 7 }, (_, i) => D[addDays(t, -7 - i)]));
+  const ins = [];
+  if (pw.n || wk.n) ins.push(`📈 최근 7일 ${wk.n}문제 (지난 7일 ${pw.n}문제) ${wk.n > pw.n ? '— 늘었어요!' : wk.n < pw.n ? '— 조금 줄었어요' : '— 같아요'}`);
+  if (pw.n >= 5 && wk.n >= 5) { const a = kaPct(wk.ok, wk.n), b = kaPct(pw.ok, pw.n); ins.push(`🎯 정답률 ${a}% (지난 7일 ${b}%) ${a > b ? '▲ 올랐어요' : a < b ? '▼ 내렸어요' : '변화 없음'}`); }
+  if (bestWd >= 0 && all.length >= 3) ins.push(`📅 가장 많이 푸는 요일은 ${KA_WD[bestWd]}요일(하루 평균 ${wdAvg[bestWd].toFixed(1)}문제)`);
+  if (bestH >= 0) ins.push(`⏰ ${bestH}시 무렵에 가장 많이 풀어요`);
+  const lvW = Object.entries(tot.lv).filter(([, v]) => v[0] >= 5).map(([k, v]) => [k, v[1] / v[0]]).sort((a, b) => a[1] - b[1])[0];
+  if (lvW) ins.push(`🔍 정답률이 가장 낮은 급수는 ${lvW[0]}급(${Math.round(lvW[1] * 100)}%) — 여기를 다시 보면 좋아요`);
+  const eraW = Object.entries(tot.era).filter(([, v]) => v[0] >= 5).map(([k, v]) => [k, v[1] / v[0]]).sort((a, b) => a[1] - b[1])[0];
+  if (eraW) ins.push(`🏛️ 약한 시대: ${esc(eraW[0])}(${Math.round(eraW[1] * 100)}%)`);
+  if (tot.hint) ins.push(`💡 힌트는 지금까지 ${tot.hint}번 썼어요`);
+  if (!ins.length) ins.push('💬 문제를 풀면 이곳에 나만의 분석 문장이 생겨요.');
+  // 기록실
+  const bestDay = all.filter(([, e]) => e.n).sort((a, b) => b[1].n - a[1].n)[0];
+  const bestRate = all.filter(([, e]) => e.n >= 5).sort((a, b) => b[1].ok / b[1].n - a[1].ok / a[1].n)[0];
+  const q = (S.ko && S.ko.q) || {}, vq = Object.values(q), solvedQ = vq.filter((x) => x.tries > 0).length, okQ = vq.filter((x) => x.ok).length;
+  const nQ = (typeof KO_QUESTIONS !== 'undefined' ? KO_QUESTIONS.length : 0) || 1;
+  const wrong = Object.entries(q).map(([id, r]) => [id, (r.tries || 0) - (r.ok ? 1 : 0)]).filter(([id, w]) => w > 0 && koById(id)).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const rec = (ic, k, v) => `<div class="ka-rec"><span>${ic}</span><small>${k}</small><b>${v}</b></div>`;
+  app.innerHTML = `<div class="ka">
+    <section class="panel ka-card ka-head"><div class="ka-title"><b>📊 학습 분석</b><small>${esc(label)} 기준</small></div>
+      <div class="ka-chips">${chips(kaP, [['today', '오늘'], ['week', '7일'], ['month', '월별'], ['year', '연도별'], ['all', '전체']], 'p')}</div>
+      <div class="ka-kpis">
+        <div class="ka-kpi"><small>푼 문제</small><b>${main.n}</b></div>
+        <div class="ka-kpi"><small>정답</small><b class="ka-t-hi">${main.ok}</b></div>
+        <div class="ka-kpi"><small>오답</small><b class="ka-t-lo">${main.n - main.ok}</b></div>
+        ${kaRing(rate, rate == null ? '-' : rate + '%', '정답률', rate == null ? '기록 없음' : rate >= 80 ? '합격권' : rate >= 60 ? '조금만 더' : '복습 필요')}
+      </div>
+      <div class="ka-sub"><span>첫 시도 정답률 <b>${first == null ? '-' : first + '%'}</b></span><span>${BAM.icon} 얻은 밤부 <b>${main.bam}</b></span><span>💡 힌트 <b>${main.hint}</b></span>${main.m ? `<span>🏅 미션 <b>${main.m}</b>(만점 ${main.mp})</span>` : ''}</div>
+      ${kaP === 'all' ? '<p class="ka-note">※ 전체는 지금까지 푼 문제를 문제 단위로 센 값이에요(같은 문제를 여러 번 풀어도 1개).</p>' : ''}
+    </section>
+    <section class="panel ka-card"><div class="ka-title"><b>🎯 오늘의 목표</b><small>하루 ${goal}문제</small></div>
+      <div class="ka-goal"><div class="ka-gbar"><i style="width:${gp}%"></i></div><b>${todayAgg.n} / ${goal}</b></div>
+      <div class="ka-chips sm">${chips(goal, [[5, '5'], [10, '10'], [20, '20'], [30, '30'], [50, '50']], 'g')}</div>
+      <div class="ka-sub"><span>🔥 연속 학습 <b>${st.cur}일</b></span><span>🏆 최장 <b>${st.best}일</b></span><span>📆 학습한 날 <b>${st.days}일</b></span></div></section>
+    ${kaP === 'all' ? '' : `<section class="panel ka-card"><div class="ka-title"><b>📈 추이</b><small>${kaP === 'today' ? '시간대별' : kaP === 'week' ? '요일·일자별' : kaP === 'month' ? '최근 12개월' : '연도별'} · 막대를 누르면 아래 분석이 바뀌어요</small></div>
+      <div class="ka-chips sm">${chips(kaM, [['n', '푼·정답'], ['rate', '정답률'], ['first', '첫 시도'], ['bam', '밤부']], 'm')}</div>
+      ${kaBarsSvg(bs, kaP === 'today' ? -1 : sel)}
+      <div class="ka-legend">${kaM === 'n' ? '<i class="ka-b-n"></i>푼 문제 <i class="ka-b-ok"></i>정답 <i class="ka-lg"></i>정답률(선)' : kaM === 'bam' ? '<i class="ka-b-n"></i>얻은 밤부' : '<i class="ka-t-hi"></i>80%+ <i class="ka-t-mid"></i>60~79 <i class="ka-t-lo"></i>60 미만'}</div>
+      ${kaP === 'today' ? '' : `<p class="ka-pick"><b>${esc(bs[sel].full)}</b> · 푼 ${bs[sel].a.n} · 정답 ${bs[sel].a.ok} · 정답률 ${kaPct(bs[sel].a.ok, bs[sel].a.n) ?? '-'}${bs[sel].a.n ? '%' : ''}</p>`}</section>`}
+    <section class="panel ka-card"><div class="ka-title"><b>🧩 기준별 분석</b><small>${esc(label)}</small></div>
+      <div class="ka-chips sm">${chips(kaDim, [['lv', '급수별'], ['era', '시대별'], ['sys', '분야별']], 'd')}</div>
+      ${(main[kaDim] && Object.keys(main[kaDim]).length) ? `<div class="ka-rows">${kaDimRows(main, kaDim)}</div><div class="ka-legend"><i class="ka-b-n"></i>푼 문제 <i class="ka-b-ok"></i>정답 · 오른쪽: 푼/정답, 정답률</div>` : '<p class="ka-empty">이 기간에는 아직 기록이 없어요.</p>'}</section>
+    <section class="panel ka-card"><div class="ka-title"><b>🗓️ 학습 달력</b><small>최근 16주 · 진할수록 많이 푼 날</small></div>
+      <div class="ka-scroll">${kaHeatSvg()}</div>
+      <p class="ka-pick">${kaHeat ? `<b>${kaDate(kaHeat)}</b> · 푼 ${(D[kaHeat] || {}).n || 0} · 정답 ${(D[kaHeat] || {}).ok || 0}` : '칸을 누르면 그날의 기록이 보여요'}</p>
+      <div class="ka-legend">적음 <i class="ka-h1"></i><i class="ka-h2"></i><i class="ka-h3"></i><i class="ka-h4"></i> 많음</div></section>
+    <section class="panel ka-card"><div class="ka-title"><b>🕒 나의 학습 패턴</b><small>지금까지 기록 전체</small></div>
+      <div class="ka-mini"><b>요일별 하루 평균</b><div class="ka-cols">${wdAvg.map((v, i) => `<div class="${i === bestWd ? 'top' : ''}"><i style="height:${(v / wdMax) * 100}%"></i><span>${KA_WD[i]}</span><em>${v ? v.toFixed(1) : ''}</em></div>`).join('')}</div></div>
+      <div class="ka-mini"><b>시간대별 푼 문제</b><div class="ka-cols h24">${hh.map((v, i) => `<div class="${i === bestH ? 'top' : ''}"><i style="height:${(v[0] / hMax) * 100}%"></i><span>${i % 6 === 0 ? i : ''}</span></div>`).join('')}</div></div></section>
+    <section class="panel ka-card"><div class="ka-title"><b>💬 한 줄 진단</b></div><ul class="ka-ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul></section>
+    <section class="panel ka-card"><div class="ka-title"><b>🏆 기록실</b></div><div class="ka-recs">
+      ${rec('📚', '푼 문제(중복 제외)', `${solvedQ} / ${nQ}`)}${rec('✅', '맞힌 문제', `${okQ} / ${nQ}`)}${rec('🔢', '누적 풀이', tot.n || vq.reduce((a, x) => a + (x.tries || 0), 0))}
+      ${rec('⚡', '하루 최다', bestDay ? `${bestDay[1].n}문제 · ${kaDate(bestDay[0])}` : '-')}${rec('🎖️', '최고 정답률(5문제↑)', bestRate ? `${Math.round((bestRate[1].ok / bestRate[1].n) * 100)}% · ${kaDate(bestRate[0])}` : '-')}${rec('🏅', '만점 미션', `${tot.mp}회`)}</div></section>
+    <section class="panel ka-card"><div class="ka-title"><b>🚨 자주 틀리는 문제 TOP 5</b></div>${wrong.length ? wrong.map(([id, w], i) => { const Q = koById(id); return `<div class="ka-wr"><span class="ka-no">${i + 1}</span><span class="ka-wq">${esc(String(Q.q).slice(0, 44))}${String(Q.q).length > 44 ? '…' : ''}<small>${Q.level}급 · ${esc(Q.era)}</small></span><b class="ka-t-lo">${w}회</b><button type="button" class="ka-chip" data-ko="open:${id}">풀기</button></div>`; }).join('') : '<p class="ka-empty">아직 틀린 문제가 없어요 👏</p>'}</section>
+    <p class="ka-foot">분석 기록은 이 탭이 생긴 날부터 쌓여요. 그 전에 푼 문제는 '전체'와 기록실에 문제 단위로 반영돼요.</p></div>`;
+  window.scrollTo(0, 0);
+}
+function kaClick(v) {
+  const y = window.scrollY, c = v[0], x = v.slice(1);
+  if (c === 'p') { kaP = x; } else if (c === 'm') kaM = x; else if (c === 'd') kaDim = x;
+  else if (c === 's') kaSel[kaP] = +x; else if (c === 'h') kaHeat = kaHeat === x ? '' : x;
+  else if (c === 'g') { S.ko = S.ko || { q: {} }; S.ko.goal = +x; save(); }
+  renderKoAnalysis(); window.scrollTo(0, y);
 }
 
 /* =====================================================================
@@ -6509,7 +6787,7 @@ async function cloudPush(event) {
     const sm = zhOn ? cloudSummary() : null;
     if (zhOn && subs.includes('zh')) await CLOUD.db.doc(`public/${u.uid}`).set({ name, ...sm, updated: ts });
     for (const sj of subs) {   // 중국어 말고 다른 과목은 과목별 순위 문서에 따로 올린다
-      if (sj !== 'zh' && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, ...adapterOf(sj).summary(), updated: ts });
+      if (sj !== 'zh' && sj !== 'iv' && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, ...adapterOf(sj).summary(), updated: ts });
     }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
@@ -6517,7 +6795,7 @@ async function cloudPush(event) {
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       bam: bam.bal, bamTotal: bam.total,
-      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } } : { state: { bam, koq: (S.ko && S.ko.q) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
+      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } } : { state: { bam, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ko: koSummary(),
       tp: tpSummary(),
       ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
@@ -6590,6 +6868,7 @@ async function cloudOnAuth(u) {
       B().uid = u.uid;
       if (st && (st.pre || st.preSkip) && preMerge(st.pre, st.preSkip)) { save(); changed = true; }
       if (st && st.koq && koMerge(st.koq)) { save(); changed = true; }
+      if (st && st.kodays && koMergeDays(st.kodays)) { save(); changed = true; }
       if (st && st.koread && koMergeRead(st.koread)) { save(); changed = true; }
       if (st && st.tpq && tpMerge(st.tpq)) { save(); changed = true; }
       if (st && st.tpread && tpMergeRead(st.tpread)) { save(); changed = true; }
