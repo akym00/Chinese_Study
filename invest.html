@@ -81,7 +81,7 @@ input.inl{width:96px;padding:4px 6px;border:1px solid var(--line);border-radius:
 </style>
 </head>
 <body>
-<header><h1>📈 투자 자산관리</h1><span class="mode" id="modeTag">…</span></header>
+<header><a id="homeLink" href="index.html" title="학습 앱으로" style="color:#fff;text-decoration:none;font-size:18px">‹</a><h1>📈 투자 자산관리</h1><span class="mode" id="modeTag">…</span></header>
 <main id="app"></main>
 <nav id="nav">
   <button data-t="home"><b>🏠</b>홈</button>
@@ -108,7 +108,9 @@ const firebaseConfig = window.__FB_CONFIG || {
 };
 
 const FB_VER = '10.12.2';
-const APP_VER = '2026-12-10e';
+const APP_VER = '2026-12-10f';
+// 학습 앱(시작 화면) 주소. invest.html과 같은 폴더에 있으면 'index.html' 그대로 둡니다.
+const HOME_URL = 'index.html';
 
 /* ===================== 공통 유틸 ===================== */
 const $ = s => document.querySelector(s);
@@ -149,15 +151,14 @@ function makeLocalDB(){
 }
 function upsert(col,o){ const i = S[col].findIndex(x=>x.id===o.id); if (i>=0) S[col][i] = o; else S[col].push(o); }
 
-/* ---- Firebase 저장 구조 (연 단위 묶음) ----
-   investData/meta            : 묶음별 마지막 수정 시각(ver), 계좌 별칭
-   investData/holdings        : 보유 잔고 전체
-   investData/prices          : 현재가 전체
-   investData/trades-2026     : 2026년 매수·매도
-   investData/profits-2026    : 2026년 실현손익·배당
+/* ---- Firebase 저장 구조 (사용자별 · 연 단위 묶음) ----
+   investUsers/{내 uid}/data/meta          : 묶음별 마지막 수정 시각(ver), 계좌 별칭
+   investUsers/{내 uid}/data/holdings      : 보유 잔고 전체
+   investUsers/{내 uid}/data/prices        : 현재가 전체
+   investUsers/{내 uid}/data/trades-2026   : 2026년 매수·매도
+   investUsers/{내 uid}/data/profits-2026  : 2026년 실현손익·배당
+   로그인한 사람은 자기 uid 아래만 읽고 쓸 수 있습니다(Firestore 규칙).
    앱은 기기에 캐시해 두고, meta 1건만 읽어 바뀐 묶음만 다시 받습니다. */
-const OWNER_EMAIL = 'akym00@naver.com';
-const FB_COLL = 'investData';
 const bundleId = (col, o) => (col === 'holdings' || col === 'prices') ? col : `${col}-${String(o.date || '0000').slice(0, 4)}`;
 const colOf = id => id.split('-')[0];
 let READS = 0;
@@ -166,17 +167,12 @@ async function makeFirebaseDB(){
   const base = window.__FB_BASE || `https://www.gstatic.com/firebasejs/${FB_VER}/`;
   const [{ initializeApp }, A, F] = await Promise.all([
     import(base+'firebase-app.js'), import(base+'firebase-auth.js'), import(base+'firebase-firestore.js')]);
-  const fapp = initializeApp(firebaseConfig, 'invest');
+  // 앱 이름을 지정하지 않아야(기본 앱) 같은 사이트의 중국어 앱 로그인 상태를 그대로 이어받습니다.
+  const fapp = initializeApp(firebaseConfig);
   const auth = A.getAuth(fapp), fs = F.getFirestore(fapp);
   const user = await new Promise(res => { const off = A.onAuthStateChanged(auth, u => { off(); res(u); }); });
   if (!user) { renderLogin(A, auth); return null; }
-  if ((user.email || '').toLowerCase() !== OWNER_EMAIL) {
-    $('#nav').classList.add('hide');
-    app.innerHTML = `<div class="card"><h2>🔒 사용 권한 없음</h2><p>${esc(user.email || '')} 계정은 이 앱을 쓸 수 없습니다.</p><button class="btn" id="o2">로그아웃</button></div>`;
-    $('#o2').onclick = () => A.signOut(auth).then(() => location.reload());
-    return null;
-  }
-  const dref = id => F.doc(fs, FB_COLL, id);
+  const dref = id => F.doc(fs, 'investUsers', user.uid, 'data', id);
   const getD = async id => { READS++; return F.getDoc(dref(id)); };
   const CK = 'invest-cache-v2:' + user.uid;
   let cache = {}; try { cache = JSON.parse(localStorage.getItem(CK) || '{}'); } catch(e) {}
@@ -187,7 +183,7 @@ async function makeFirebaseDB(){
   async function sync(){            // meta 1건 읽고 바뀐 묶음만 받기
     let m;
     try { m = await getD('meta'); }
-    catch(e){ if (/permission|insufficient/i.test(e.message)) throw new Error('Firestore 규칙에 investData 블록이 없거나 게시되지 않았습니다. 설치안내.md를 참고해 규칙을 추가해 주세요.'); throw e; }
+    catch(e){ if (/permission|insufficient/i.test(e.message)) throw new Error('Firestore 규칙에 investUsers 블록이 없거나 게시되지 않았습니다. 설치안내.md를 참고해 규칙을 추가해 주세요.'); throw e; }
     meta = m.exists() ? m.data() : { ver:{} }; meta.ver ||= {};
     const ids = Object.keys(meta.ver);
     const need = ids.filter(id => cache.ver[id] !== meta.ver[id] || !cache.docs[id]);
@@ -225,7 +221,7 @@ async function makeFirebaseDB(){
     if (document.visibilityState === 'visible' && Date.now() - lastSync > 60000) { lastSync = Date.now(); if (await sync()) VIEWS[TAB](); }
   });
   return {
-    mode:'firebase', user, signOut: () => A.signOut(auth).then(() => { try { localStorage.removeItem(CK); } catch(e){} location.reload(); }),
+    mode:'firebase', user, signOut: () => { if (!confirm('로그아웃하면 같은 사이트의 학습 앱에서도 로그아웃됩니다. 계속할까요?')) return; A.signOut(auth).then(() => { try { localStorage.removeItem(CK); } catch(e){} location.reload(); }); },
     async put(c,o){ await fresh(); upsert(c,o); dirty.add(bundleId(c,o)); await flush(); },
     async del(c,id){ await fresh(); const o = S[c].find(x=>x.id===id); if (!o) return; dirty.add(bundleId(c,o)); S[c] = S[c].filter(x=>x.id!==id); await flush(); },
     async bulkPut(c,arr){ await fresh(); arr.forEach(o => { upsert(c,o); dirty.add(bundleId(c,o)); }); await flush(); },
@@ -238,12 +234,13 @@ async function makeFirebaseDB(){
 function renderLogin(A, auth){
   $('#nav').classList.add('hide'); $('#modeTag').textContent = '로그인 필요';
   app.innerHTML = `<div class="card"><h2>🔐 로그인</h2>
-    <p class="muted">albert 계정(이메일)으로 로그인하세요. 투자 데이터는 이 계정만 읽고 쓸 수 있습니다.</p>
+    <p class="muted">학습 앱과 같은 계정으로 로그인하세요. 학습 앱에서 이미 로그인했다면 이 화면 없이 바로 들어갑니다. 투자 데이터는 각자 자기 것만 보입니다.</p>
     <button class="btn full" id="gBtn">Google로 로그인</button>
     <div style="height:14px"></div>
     <label class="f">이메일<input id="em" type="email" autocomplete="username"></label>
     <label class="f">비밀번호<input id="pw" type="password" autocomplete="current-password"></label>
-    <button class="btn sub full" id="eBtn">이메일로 로그인</button></div>`;
+    <button class="btn sub full" id="eBtn">이메일로 로그인</button>
+    <p style="text-align:center;margin:14px 0 0"><a href="${HOME_URL}">← 학습 앱으로</a></p></div>`;
   const done = () => location.reload();
   $('#gBtn').onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).then(done).catch(e=>toast(e.code));
   $('#eBtn').onclick = () => A.signInWithEmailAndPassword(auth, $('#em').value, $('#pw').value).then(done).catch(e=>toast(e.code));
@@ -287,7 +284,7 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dat
 /* ---------- 홈 ---------- */
 function vHome(){
   if (!S.holdings.length && !S.trades.length && !S.profits.length){
-    app.innerHTML = `<div class="card"><h2>👋 시작하기</h2><div class="hint">엑셀에서 쓰던 CSV 4개(보유·매수·매도·수익)를 <b>설정 → 엑셀 CSV 가져오기</b>로 불러오면 바로 분석할 수 있습니다.<br>새 거래는 <b>입력</b> 탭에서 HTS 체결 내역을 보고 기록하세요.</div><button class="btn full" onclick="go('set')">CSV 가져오러 가기</button></div>`;
+    app.innerHTML = `<div class="card"><h2>👋 시작하기</h2><div class="hint">아직 내 투자 기록이 없습니다.<br>· 엑셀로 관리하던 기록이 있으면 <b>설정 → 엑셀 CSV 가져오기</b><br>· 처음이면 <b>입력</b> 탭에서 HTS 체결 내역을 보고 매수부터 기록하세요.<br>기록은 로그인한 본인에게만 보입니다.</div><button class="btn full" onclick="go('set')">CSV 가져오러 가기</button></div>`;
     return;
   }
   const tot = S.holdings.reduce((s,h)=>s+valueOf(h),0);
@@ -643,10 +640,11 @@ function vStats(){
 function vSet(){
   const accs = ACCOUNTS();
   app.innerHTML = `
-  <div class="card"><h2>계정</h2>${DB.mode==='firebase' ? `<p>${esc(DB.user.email||DB.user.uid)} 로그인 중 · Firebase 저장</p><p class="muted">저장 묶음 ${DB.bundles().length}개 · 이번 실행에서 서버 문서 ${READS}건 읽음 (나머지는 기기 캐시)</p><button class="btn sub" id="out">로그아웃</button>`
+  <div class="card"><h2>계정</h2>${DB.mode==='firebase' ? `<p>${esc(DB.user.email||DB.user.uid)} 로그인 중 · Firebase 저장</p><p class="muted">내 데이터만 보입니다 · 저장 묶음 ${DB.bundles().length}개 · 이번 실행에서 서버 문서 ${READS}건 읽음 (나머지는 기기 캐시)</p><a class="btn sub" href="${HOME_URL}" style="text-decoration:none;display:inline-block">← 학습 앱으로</a> <button class="btn sub" id="out">로그아웃</button>`
      : `<div class="hint">지금은 <b>로컬 모드</b>입니다. 데이터가 이 브라우저에만 저장됩니다. 파일 위쪽 <code>firebaseConfig</code>를 채우면 Firebase에 저장되고 휴대폰·PC에서 같이 볼 수 있습니다.</div>`}</div>
 
   <div class="card"><h2>엑셀 CSV 가져오기</h2>
+    ${DB.mode==='firebase' ? `<div class="hint warn">가져온 데이터는 지금 로그인한 <b>${esc(DB.user.email||'')}</b> 계정에 저장됩니다.</div>` : ''}
     <div class="hint">엑셀에서 쓰던 <b>inventories(보유)·purchasing(매수)·selling(매도)·profiting(수익)</b> CSV를 한꺼번에 고르세요. 한글(CP949)·UTF-8 둘 다 읽습니다.<br>
     · 보유: 기존 보유 잔고 <b>전체를 교체</b>합니다(앱에서 입력한 매매 이후 잔고도 덮어씀).<br>
     · 매수·매도·수익: 예전에 가져온 엑셀 기록만 지우고 다시 넣습니다. 앱에서 입력한 기록은 그대로 둡니다.</div>
@@ -773,7 +771,7 @@ async function doImport(){
     vSet(); impMsg('✅ 가져오기 완료: ' + msg.join(', ') + '\n홈·분석 탭에서 확인하세요.');
   } catch(e){
     const perm = /permission|insufficient/i.test(e.message);
-    impMsg('❌ 가져오기 실패: ' + e.message + (perm ? '\n\nFirebase 보안 규칙에 invest 블록이 없거나 게시되지 않았습니다. 설치안내.md 2번의 규칙을 추가하고 [게시]를 눌러 주세요.' : ''), true);
+    impMsg('❌ 가져오기 실패: ' + e.message + (perm ? '\n\nFirebase 보안 규칙에 investUsers 블록이 없거나 게시되지 않았습니다. 설치안내.md 2번의 규칙을 추가하고 [게시]를 눌러 주세요.' : ''), true);
     btn.disabled = false; btn.textContent = '가져오기'; }
 }
 const normDate = s => { const m = String(s).match(/(\d{4})\D?(\d{1,2})\D?(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}` : s; };
@@ -805,6 +803,7 @@ function exportCSV(kind){
 
 /* ===================== 시작 ===================== */
 window.go = go;
+$('#homeLink').href = HOME_URL;
 (async () => {
   try {
     DB = firebaseConfig ? await makeFirebaseDB() : makeLocalDB();
