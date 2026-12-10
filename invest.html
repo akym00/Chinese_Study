@@ -98,18 +98,17 @@ input.inl{width:96px;padding:4px 6px;border:1px solid var(--line);border-radius:
    1) Firebase 설정 — 중국어 앱과 같은 프로젝트의 설정값을 그대로 붙여 넣으세요.
       비워 두면(null) 이 기기 브라우저에만 저장되는 '로컬 모드'로 동작합니다.
    ===================================================================== */
-const firebaseConfig = window.__FB_CONFIG || 
-const firebaseConfig = {
-    apiKey: "AIzaSyBSO_QTYXpGU29cSuvgov-BtW-Hcd_y4n4",
-    authDomain: "cn-study-4e619.firebaseapp.com",
-    projectId: "cn-study-4e619",
-    storageBucket: "cn-study-4e619.firebasestorage.app",
-    messagingSenderId: "99992054244",
-    appId: "1:99992054244:web:6a99507cf1b7605ea7fff1"
-  };
+const firebaseConfig = window.__FB_CONFIG || {
+  apiKey: "AIzaSyBSO_QTYXpGU29cSuvgov-BtW-Hcd_y4n4",
+  authDomain: "cn-study-4e619.firebaseapp.com",
+  projectId: "cn-study-4e619",
+  storageBucket: "cn-study-4e619.firebasestorage.app",
+  messagingSenderId: "99992054244",
+  appId: "1:99992054244:web:6a99507cf1b7605ea7fff1"
+};
 
 const FB_VER = '10.12.2';
-const APP_VER = '2026-12-10d';
+const APP_VER = '2026-12-10e';
 
 /* ===================== 공통 유틸 ===================== */
 const $ = s => document.querySelector(s);
@@ -694,8 +693,8 @@ async function readFiles(e){
       const buf = await f.arrayBuffer();
       let text = new TextDecoder('utf-8').decode(buf);
       if (/DRM FILE/i.test(text.slice(0, 200))) { drm.push(f.name); continue; }
-      if (text.includes(' ')) text = new TextDecoder('euc-kr').decode(buf);
-      addPending(f.name, parseCSV(text.replace(/^﻿/, '')), '', f.name.toLowerCase());
+      if (text.includes('\uFFFD')) text = new TextDecoder('euc-kr').decode(buf);
+      addPending(f.name, parseCSV(text.replace(/^\uFEFF/, '')), '', f.name.toLowerCase());
     }
     e.target.value = '';
     if (drm.length) return showPending(`🔒 ${drm.join(', ')}\n회사 보안(DRM)으로 암호화된 파일이라 읽을 수 없습니다.\n아래 '파일이 안 열릴 때: 엑셀에서 복사해 붙여넣기'를 이용하세요.`);
@@ -713,7 +712,7 @@ function addPending(file, rows, type, lname){
   PENDING.push({ file, head, rows: rows.slice(1).filter(r => r.length > 1 && r.some(c => c !== '')), type: type || guessType(head, lname) });
 }
 function addPaste(){
-  const rows = parseCSV($('#pText').value.replace(/^﻿/, '').trim() + '\n');
+  const rows = parseCSV($('#pText').value.replace(/^\uFEFF/, '').trim() + '\n');
   if (rows.length < 2 || (rows[0] || []).length < 3) return impMsg('붙여넣은 내용에서 표를 찾지 못했습니다. 엑셀에서 제목 줄까지 포함해 복사해 주세요.', true);
   addPending('붙여넣기 ' + (PENDING.length + 1), rows, $('#pType').value, '');
   $('#pText').value = ''; $('#pType').value = '';
@@ -800,7 +799,7 @@ function exportCSV(kind){
   if (kind === 'profiting'){ head = ['번호','date','투자금','종목명','수익','투자자']; rows = S.profits.map(p=>[p.no||'',p.date,p.invest ?? (p.kind==='매매'?1000:1),p.kind==='매매'?p.name:(p.legacy?p.name:p.kind),p.profit,p.investor]); }
   rows.sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
   const cell = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : v;
-  const csv = '﻿' + [head, ...rows].map(r=>r.map(cell).join(',')).join('\r\n');
+  const csv = '\uFEFF' + [head, ...rows].map(r=>r.map(cell).join(',')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = `${kind}${today()}.csv`; a.click();
 }
 
