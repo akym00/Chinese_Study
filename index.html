@@ -1080,6 +1080,11 @@ body.pg-open { overflow: hidden; }
 .bg-line { position: absolute; left: 8px; right: 8px; bottom: 14px; background: rgba(253,251,243,.96); color: #1d2412; border-radius: 14px; padding: 10px; text-align: center; z-index: 2; }
 .bg-line b { display: block; font-size: 1.6rem; } .bg-line span { font-size: .95rem; color: #55645a; } .bg-line.late { background: rgba(255,226,122,.97); } .bg-line small { display: block; font-size: .75rem; }
 
+.line.heard { background-color: #fff7bf; } .line.speaking { box-shadow: 0 0 0 2px #f2b705 inset; }
+
+.bg-line em { display: block; font-style: normal; font-weight: 800; color: #2e7d32; font-size: 1.1rem; margin-bottom: 2px; }
+@media (min-width: 800px) { .pg-end { max-width: 640px; font-size: 1.5rem; } .pg-end h2 { font-size: 2.1rem; } .pg-end .pg-sm { font-size: 1.2rem; } .pg-end .pg-res b { font-size: 2rem; } .pg-end .pg-go { font-size: 1.6rem; padding: 18px; } .pg-end h3 { font-size: 1.5rem; } .pg-end .hanzi.sm { font-size: 2rem; } .pg-end small { font-size: 1.1rem; } }
+
 </style>
 </head>
 <body>
@@ -2367,6 +2372,33 @@ function revealLineHTML(l, o = {}) {
 }
 
 // 한 화면에 항목 하나씩, 큰 글씨로 보여 주는 공통 도우미 (3·4일차)
+// 대화문 연습: 이 화면의 모든 대사를 해야(박스 색이 바뀌어야) 다음으로 갈 수 있다.
+// role 'say' = 🔊를 눌러 끝까지 듣기, 'mic' = 🎤 또는 ⏺ 녹음 버튼 누르기(A는 듣기, B는 말하기)
+function pageGate(g, btn, label) {
+  const lines = [...document.querySelectorAll('.paged .line[data-zh]')];
+  if (!lines.length) return;
+  const key = (l) => l.dataset.zh + '|' + (l.querySelector('.sp') ? l.querySelector('.sp').textContent : '');
+  const role = (l) => g.role(l.dataset.zh, l.querySelector('.sp') ? l.querySelector('.sp').textContent.trim() : '');
+  const refresh = () => {
+    const n = lines.filter((l) => g.heard.has(key(l))).length;
+    btn.disabled = n < lines.length;
+    btn.textContent = n < lines.length ? `이 화면을 모두 해 보세요 (${n}/${lines.length})` : label;
+  };
+  lines.forEach((l) => { l.classList.toggle('heard', g.heard.has(key(l))); l.dataset.role = role(l); });
+  refresh();
+  const mark = (l) => { g.heard.add(key(l)); l.classList.remove('speaking'); l.classList.add('heard'); refresh(); };
+  document.querySelector('.paged').addEventListener('click', (e) => {
+    const l = e.target.closest('.line[data-zh]'); if (!l) return;
+    if (e.target.closest('[data-mic],[data-rec]')) { if (l.dataset.role === 'mic') mark(l); return; }
+    if (speakBusy && (e.target.closest('[data-say]') || !e.target.closest('button, a, input'))) { e.stopPropagation(); e.preventDefault(); return; }
+    let say = e.target.closest('[data-say]');
+    if (!say) { if (e.target.closest('button, a, input, .mic-result, .recs')) return; const b = l.querySelector('[data-say]'); if (b) b.click(); return; }
+    l.classList.add('speaking');
+    const t0 = Date.now(), wait = setInterval(() => {
+      if ((!speakBusy && Date.now() - t0 > 250) || Date.now() - t0 > 12000) { clearInterval(wait); l.classList.remove('speaking'); if (l.dataset.role === 'say') mark(l); }
+    }, 150);
+  }, true);
+}
 function pagedStep(pages, next, o) {
   let k = 0;
   const render = () => {
@@ -2378,8 +2410,10 @@ function pagedStep(pages, next, o) {
       <div class="row pg-nav"><button id="pg-prev" ${k ? '' : 'disabled'}>← 이전</button>
       <button id="next" class="primary">${last ? o.done : '다음 →'}</button></div>`);
     document.getElementById('pg-prev').onclick = () => { k--; render(); };
-    document.getElementById('next').onclick = () => { if (k < pages.length - 1) { k++; render(); } else next(); };
+    const nb = document.getElementById('next');
+    nb.onclick = () => { if (k < pages.length - 1) { k++; render(); } else next(); };
     if (o.after) o.after();
+    if (o.gate) pageGate(o.gate, nb, last ? o.done : '다음 →');
     window.scrollTo(0, 0);
   };
   render();
@@ -2393,14 +2427,33 @@ function stepSentences(st, next) {
 }
 
 // 주제 확장 코너 ① 듣고 읽기: 그룹별 목록을 🔊로 듣고 따라 읽는다
+// 코너 페이지: 모든 줄의 🔊를 눌러 끝까지 들어야(박스 색이 바뀌어야) 다음으로 갈 수 있다.
+// 소리가 나는 동안에는 다른 줄을 눌러도 반응하지 않는다. 줄(박스)을 눌러도 재생된다.
+function listenGate(next, doneText) {
+  const lines = [...document.querySelectorAll('.line[data-zh]')], btn = document.getElementById('next');
+  if (!lines.length) { btn.onclick = next; return; }
+  const refresh = () => { const n = lines.filter((l) => l.classList.contains('heard')).length; btn.disabled = n < lines.length; btn.textContent = n < lines.length ? `모두 듣고 나면 넘어갈 수 있어요 (${n}/${lines.length})` : doneText; };
+  btn.onclick = next; refresh();
+  const area = lines[0].parentElement.closest('.panel') || app;
+  area.addEventListener('click', (e) => {
+    const line = e.target.closest('.line[data-zh]'); if (!line) return;
+    if (speakBusy) { e.stopPropagation(); e.preventDefault(); return; }
+    const say = e.target.closest('[data-say]');
+    if (!say) { if (e.target.closest('button, a, input')) return; const b = line.querySelector('[data-say]'); if (b) b.click(); return; }   // 박스 바깥을 누르면 대신 재생
+    line.classList.add('speaking');
+    const t0 = Date.now(), wait = setInterval(() => {   // 소리가 끝나면 박스 색 변경
+      if (!speakBusy && Date.now() - t0 > 250 || Date.now() - t0 > 12000) { clearInterval(wait); line.classList.remove('speaking'); line.classList.add('heard'); refresh(); }
+    }, 150);
+  }, true);
+}
 function stepCornerRead(st, next) {
   const c = st.corner;
   app.innerHTML = frame(`
     <h2>${esc(c.title)}</h2>
     <p class="hint">${esc(c.intro)}<br>🔊를 눌러 듣고 소리 내어 따라 읽으세요.</p>
     ${c.groups.map((g) => `<h3 class="cgroup">${esc(g.name)}</h3>${g.items.map((l) => lineHTML(l)).join('')}`).join('')}
-    <div class="row"><button id="next" class="primary">다 읽었어요 →</button></div>`);
-  document.getElementById('next').onclick = next;
+    <div class="row"><button id="next" class="primary" disabled>다 읽었어요 →</button></div>`);
+  listenGate(next, '다 읽었어요 →');
 }
 // 주제 확장 코너 ② 말하기: 한글 뜻을 보고 말해 본 뒤 눌러서 확인
 function stepCornerSay(st, next) {
@@ -2409,8 +2462,8 @@ function stepCornerSay(st, next) {
     <h2>${esc(c.title)}</h2>
     <p class="hint">한국어 뜻을 보고 중국어로 먼저 말해 보세요. 그다음 '한자'·'한어병음' 버튼을 눌러 확인하고 🔊로 들어 보세요.</p>
     ${c.groups.map((g) => `<h3 class="cgroup">${esc(g.name)}</h3>${g.items.map((l) => revealLineHTML(l, { base: 'ko', hide: ['zh', 'py'] })).join('')}`).join('')}
-    <div class="row"><button id="next" class="primary">다 해 봤어요 →</button></div>`);
-  document.getElementById('next').onclick = next;
+    <div class="row"><button id="next" class="primary" disabled>다 해 봤어요 →</button></div>`);
+  listenGate(next, '다 해 봤어요 →');
 }
 
 function stepGrammar(st, next) {
@@ -2452,7 +2505,9 @@ function stepLines(st, next) {
   const pair = st.kind === 'dialogue' || st.roleplay;
   const pages = [];
   for (let i = 0; i < st.lines.length; i += pair ? 2 : 1) pages.push(st.lines.slice(i, i + (pair ? 2 : 1)).map(html).join(''));
-  pagedStep(pages, next, { hint, done: '마쳤어요 →', after: mic ? hydrateRecs : null, cls: pair ? 'two' : '' });
+  const heard = new Set();   // 이 단계에서 이미 해 본 대사(이전 화면으로 돌아가도 유지)
+  const role = (zh, sp) => (!mic ? 'say' : sp === 'A' ? 'say' : 'mic');   // 듣기 연습은 전부 🔊, 말하기 연습은 A=🔊·B(또는 화자 표시 없음)=🎤/녹음
+  pagedStep(pages, next, { hint, done: '마쳤어요 →', after: mic ? hydrateRecs : null, cls: pair ? 'two' : '', gate: { heard, role } });
 }
 
 // 문제·보기 프레임이 화면 안에 통째로 들어오도록 스크롤 (프레임이 화면보다 크면 위쪽에 맞춤)
@@ -4055,7 +4110,7 @@ function stepPyGame(st, next) {
       cancelAnimationFrame(raf);
       save();
       const lines = gone.map((w) => `<div class="pg-ms"><span class="hanzi sm">${esc(w.it.zh)}</span> ${esc(w.it.py)} <small>${esc(w.it.ko)}</small></div>`).join('');
-      ov.innerHTML = `<div class="pg-intro"><h2>${quit ? '게임 종료' : '🎉 다 맞혔어요!'}</h2>
+      ov.innerHTML = `<div class="pg-intro pg-end"><h2>${quit ? '게임 종료' : '🎉 다 맞혔어요!'}</h2>
         <div class="pg-res"><div><small>점수</small><b>${score}</b></div><div><small>밤부</small><b>🎋 ${bam}</b></div><div><small>맞힌 단어</small><b>${done - gone.length}/${N}</b></div></div>
         <p class="pg-sm">오늘 게임 밤부 ${pgGameBam()}/${PG.CAP}개${pgGameBam() >= PG.CAP ? ' · 오늘 한도를 다 채웠어요' : ''}</p>
         ${gone.length ? `<h3>다시 보면 좋아요</h3>${lines}` : ''}
@@ -4140,13 +4195,13 @@ function stepBuildGame(st, next) {
       } else { cur.wrong++; o.el.classList.add('no'); setTimeout(() => o.el.classList.remove('no'), 350); o.vx = -o.vx * 1.4; o.vy = -o.vy * 1.4; }
     };
     const solved = () => {
-      hold = 1.6;
+      hold = 2.6;
       let n = bgBam(cur); if (cur.miss || cur.wrong > 2) n = Math.min(1, n);
       const g = bamDaily('game2', n, BG.CAP);
       const pts = Math.round((50 + 50 * n) * sp.m * PG_PATH[path].m * (cur.miss ? 0.5 : 1) * (cur.wrong ? 0.8 : 1));
       score += pts; bam += g; done++; $s.textContent = score; $b.textContent = bam; $d.textContent = done;
       const e = document.createElement('div'); e.className = 'pg-pop'; e.style.left = '50%'; e.style.top = '30%'; e.innerHTML = g ? `🎋×${g}<small>+${pts}</small>` : `<small>오늘 한도 · +${pts}</small>`; f.appendChild(e); setTimeout(() => e.remove(), 1100);
-      f.insertAdjacentHTML('beforeend', `<div class="bg-line"><b>${esc(cur.line.zh)}</b><span>${esc(cur.line.py)}</span></div>`);
+      f.insertAdjacentHTML('beforeend', `<div class="bg-line"><em>정답입니다! 👏${g ? ` 🎋 ${g}개` : ''}</em><b>${esc(cur.line.zh)}</b><span>${esc(cur.line.py)}</span></div>`);
       pgPopSound(); speak(cur.tokens.join(''));
     };
     const timeUp = () => {   // 시간이 지난 문장: 정답을 보여 주고 감점 없이 뒤에 다시(최대 3번)
@@ -4188,7 +4243,7 @@ function stepBuildGame(st, next) {
       cancelAnimationFrame(raf);
       const pct = Math.round(((N - gone.length) / N) * 100); session.checkScore = pct; save();
       const lines = gone.map((q) => `<div class="pg-ms"><span class="hanzi sm">${esc(q.line.zh)}</span> <button class="icon" data-say="${esc(q.line.zh)}">🔊</button><br><small>${esc(q.line.py)} · ${esc(q.line.ko)}</small></div>`).join('');
-      ov.innerHTML = `<div class="pg-intro"><h2>🎉 문장 완성!</h2>
+      ov.innerHTML = `<div class="pg-intro pg-end"><h2>🎉 문장 완성!</h2>
         <div class="pg-res"><div><small>점수</small><b>${score}</b></div><div><small>밤부</small><b>🎋 ${bam}</b></div><div><small>완성</small><b>${N - gone.length}/${N}</b></div></div>
         <p class="pg-sm">오늘 문장 게임 밤부 ${bgGameBam()}/${BG.CAP}개${bgGameBam() >= BG.CAP ? ' · 오늘 한도를 다 채웠어요' : ''}</p>
         ${gone.length ? `<h3>다시 보면 좋아요</h3>${lines}` : ''}
