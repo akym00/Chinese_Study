@@ -5,7 +5,7 @@ GitHub Actions에서 실행합니다. 앱키·앱시크릿은 저장소 Secrets(
 투자 데이터(보유 종목)는 전혀 쓰지 않고, 시장 전체 시세만 받습니다.
 표준 라이브러리만 사용합니다(설치할 패키지 없음).
 """
-import io, json, os, sys, time, zipfile, urllib.request, urllib.parse
+import io, json, os, sys, time, zipfile, urllib.request, urllib.parse, hashlib, hmac
 from datetime import datetime, timezone, timedelta
 
 KST = timezone(timedelta(hours=9))
@@ -14,7 +14,12 @@ MASTER_BASE = os.environ.get("KIS_MASTER_BASE", "https://new.real.download.dws.c
 TAIL = {"kospi": 228, "kosdaq": 222}          # 마스터 파일 한 줄 뒤쪽 고정폭 길이
 SKIP_GROUPS = {"SW", "SR", "EW"}              # 신주인수권·ELW 등은 제외
 OUT = os.environ.get("OUT", "prices.json")
+TOKEN_FILE = os.environ.get("KIS_TOKEN_FILE", ".kis_token/token.bin")   # Actions 캐시에 암호화해 보관
 APPKEY, APPSECRET = os.environ.get("KIS_APP_KEY", ""), os.environ.get("KIS_APP_SECRET", "")
+# 또는 비밀값 하나(KIS_KEYS)에 '앱키 줄바꿈 앱시크릿'으로 넣어도 됨
+_parts = os.environ.get("KIS_KEYS", "").split()
+if len(_parts) >= 2 and not (APPKEY.strip() and APPSECRET.strip()):
+    APPKEY, APPSECRET = _parts[0], _parts[1]
 
 
 def http(url, data=None, headers=None, method=None, timeout=30):
@@ -43,11 +48,51 @@ def load_master():
     return items
 
 
-def get_token():
+def _key():
+    return hashlib.sha256(("kis|" + APPSECRET + "|" + APPKEY).encode()).digest()
+
+
+def _stream(key, nonce, n):
+    out = b"".join(hashlib.sha256(key + nonce + i.to_bytes(4, "big")).digest() for i in range(n // 32 + 1))
+    return out[:n]
+
+
+def _save_token(token, exp):
+    """토큰을 앱시크릿으로 암호화해 저장(Secrets 없이는 풀 수 없음)."""
+    key, nonce = _key(), os.urandom(16)
+    plain = json.dumps({"t": token, "exp": exp}).encode()
+    ct = bytes(a ^ b for a, b in zip(plain, _stream(key, nonce, len(plain))))
+    mac = hmac.new(key, nonce + ct, hashlib.sha256).digest()
+    os.makedirs(os.path.dirname(TOKEN_FILE) or ".", exist_ok=True)
+    with open(TOKEN_FILE, "wb") as f:
+        f.write(nonce + mac + ct)
+
+
+def _load_token():
+    try:
+        raw = open(TOKEN_FILE, "rb").read()
+        key, nonce, mac, ct = _key(), raw[:16], raw[16:48], raw[48:]
+        if not hmac.compare_digest(mac, hmac.new(key, nonce + ct, hashlib.sha256).digest()):
+            return None
+        d = json.loads(bytes(a ^ b for a, b in zip(ct, _stream(key, nonce, len(ct)))))
+        return d["t"] if d["exp"] - time.time() > 3600 else None     # 1시간 넘게 남았을 때만 재사용
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def get_token(fresh=False):
+    """접근 토큰(24시간 유효)을 하루 한 번만 받고, 그 사이에는 저장해 둔 것을 다시 씀."""
+    if not fresh:
+        t = _load_token()
+        if t:
+            print("저장된 접근 토큰 재사용")
+            return t
     body = json.dumps({"grant_type": "client_credentials", "appkey": APPKEY, "appsecret": APPSECRET}).encode()
     res = json.loads(http(BASE + "/oauth2/tokenP", body, {"content-type": "application/json"}, "POST"))
     if "access_token" not in res:
         sys.exit("토큰 발급 실패: " + json.dumps(res, ensure_ascii=False))
+    _save_token(res["access_token"], time.time() + int(res.get("expires_in", 86400)))
+    print("새 접근 토큰 발급")
     return res["access_token"]
 
 
@@ -61,6 +106,8 @@ def api_get(token, path, tr_id, params, tries=4):
         except Exception as e:                       # 일시적 네트워크·한도 초과(HTTP 500 등)
             body = {"rt_cd": "E", "msg1": str(e)}
         if body.get("rt_cd") == "0":
+            return body
+        if body.get("msg_cd") in ("EGW00121", "EGW00123"):     # 토큰 만료·무효: 재시도하지 않고 바로 알림
             return body
         if i < tries - 1:
             time.sleep(1.0 + i)                      # EGW00201(초당 한도 초과) 등은 잠시 쉬고 재시도
@@ -102,8 +149,17 @@ def fetch_single(token, code):
 
 
 def main():
-    if not APPKEY or not APPSECRET:
-        sys.exit("KIS_APP_KEY / KIS_APP_SECRET 이 없습니다. 저장소 Settings > Secrets 에 등록하세요.")
+    # 키 값은 출력하지 않고, 들어왔는지와 글자 수만 보여 줌
+    print(f"KIS_KEYS: {'있음 (' + str(len(_parts)) + '개 값)' if _parts else '없음'} · "
+          f"KIS_APP_KEY: {'있음 (' + str(len(APPKEY)) + '자)' if APPKEY else '없음'} · "
+          f"KIS_APP_SECRET: {'있음 (' + str(len(APPSECRET)) + '자)' if APPSECRET else '없음'}")
+    if APPKEY != APPKEY.strip() or APPSECRET != APPSECRET.strip():
+        print("주의: 키 값 앞뒤에 빈칸이나 줄바꿈이 있습니다. 자동으로 잘라 씁니다.")
+    if not APPKEY.strip() or not APPSECRET.strip():
+        sys.exit("키가 비어 있습니다. 저장소 Settings > Secrets and variables > Actions > Secrets 탭 > "
+                 "Repository secrets 에 KIS_APP_KEY, KIS_APP_SECRET 두 개, 또는 KIS_KEYS 하나(앱키 줄바꿈 앱시크릿)로 등록하세요 "
+                 "(Environment secrets·Variables 아님).")
+    globals()["APPKEY"], globals()["APPSECRET"] = APPKEY.strip(), APPSECRET.strip()
     items = load_master()
     names = {c: n for c, n, _ in items}
     token = get_token()
@@ -112,6 +168,9 @@ def main():
     for i in range(0, len(codes), 30):
         part = codes[i:i + 30]
         got = fetch_multi(token, part) if multi_ok else {}
+        if i == 0 and not got and multi_ok:
+            token = get_token(fresh=True)                # 저장된 토큰이 만료됐을 수 있으니 새로 받아 한 번 더
+            got = fetch_multi(token, part)
         if i == 0 and not got:
             print("멀티시세 응답을 읽지 못해 종목별 조회로 바꿉니다.")
             multi_ok = False
