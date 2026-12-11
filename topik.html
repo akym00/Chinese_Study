@@ -1062,6 +1062,11 @@ body.pg-open { overflow: hidden; }
 .pg-res { display: flex; gap: 8px; margin: 10px 0; } .pg-res > div { flex: 1; background: rgba(0,0,0,.25); border-radius: 12px; padding: 8px; text-align: center; } .pg-res small { display: block; opacity: .8; } .pg-res b { font-size: 1.3rem; }
 .pg-ms { padding: 4px 0; border-top: 1px dashed rgba(255,255,255,.3); } .pg-ms .hanzi { color: #fff; }
 
+@media (min-width: 800px) { .pg { left: 50%; right: auto; width: 760px; max-width: 100%; top: 3vh; height: 94vh; transform: translateX(-50%); border-radius: 18px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45), 0 10px 40px rgba(0,0,0,.5); } }
+.pg-ask { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+.pg-ask > div { background: #fdfbf3; color: #1b2b1f; border-radius: 16px; padding: 18px; width: min(320px, 86%); text-align: center; } .pg-ask p { margin: 0 0 4px; font-size: 1.1rem; font-weight: 700; }
+.pg-ask .pg-x { color: #1b2b1f; border-color: #99a; }
+
 </style>
 </head>
 <body>
@@ -2228,6 +2233,8 @@ function advance() {
 }
 
 function renderStep() {
+  if (session && session.cur != null && session.cur !== session.i) session.prevI = session.cur;   // 직전에 보던 단계(게임에서 나가면 여기로)
+  if (session) session.cur = session.i;
   viewToken++;
   stopRec();
   if (session.i >= session.steps.length) return finish();
@@ -3905,6 +3912,20 @@ function pgPlan(items) {   // 떨어뜨릴 단어 목록(약 20개): 오늘 단�
   return shuffle(out);
 }
 const pgInterval = (n, speed) => Math.max(4, Math.min(16, (PG.TARGET - PG.FALL * PG_SPEED[speed].f) / Math.max(1, n - 1)));
+let pgCtx = null;
+function pgPopSound() {   // 터질 때 '뾱' 소리(합성). 내 정보의 효과음 설정을 따른다
+  try {
+    if (!sfxOn()) return;
+    pgCtx = pgCtx || new (window.AudioContext || window.webkitAudioContext)(); if (pgCtx.state === 'suspended') pgCtx.resume();
+    const t = pgCtx.currentTime, o = pgCtx.createOscillator(), g = pgCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(pgCtx.destination); o.start(t); o.stop(t + 0.18);
+  } catch (e) { /* 소리가 안 나도 게임은 계속 */ }
+}
+function pgLeave() {   // 게임에서 나가면 이전 화면(직전 단계)으로. 없으면 홈
+  if (session && session.prevI != null && session.prevI !== session.i && session.steps[session.prevI]) { session.i = session.prevI; renderStep(); } else go('home');
+}
 function pgGameBam() { return (B().daily[todayStr()] || {}).game || 0; }
 
 function stepPyGame(st, next) {
@@ -3912,7 +3933,7 @@ function stepPyGame(st, next) {
   const ov = document.createElement('div'); ov.className = 'pg'; document.body.appendChild(ov); document.body.classList.add('pg-open');
   let raf = 0, alive = true, vvh = null;
   const cleanup = () => { alive = false; cancelAnimationFrame(raf); ov.remove(); document.body.classList.remove('pg-open'); if (window.visualViewport) window.visualViewport.removeEventListener('resize', fit); };
-  function fit() { const v = window.visualViewport; ov.style.height = (v ? v.height : window.innerHeight) + 'px'; ov.style.top = (v ? v.offsetTop : 0) + 'px'; }
+  function fit() { if (window.innerWidth >= 800) { ov.style.height = ''; ov.style.top = ''; return; } const v = window.visualViewport; ov.style.height = (v ? v.height : window.innerHeight) + 'px'; ov.style.top = (v ? v.offsetTop : 0) + 'px'; }
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
   fit();
 
@@ -3927,7 +3948,7 @@ function stepPyGame(st, next) {
       <p class="pg-sm">움직임에 따라서도 점수가 달라져요: 비스듬히 ×1.2 · 물결 ×1.3 · 빙글빙글 ×1.5</p>
       <div class="pg-btns"><button type="button" class="pg-go" id="pg-go">시작!</button><button type="button" class="pg-x" id="pg-x">그만하기</button></div></div>`;
     ov.querySelectorAll('[data-sp]').forEach((b) => { b.onclick = () => { pgSpeed = b.dataset.sp; intro(); }; });
-    ov.querySelector('#pg-go').onclick = play; ov.querySelector('#pg-x').onclick = () => { cleanup(); exitSession(); };
+    ov.querySelector('#pg-go').onclick = () => { pgPopSound(); play(); }; ov.querySelector('#pg-x').onclick = () => { cleanup(); pgLeave(); };
   };
 
   const play = () => {
@@ -3936,7 +3957,7 @@ function stepPyGame(st, next) {
         <span class="pg-st">🎯 <b id="pg-s">0</b></span><span class="pg-st">🎋 <b id="pg-b">0</b></span><span class="pg-st"><b id="pg-d">0</b>/${N}</span></div>
       <div class="pg-field" id="pg-f"></div>
       <div class="pg-bar"><div class="tonepop" id="pg-pop" hidden></div>
-        <input id="pg-in" type="text" placeholder="병음 입력 (예: nǐ hǎo / ni3 hao3)" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done"></div>`;
+        <input id="pg-in" type="text" placeholder="병음 입력 (예: nǐ hǎo / ni3 hao3)" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="send"></div>`;
     const f = ov.querySelector('#pg-f'), inp = ov.querySelector('#pg-in');
     attachToneHelper(inp, ov.querySelector('#pg-pop'));
     const $s = ov.querySelector('#pg-s'), $b = ov.querySelector('#pg-b'), $d = ov.querySelector('#pg-d');
@@ -3964,7 +3985,7 @@ function stepPyGame(st, next) {
     const finishWord = (o, ok) => {
       live.splice(live.indexOf(o), 1);
       if (ok) {
-        o.el.classList.add('boom'); setTimeout(() => o.el.remove(), 260);
+        o.el.classList.add('boom'); setTimeout(() => o.el.remove(), 260); pgPopSound();
         let n = pgBam(o.w.it, o.w.recent && !o.w.rep); if (o.w.miss) n = Math.min(1, n);
         const g = bamDaily('game', n, PG.CAP);
         const pts = Math.round((50 + 50 * n) * sp.m * PG_PATH[o.path].m * (o.w.miss ? 0.5 : 1));
@@ -3984,8 +4005,22 @@ function stepPyGame(st, next) {
       if (hit) { finishWord(hit, true); inp.value = ''; const p = ov.querySelector('#pg-pop'); p.hidden = true; }
     };
     inp.addEventListener('input', check);
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
-    ov.querySelector('#pg-q').onclick = async () => { paused = true; const ok = await askConfirm('게임을 그만할까요?\n(남은 단어는 이번 복습에서 놓친 것으로 기록돼요)'); paused = false; last = performance.now(); if (ok) { live.slice().forEach((o) => { if (!o.w.graded && !o.w.rep && S.srs[o.w.it.zh]) { o.w.graded = true; grade(o.w.it, false); } }); queue.forEach((w) => { if (!w.graded && !w.rep && S.srs[w.it.zh]) { w.graded = true; grade(w.it, false); } }); gone.push(...live.map((o) => o.w), ...queue); live.forEach((o) => o.el.remove()); live = []; queue = []; end(true); } else inp.focus(); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); inp.focus(); } });   // 엔터를 눌러도 자판이 내려가지 않게
+    inp.addEventListener('blur', () => { setTimeout(() => { if (alive && !paused && ov.querySelector('#pg-in') === inp && document.activeElement !== inp) inp.focus(); }, 0); });   // 자판은 늘 그 자리에
+    f.addEventListener('pointerdown', () => inp.focus());
+    ov.querySelector('#pg-q').onclick = () => {   // 게임 안에서 직접 묻는다(일반 확인창은 게임 화면 뒤에 가려진다)
+      if (ov.querySelector('.pg-ask')) return;
+      paused = true;
+      const d = document.createElement('div'); d.className = 'pg-ask';
+      d.innerHTML = '<div><p>게임을 그만하고 나갈까요?</p><small>남은 단어는 이번 복습에서 놓친 것으로 기록돼요.</small><div class="pg-btns"><button type="button" class="pg-go" data-a="y">나가기</button><button type="button" class="pg-x" data-a="n">계속하기</button></div></div>';
+      ov.appendChild(d);
+      d.onclick = (e) => {
+        const b = e.target.closest('[data-a]'); if (!b) return;
+        if (b.dataset.a === 'n') { d.remove(); paused = false; last = performance.now(); inp.focus(); return; }
+        [...live.map((o) => o.w), ...queue].forEach((w) => { if (!w.graded && !w.rep && S.srs[w.it.zh]) { w.graded = true; grade(w.it, false); } });
+        save(); cleanup(); pgLeave();
+      };
+    };
     let paused = false;
     const tick = (now) => {
       if (!alive) return;
