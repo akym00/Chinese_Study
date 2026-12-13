@@ -1149,6 +1149,12 @@ body.ko-khaki .ko-top .chip, body.ko-khaki .ko-mis { background: #efecd6; border
 .hw-box{flex-direction:column;align-items:center}
 .hw-btns{flex-wrap:nowrap;gap:4px}.hw-btns button{flex:1 1 auto;min-width:0;padding:8px 6px;font-size:.82rem;white-space:nowrap}
 .build-msg{white-space:pre-line}
+/* 퀴즈 보기: 이전 문제에서 눌렀던 자리·마우스가 머문 자리에 빨간 테두리가 남아 보이지 않게 */
+.opt:hover:not(:disabled):not(.right):not(.wrong), .opt:focus:not(.right):not(.wrong) { border-color: var(--line); outline: none; }
+/* 복습 카드: 한자·병음·뜻 글자를 두 배로 */
+.srs-card .hanzi { font-size: 4rem; line-height: 1.2; }
+.srs-card .py { font-size: 1.9rem; margin-top: 6px; }
+.srs-card #ans > div:last-child { font-size: 1.9rem; color: var(--text); margin-top: 4px; }
 
 </style>
 </head>
@@ -14576,7 +14582,7 @@ function stepSRS(st, next) {
     const c = st.cards[i];
     app.innerHTML = frame(`
       <p class="hint">${i + 1} / ${st.cards.length} · 뜻이 기억나는지 먼저 떠올려 보세요.</p>
-      <div class="card big">
+      <div class="card big srs-card">
         <div class="hanzi">${esc(c.zh)}</div>
         <div id="ans" hidden><div class="py">${esc(c.py)}</div><div>${esc(c.ko)}</div></div>
       </div>
