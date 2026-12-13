@@ -1104,6 +1104,34 @@ body.pg-open { overflow: hidden; }
 
 .open-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:60;max-width:min(92vw,420px);background:#fff8e1;color:#4a3b00;border:2px solid #f2c94c;border-radius:14px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:.95rem;line-height:1.5;cursor:pointer}.open-banner small{display:block;opacity:.6;font-size:.75rem;margin-top:2px}
 
+/* 한국사: 카키 배경 (분석 탭 제외) */
+body.ko-khaki{--bg:#dedab9;--panel:#efecd6;--soft:#e6e2c4;--line:#c6c19b;--mint:#e6e8c8;background:#dedab9}
+body.ko-khaki header,body.ko-khaki nav{background:transparent}
+.kh{display:flex;flex-direction:column;min-height:calc(100dvh - var(--kh-top,110px));padding:0 0 4px}
+.kh-sp{flex:1;min-height:12px}
+.kh-grade{text-align:center;margin-bottom:30px}
+.kh-grade b{display:inline-block;padding:0 16px;line-height:42px;border-radius:999px;background:#efecd6;border:1px solid #c6c19b;font-size:1.45rem;font-weight:700;color:#8f4a3f}
+.kh-crest{margin:0 auto;width:min(50vw,215px);aspect-ratio:1;border-radius:50%;background:#3d4b57;border:4px solid #b9a468;box-shadow:0 0 0 5px #dedab9,0 0 0 6px #c6c19b;overflow:hidden}
+.kh-crest svg{width:100%;height:100%;display:block}
+.kh-stats{margin-top:44px}
+.kh-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kh-box{background:#efecd6;border:1px solid #c6c19b;border-radius:12px;padding:8px;text-align:center}
+.kh-box span{display:block;font-size:.8rem;color:#7a7a58}
+.kh-box strong{display:block;margin-top:2px;font-size:1.45rem;color:#5d6b3e;font-weight:700}
+.kh-go{display:block;width:100%;margin-top:20px;padding:13px;border:0;border-radius:12px;background:#5d6b3e;color:#f4f1df;font-size:1.15rem;font-weight:700;letter-spacing:.1em;cursor:pointer}
+
+/* 한국사 문제 페이지: 문제만 보이게(메뉴 숨김), 질문은 짙은 노랑 굵게, 예문은 올리브 보통 굵기. 보기는 예문 뒤에 이어져, 예문이 길면 아래로 스크롤 */
+body.ko-qpage header, body.ko-qpage nav { display: none; }
+body.ko-khaki .ko-q { color: #8a6500; font-size: 1.55rem; font-weight: 800; line-height: 1.4; margin: 6px 0 22px; }
+body.ko-khaki .ko-src, body.ko-khaki .ko-doc { color: #5d6b3e; font-weight: 400; }
+body.ko-khaki .ko-src { background: #efecd6; border-left-color: #8a9a5b; font-size: 1.12rem; line-height: 1.85; }
+body.ko-khaki .ko-src b, body.ko-khaki .ko-doc b { font-weight: 700; }
+body.ko-khaki .ko-ch { background: #efecd6; border-color: #c6c19b; color: #5d6b3e; }
+body.ko-khaki .ko-ch > span { color: #7a7a58; }
+body.ko-khaki .ko-ch.right { background: #dfe8c8; border-color: #6f9b4a; }
+body.ko-khaki .ko-ch.wrong { background: #f0d9d0; border-color: #8f4a3f; }
+body.ko-khaki .ko-top .chip, body.ko-khaki .ko-mis { background: #efecd6; border-color: #c6c19b; }
+
 </style>
 </head>
 <body>
@@ -4006,6 +4034,7 @@ function go(view) {
   hideTip();
   session = null;
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
+  document.body.classList.toggle('ko-khaki', curSubject() === 'ko' && view !== 'analysis');   // 한국사: 분석 탭만 빼고 카키 배경
   ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
     analysis: () => renderKoAnalysis(), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
 }
@@ -6355,9 +6384,46 @@ function koHomePick() {   // 오늘의 문제: 정답을 못 맞힌 첫 문제(�
   return q.id;
 }
 let koEntryDone = false;
+const KO_CREST = `<svg role="img" viewBox="0 0 200 200" aria-label="쌍학 흉배"><defs><g id="kh-cloud"><path d="M0 0c-6-1-8-9 0-10 2-8 14-8 16 0 8-1 11 8 4 10z" fill="none" stroke="#8fb0a6" stroke-width="1.8" stroke-linecap="round"/></g><g id="kh-crane" stroke-linecap="round" stroke-linejoin="round"> <path d="M-6-4C-14-34 10-56 42-54 28-44 20-26 14-4z" fill="#f1ead2"/> <path d="M42-54C34-52 26-50 20-44 30-46 38-48 42-54z" fill="#2f3b46"/> <path d="M-6 2C-34-8-52 8-62 26-40 16-22 14 6 8z" fill="#d9d1b4"/> <path d="M-62 26C-56 20-50 16-44 14-50 20-56 24-62 26z" fill="#2f3b46"/> <ellipse cx="6" cy="0" rx="22" ry="7.5" fill="#f1ead2" transform="rotate(-12 6 0)"/> <path d="M24-4C36-8 38-20 40-30" fill="none" stroke="#f1ead2" stroke-width="4.5"/> <circle cx="42" cy="-32" r="4.2" fill="#f1ead2"/><path d="M40-36a4 4 0 0 1 4 0" stroke="#c9605a" stroke-width="2.6" fill="none"/> <path d="M45-31l11 3-11 1.5z" fill="#e1b85e"/> <path d="M-14 4L-56 18M-12 7L-52 26" stroke="#e1b85e" stroke-width="2" fill="none"/></g></defs><g transform="translate(66 106) scale(.66)"><use href="#kh-crane"/></g><g transform="translate(136 146) scale(-.66 .66)"><use href="#kh-crane"/></g><use href="#kh-cloud" transform="translate(28 150)"/><use href="#kh-cloud" transform="translate(140 160) scale(1.1)"/><use href="#kh-cloud" transform="translate(88 170) scale(.8)"/><use href="#kh-cloud" transform="translate(30 60) scale(.8)"/><use href="#kh-cloud" transform="translate(150 50) scale(.9)"/><circle cx="100" cy="36" r="9" fill="none" stroke="#e1b85e" stroke-width="2"/></svg>`;
+function koStartMine() {   // 시작하기: 내 급수와 같은 급수의 아직 못 맞힌 문제부터(없으면 가장 가까운 급수)
+  const my = koMyLevel(), open = KO_QUESTIONS.filter((q) => koState(q.id) !== 'ok'), pool = open.length ? open : KO_QUESTIONS;
+  const d = Math.min(...pool.map((q) => Math.abs(q.level - my))), c = pool.filter((q) => Math.abs(q.level - my) === d);
+  const q = c[Math.floor(Math.random() * c.length)];
+  koCtx = 'home'; koPlan = null; koBack = { v: 'home' }; koShowRes = !!koRec(q.id).ok; koCur = q.id; koDrawQuestion();
+}
+async function koHomeStats() {   // 회원 수 · 전체 평균 정답률 (나눔방 순위표와 같은 서버 자료)
+  const set = (m, a) => { const e1 = document.getElementById('kh-mem'), e2 = document.getElementById('kh-avg'); if (e1) e1.textContent = m; if (e2) e2.textContent = a; };
+  try {
+    if (typeof CLOUD === 'undefined' || !CLOUD.db || !CLOUD.user) return;
+    CLOUD.cache = CLOUD.cache || {};
+    let c = CLOUD.cache.kohome;
+    if (!c || Date.now() - c.t > 300000) {
+      const snap = await CLOUD.db.collection('subjrank/ko/members').get(), rows = []; snap.forEach((d) => rows.push(d.data()));
+      const rs = rows.filter((r) => r.rate != null).map((r) => r.rate);
+      c = CLOUD.cache.kohome = { t: Date.now(), n: rows.length, avg: rs.length ? Math.round(rs.reduce((a, b) => a + b, 0) / rs.length) : null };
+    }
+    set(c.n + '명', c.avg == null ? '-' : c.avg + '%');
+  } catch (e) { /* 오프라인이면 '-' 그대로 */ }
+}
 function renderKoHome() {
   openMessages('ko');
-  koCtx = 'home'; koPlan = null; koCur = koHomePick(); koBack = null; koShowRes = true; koDrawQuestion();
+  document.body.classList.add('ko-khaki');
+  koCtx = 'home'; koPlan = null; koBack = null; koShowRes = true;
+  ++viewToken; stopRec(); hideTip(); session = null;
+  document.documentElement.style.setProperty('--kh-top', Math.round(app.getBoundingClientRect().top + window.scrollY + 12) + 'px');
+  const sm = koSummary(), my = koMyLevel(), lv = koLv(my), rate = sm.tried ? Math.round((sm.first / sm.tried) * 100) : null;
+  app.innerHTML = `<section class="kh"><div class="kh-sp"></div>
+    <div class="kh-grade"><b>${my}급 - ${esc(lv.nick)}·${esc(lv.rank)}</b></div>
+    <div class="kh-crest">${KO_CREST}</div>
+    <div class="kh-stats">
+      <div class="kh-box"><span>총 문제 수</span><strong>${KO_QUESTIONS.length}</strong></div>
+      <div class="kh-row"><div class="kh-box"><span>회원 수</span><strong id="kh-mem">-</strong></div><div class="kh-box"><span>전체 평균 정답률</span><strong id="kh-avg">-</strong></div></div>
+      <div class="kh-row"><div class="kh-box"><span>내가 푼 문제 수</span><strong>${sm.tried}</strong></div><div class="kh-box"><span>내 정답률</span><strong>${sm.correct}(${rate == null ? '-' : rate + '%'})</strong></div></div>
+      <button type="button" class="kh-go" id="kh-go">시작하기</button>
+    </div><div class="kh-sp"></div></section>`;
+  document.getElementById('kh-go').onclick = koStartMine;
+  koHomeStats();
+  window.scrollTo(0, 0);
   if (!koEntryDone) { koEntryDone = true; if (!window.__koNoEntry && !/nosplash/.test(location.hash) && !koMis) koEntryPopup(); }   // 한국사 창이 처음 열릴 때 한 번
 }
 
@@ -6848,6 +6914,9 @@ async function koQsReport(Q, secs) {   // 첫 시도에 맞힌 문제의 풀이 
     r.qs = 1; save();
   } catch (e) { delete koQsCache[Q.id]; }
 }
+
+// 문제 화면이면(홈이 아니라 시작하기·목록·미션으로 연 경우) 맨 위 메뉴를 숨겨 문제만 보이게 한다
+new MutationObserver(() => { document.body.classList.toggle('ko-qpage', !!(app.querySelector('.ko-q') && (koBack || koMis))); }).observe(app, { childList: true });
 
 /* 한국사 '분석' 탭 — 푼 문제·정답·정답률을 오늘/7일/월/연도/급수/시대/분야/시간대로 본다.
    기록: S.ko.days[YYYY-MM-DD] = { n 푼 횟수, ok 정답 횟수, f 첫 시도 수, fo 첫 시도 정답 수, bam 얻은 밤부, hint 힌트 수, m 미션 수, mp 만점 미션 수,
