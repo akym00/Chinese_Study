@@ -6331,7 +6331,7 @@ const koFigHtml = (im) => `<figure class="ko-fig"><img src="${esc(im.src)}" alt=
 function koQuestionHtml(Q) {
   const r = koRec(Q.id), done = r.tries > 0 && koShowRes;
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
-  const links = r.tries > 0 ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
+  const links = done ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
   return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLv(Q.level).tier)}</span>` : ''}<span class="ko-tier">${done && Q.system ? esc(Q.system) : ''}</span><span class="ko-bamwrap"><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span>${koMis ? '' : '<button type="button" class="ko-refresh" data-ko="refresh" aria-label="다른 문제로" title="다른 문제로">↻</button>'}</span></div>${koClockHtml(Q, done)}
     <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : `<button type="button" class="ko-hint" data-ko="hint">💡 힌트${S.ko && S.ko.q && S.ko.q[Q.id] && S.ko.q[Q.id].hint ? '' : ` <small>${BAM.icon}${koPts(Q).hintCost}</small>`}</button>`}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(Q.hint || ['시대: ' + Q.era, Q.system ? '분야: ' + Q.system : '', Q.world ? '관련: ' + Q.world : ''].filter(Boolean).join(' · '))}</p>
@@ -6576,7 +6576,7 @@ function koNextIn(plan) {   // 아직 못 맞힌 문제 중, 내 급수와 같�
   return plan.ids.map(koById).filter((q) => q && q.id !== koCur && koState(q.id) !== 'ok')
     .sort((a, b) => (a.level >= my ? 0 : 1) - (b.level >= my ? 0 : 1) || b.level - a.level);
 }
-function koGoTo(q) { koCur = q.id; koShowRes = true; koDrawQuestion(); }
+function koGoTo(q) { koCur = q.id; koShowRes = !!koRec(q.id).ok; /* 예전에 틀렸던 문제도 새 문제처럼 연다 */ koDrawQuestion(); }
 function koNext() {
   if (!koPlan) return koAskPlan();
   const list = koNextIn(koPlan);
@@ -6639,7 +6639,7 @@ async function koMisStart(n) {
   if (!ids.length) return void toast('미션으로 풀 문제가 없어요. 모두 맞히셨네요! 🎉', 'good');
   koMis = { n: ids.length, ids, i: 0, ok: 0, res: {}, gain: 0 };
   koClock = null;
-  koPlan = null; koBack = null; koCtx = 'mission'; koCur = ids[0]; koShowRes = true; koDrawQuestion();
+  koPlan = null; koBack = null; koCtx = 'mission'; koCur = ids[0]; koShowRes = !!koRec(ids[0]).ok; koDrawQuestion();
 }
 function koMissionBlock(act) {   // 미션 도중에 화면을 벗어나려 할 때 한 번 묻는다. true = 가로챘다(답에 따라 act 실행)
   if (!koMis) return false;
@@ -6659,7 +6659,7 @@ function koMisResult(ok, gain, up) {   // 미션 중 문제마다 뜨는 짧은 
 function koMisNext() {
   koMis.i++;
   if (koMis.i >= koMis.n) return koMisFinish();
-  koCur = koMis.ids[koMis.i]; koShowRes = true; koDrawQuestion();
+  koCur = koMis.ids[koMis.i]; koShowRes = !!koRec(koCur).ok; koDrawQuestion();
 }
 function koMisFinish() {
   const m = koMis; koMis = null; koClock = null;
