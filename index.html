@@ -1132,6 +1132,23 @@ body.ko-khaki .ko-ch.right { background: #dfe8c8; border-color: #6f9b4a; }
 body.ko-khaki .ko-ch.wrong { background: #f0d9d0; border-color: #8f4a3f; }
 body.ko-khaki .ko-top .chip, body.ko-khaki .ko-mis { background: #efecd6; border-color: #c6c19b; }
 
+.ko-pickn{display:flex;flex-direction:column;gap:8px}.ko-pickn button{width:100%;text-align:left;padding:6px 16px}
+
+.hero-row .bam-card{flex-direction:column;justify-content:center;text-align:center;gap:4px}.hero-row .bam-txt{text-align:center}
+/* HSK 모의 문제: 휴대폰에서 보기 무난한 크기(약 12pt) */
+.hsk-q .hanzi,.hsk-q .hanzi.sm,.card.big:has(+ .opts) .hanzi.hsk-pass{font-size:1.05rem!important;line-height:1.7;font-weight:500;letter-spacing:.02em}
+.hsk-q .py{font-size:.9rem}
+.hsk-q .ko,.hsk-q .hsk-ask{font-size:1.05rem}
+.hsk-q .big-say{font-size:1.05rem;padding:10px 20px}
+.hsk-words span{font-size:1.05rem;padding:5px 10px}
+.hsk-opts .opt,.hsk-opts .opt.zh,.hsk-opts .opt.long,.hsk-opts .opt.zh.long{font-size:1.05rem!important;padding-top:10px;padding-bottom:10px}
+@media (max-height:780px){.hsk-opts .opt,.hsk-opts .opt.zh,.hsk-opts .opt.long,.hsk-opts .opt.zh.long{font-size:1.05rem!important}}
+.tr-pyrow{display:flex;align-items:center;justify-content:center;gap:10px}
+.tr-pyrow .tr-py{margin:0;line-height:1.3}
+.tr-pyrow .tr-spk{font-size:1.2rem;line-height:1;height:1.9rem;padding:0 10px;display:inline-flex;align-items:center}
+.hw-box{flex-direction:column;align-items:center}
+.hw-btns{flex-wrap:nowrap;gap:6px}.hw-btns button{flex:1 1 0;min-width:0;padding:8px 4px;font-size:.88rem;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -1470,8 +1487,7 @@ function bamMood() {
 function bamFaceCard() {
   const b = B(), m = bamMood();
   return `<div class="bam-card"><div class="bam-face">${pandaFace(m.mood)}</div>
-    <div class="bam-txt"><b>${BAM.icon} ${b.bal} ${BAM.name}</b><div class="muted small">${esc(m.msg)}</div>
-    <div class="muted small">오늘 +${bamToday()}${b.rest ? ` · 🛡️ 쉬어가기 카드 ${b.rest}장` : ''}</div></div></div>`;
+    <div class="bam-txt"><b>${BAM.icon} ${b.bal} ${BAM.name}</b></div></div>`;
 }
 function bamHomeBox() {
   const b = B(), m = bamMood();
@@ -2295,6 +2311,7 @@ async function renderWeek(n) {
       ${data.sentences.map((l) => lineHTML(l, { week: n, rec: true })).join('')}
     </section>`;
   hydrateRecs();
+  window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
 }
 
 /* ============ 화면: 학습 세션 ============ */
@@ -2639,12 +2656,18 @@ function fitFrame(el) {
 const hskKey = (i) => String((curriculum.stages[i] || {}).hsk || '').toLowerCase().replace(/\s+/g, '').replace('~', '-');
 const hskBank = (i) => (window.CN_QUESTIONS || {})[hskKey(i)] || null;
 async function hskLoad(i) {
-  const key = hskKey(i);
+  const key = hskKey(i), b = hskBank(i), base = b ? b.questions : [];
   try {               // GitHub에 올린 최신 문제 은행을 먼저 시도 (파일로 열었거나 인터넷이 없으면 건너뜀)
     const r = await fetch(`questions/${key}.json?v=${Math.floor(Date.now() / 600000)}`, { cache: 'no-cache' });
-    if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.questions) && j.questions.length) return j.questions; }
+    if (r.ok) {
+      const j = await r.json();
+      if (j && Array.isArray(j.questions) && j.questions.length) {   // 앱에 들어 있는 문제와 id 기준으로 합친다(GitHub 파일이 예전 것이어도 새 문제가 사라지지 않게)
+        const m = new Map(base.map((q) => [q.id, q])); j.questions.forEach((q) => m.set(q.id, q));
+        return [...m.values()];
+      }
+    }
   } catch (e) { /* 예비 문제 사용 */ }
-  const b = hskBank(i); return b ? b.questions : [];
+  return base;
 }
 // 듣기용 글: 대화의 'A：' 'B：' 표시는 읽지 않고 줄 사이에 쉼표 간격을 둔다
 const hskSayText = (q) => String(q.zh || '').split('\n').map((l) => l.replace(/^[A-Za-z][：:]\s*/, '')).join('。 ');
@@ -2826,9 +2849,9 @@ function setupPad(zh, onStroke, penW) {
   const chars = [...zh];
   const box = document.getElementById('pad');
   const avail = Math.min(box.parentElement.clientWidth || 360, 520);
-  const perRow = chars.length <= 2 ? chars.length : 2;      // 3글자 이상은 한 줄에 2글자씩 크게
+  const perRow = 1;      // 한 줄에 한 글자씩 크게
   const rows = Math.ceil(chars.length / perRow);
-  const cell = Math.max(72, Math.min(180, Math.floor(avail / perRow)));
+  const cell = Math.max(120, Math.min(300, Math.floor(avail / perRow)));
   const W = cell * perRow, H = cell * rows;
   const dpr = window.devicePixelRatio || 1;
   box.style.width = W + 'px';
@@ -2958,8 +2981,7 @@ function stepTrace(st, next) {
     app.innerHTML = frame(`
       <p class="hint" id="p-hint"></p>
       <div class="card">
-        <div class="py tr-py">${esc(it.py)}</div>
-        <div class="tr-say"><button class="icon" data-say="${esc(it.zh)}" aria-label="듣기">🔊</button></div>
+        <div class="tr-pyrow"><div class="py tr-py">${esc(it.py)}</div><button class="icon tr-spk" data-say="${esc(it.zh)}" aria-label="듣기">🔊</button></div>
         <div class="tr-ko">${esc(it.ko)}</div>
       </div>
       <div class="seg" role="group" aria-label="쓰기 방식">
@@ -2967,8 +2989,6 @@ function stepTrace(st, next) {
         <button type="button" data-mode="free">자유 쓰기</button>
       </div>
       <div id="trace-area"></div>
-      <div class="pen-row"><span class="muted small">펜 굵기</span>
-        ${Object.keys(PEN_LABEL).map((k) => `<button type="button" class="pen-btn" data-pen="${k}">${PEN_LABEL[k]}</button>`).join('')}</div>
       <div class="row">
         <button id="p-done" class="primary" disabled>다 썼어요 →</button>
         <button id="p-skip" class="icon">건너뛰기</button>
@@ -3010,15 +3030,15 @@ function stepTrace(st, next) {
         const chars = [...it.zh].filter((ch) => /[㐀-鿿]/.test(ch));
         if (!chars.length) throw new Error('nochar');
         const avail = Math.min(area.clientWidth || 360, 520);
-        const perRow = chars.length <= 2 ? chars.length : 2;     // 3글자 이상은 한 줄에 2글자씩 크게 (손가락으로 쓰기 쉽게)
-        const cell = Math.max(88, Math.min(200, Math.floor((avail - 6 * (perRow - 1)) / perRow)));
+        const perRow = 1;     // 한 줄에 한 글자씩 크게 (복잡한 한자도 손가락으로 쓰기 쉽게)
+        const cell = Math.max(120, Math.min(300, avail));
         const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
         const cs = getComputedStyle(document.documentElement);
         const textCol = cs.getPropertyValue('--text').trim() || '#222';
         const accent = cs.getPropertyValue('--accent').trim() || '#b3392f';
         area.innerHTML = `<div class="hw-box">${chars.map((_, k) => `<div class="hw-cell" id="hw-${k}" style="width:${cell}px;height:${cell}px"></div>`).join('')}</div>
           <p class="build-msg" id="hw-msg"></p>
-          <div class="row"><button id="hw-anim">▶ 획순 보기</button><button id="hw-redo">✍ 처음부터 쓰기</button><button id="hw-hint">윤곽 숨기기</button></div>`;
+          <div class="row hw-btns"><button id="hw-anim">▶ 획순 보기</button><button id="hw-redo">✍ 처음부터 쓰기</button><button id="hw-hint">윤곽 숨기기</button></div>`;
         const msg = document.getElementById('hw-msg');
         let outline = true, mistakes = 0, token = 0, finished = false;
         const setMsg = (t, cls) => { msg.textContent = t; msg.className = 'build-msg ' + (cls || ''); };
@@ -3072,7 +3092,7 @@ function stepTrace(st, next) {
           writers.forEach((w) => { try { outline ? w.showOutline() : w.hideOutline(); } catch (err) { /* ignore */ } });
           e.currentTarget.textContent = outline ? '윤곽 숨기기' : '윤곽 보이기';
         };
-        hint.textContent = `${i + 1} / ${st.items.length} · 윤곽을 보고 획순대로 한 획씩 써 보세요. 모르겠으면 ▶ 획순 보기를 먼저 눌러 보세요.`;
+        hint.textContent = `${i + 1} / ${st.items.length} · 윤곽을 보고 획순대로 한 획씩 써 보세요.`;
         trace.setWidth = null;       // 굵기 변경 시 다시 그리기
         trace.stop = stop;
         startQuiz();
@@ -4277,6 +4297,17 @@ const bgBam = (q) => { const n = q.tokens.filter((t) => !PUNCT_CH.test(t)).lengt
 const bgGameBam = () => (B().daily[todayStr()] || {}).game2 || 0;
 
 function stepBuildGame(st, next) {
+  // 이미 끝낸 날을 다시 학습할 때(복습 카드가 없어 바로 게임이 뜨는 경우): 먼저 이날 학습의 첫 화면을 보여 준다
+  if (session.free && !st.intro) {
+    st.intro = true;
+    app.innerHTML = frame(`<h2>주간 점검 · 문장 만들기</h2>
+      <p class="hint">이 주차에서 배운 단어로 문장을 만들어 봅니다. 끝나면 HSK 모의 문제가 이어집니다.</p>
+      <ul class="hint">${session.steps.map((x) => `<li>${esc(x.title)} · 약 ${x.min}분</li>`).join('')}</ul>
+      <div class="row"><button class="primary" id="bg-start">문장 만들기 시작</button></div>`);
+    document.getElementById('bg-start').onclick = () => stepBuildGame(st, next);
+    window.scrollTo(0, 0);
+    return;
+  }
   const qs0 = buildQuestions(st.data, session.lex);
   if (!qs0.length) return next();
   const here = viewToken, N = qs0.length;
@@ -6796,7 +6827,12 @@ function koStartMine() {   // 시작하기: 내 급수와 같은 급수의 아�
 async function koHomeStats() {   // 회원 수 · 전체 평균 정답률 (나눔방 순위표와 같은 서버 자료)
   const set = (m, a) => { const e1 = document.getElementById('kh-mem'), e2 = document.getElementById('kh-avg'); if (e1) e1.textContent = m; if (e2) e2.textContent = a; };
   try {
-    if (typeof CLOUD === 'undefined' || !CLOUD.db || !CLOUD.user) return;
+    for (let i = 0; i < 20 && document.getElementById('kh-mem'); i++) {   // 앱을 막 열었을 땐 서버 연결·로그인 확인이 아직이라 잠시 기다린다
+      if (typeof CLOUD !== 'undefined' && CLOUD.db && CLOUD.user) break;
+      if (i === 0 && typeof cloudConfigured === 'function' && cloudConfigured() && !CLOUD.auth) initCloud().catch(() => {});
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    if (typeof CLOUD === 'undefined' || !CLOUD.db || !CLOUD.user || !document.getElementById('kh-mem')) return;
     CLOUD.cache = CLOUD.cache || {};
     let c = CLOUD.cache.kohome;
     if (!c || Date.now() - c.t > 300000) {
@@ -7052,7 +7088,7 @@ function koAskPlan(done) {
   const Q = koById(koCur), my = koMyLevel(), same = KO_QUESTIONS.filter((q) => q.era === Q.era).map((q) => q.id), mine = KO_QUESTIONS.filter((q) => q.level >= my).map((q) => q.id);
   const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>${done ? '다음엔 어떻게 풀까요?' : '다음 문제는 어떻게 고를까요?'}</h4><p class="hint">고른 카테고리가 없어서 여쭤봐요.</p>
-    <div class="ko-btns col"><button type="button" class="primary" data-p="era">① 지금 문제의 시대(${esc(Q.era)})에서 계속</button><button type="button" data-p="pick">② 직접 문제를 고를래요</button><button type="button" data-p="mine">③ 내 급수(${esc(koLvName(my))}) 문제를 풀래요</button><button type="button" data-p="x">그만 풀기</button></div></div>`;
+    <div class="ko-btns col ko-pickn"><button type="button" class="primary" data-p="era">① 지금 문제의 시대(${esc(Q.era)})에서 계속</button><button type="button" data-p="pick">② 직접 문제를 고를래요</button><button type="button" data-p="mine">③ 내 급수 문제를 풀래요</button><button type="button" data-p="x">그만 풀기</button></div></div>`;
   const go2 = (plan) => { const l = koNextIn(plan); if (!l.length) { toast('풀 수 있는 문제가 없어요. 다른 방식을 골라 보세요.', 'bad'); return; } ov.remove(); koPlan = plan; koGoTo(l[0]); };
   ov.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => {
     const p = b.dataset.p;
@@ -7258,9 +7294,10 @@ const koLimit = (Q) => {   // 급수별 기본 시간 + 등급 보정: 기본 �
 let koQT = null;   // 지금 풀고 있는 문제의 시작 시각(재도전마다 새로 시작)
 let koClock = null, koClockTimer = 0;
 const koFmt = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const koNoClock = () => !!(koBack && koBack.v !== 'home' && !koPlan);   // 목록·학습 탭에서 연 복습 화면에서만 시계를 숨긴다(자유 풀이·미션에서는 보인다)
 function koClockHtml(Q, done) {
-  if (!done && !koBack && (!koQT || koQT.id !== Q.id)) koQT = { id: Q.id, t0: Date.now() };
-  if (koBack) return '';
+  if (!done && !koNoClock() && (!koQT || koQT.id !== Q.id)) koQT = { id: Q.id, t0: Date.now() };
+  if (koNoClock()) return '';
   if (koMis) {
     if (!koClock || koClock.mode !== 'm') koClock = { mode: 'm', t0: Date.now(), limit: koMis.ids.reduce((a, id) => a + koLimit(koById(id)), 0) };
   } else if (done) {   // 풀고 난 화면: 멈춘 시간을 보여 준다
