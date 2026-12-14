@@ -27,6 +27,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 .grp a:active{text-decoration:underline}
 .grp .d{color:var(--muted);font-size:.85rem;margin-right:6px}
 .grp .msg{color:var(--muted);font-size:.92rem;padding:4px 0}
+.grp .lnk{margin-top:6px;border:1px solid var(--key);background:var(--key-soft);color:var(--key);font:inherit;font-size:.85rem;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
 .grp .msg.err{color:var(--bad)}
 /* 입력 박스 2개 — 처음엔 화면 가운데, 키워드가 쌓이면 그만큼 아래로 밀린다 */
 #form{margin-top:18px;padding:0}
@@ -69,38 +70,45 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
   $('kw').value = ''; $('sites').value = store.get('iss-sites');
 
   const parseKws = (t) => [...new Set(t.split(/[,，\n]/).map((x) => x.trim()).filter(Boolean))];
-  const parseSites = (t) => [...new Set(t.split(/[,，\s]+/).map((x) => x.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0]).filter((x) => /\.[a-z]{2,}$/i.test(x)))];
+  const parseSites = (t) => [...new Set((String(t).match(/[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*\.[a-z]{2,}/gi) || []).map((x) => x.toLowerCase().replace(/^www\./, '')))];   // 주소·마크다운 링크가 섞여 있어도 도메인만 뽑는다
 
-  // 구글 뉴스 검색 RSS를 CORS가 열려 있는 변환 서비스로 읽는다 (여러 개를 차례로 시도)
-  const rssUrl = (kw, sites) => {
-    const s = sites.length ? ' (' + sites.map((d) => 'site:' + d).join(' OR ') + ')' : '';
-    return 'https://news.google.com/rss/search?q=' + encodeURIComponent(kw + s + ' when:' + DAYS + 'd') + '&hl=ko&gl=KR&ceid=KR:ko';
-  };
+  // 뉴스 검색 RSS(구글 → 빙)를 CORS가 열려 있는 변환 서비스로 읽는다. 앞의 것이 실패하거나 비어 있으면 다음 것을 시도한다.
+  const siteQ = (sites) => (sites.length ? ' (' + sites.map((d) => 'site:' + d).join(' OR ') + ')' : '');
+  const sources = (kw, sites) => [
+    'https://news.google.com/rss/search?q=' + encodeURIComponent(kw + siteQ(sites) + ' when:' + DAYS + 'd') + '&hl=ko&gl=KR&ceid=KR:ko',
+    'https://news.google.com/rss/search?q=' + encodeURIComponent(kw + siteQ(sites)) + '&hl=ko&gl=KR&ceid=KR:ko',
+    'https://www.bing.com/news/search?q=' + encodeURIComponent(kw + siteQ(sites)) + '&format=rss&setmkt=ko-KR&qft=interval%3d%228%22',
+  ];
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-  async function viaRss2Json(u) {
-    const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(u));
-    const j = await r.json(); if (j.status !== 'ok') throw new Error('rss2json');
+  const parseXml = (txt) => {
+    const x = new DOMParser().parseFromString(txt, 'text/xml');
+    if (x.querySelector('parsererror')) throw new Error('xml');
+    return [...x.querySelectorAll('item')].map((i) => ({ title: i.querySelector('title')?.textContent || '', link: i.querySelector('link')?.textContent || '', date: new Date(i.querySelector('pubDate')?.textContent || '') }));
+  };
+  const viaRss2Json = async (u) => {
+    const j = await (await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(u))).json();
+    if (j.status !== 'ok') throw new Error('rss2json');
     return j.items.map((i) => ({ title: i.title, link: i.link, date: new Date(String(i.pubDate).replace(' ', 'T') + 'Z') }));
-  }
-  async function viaProxyXml(prefix) {
-    return async (u) => {
-      const r = await fetch(prefix + encodeURIComponent(u)); if (!r.ok) throw new Error('proxy');
-      const x = new DOMParser().parseFromString(await r.text(), 'text/xml');
-      return [...x.querySelectorAll('item')].map((i) => ({ title: i.querySelector('title')?.textContent || '', link: i.querySelector('link')?.textContent || '', date: new Date(i.querySelector('pubDate')?.textContent || '') }));
-    };
+  };
+  const viaProxy = (prefix) => async (u) => { const r = await fetch(prefix + encodeURIComponent(u)); if (!r.ok) throw new Error('proxy'); return parseXml(await r.text()); };
+  const FETCHERS = [viaRss2Json, viaProxy('https://api.allorigins.win/raw?url='), viaProxy('https://corsproxy.io/?')];
+  async function readFeed(u) {            // 변환 서비스 3개를 차례로: 하나라도 읽히면(비어 있어도) 성공
+    let last;
+    for (const f of FETCHERS) { try { return await withTimeout(f(u), 8000); } catch (e) { last = e; } }
+    throw last || new Error('fail');
   }
   async function fetchNews(kw, sites) {
-    const u = rssUrl(kw, sites);
-    const tries = [viaRss2Json, await viaProxyXml('https://api.allorigins.win/raw?url='), await viaProxyXml('https://corsproxy.io/?')];
-    let last;
-    for (const f of tries) {
+    const since = Date.now() - DAYS * 864e5;
+    let ok = false;
+    for (const u of sources(kw, sites)) {
       try {
-        const items = await withTimeout(f(u), 9000);
-        const since = Date.now() - DAYS * 864e5;
-        return items.filter((i) => i.link && !isNaN(i.date) && +i.date >= since).sort((a, b) => b.date - a.date).slice(0, MAX);
-      } catch (e) { last = e; }
+        const items = (await readFeed(u)).filter((i) => i.link && !isNaN(i.date) && +i.date >= since).sort((a, b) => b.date - a.date).slice(0, MAX);
+        ok = true;
+        if (items.length) return items;
+      } catch (e) { /* 다음 검색원 */ }
     }
-    throw last || new Error('fail');
+    if (ok) return [];                     // 읽기는 됐지만 기사가 없음
+    throw new Error('fail');               // 전부 읽기 실패
   }
   const mmdd = (d) => String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
   const cleanTitle = (t) => t.replace(/\s+-\s+[^-]+$/, '').trim();   // 끝의 " - 언론사" 제거
@@ -117,7 +125,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
       let body;
       if (d.loading) body = '<div class="msg">불러오는 중…</div>';
       else if (d.err) body = '<div class="msg err">기사를 불러오지 못했어요. 잠시 후 다시 눌러 보세요.</div>';
-      else if (!d.items || !d.items.length) body = '<div class="msg">최근 10일 이내 기사가 없어요.</div>';
+      else if (!d.items || !d.items.length) body = '<div class="msg">' + (state.sites.length && !d.nosite ? '관심 사이트에서 최근 10일 이내 기사를 찾지 못했어요.<br>(뉴스 검색에 등록되지 않은 사이트일 수 있어요)<br><button type="button" class="lnk" data-nosite="' + esc(k) + '">사이트 제한 없이 보기</button>' : '최근 10일 이내 기사가 없어요.') + '</div>';
       else body = '<ul>' + d.items.map((n) => `<li><span class="d">${mmdd(n.date)}</span><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(cut(cleanTitle(n.title), TITLE_LEN))}</a></li>`).join('') + '</ul>';
       return `<div class="grp"><h3>${esc(k)}</h3>${body}</div>`;
     }).join('');
@@ -133,9 +141,9 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
   }
   window.addEventListener('resize', layout);
 
-  async function load(k) {
+  async function load(k, nosite) {
     state.data[k] = { loading: true }; render();
-    try { state.data[k] = { items: await fetchNews(k, state.sites) }; }
+    try { state.data[k] = { items: await fetchNews(k, nosite ? [] : state.sites), nosite: !!nosite }; }
     catch (e) { state.data[k] = { err: true }; }
     render();
   }
@@ -161,6 +169,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => $('kws').addEventListener(t, lpCancel));
   $('kws').addEventListener('contextmenu', (e) => e.preventDefault());
 
+  $('tree').addEventListener('click', (e) => { const b = e.target.closest('[data-nosite]'); if (b) load(b.dataset.nosite, true); });
   $('kws').addEventListener('click', (e) => {
     if (lpFired) { lpFired = false; return; }
     const b = e.target.closest('.kw'); if (!b) return;
