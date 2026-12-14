@@ -14,7 +14,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 .top a{color:var(--accent);text-decoration:none;font-weight:600}
 /* 키워드 영역 — 위쪽 왼편부터 */
 #kws{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.kw{border:1px solid var(--key);background:var(--key-soft);color:var(--key);font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}
+.kw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;border:1px solid var(--key);background:var(--key-soft);color:var(--key);font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}
 .kw[aria-expanded=true]{background:var(--key);border-color:var(--key);color:#fff}
 /* 기사 목록 (키워드 아래 계층) */
 #tree{margin-top:10px}
@@ -29,14 +29,21 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 .grp .msg{color:var(--muted);font-size:.92rem;padding:4px 0}
 .grp .msg.err{color:var(--bad)}
 /* 입력 박스 2개 — 처음엔 화면 가운데, 키워드가 쌓이면 그만큼 아래로 밀린다 */
-#form{margin:auto 0;padding:24px 0}
-.hasres #form{margin:18px 0 0;padding:0}
+#form{margin-top:18px;padding:0}
 .box{display:block;width:100%;margin:0 0 12px;padding:14px 14px;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;outline:none}
-.box::placeholder{color:#b3b08f}
+.box{text-align:center}
+.box::placeholder{color:#b3b08f;text-align:center}
 .box:focus{border-color:var(--accent)}
 .go{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font:inherit;font-size:1.1rem;font-weight:700;letter-spacing:.2em;cursor:pointer}
 .go:disabled{opacity:.6}
 .note{margin-top:10px;text-align:center;font-size:.8rem;color:var(--muted)}
+.ov{position:fixed;inset:0;background:rgba(40,40,25,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}
+.dlg{background:var(--frame);border:1px solid var(--frame-line);border-radius:14px;padding:20px 18px 14px;width:min(320px,100%);text-align:center}
+.dlg p{margin:0 0 16px;font-size:1.02rem}
+.dlg .btns{display:flex;gap:10px}
+.dlg button{flex:1;padding:11px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.dlg button.del{background:var(--key);border-color:var(--key);color:#fff}
+.hint2{margin-top:8px;text-align:center;font-size:.78rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -49,6 +56,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
     <input class="box" id="sites" type="text" inputmode="url" placeholder="관심 사이트 (예: yna.co.kr, chosun.com)" enterkeyhint="search">
     <button class="go" id="go" type="submit">검색</button>
     <div class="note">최근 10일 이내 기사 중 최대 5개를 보여줍니다.</div>
+    <div class="hint2">저장된 키워드를 1초 이상 누르면 삭제할 수 있어요.</div>
   </form>
 </div>
 <script>
@@ -58,7 +66,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
   const cut = (s, n) => { const a = [...s]; return a.length > n ? a.slice(0, n).join('') + '...' : s; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  $('kw').value = store.get('iss-kw'); $('sites').value = store.get('iss-sites');
+  $('kw').value = ''; $('sites').value = store.get('iss-sites');
 
   const parseKws = (t) => [...new Set(t.split(/[,，\n]/).map((x) => x.trim()).filter(Boolean))];
   const parseSites = (t) => [...new Set(t.split(/[,，\s]+/).map((x) => x.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0]).filter((x) => /\.[a-z]{2,}$/i.test(x)))];
@@ -97,10 +105,11 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
   const mmdd = (d) => String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
   const cleanTitle = (t) => t.replace(/\s+-\s+[^-]+$/, '').trim();   // 끝의 " - 언론사" 제거
 
-  const state = { kws: [], sites: [], open: new Set(), data: {} };   // data[kw] = {loading, items, err}
+  const loadKws = () => { try { const a = JSON.parse(store.get('iss-kws') || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : []; } catch (e) { return []; } };
+  const saveKws = () => store.set('iss-kws', JSON.stringify(state.kws));
+  const state = { kws: loadKws(), sites: parseSites($('sites').value), open: new Set(), data: {} };   // data[kw] = {loading, items, err}
 
   function render() {
-    $('wrap').classList.toggle('hasres', state.kws.length > 0);
     $('kws').innerHTML = state.kws.map((k, i) =>
       `<button class="kw" data-i="${i}" aria-expanded="${state.open.has(k)}" title="${esc(k)}">${esc(cut(k, KW_LEN))}</button>`).join('');
     $('tree').innerHTML = state.kws.filter((k) => state.open.has(k)).map((k) => {
@@ -112,7 +121,17 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
       else body = '<ul>' + d.items.map((n) => `<li><span class="d">${mmdd(n.date)}</span><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(cut(cleanTitle(n.title), TITLE_LEN))}</a></li>`).join('') + '</ul>';
       return `<div class="grp"><h3>${esc(k)}</h3>${body}</div>`;
     }).join('');
+    layout();
   }
+
+  // 입력 박스 2개는 화면 가운데에 두고, 위쪽 내용(키워드·기사)이 거기까지 내려오면 그만큼만 아래로 민다
+  function layout() {
+    const f = $('form'); f.style.marginTop = '0px';
+    const natural = f.getBoundingClientRect().top + window.scrollY;
+    const want = (window.innerHeight - f.offsetHeight) / 2;
+    f.style.marginTop = Math.max(18, want - natural) + 'px';
+  }
+  window.addEventListener('resize', layout);
 
   async function load(k) {
     state.data[k] = { loading: true }; render();
@@ -121,7 +140,29 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
     render();
   }
 
+  // 키워드를 1초 이상 누르고 있으면 삭제 확인 팝업
+  let lpTimer = null, lpFired = false, lpX = 0, lpY = 0;
+  const lpCancel = () => { clearTimeout(lpTimer); lpTimer = null; };
+  function askDelete(k) {
+    const ov = document.createElement('div'); ov.className = 'ov';
+    ov.innerHTML = `<div class="dlg" role="dialog"><p>‘${esc(k)}’ 키워드를<br>삭제할까요?</p><div class="btns"><button type="button" id="dl-no">취소</button><button type="button" class="del" id="dl-yes">삭제</button></div></div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    ov.querySelector('#dl-no').onclick = close;
+    ov.querySelector('#dl-yes').onclick = () => { close(); state.kws = state.kws.filter((x) => x !== k); state.open.delete(k); delete state.data[k]; saveKws(); render(); };
+  }
+  $('kws').addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.kw'); if (!b) return;
+    lpFired = false; lpX = e.clientX; lpY = e.clientY; lpCancel();
+    lpTimer = setTimeout(() => { lpFired = true; lpTimer = null; if (navigator.vibrate) try { navigator.vibrate(30); } catch (x) {} askDelete(state.kws[+b.dataset.i]); }, 1000);
+  });
+  $('kws').addEventListener('pointermove', (e) => { if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) lpCancel(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => $('kws').addEventListener(t, lpCancel));
+  $('kws').addEventListener('contextmenu', (e) => e.preventDefault());
+
   $('kws').addEventListener('click', (e) => {
+    if (lpFired) { lpFired = false; return; }
     const b = e.target.closest('.kw'); if (!b) return;
     const k = state.kws[+b.dataset.i];
     if (state.open.has(k)) { state.open.delete(k); render(); return; }     // 다시 누르면 접힘
@@ -132,13 +173,17 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 
   $('form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const kws = parseKws($('kw').value);
-    if (!kws.length) { $('kw').focus(); return; }
+    const typed = parseKws($('kw').value);
+    if (!typed.length && !state.kws.length) { $('kw').focus(); return; }
     store.set('iss-kw', $('kw').value); store.set('iss-sites', $('sites').value);
-    state.kws = kws; state.sites = parseSites($('sites').value); state.open = new Set(); state.data = {};
-    render(); $('kws').scrollIntoView({ block: 'start' });
+    state.kws = [...new Set([...state.kws, ...typed])];           // 새 키워드는 저장된 키워드에 더한다
+    saveKws();
+    state.sites = parseSites($('sites').value); state.open = new Set(); state.data = {};
+    $('kw').value = ''; store.set('iss-kw', '');
+    render();
   });
   render();
+  window.addEventListener('load', layout);
 })();
 </script>
 </body>
