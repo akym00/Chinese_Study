@@ -21,11 +21,11 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 .grp{margin:0 0 10px;padding:8px 12px 10px;background:var(--frame);border:1px solid var(--frame-line);border-radius:12px}
 .grp h3{margin:0 0 4px;font-size:.95rem;color:var(--key)}
 .grp ul{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--line)}
-.grp li{padding:5px 0 5px 10px;position:relative;white-space:nowrap}
+.grp li{padding:5px 8px 5px 10px;position:relative;display:flex;align-items:baseline;min-width:0}
 .grp li::before{content:"";position:absolute;left:-12px;top:50%;width:10px;border-top:2px solid var(--line)}
-.grp a{color:var(--link);text-decoration:none}
+.grp a{color:var(--link);text-decoration:none;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grp a:active{text-decoration:underline}
-.grp .d{color:var(--muted);font-size:.85rem;margin-right:6px}
+.grp .d{color:var(--muted);font-size:.85rem;margin-right:6px;flex:none}
 .grp .msg{color:var(--muted);font-size:.92rem;padding:4px 0}
 .grp .lnk{margin-top:6px;border:1px solid var(--key);background:var(--key-soft);color:var(--key);font:inherit;font-size:.85rem;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
 .grp .msg.err{color:var(--bad)}
@@ -126,7 +126,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
       if (d.loading) body = '<div class="msg">불러오는 중…</div>';
       else if (d.err) body = '<div class="msg err">기사를 불러오지 못했어요. 잠시 후 다시 눌러 보세요.</div>';
       else if (!d.items || !d.items.length) body = '<div class="msg">' + (state.sites.length && !d.nosite ? '관심 사이트에서 최근 10일 이내 기사를 찾지 못했어요.<br>(뉴스 검색에 등록되지 않은 사이트일 수 있어요)<br><button type="button" class="lnk" data-nosite="' + esc(k) + '">사이트 제한 없이 보기</button>' : '최근 10일 이내 기사가 없어요.') + '</div>';
-      else body = '<ul>' + d.items.map((n) => `<li><span class="d">${mmdd(n.date)}</span><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(cut(cleanTitle(n.title), TITLE_LEN))}</a></li>`).join('') + '</ul>';
+      else body = '<ul>' + d.items.map((n) => `<li><span class="d">${mmdd(n.date)}</span><a title="${esc(cleanTitle(n.title))}" href="${esc(n.link)}" target="_blank" rel="noopener">${esc(cleanTitle(n.title))}</a></li>`).join('') + '</ul>';
       return `<div class="grp"><h3>${esc(k)}</h3>${body}</div>`;
     }).join('');
     layout();
