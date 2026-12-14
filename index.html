@@ -1147,7 +1147,25 @@ body.ko-khaki .ko-top .chip, body.ko-khaki .ko-mis { background: #efecd6; border
 .tr-pyrow .tr-py{margin:0;line-height:1.3}
 .tr-pyrow .tr-spk{font-size:1.2rem;line-height:1;height:1.9rem;padding:0 10px;display:inline-flex;align-items:center}
 .hw-box{flex-direction:column;align-items:center}
-.hw-btns{flex-wrap:nowrap;gap:6px}.hw-btns button{flex:1 1 0;min-width:0;padding:8px 4px;font-size:.88rem;white-space:nowrap}
+.hw-btns{flex-wrap:nowrap;gap:4px}.hw-btns button{flex:1 1 auto;min-width:0;padding:8px 6px;font-size:.82rem;white-space:nowrap}
+.build-msg{white-space:pre-line}
+/* 퀴즈 보기: 이전 문제에서 눌렀던 자리·마우스가 머문 자리에 빨간 테두리가 남아 보이지 않게 */
+.opt:hover:not(:disabled):not(.right):not(.wrong), .opt:focus:not(.right):not(.wrong) { border-color: var(--line); outline: none; }
+/* 복습 카드: 한자·병음·뜻 글자를 두 배로 */
+.srs-card .hanzi { font-size: 4rem; line-height: 1.2; }
+.srs-card .py { font-size: 1.9rem; margin-top: 6px; }
+.srs-card #ans > div:last-child { font-size: 1.9rem; color: var(--text); margin-top: 4px; }
+/* 복습 카드: 한국사 홈의 박스·버튼 모양 */
+.srs-card{background:#efecd6;border:1px solid #c6c19b;border-radius:12px}
+.srs-card .hanzi{color:#5d6b3e;font-weight:700}
+#yes{background:#5d6b3e;border:0;border-radius:12px;color:#f4f1df;font-weight:700;letter-spacing:.1em;padding:12px 28px}
+#yes:hover:not(:disabled){background:#5d6b3e}
+/* 휴대폰: 주차 화면 '예제 문장 읽고 녹음하기' — 한자 / 병음 / 한글 뜻 / 스피커·녹음 네 줄 */
+@media (max-width: 700px) {
+  .recweek .line, .recweek .line.nosp { grid-template-columns: 1fr; gap: 6px; }
+  .recweek .line .ctl { justify-content: flex-start; flex-wrap: wrap; }
+  .recweek .line .mic-result, .recweek .line .recs { grid-column: 1; }
+}
 
 </style>
 </head>
@@ -1187,7 +1205,7 @@ window.CN_CONFIG = {
 
 </script>
 <script>
-window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', iv: 'invest.html' };
+window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', iv: 'invest.html', is: 'issue.html' };
 window.PAGE_SUBJECT = 'hub';
 </script>
 <script>
@@ -2308,7 +2326,7 @@ async function renderWeek(n) {
     <section class="panel">
       <h2>예제 문장 읽고 녹음하기</h2>
       <p class="hint">🔊로 먼저 듣고, ⏺ 녹음을 눌러 문장을 읽은 뒤 ⏹ 정지를 누르세요. 녹음은 바로 아래에서 다시 들을 수 있고, 전체 목록은 '녹음' 탭에 모입니다.</p>
-      ${data.sentences.map((l) => lineHTML(l, { week: n, rec: true })).join('')}
+      <div class="recweek">${data.sentences.map((l) => lineHTML(l, { week: n, rec: true })).join('')}</div>
     </section>`;
   hydrateRecs();
   window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
@@ -2409,7 +2427,7 @@ function stepSRS(st, next) {
     const c = st.cards[i];
     app.innerHTML = frame(`
       <p class="hint">${i + 1} / ${st.cards.length} · 뜻이 기억나는지 먼저 떠올려 보세요.</p>
-      <div class="card big">
+      <div class="card big srs-card">
         <div class="hanzi">${esc(c.zh)}</div>
         <div id="ans" hidden><div class="py">${esc(c.py)}</div><div>${esc(c.ko)}</div></div>
       </div>
@@ -2851,7 +2869,7 @@ function setupPad(zh, onStroke, penW) {
   const avail = Math.min(box.parentElement.clientWidth || 360, 520);
   const perRow = 1;      // 한 줄에 한 글자씩 크게
   const rows = Math.ceil(chars.length / perRow);
-  const cell = Math.max(120, Math.min(300, Math.floor(avail / perRow)));
+  const cell = Math.max(110, Math.min(275, Math.round(avail * 11 / 12 / perRow)));
   const W = cell * perRow, H = cell * rows;
   const dpr = window.devicePixelRatio || 1;
   box.style.width = W + 'px';
@@ -3031,7 +3049,7 @@ function stepTrace(st, next) {
         if (!chars.length) throw new Error('nochar');
         const avail = Math.min(area.clientWidth || 360, 520);
         const perRow = 1;     // 한 줄에 한 글자씩 크게 (복잡한 한자도 손가락으로 쓰기 쉽게)
-        const cell = Math.max(120, Math.min(300, avail));
+        const cell = Math.max(110, Math.min(275, Math.round(avail * 11 / 12)));
         const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
         const cs = getComputedStyle(document.documentElement);
         const textCol = cs.getPropertyValue('--text').trim() || '#222';
@@ -3056,7 +3074,7 @@ function stepTrace(st, next) {
           if (tk !== token || !alive()) return;
           if (k >= writers.length) {
             finished = true; done.disabled = false;
-            setMsg(mistakes ? `✅ 다 썼어요! (틀린 획 ${mistakes}번) 한 번 더 써 보면 더 좋아요.` : '✅ 완벽해요! 획순을 모두 맞게 썼어요.', 'good');
+            setMsg(mistakes ? `✅ 다 썼어요!\n(틀린 획 ${mistakes}번) 한 번 더 써 보면 더 좋아요.` : '✅ 완벽해요!\n획순을 모두 맞게 썼어요.', 'good');
             cells.forEach((c) => c.classList.remove('active'));
             return;
           }
@@ -3104,6 +3122,15 @@ function stepTrace(st, next) {
       pen().mode = 'free'; mark(); mountFree();
       hint.textContent = why + ' 자유 쓰기로 연습하세요. ' + hint.textContent;
     };
+    // 쓰기 방식을 바꿔도 화면이 맨 위로 튀지 않게: 방식 버튼 위치를 유지하고, 아래까지 한 화면에 들어오면 맨 아래가 보이게 한다
+    let segTop = null;
+    const settle = () => {
+      if (segTop == null) return;
+      const seg = document.querySelector('.seg'); if (!seg) return;
+      const el = document.scrollingElement || document.documentElement;
+      const bottomFits = (el.scrollHeight - (seg.getBoundingClientRect().top + window.scrollY)) <= window.innerHeight - 8;
+      window.scrollTo(0, bottomFits ? el.scrollHeight : window.scrollY + seg.getBoundingClientRect().top - segTop);
+    };
     const mount = () => {
       if (trace.stop) { try { trace.stop(); } catch (e) { /* ignore */ } }
       trace.stop = null; trace.setWidth = null;
@@ -3111,7 +3138,7 @@ function stepTrace(st, next) {
       if (pen().mode === 'order') mountOrder(); else mountFree();
     };
     document.querySelectorAll('[data-mode]').forEach((b) => {
-      b.onclick = () => { if (pen().mode === b.dataset.mode) return; pen().mode = b.dataset.mode; save(); mount(); };
+      b.onclick = () => { if (pen().mode === b.dataset.mode) return; pen().mode = b.dataset.mode; save(); const sg = document.querySelector('.seg'); segTop = sg ? sg.getBoundingClientRect().top : null; mount(); settle(); setTimeout(settle, 300); setTimeout(() => { settle(); segTop = null; }, 1200); };
     });
     document.querySelectorAll('[data-pen]').forEach((b) => {
       b.onclick = () => {
@@ -3978,7 +4005,8 @@ const SUBJECTS = [
   { id: 'ko', name: '한국사', html: '韓國史 거기섯!' },
   { id: 'ja', name: '일본어', html: '일본어 마스터' },
   { id: 'tp', name: '한국어(TOPIK)', html: '한국어 <small>TOPIK</small>' },
-  { id: 'iv', name: '투자 자산관리', html: '투자 자산관리', ext: true },   // ext: 이 앱 안의 과목이 아니라 별도 페이지(invest.html)로 연결만 한다. 호스팅 버전에서만 보인다.
+  { id: 'iv', name: '투자 자산관리', html: '투자 자산관리', ext: true },
+  { id: 'is', name: '관심 이슈 동향', html: '관심 이슈 동향', ext: true },   // 별도 페이지(issue.html)로 연결만 한다. 호스팅 버전에서만 보인다.   // ext: 이 앱 안의 과목이 아니라 별도 페이지(invest.html)로 연결만 한다. 호스팅 버전에서만 보인다.
 ].filter((s) => !s.ext || (window.SUBJECT_PAGES && window.SUBJECT_PAGES[s.id]));
 let subjAuth = false;   // 로그인 중일 때만 과목 선택이 의미가 있다 (cloud.js가 설정)
 const subjName = (id) => (SUBJECTS.find((s) => s.id === id) || SUBJECTS[0]).name;
@@ -3991,7 +4019,7 @@ const PAGE_SUBJECT = window.PAGE_SUBJECT || null;
 const SUBJECT_PAGES = window.SUBJECT_PAGES || null;
 const onHub = () => PAGE_SUBJECT === 'hub';   // index.html: 로그인·과목 선택만 하는 시작 페이지 (학습 화면 없음)
 const onSubjectPage = () => !!(PAGE_SUBJECT && PAGE_SUBJECT !== 'zh' && PAGE_SUBJECT !== 'hub');
-const curSubject = () => { if (PAGE_SUBJECT && PAGE_SUBJECT !== 'hub') return PAGE_SUBJECT; const a = activeSubjects().filter((x) => x !== 'iv'); return a.includes(S.subject) ? S.subject : a[0]; };
+const curSubject = () => { if (PAGE_SUBJECT && PAGE_SUBJECT !== 'hub') return PAGE_SUBJECT; const a = activeSubjects().filter((x) => x !== 'iv' && x !== 'is'); return a.includes(S.subject) ? S.subject : a[0]; };
 function blankView() { ++viewToken; stopRec(); hideTip(); session = null; app.innerHTML = ''; }   // 한국사·일본어: 화면의 나머지는 비워 둔다
 function updateTitle() {
   const h1 = document.querySelector('h1'), btn = document.getElementById('subj-btn');
@@ -4015,8 +4043,8 @@ function toggleSubjMenu() {
 function chooseSubject(id) {
   if (!activeSubjects().includes(id)) return;
   if (typeof koMissionBlock === 'function' && koMissionBlock(() => chooseSubject(id))) return;
-  if (id === 'iv') {   // 투자 자산관리: 별도 페이지로 이동만 한다(마지막 과목 기록은 바꾸지 않음). 같은 로그인이 이어진다.
-    if (SUBJECT_PAGES && SUBJECT_PAGES.iv) location.href = SUBJECT_PAGES.iv;
+  if (id === 'iv' || id === 'is') {   // 투자 자산관리·관심 이슈 동향: 별도 페이지로 이동만 한다(마지막 과목 기록은 바꾸지 않음). 같은 로그인이 이어진다.
+    if (SUBJECT_PAGES && SUBJECT_PAGES[id]) location.href = SUBJECT_PAGES[id];
     return;
   }
   S.subject = id; save();
@@ -4044,7 +4072,7 @@ function hubStart() {
 }
 function hubPicker() {
   document.querySelectorAll('.hub-pick').forEach((e) => e.remove());   // 다시 불리면 새 목록으로 교체(창은 항상 1개)
-  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷', iv: '📈' }, last = curSubject();
+  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷', iv: '📈', is: '📰' }, last = curSubject();
   const ov = document.createElement('div'); ov.className = 'modal-ov hub-pick';
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>오늘은 어떤 과목을 공부할까요?</h4><div class="hub-pick-list">${activeSubjects().map((id) => `<button type="button" class="chip${id === last ? ' on' : ''}" data-hp="${id}">${icon[id] || '📘'} ${esc(subjName(id))}${id === last ? ' <small>(최근)</small>' : ''}</button>`).join('')}</div></div>`;
   ov.querySelectorAll('[data-hp]').forEach((b) => { b.onclick = () => { ov.remove(); chooseSubject(b.dataset.hp); }; });
@@ -8502,7 +8530,7 @@ async function cloudPush(event) {
     const sm = zhOn ? cloudSummary() : null;
     if (zhOn && subs.includes('zh') && !S.rankHide) await CLOUD.db.doc(`public/${u.uid}`).set({ name, ...sm, updated: ts });
     for (const sj of subs) {   // 중국어 말고 다른 과목은 과목별 순위 문서에 따로 올린다
-      if (sj !== 'zh' && sj !== 'iv' && !S.rankHide && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, ...adapterOf(sj).summary(), updated: ts });
+      if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && !S.rankHide && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, ...adapterOf(sj).summary(), updated: ts });
     }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
