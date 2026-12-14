@@ -1160,6 +1160,12 @@ body.ko-khaki .ko-top .chip, body.ko-khaki .ko-mis { background: #efecd6; border
 .srs-card .hanzi{color:#5d6b3e;font-weight:700}
 #yes{background:#5d6b3e;border:0;border-radius:12px;color:#f4f1df;font-weight:700;letter-spacing:.1em;padding:12px 28px}
 #yes:hover:not(:disabled){background:#5d6b3e}
+/* 휴대폰: 주차 화면 '예제 문장 읽고 녹음하기' — 한자 / 병음 / 한글 뜻 / 스피커·녹음 네 줄 */
+@media (max-width: 700px) {
+  .recweek .line, .recweek .line.nosp { grid-template-columns: 1fr; gap: 6px; }
+  .recweek .line .ctl { justify-content: flex-start; flex-wrap: wrap; }
+  .recweek .line .mic-result, .recweek .line .recs { grid-column: 1; }
+}
 
 </style>
 </head>
@@ -14486,7 +14492,7 @@ async function renderWeek(n) {
     <section class="panel">
       <h2>예제 문장 읽고 녹음하기</h2>
       <p class="hint">🔊로 먼저 듣고, ⏺ 녹음을 눌러 문장을 읽은 뒤 ⏹ 정지를 누르세요. 녹음은 바로 아래에서 다시 들을 수 있고, 전체 목록은 '녹음' 탭에 모입니다.</p>
-      ${data.sentences.map((l) => lineHTML(l, { week: n, rec: true })).join('')}
+      <div class="recweek">${data.sentences.map((l) => lineHTML(l, { week: n, rec: true })).join('')}</div>
     </section>`;
   hydrateRecs();
   window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
