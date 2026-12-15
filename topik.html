@@ -1256,6 +1256,23 @@ body.ko-khaki .ko-top .chip, body.ko-khaki .ko-mis { background: #efecd6; border
 .gr-ex{margin-bottom:14px}
 .gr-ex .sx-ko{font-size:1.15rem;min-height:3.6rem}
 
+/* 문법 포인트: 예문 칸막이, 한자 제시문 */
+.gr-sep{height:0;border-top:2px solid #c6c19b;margin:18px 4px}
+.gr-ex{margin-bottom:0}
+.gr-ex .sx-ko.sx-hz{color:#1f3a6b;font-size:1.3rem;min-height:3.6rem}
+.sx-out .sx-kot{font-size:1.1rem;font-weight:700;color:#2f3a1f;margin:0;text-align:left;line-height:1.45;word-break:keep-all}
+/* 이전 화면 버튼: 오른쪽 위 고정, 바탕 투명 */
+#nav-back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;z-index:900;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;color:var(--accent);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 1px #fff)}
+#nav-back[hidden]{display:none}
+#nav-back:active{opacity:.45}
+body.ko-khaki #nav-back{color:#5d6b3e;filter:drop-shadow(0 0 3px #e8e2c6)}
+/* 문법 예문: 터치해 본 예문은 연한 초록으로 */
+.gr-ex .sx-ko{transition:background .25s ease,border-color .25s ease}
+.gr-ex.seen .sx-ko{background:#dfe8c8;border-color:#8a9a5b}
+.gr-ex{-webkit-tap-highlight-color:transparent}
+.gr-ex .sx-hz{cursor:pointer;-webkit-user-select:none;user-select:none}
+.gr-ex .sx-hz:active{transform:translateY(2px);box-shadow:none}
+
 </style>
 </head>
 <body>
@@ -2211,6 +2228,68 @@ function courseHTML(plan, todayCount) {
     <ol class="crs">${rows}</ol>${stamp}`;
 }
 
+/* ============ 어느 화면에서나 쓰는 '이전' 버튼 (오른쪽 위 고정, 투명 배경) ============
+   화면(페이지) 함수를 감싸 방문 순서를 기억해 두었다가, 누르면 바로 전에 본 화면을 다시 그린다.
+   학습·미션 도중이면 그 학습을 시작한 화면으로 돌아가며, 중단 여부를 먼저 묻는다. */
+const NAV = { stack: [], replay: false };
+const NAV_PAGES = { renderHome: 'home', renderRoadmap: 'roadmap', renderStats: 'stats', renderRecordings: 'recs', renderCloud: 'cloud', renderPre: 'pre',
+  renderKoHome: 'home', renderKoExam: 'exam', renderKoStudy: 'study', renderKoAnalysis: 'analysis', renderTpHome: 'home', renderTpExam: 'exam', renderTpStudy: 'study',
+  renderWeek: null, renderPreLesson: null, renderStatDetail: null };
+function navArgs(a) { return a.filter((x) => ['string', 'number', 'boolean'].includes(typeof x)); }
+function navBusy() { try { return !!(session || (typeof koMis !== 'undefined' && koMis)); } catch (e) { return false; } }
+function navSync() {
+  const b = document.getElementById('nav-back'); if (!b) return;
+  let hide = document.body.classList.contains('hub') || !!document.querySelector('#boot-msg');
+  try { if (typeof CLOUD !== 'undefined' && CLOUD.splash) hide = true; } catch (e) { /* 무시 */ }
+  b.hidden = hide || !(NAV.stack.length > 1 || navBusy());
+}
+async function navBack() {
+  const doBack = () => {
+    const busy = navBusy();
+    try { if (typeof koMis !== 'undefined') koMis = null; } catch (e) { /* 무시 */ }
+    session = null; stopRec(); hideTip();
+    if (!busy) NAV.stack.pop();
+    let t = NAV.stack[NAV.stack.length - 1];
+    if (!t) { NAV.stack = []; return go('home'); }
+    const fn = window[t.n];
+    if (typeof fn !== 'function') return go('home');
+    const v = NAV_PAGES[t.n];
+    if (v) document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x.dataset.view === v));
+    NAV.replay = true;
+    try { fn.apply(null, t.a); } finally { NAV.replay = false; }
+    navSync(); window.scrollTo(0, 0);
+  };
+  if (session && !session.free) {
+    if (!(await askConfirm('학습을 중단하고 이전 화면으로 돌아갈까요?\n(완료한 단계는 저장되며, 모든 단계를 마쳐야 오늘 진도에 반영됩니다)'))) return;
+    return doBack();
+  }
+  if (typeof koMis !== 'undefined' && koMis) { askConfirm('미션을 아직 다 풀지 않았어요.\n미션을 중단할까요?', { ok: '중단하기', no: '계속 풀기' }).then((y) => { if (y) doBack(); }); return; }
+  doBack();
+}
+function navInit() {
+  if (window.__navInit) return; window.__navInit = true;
+  Object.keys(NAV_PAGES).forEach((n) => {
+    const f = window[n]; if (typeof f !== 'function') return;
+    window[n] = function (...a) {
+      if (!NAV.replay) {
+        const args = navArgs(a), last = NAV.stack[NAV.stack.length - 1];
+        if (!(last && last.n === n && JSON.stringify(last.a) === JSON.stringify(args))) NAV.stack.push({ n, a: args });
+        if (NAV.stack.length > 40) NAV.stack.shift();
+      }
+      const r = f.apply(this, a); navSync(); return r;
+    };
+  });
+  const cs = window.chooseSubject;
+  if (typeof cs === 'function') window.chooseSubject = function (...a) { NAV.stack = []; return cs.apply(this, a); };
+  const b = document.createElement('button');
+  b.id = 'nav-back'; b.type = 'button'; b.hidden = true; b.setAttribute('aria-label', '이전 화면으로'); b.title = '이전 화면으로';
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.onclick = navBack; document.body.appendChild(b);
+  new MutationObserver(navSync).observe(app, { childList: true });
+  navSync();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navInit); else navInit();
+
 /* ============ 화면: 홈 ============ */
 async function renderHome() {
   if (curSubject() === 'ko') return renderKoHome();
@@ -2280,14 +2359,14 @@ async function renderHome() {
     ${preAll ? '' : '<button id="skip-pre">건너뛰기</button>'}</div></section>`;
   app.innerHTML = preBox + progress + `
     <section class="panel">
-      <div class="lessons">${lessons}</div>
-    </section>
-    <section class="panel">
       <div class="stage">${esc(stage.title)} · ${esc(stage.hsk)}</div>
       <h2>${data ? esc(data.theme) : `${w}주차`} — ${esc(type.label)}</h2>
       ${data ? `<p class="hint">이번 주 목표: ${esc(data.goal)}</p>` : ''}
       ${plan.length ? courseHTML(plan, todayCount) : ''}
       ${action}
+    </section>
+    <section class="panel">
+      <div class="lessons">${lessons}</div>
     </section>
     <section class="panel">
       <div class="stats-row">
@@ -2678,7 +2757,7 @@ function pagedStep(pages, next, o) {
     document.getElementById('pg-prev').onclick = () => { k--; render(); };
     const nb = document.getElementById('next');
     nb.onclick = () => { if (k < pages.length - 1) { k++; render(); } else next(); };
-    if (o.after) o.after();
+    if (o.after) o.after(k);
     if (o.gate) pageGate(o.gate, nb, last ? o.done : '다음 →');
     window.scrollTo(0, 0);
   };
@@ -2766,22 +2845,37 @@ function grammarRuleHTML(rule) {
   return `<div class="gr-rule gr-list">${lines.map((x) => `<div class="gr-li">${hlHan(x)}</div>`).join('')}</div>`;
 }
 function stepGrammar(st, next) {
+  const touched = new Set();   // 터치해 본 예문 ('쪽-번호')
   pagedStep(st.items.map((g) => `
     <div class="grammar">
       <h3>${hlHan(g.title)}</h3>
       ${grammarRuleHTML(g.rule)}
       ${g.examples.map((e) => `<div class="sx gr-ex">
-        <div class="sx-ko wfx">${esc(e.ko)}</div>
+        <div class="sx-ko sx-hz wfx" data-say="${esc(e.zh)}">${esc(e.zh)}</div>
         <div class="sx-btns">
           <button type="button" class="sx-b sx-spk" data-say="${esc(e.zh)}" title="듣기" aria-label="듣기">🔊</button>
-          <button type="button" class="sx-b" data-rv="zh" aria-expanded="false">한자</button>
+          <button type="button" class="sx-b" data-rv="ko" aria-expanded="false">한글</button>
           <button type="button" class="sx-b" data-rv="py" aria-expanded="false">한어병음</button>
         </div>
         <div class="sx-out" hidden>
-          <div class="rv-body sx-zh wfx" data-rvb="zh" hidden>${esc(e.zh)}</div>
+          <div class="rv-body sx-kot wfx" data-rvb="ko" hidden>${esc(e.ko)}</div>
           <div class="rv-body sx-py wfx" data-rvb="py" hidden>${esc(e.py)}</div>
-        </div></div>`).join('')}
-    </div>`), next, { done: '다 봤어요 →', cls: 'sx-paged', after: () => fitWfx(app) });
+        </div></div>`).join('<div class="gr-sep" role="separator"></div>')}
+    </div>`), next, { done: '다 봤어요 →', cls: 'sx-paged', after: (pg) => {
+      fitWfx(app);
+      const exs = [...document.querySelectorAll('.paged .gr-ex')], nb = document.getElementById('next');
+      const label = nb.textContent;
+      const refresh = () => {
+        const n = exs.filter((_, i) => touched.has(pg + '-' + i)).length;
+        nb.disabled = n < exs.length;
+        nb.textContent = n < exs.length ? `예문을 모두 눌러 보세요 (${n}/${exs.length})` : label;
+      };
+      exs.forEach((e, i) => {
+        e.classList.toggle('seen', touched.has(pg + '-' + i));
+        e.addEventListener('click', () => { touched.add(pg + '-' + i); e.classList.add('seen'); refresh(); });
+      });
+      refresh();
+    } });
 }
 
 function lineHTML(l, o = {}) {
