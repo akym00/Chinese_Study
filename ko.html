@@ -1273,6 +1273,34 @@ body.ko-khaki #nav-back{color:#5d6b3e;filter:drop-shadow(0 0 3px #e8e2c6)}
 .gr-ex .sx-hz{cursor:pointer;-webkit-user-select:none;user-select:none}
 .gr-ex .sx-hz:active{transform:translateY(2px);box-shadow:none}
 
+/* 문법 포인트 간격 조정 + 칸막이(청색) */
+.gr-list{gap:4.8px}
+.grammar .gr-rule{margin:6px 0 21px}
+.gr-sep{border-top:2px solid #7b9acb;margin:27px 4px}
+/* 연결 버튼 높이 1/8 줄임 (48 → 42px) */
+.sx-b{height:42px}
+/* 대화문 듣기: 문법 포인트와 같은 형식, 색은 청회색(A)·살구색(B) */
+.paged .line.dgl,.paged .line.dgl.heard,.paged .line.dgl.speaking{display:block;background:none!important;background-color:transparent!important;border:0;padding:0;margin:0;box-shadow:none;text-align:left}
+.line.dgl + .line.dgl{margin-top:26px}
+.dgl .sx-ko.dg-box{display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-user-select:none;user-select:none;font-size:1.3rem}
+.dgl .dg-box .sp{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.9rem!important;font-weight:800;color:#fff}
+.dgl .dg-box span{min-width:0}
+.dg-a .sx-ko.dg-box{background:#e3ecf6;border-color:#9db6d4;color:#1f3a6b}
+.dg-a .dg-box .sp{background:#3f6aa8}
+.dg-b .sx-ko.dg-box{background:#f6e7d8;border-color:#d8b894;color:#6b3f1f}
+.dg-b .dg-box .sp{background:#b5703a}
+.line.dgl.dg-a.heard .dg-box{background:#cfe0f2;border-color:#6f93bd}
+.line.dgl.dg-b.heard .dg-box{background:#eed6bd;border-color:#b98f63}
+.line.dgl.speaking .dg-box{box-shadow:0 0 0 2px #3f6aa8 inset}
+.dgl .sx-b{border-color:#8aa5cf!important;color:#2f4a78}
+.dgl .sx-b+.sx-b{border-left-color:#8aa5cf!important}
+.dgl .sx-out{background:#f4f7fb;border-color:#c9d6e8}
+.dg-b .sx-out{background:#fbf3ea;border-color:#ecd5bd}
+.dgl .sx-out .sx-kot{color:#1f2d45}
+/* 대화 롤플레이: 위·아래 문장 사이 간격 */
+.line.sxl + .line.sxl{margin-top:26px}
+.line.dgl>.sx,.line.sxl>.sx{width:100%;box-sizing:border-box}
+
 </style>
 </head>
 <body>
@@ -2731,6 +2759,11 @@ function pageGate(g, btn, label) {
   };
   lines.forEach((l) => { l.classList.toggle('heard', g.heard.has(key(l))); l.dataset.role = role(l); });
   refresh();
+  const chainNext = (l) => {   // A 대사를 눌러 들었으면 바로 이어서 B 대사를 들려준다
+    if (!g.chain || !l.querySelector('.sp') || l.querySelector('.sp').textContent.trim() !== 'A') return;
+    const nx = l.nextElementSibling;
+    if (nx && nx.matches('.line[data-zh]')) { const b = nx.querySelector('button[data-say]'); if (b) setTimeout(() => b.click(), 350); }
+  };
   const mark = (l) => { g.heard.add(key(l)); l.classList.remove('speaking'); l.classList.add('heard'); refresh(); };
   document.querySelector('.paged').addEventListener('click', (e) => {
     const l = e.target.closest('.line[data-zh]'); if (!l) return;
@@ -2740,7 +2773,7 @@ function pageGate(g, btn, label) {
     if (!say) { if (e.target.closest('button, a, input, .mic-result, .recs')) return; const b = l.querySelector('[data-say]'); if (b) b.click(); return; }
     l.classList.add('speaking');
     const t0 = Date.now(), wait = setInterval(() => {
-      if ((!speakBusy && Date.now() - t0 > 250) || Date.now() - t0 > 12000) { clearInterval(wait); l.classList.remove('speaking'); if (l.dataset.role === 'say') mark(l); }
+      if ((!speakBusy && Date.now() - t0 > 250) || Date.now() - t0 > 12000) { clearInterval(wait); l.classList.remove('speaking'); if (l.dataset.role === 'say') { mark(l); chainNext(l); } }
     }, 150);
   }, true);
 }
@@ -2914,12 +2947,27 @@ function speakLineHTML(l, week) {
   </div></div>`;
 }
 
+// 대화문 듣기: 문법 포인트와 같은 형식(문장 박스 / 연결 버튼 / 결과 박스). A를 들으면 이어서 B가 나온다.
+function dlgLineHTML(l, week) {
+  return `<div class="line dgl ${l.sp === 'B' ? 'dg-b' : 'dg-a'}" data-zh="${esc(l.zh)}" data-lw="${week}"><div class="sx">
+    <div class="sx-ko sx-hz dg-box wfx" data-say="${esc(l.zh)}">${l.sp ? `<b class="sp">${esc(l.sp)}</b>` : ''}<span>${esc(l.zh)}</span></div>
+    <div class="sx-btns">
+      <button type="button" class="sx-b sx-spk" data-say="${esc(l.zh)}" title="듣기" aria-label="듣기">🔊</button>
+      <button type="button" class="sx-b" data-rv="ko" aria-expanded="false">한글</button>
+      <button type="button" class="sx-b" data-rv="py" aria-expanded="false">한어병음</button>
+    </div>
+    <div class="sx-out" hidden>
+      <div class="rv-body sx-kot wfx" data-rvb="ko" hidden>${esc(l.ko)}</div>
+      <div class="rv-body sx-py wfx" data-rvb="py" hidden>${esc(l.py)}</div>
+    </div></div></div>`;
+}
 function stepLines(st, next) {
   const mic = st.kind === 'speak';
   const hint = st.roleplay
     ? 'A 대사는 🔊로 듣고, B 대사는 🎤로 말해 확인해 보세요. ⏺ 녹음으로 내 목소리를 남길 수도 있습니다. 다음에는 역할을 바꿔 보세요.'
     : mic ? '🔊로 듣고 🎤로 따라 말해 보세요. ⏺ 녹음으로 내 목소리를 남길 수 있습니다. (음성 인식은 Chrome 권장)' : '🔊로 들으며 대화 흐름을 익히세요. 모르는 줄은 \'한어병음\'·\'한글\' 버튼으로 확인하세요.';
   const html = (l) => mic ? speakLineHTML(l, session.week)
+    : st.kind === 'dialogue' ? dlgLineHTML(l, session.week)
     : revealLineHTML(l, { week: session.week, base: 'zh', hide: ['py', 'ko'] });
   // 대화문(듣기·롤플레이)은 두 줄씩 한 화면에, 문장 따라 말하기는 한 줄씩
   const pair = st.kind === 'dialogue' || st.roleplay;
@@ -2927,7 +2975,8 @@ function stepLines(st, next) {
   for (let i = 0; i < st.lines.length; i += pair ? 2 : 1) pages.push(st.lines.slice(i, i + (pair ? 2 : 1)).map(html).join(''));
   const heard = new Set();   // 이 단계에서 이미 해 본 대사(이전 화면으로 돌아가도 유지)
   const role = (zh, sp) => (!mic ? 'say' : sp === 'A' ? 'say' : 'mic');   // 듣기 연습은 전부 🔊, 말하기 연습은 A=🔊·B(또는 화자 표시 없음)=🎤/녹음
-  pagedStep(pages, next, { hint, done: '마쳤어요 →', after: mic ? () => { hydrateRecs(); fitWfx(app); } : null, cls: pair ? 'two' : (mic ? 'sx-paged' : ''), gate: { heard, role } });
+  const dlg = st.kind === 'dialogue';
+  pagedStep(pages, next, { hint: dlg ? '🔊나 문장 박스를 누르면 소리가 나고, A 대사를 들으면 이어서 B 대사가 나와요. 모르는 줄은 \'한글\'·\'한어병음\' 버튼으로 확인하세요.' : hint, done: '마쳤어요 →', after: mic ? () => { hydrateRecs(); fitWfx(app); } : dlg ? () => fitWfx(app) : null, cls: dlg ? 'sx-paged' : (pair ? 'two' : (mic ? 'sx-paged' : '')), gate: { heard, role, chain: dlg } });
 }
 
 // 문제·보기 프레임이 화면 안에 통째로 들어오도록 스크롤 (프레임이 화면보다 크면 위쪽에 맞춤)
