@@ -1378,16 +1378,20 @@ body.ko-khaki #nav-back{color:#5d6b3e;filter:drop-shadow(0 0 3px #e8e2c6)}
 .an-bars.two .an-b span{flex-basis:auto}
 .an-key{margin-top:12px}.rm-end{margin-top:14px}
 
+/* 백업·초기화 박스: 아래 여백을 위 여백과 같게(마지막 요소의 바깥 여백 제거) */
+.panel.bk>:last-child{margin-bottom:0}
+
 </style>
 </head>
 <body>
   <header>
     <div class="ttl-row"><button id="subj-btn" class="subj-btn" hidden aria-haspopup="listbox" aria-expanded="false" aria-label="과목 선택" title="과목 선택">▼</button><h1>每天15分钟 <small>중국어 회화</small></h1><div id="subj-menu" class="subj-menu" role="listbox" hidden></div></div>
-    <nav>
+    <nav class="ko6">
       <button data-view="home" class="on">홈</button>
       <button data-view="roadmap">로드맵</button>
       <button data-view="recs">녹음</button>
       <button data-view="stats">분석</button>
+      <button data-view="share">나눔방</button>
       <button data-view="cloud">내 정보</button>
     </nav>
   </header>
@@ -13780,11 +13784,14 @@ function alarmInfo(subj) {   // 쉬는 날을 뺀 '빠진 날'이 24시간 설�
 let openMsgDone = {};
 function openMessages(subj) {   // 과목 화면을 처음 열 때 한 번: 학습 알림 + 연속 학습 보너스 안내
   if (openMsgDone[subj] || /nosplash/.test(location.hash)) return; openMsgDone[subj] = 1;
+  const dayKey = 'cn-open-msg-' + subj, today = todayStr();   // 하루에 한 번만(과목별) 보여 준다
+  try { if (localStorage.getItem(dayKey) === today) return; } catch (e) { /* 저장소가 막혀 있으면 열 때마다 */ }
   const lines = [], al = alarmInfo(subj), st = streakToday(subj);
   if (al) lines.push(`⏰ 공부한 지 ${al.miss + 1}일째예요. 오늘 조금이라도 이어가 볼까요?`);
   if (!st.studied && !st.rest && st.reward) lines.push(`🔥 오늘 학습하면 ${st.n}일 연속! 보너스 ${BAM.icon} ${st.reward}${BAM.name}`);
   else if (st.studied && st.done && st.reward) lines.push(`🔥 ${st.n}일 연속 학습 중이에요 (오늘 보너스 ${st.reward}${BAM.name} 받음)`);
   if (!lines.length) return;
+  try { localStorage.setItem(dayKey, today); } catch (e) { /* 무시 */ }
   const el = document.createElement('div'); el.className = 'open-banner'; el.setAttribute('role', 'status');
   el.innerHTML = lines.map((l) => `<div>${esc(l)}</div>`).join('') + '<small>눌러서 닫기</small>';
   const end = () => el.remove(); el.onclick = end; setTimeout(end, 9000); document.body.appendChild(el);
@@ -16272,7 +16279,7 @@ async function renderStats() {
   try { recCount = (await listRecs()).length; } catch (e) { /* 녹음 저장소 사용 불가 */ }
   if (tk !== viewToken) return;
   app.innerHTML = anHtml(recCount) + `
-    <section class="panel">
+    <section class="panel bk">
       <h2>학습 기록 백업 · 복원</h2>
       <p class="hint">앱 파일을 새로 덮어써도 같은 브라우저(Chrome/Edge)에서 열면 기록은 그대로 남습니다. 다만 브라우저 방문 기록·사이트 데이터를 지우거나 다른 브라우저·PC로 옮길 때를 대비해 가끔 백업해 두세요.</p>
       <div class="row">
@@ -16283,7 +16290,7 @@ async function renderStats() {
       <textarea id="bk-text" rows="3" placeholder="백업 내용이 여기에 표시됩니다. 파일 저장이 안 되는 화면(일부 휴대폰 앱)에서는 이 내용을 복사해 두었다가, 복원할 때 여기에 붙여 넣고 '복원'을 누르세요." spellcheck="false"></textarea>
       <p class="build-msg" id="bk-msg"></p>
     </section>
-    <section class="panel">
+    <section class="panel bk">
       <button id="reset">진도 초기화</button>
       <p class="hint">진도 초기화는 학습 기록만 지우며, 녹음은 '녹음' 탭에서 따로 삭제합니다.</p>
     </section>`;
@@ -19499,8 +19506,9 @@ function koNav() {
   const nav = document.querySelector('nav'); if (!nav) return;
   if (koNavOrig === null) koNavOrig = nav.innerHTML;
   const sj = curSubject(), want = sj === 'ko' || sj === 'tp' ? sj : '';
+  nav.classList.toggle('ko6', want !== 'tp');   // 버튼이 6개(중국어·한국사)면 간격을 좁힌다
   if (want === koNavOn) return;
-  koNavOn = want; nav.classList.toggle('ko6', want === 'ko');
+  koNavOn = want;
   nav.innerHTML = want ? KO_NAV.filter(([v]) => v !== 'analysis' || want === 'ko').map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : koNavOrig;
 }
 
@@ -21679,7 +21687,7 @@ async function renderCloudIn(tk) {
   const myName = u.displayName || u.email, sjn = subjName(sj);
   const isPw = ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password') === 'password';
   if (!AD.sorts.some((x) => x[0] === CLOUD.sort)) CLOUD.sort = AD.sorts[0][0];
-  const part = sj === 'ko' || sj === 'tp' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 한국사는 '내 정보'와 '나눔방'을 나눈다
+  const part = sj === 'ko' || sj === 'tp' || sj === 'zh' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 중국어·한국사·TOPIK은 '내 정보'와 '나눔방'을 나눈다
   const $$ = (id) => document.getElementById(id) || {};
   const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
   const secHero = `<section class="panel">
