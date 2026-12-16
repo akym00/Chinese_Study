@@ -14415,7 +14415,7 @@ function buildSteps(w, type, practiceOnly, free) {
       // 6일차: 이 주차 문장을 단어 카드로 직접 만들어 보는 문장 만들기 (문제는 단계가 열릴 때 생성)
       steps.push({ kind: 'build', title: '문장 만들기', min: 25, data: w });
       // HSK 모의 문제: 이 레벨의 문제 은행이 있을 때만 (questions/ 폴더)
-      if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: 5, data: w });
+      if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: w.week >= 6 ? 8 : 5, data: w });
       break;
   }
   return steps;
@@ -15193,6 +15193,7 @@ async function hskLoad(i) {
 }
 // 듣기용 글: 대화의 'A：' 'B：' 표시는 읽지 않고 줄 사이에 쉼표 간격을 둔다
 const hskSayText = (q) => String(q.zh || '').split('\n').map((l) => l.replace(/^[A-Za-z][：:]\s*/, '')).join('。 ');
+const hskCount = (week) => (week >= 6 ? 10 : 5);   // 1~5주차는 5문제, 6주차부터 10문제(듣기·대화·읽기·대답·배열·문법·빈칸·뜻 고르기 골고루)
 function hskPick(all, week, n) {
   // 이번 주차 문제를 중심으로(약 60%), 바로 앞 1~2주차(20%), 그 이전(20%) 순으로 뽑는다. 부족하면 이번 주차 → 최근 → 이전 순으로 채운다.
   const pool = all.filter((q) => (q.w || 1) <= week && Array.isArray(q.opts) && q.opts.length >= 2);
@@ -15208,6 +15209,15 @@ function hskPick(all, week, n) {
   const picked = [];
   [[A, quota[0]], [B, quota[1]], [C, quota[2]]].forEach(([l, k]) => picked.push(...l.splice(0, k)));
   [A, B, C].forEach((l) => { while (picked.length < n && l.length) picked.push(l.shift()); });
+  if (n >= 8) {   // 유형이 빠지지 않게: 뽑힌 문제에 없는 유형이 있으면, 같은 유형이 둘 이상인 문제 하나와 바꾼다
+    const types = [...new Set(pool.map((q) => q.type))], cnt = (t) => picked.filter((q) => q.type === t).length;
+    types.forEach((t) => {
+      if (cnt(t)) return;
+      const cand = shuffle(pool.filter((q) => q.type === t && !picked.includes(q))).sort((a, b) => (b.w || 1) - (a.w || 1))[0];
+      const out = picked.map((q, k) => ({ q, k })).reverse().find((x) => cnt(x.q.type) > 1);
+      if (cand && out) picked[out.k] = cand;
+    });
+  }
   try { localStorage.setItem('cn-hsk-seen', JSON.stringify(seen.concat(picked.map((q) => q.id)).slice(-300))); } catch (e) { /* 무시 */ }
   return shuffle(picked);
 }
@@ -15219,7 +15229,7 @@ async function stepHsk(st, next) {
   // 레벨 첫 주차처럼 문제가 적으면(15개 미만) 앞 레벨 문제도 복습으로 섞는다
   if (lv > 0 && all.filter((q) => (q.w || 1) <= session.week).length < 15) all = all.concat(await hskLoad(lv - 1));
   if (tk !== viewToken) return;
-  const qs = hskPick(all, session.week, 5).map((q) => ({ q, opts: shuffle(q.opts.map((t, k) => ({ t, ok: k === 0 }))) }));
+  const qs = hskPick(all, session.week, hskCount(session.week)).map((q) => ({ q, opts: shuffle(q.opts.map((t, k) => ({ t, ok: k === 0 }))) }));
   if (!qs.length) { markDone(st); return next(); }
   let i = 0, score = 0;
   const show = () => {
