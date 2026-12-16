@@ -23,13 +23,13 @@ def fetch(ymd):
     key = KEY if '%' in KEY else urllib.parse.quote(KEY, safe='')
     url = f'{BASE}?serviceKey={key}&startYmd={ymd}&endYmd={ymd}&skinYn={SKIN}'
     last = None
-    for i in range(3):
+    for i in range(2):
         try:
-            with urllib.request.urlopen(url, timeout=30) as r:
+            with urllib.request.urlopen(url, timeout=12) as r:
                 return r.read().decode('utf-8', 'replace')
         except Exception as e:
-            last = e; time.sleep(2 * (i + 1))
-    raise RuntimeError(f'{ymd} 조회 실패: {last}')
+            last = e; time.sleep(1)
+    raise RuntimeError(f'{ymd} 조회 실패(12초 제한): {last}')
 
 def rows(xml):
     root = ET.fromstring(xml)
@@ -60,11 +60,16 @@ def main():
     days = data.setdefault('days', {})
     today = date.today()
     first_raw = True
+    fails = 0
     for back in range(1, DAYS + 1):
         d = today - timedelta(days=back); ymd = d.strftime('%Y%m%d'); iso = d.isoformat()
         if days.get(iso, {}).get('src') == 'api': continue
         try: xml = fetch(ymd)
-        except Exception as e: print('!', e); continue
+        except Exception as e:
+            print('!', e, flush=True); fails += 1
+            if fails >= 2: print('연속 실패 → 중단합니다. (서버 접속/인증키/주소 확인 필요)', flush=True); break
+            continue
+        fails = 0
         if first_raw and xml:
             open(RAW, 'w', encoding='utf-8').write(xml); first_raw = False
         if not xml: print(iso, '응답 없음'); continue
@@ -76,7 +81,7 @@ def main():
             print(iso, '!! 필드를 찾지 못했습니다. 첫 행:', rs[0]); print('   등급:', [r.get('gradeName') for r in rs]); continue
         price, cnt, r = got
         days[iso] = {'price': price, 'heads': int(cnt), 'src': 'api', 'raw': r}
-        print(iso, price, int(cnt))
+        print(iso, price, int(cnt), flush=True)
     keep = sorted(days)[-400:]
     data['days'] = {k: days[k] for k in keep}
     data['updated'] = time.strftime('%Y-%m-%dT%H:%M:%S+09:00', time.gmtime(time.time() + 9 * 3600))
