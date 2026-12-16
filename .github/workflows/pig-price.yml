@@ -1,0 +1,26 @@
+name: 돈가 수집
+on:
+  schedule:
+    - cron: '30 0 * * *'    # 한국 시간 오전 9시 30분 (전날 경락 확정치)
+    - cron: '30 10 * * *'   # 한국 시간 오후 7시 30분
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 돈가 가져오기
+        env:
+          EKAPE_API_KEY: ${{ secrets.EKAPE_API_KEY }}
+        run: python scripts/fetch_pigprice.py
+      - name: 변경이 있으면 저장
+        run: |
+          git config user.name "pig-price-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/pig-price.json data/pig-raw-latest.xml || true
+          git diff --cached --quiet || (git commit -m "돈가 자료 갱신" && git push)
