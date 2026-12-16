@@ -1326,16 +1326,68 @@ body.ko-khaki #nav-back{color:#5d6b3e;filter:drop-shadow(0 0 3px #e8e2c6)}
 .hk-nav button:disabled{opacity:.4}.hk-nav button.ready{background:var(--accent);border-color:var(--accent);color:#fff}
 .hk-rank{margin:12px 0}
 
+/* ===== 분석 탭 ===== */
+.an h3{margin:0 0 6px;font-size:1.02rem}.an h3 small{font-weight:400;color:var(--muted);font-size:.78rem;margin-left:4px}
+.an-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.an-kpi{background:var(--soft,#f4f1e4);border-radius:12px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.an-kpi b{font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}.an-kpi small{font-size:.72rem;color:var(--muted)}
+.an-ring{width:54px;height:54px;margin:0 auto;transform:rotate(-90deg)}.an-ring .g{fill:none;stroke:rgba(0,0,0,.1);stroke-width:5}.an-ring .v{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.an-ring text{transform:rotate(90deg);transform-origin:22px 22px;font-size:10px;font-weight:700;fill:var(--text)}
+.an-sub{margin:8px 0 4px;font-size:.84rem;color:var(--muted)}.an-sub b{color:var(--text)}
+.an-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.an-hd h3{margin:0}
+.an-ch{display:flex;gap:6px}.an-ch button{padding:4px 11px;border-radius:999px;border:1px solid var(--line,#c9c4a3);background:transparent;font-size:.82rem}
+.an-ch button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.an-bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:8px;padding-top:14px}
+.an-b{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.an-b i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--accent);min-height:2px;margin-top:auto}.an-b i.z{background:rgba(0,0,0,.1)}
+.an-b em{position:absolute;top:-2px;font-size:.66rem;font-style:normal;color:var(--muted)}
+.an-b span{font-size:.62rem;color:var(--muted);margin-top:3px;height:1em;white-space:nowrap}
+.an-bars.bam .an-b i{background:#e0a21a}
+.an-bars.two{gap:6px}.an-bars.two .an-b{flex-direction:row;align-items:flex-end;justify-content:center;gap:2px;flex-wrap:wrap}.an-bars.two .an-b i{width:42%;max-width:14px;margin-top:0}.an-bars.two .an-b span{flex-basis:100%;text-align:center}
+.an-bars.two .c1,.an-key .c1{background:#2e9d4f}.an-bars.two .c2,.an-key .c2{background:#1d7fd1}
+.an-heat{display:flex;gap:3px;justify-content:center}.an-heat>div{display:flex;flex-direction:column;gap:3px}
+.an-heat i,.an-key i{display:block;width:16px;height:16px;border-radius:4px;background:rgba(0,0,0,.08)}
+.an-heat i.nil{background:transparent}.an-heat i.h1,.an-key i.h1{background:#9fd3ae}.an-heat i.h2{background:#5fb67a}.an-heat i.h3,.an-key i.h3{background:#2e9d4f}
+.an-heat i.rest,.an-key i.rest{background:#bcd6f0}.an-heat i.sun,.an-key i.sun{background:rgba(0,0,0,.03);outline:1px dashed rgba(0,0,0,.15)}
+.an-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:.78rem;color:var(--muted)}.an-key span{display:inline-flex;align-items:center;gap:5px}.an-key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.an-stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.08)}.an-stack i{display:block;height:100%}
+.s1{background:#d9c58a!important}.s2{background:#e0a21a!important}.s3{background:#2e9d4f!important}
+.an-hr{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.82rem}.an-hr span{width:44px;color:var(--muted)}.an-hr b{min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.an-hb{flex:1;height:10px;border-radius:5px;background:rgba(0,0,0,.08);overflow:hidden}.an-hb i{display:block;height:100%;background:#2e9d4f}.an-hb.t i{background:#1d7fd1}
+.an-gk{margin:8px 0 12px}.an-gk>b{display:block}.an-gk>span{font-size:.82rem;color:var(--muted)}
+/* ===== 로드맵: 챕터 + 구불구불한 길 ===== */
+.rm-ch{margin:0 0 12px;border-radius:16px;border:1.5px solid var(--lc);background:var(--panel);overflow:hidden}
+.rm-hd{width:100%;display:flex;align-items:center;gap:10px;padding:12px 12px;background:var(--lt);border:0;text-align:left;color:var(--text)}
+.rm-hd .lvi{font-size:1.7rem}.rm-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rm-tx b{font-size:1.02rem}.rm-tx small{font-size:.76rem;color:var(--muted)}
+.rm-pg{display:block;height:7px;border-radius:4px;background:rgba(0,0,0,.1);overflow:hidden;margin-top:3px}.rm-pg i{display:block;height:100%;background:var(--lc)}
+.rm-cnt{display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-variant-numeric:tabular-nums}.rm-cnt small{font-weight:400;font-size:.72rem;color:var(--muted)}.rm-car{color:var(--lc);font-size:1rem}
+.rm-ch.cur{box-shadow:0 0 0 3px var(--lt)}
+.rm-path{position:relative;padding:14px 12px 10px}
+.rm-path::before{content:"";position:absolute;left:50%;top:10px;bottom:46px;border-left:3px dotted var(--lc);opacity:.35}
+.rm-row{position:relative;height:68px}
+.rm-n{position:absolute;top:6px;width:56px;height:56px;border-radius:50%;border:3px solid var(--lc);background:var(--lt);color:var(--lc);font-size:1.05rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.rm-n.done{background:var(--lc);color:#fff}.rm-n.next{background:#fff}.rm-n.lock{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.18);color:rgba(0,0,0,.35);font-size:.95rem;box-shadow:none}
+.rm-n.now{background:#fff;border-color:var(--accent);color:var(--accent);animation:rmp 1.6s ease-in-out infinite}
+@keyframes rmp{0%,100%{box-shadow:0 0 0 0 rgba(179,57,47,.45)}50%{box-shadow:0 0 0 10px rgba(179,57,47,0)}}
+.rm-lb{position:absolute;top:10px;max-width:calc(50% - 40px);font-size:.78rem;line-height:1.25;color:var(--muted)}.rm-lb.r{text-align:right}
+.rm-lb b{display:block;color:var(--text);font-size:.84rem}.rm-lb em{display:block;font-style:normal;color:var(--accent);font-weight:700}
+.rm-end{margin:6px 4px 0;padding:8px 10px;border-radius:10px;background:var(--lt);font-size:.82rem;text-align:center}
+
+.an-bars.two .an-b{flex-direction:column;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
+.an-bars.two .pr{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.an-bars.two .an-b span{flex-basis:auto}
+.an-key{margin-top:12px}.rm-end{margin-top:14px}
+
 </style>
 </head>
 <body>
   <header>
     <div class="ttl-row"><button id="subj-btn" class="subj-btn" hidden aria-haspopup="listbox" aria-expanded="false" aria-label="과목 선택" title="과목 선택">▼</button><h1>每天15分钟 <small>중국어 회화</small></h1><div id="subj-menu" class="subj-menu" role="listbox" hidden></div></div>
     <nav>
-      <button data-view="home" class="on">오늘</button>
+      <button data-view="home" class="on">홈</button>
       <button data-view="roadmap">로드맵</button>
       <button data-view="recs">녹음</button>
-      <button data-view="stats">기록</button>
+      <button data-view="stats">분석</button>
       <button data-view="cloud">내 정보</button>
     </nav>
   </header>
@@ -14540,7 +14592,7 @@ async function renderHome() {
   </section>`;
 
   if (c >= TOTAL_SESSIONS) {
-    app.innerHTML = progress + `<section class="panel center"><h2>🎓 2년 과정을 모두 마쳤습니다!</h2><p class="muted">수고하셨습니다. 기록 탭에서 전체 성장을 확인해 보세요.</p></section>`;
+    app.innerHTML = progress + `<section class="panel center"><h2>🎓 2년 과정을 모두 마쳤습니다!</h2><p class="muted">수고하셨습니다. 분석 탭에서 전체 성장을 확인해 보세요.</p></section>`;
     return;
   }
 
@@ -16118,33 +16170,99 @@ async function loadThemes() {
   return themes;
 }
 
+let rmOpen = null;   // 펼친 챕터(레벨) 번호들
 async function renderRoadmap() {
   if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   hideTip();
   const themes = await loadThemes();
   if (tk !== viewToken) return;
-  const cur = Math.min(weekOf(S.cursor), TOTAL_WEEKS);
-  const cells = Array.from({ length: TOTAL_WEEKS }, (_, k) => {
-    const n = k + 1;
-    const tip = `${n}주차 · ${themes[n] || '준비 중'}${n === cur ? ' (현재)' : ''}`;
-    const L = LV(levelIdxOfWeek(n));
-    return `<button class="cell ${n < cur ? 'done' : n === cur ? 'now' : ''}" style="--lc:${L.color};--lt:${L.tint}" data-week="${n}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${n}</button>`;
+  const cur = Math.min(weekOf(S.cursor), TOTAL_WEEKS), curLv = levelIdxOfWeek(cur), dayN = (S.cursor % DAYS_PER_WEEK) + 1;
+  if (!rmOpen) rmOpen = new Set([curLv]);
+  const chapters = curriculum.stages.map((st, i) => {
+    const L = LV(i), total = st.to - st.from + 1, done = Math.max(0, Math.min(total, cur - st.from)), open = rmOpen.has(i);
+    const pct = Math.round((done / total) * 100);
+    let path = '';
+    if (open) {
+      const rows = [];
+      for (let n = st.from, k = 0; n <= st.to; n++, k++) {
+        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st2 = n < cur ? 'done' : n === cur ? 'now' : themes[n] ? 'next' : 'lock';
+        const left = x < 0.5;
+        const label = `<span class="rm-lb${left ? '' : ' r'}" style="${left ? `left:calc(${x} * (100% - 56px) + 64px)` : `right:calc(${1 - x} * (100% - 56px) + 64px)`}"><b>${n}주차</b>${themes[n] ? esc(themes[n]) : '준비 중'}${st2 === 'now' ? `<em>지금 ${dayN}일차</em>` : ''}</span>`;
+        rows.push(`<div class="rm-row"><button type="button" class="rm-n ${st2}" data-week="${n}" style="left:calc(${x} * (100% - 56px))" aria-label="${n}주차 ${esc(themes[n] || '준비 중')}">${st2 === 'done' ? '✓' : st2 === 'lock' ? '🔒' : st2 === 'now' ? '▶' : n}</button>${label}</div>`);
+      }
+      path = `<div class="rm-path">${rows.join('')}<div class="rm-end">🏁 ${esc(st.hsk)} 목표: ${esc(st.goal)}</div></div>`;
+    }
+    return `<section class="rm-ch${i === curLv ? ' cur' : ''}" style="--lc:${L.color};--lt:${L.tint}">
+      <button type="button" class="rm-hd" data-ch="${i}" aria-expanded="${open}">
+        <span class="lvi">${L.icon}</span>
+        <span class="rm-tx"><b>${L.name} · ${esc(st.title)}</b><small>${esc(st.hsk)} · ${st.from}~${st.to}주차</small><span class="rm-pg"><i style="width:${pct}%"></i></span></span>
+        <span class="rm-cnt">${done}/${total}<small>${pct}%</small></span><span class="rm-car">${open ? '▴' : '▾'}</span>
+      </button>${path}</section>`;
   }).join('');
   app.innerHTML = `
-    <section class="panel">
-      <h2>2년 로드맵 (${cur} / ${TOTAL_WEEKS}주차)</h2>
-      ${curriculum.stages.map((s, i) => { const L = LV(i); return `<div class="stage-item lvstage${i === levelIdxOfWeek(cur) ? ' now' : ''}" style="--lc:${L.color};--lt:${L.tint}">
-        <span class="lvi">${L.icon}</span><div><b>${L.name}</b> <span class="stg">${esc(s.title)} · ${esc(s.hsk)} · ${s.from}~${s.to}주차</span>
-        <div class="muted">${esc(s.goal)}</div></div></div>`; }).join('')}
+    <section class="panel rm-top"><h2>2년 로드맵 <small>(${cur} / ${TOTAL_WEEKS}주차)</small></h2>
+      <p class="hint">챕터를 눌러 펼치고, 동그라미를 누르면 그 주차로 이동해요. 지금 위치는 <b>${cur}주차 ${dayN}일차</b>예요.</p>
+      <button class="lesson" id="rm-pre">🌱 0주차 · 사전학습 (병음·4성) — 진도 제외</button></section>
+    ${chapters}`;
+  const rp = document.getElementById('rm-pre'); if (rp) rp.onclick = () => renderPre();
+  app.querySelectorAll('[data-ch]').forEach((b2) => { b2.onclick = () => { const i = +b2.dataset.ch; if (rmOpen.has(i)) rmOpen.delete(i); else rmOpen.add(i); renderRoadmap(); }; });
+  const nowEl = app.querySelector('.rm-n.now'); if (nowEl && !window.__rmScrolled) { window.__rmScrolled = true; setTimeout(() => nowEl.scrollIntoView({ block: 'center' }), 80); }
+}
+
+let anP = '7';   // 학습량 기간: 7 / 30 / 12주
+const anKey = (off) => addDays(todayStr(), -off);
+function anBars(vals, labels, cls) {   // 막대 그래프(div)
+  const mx = Math.max(1, ...vals);
+  return `<div class="an-bars ${cls || ''}">${vals.map((v, k) => `<div class="an-b"><i style="height:${Math.round((v / mx) * 100)}%" class="${v ? '' : 'z'}"></i><em>${v || ''}</em><span>${labels[k]}</span></div>`).join('')}</div>`;
+}
+function anHtml(recCount) {
+  const t = todayStr(), cards = Object.values(S.srs), done = (d) => Number(S.completed[d]) || 0;
+  const days = Object.keys(S.completed).filter((d) => done(d));
+  const totalSess = days.reduce((a, d) => a + done(d), 0), pct = Math.round((S.cursor / TOTAL_SESSIONS) * 1000) / 10;
+  const month = days.filter((d) => d.startsWith(t.slice(0, 7))).length;
+  const wkDays = Array.from({ length: 7 }, (_, k) => done(anKey(k))).filter(Boolean).length;
+  let vals = [], labs = [], sum = 0, unit = '';
+  if (anP === '12') {
+    for (let w = 11; w >= 0; w--) { let v = 0; for (let k = 0; k < 7; k++) v += done(anKey(w * 7 + k)); vals.push(v); labs.push(w === 0 ? '이번' : `${w}주전`); sum += v; }
+    unit = '주별 학습 일차';
+  } else {
+    const n = anP === '30' ? 30 : 7;
+    for (let k = n - 1; k >= 0; k--) { const d = anKey(k), v = done(d); vals.push(v); const dd = new Date(d + 'T00:00:00'); labs.push(n === 7 ? `${dd.getMonth() + 1}/${dd.getDate()}` : (dd.getDate() % 5 === 0 || k === 0 ? String(dd.getDate()) : '')); sum += v; }
+    unit = '일별 학습 일차';
+  }
+  const wd = new Date(t + 'T00:00:00').getDay(), cols = [], rested = (S.bam && S.bam.rested) || {};
+  for (let c = 15; c >= 0; c--) { const col = []; for (let r = 0; r < 7; r++) { const off = c * 7 + (wd - r); if (off < 0) { col.push(null); continue; } const d = anKey(off), v = done(d); col.push({ d, v, sun: isSunday(d), rest: !!rested[d] }); } cols.push(col); }
+  const heat = `<div class="an-heat">${cols.map((col) => `<div>${col.map((x) => x ? `<i class="h${Math.min(3, x.v)}${x.v ? '' : x.rest ? ' rest' : x.sun ? ' sun' : ''}" title="${x.d} · ${x.v}일차"></i>` : '<i class="nil"></i>').join('')}</div>`).join('')}</div>`;
+  const nNew = cards.filter((c) => (c.box || 0) <= 1).length, nMid = cards.filter((c) => c.box === 2).length, nOk = cards.filter((c) => c.box >= 3).length, tot = Math.max(1, cards.length);
+  const byWk = {}; cards.forEach((c) => { const w = c.wk || 0; const o = (byWk[w] = byWk[w] || { n: 0, ok: 0 }); o.n++; if (c.box >= 3) o.ok++; });
+  const wkRows = Object.keys(byWk).map(Number).filter((w) => w > 0).sort((a, b) => b - a).slice(0, 8).map((w) => `<div class="an-hr"><span>${w}주차</span><div class="an-hb"><i style="width:${Math.round((byWk[w].ok / byWk[w].n) * 100)}%"></i></div><b>${byWk[w].ok}/${byWk[w].n}</b></div>`).join('');
+  const chk = S.checks || {}, hs = S.hsk || {}, wks = [...new Set([...Object.keys(chk), ...Object.keys(hs)].map(Number))].sort((a, b) => a - b).slice(-12);
+  const avg = (o) => { const v = Object.values(o).filter((x) => typeof x === 'number'); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+  const scoreChart = wks.length ? `<div class="an-bars two">${wks.map((w) => `<div class="an-b"><div class="pr"><i class="c1" style="height:${chk[w] != null ? chk[w] : 0}%"></i><i class="c2" style="height:${hs[w] != null ? hs[w] : 0}%"></i></div><span>${w}</span></div>`).join('')}</div>
+    <div class="an-key"><span><i class="c1"></i>주간 점검 ${avg(chk) != null ? '평균 ' + avg(chk) + '점' : ''}</span><span><i class="c2"></i>HSK 모의 ${avg(hs) != null ? '평균 ' + avg(hs) + '점' : ''}</span></div>` : '<p class="muted">아직 주간 점검·HSK 모의 점수가 없어요.</p>';
+  const KIND = { build: '문장 만들기 게임', hsk: 'HSK 모의 문제' }, gr = S.gameRec || {}, byKind = {};
+  Object.entries(gr).forEach(([k, v]) => { const kd = k.split('-')[0]; if (!KIND[kd] || !v || !(v.t || []).length) return; const o = (byKind[kd] = byKind[kd] || { all: [], wk: {} }); const w = +((k.match(/-w(\d+)-/) || [])[1] || 0); o.all.push(...v.t); (o.wk[w] = o.wk[w] || []).push(...v.t); });
+  const gameRows = Object.entries(byKind).map(([kd, o]) => `<div class="an-gk"><b>${KIND[kd]}</b><span>${o.all.length}회 · 최고 ${grFmt(Math.min(...o.all))} · 평균 ${grFmt(o.all.reduce((a, b) => a + b, 0) / o.all.length)}</span>
+    ${Object.keys(o.wk).map(Number).sort((a, b) => b - a).slice(0, 4).map((w) => { const l = o.wk[w]; return `<div class="an-hr"><span>${w}주차</span><div class="an-hb t"><i style="width:${Math.min(100, Math.round((Math.min(...l) / Math.max(...l)) * 100))}%"></i></div><b>${l.length}회 · ${grFmt(Math.min(...l))}</b></div>`; }).join('')}</div>`).join('');
+  const bd = B().daily || {}, bv = [], bl = [];
+  for (let k = 13; k >= 0; k--) { const d = anKey(k), v = Object.values(bd[d] || {}).reduce((a, b) => a + b, 0); bv.push(v); const dd = new Date(d + 'T00:00:00'); bl.push(k % 2 === 0 ? String(dd.getDate()) : ''); }
+  const ring = `<svg viewBox="0 0 44 44" class="an-ring"><circle cx="22" cy="22" r="18" class="g"/><circle cx="22" cy="22" r="18" class="v" stroke-dasharray="${(Math.min(100, pct) / 100) * 113.1} 113.1"/><text x="22" y="26" text-anchor="middle">${Math.round(pct)}%</text></svg>`;
+  return `<section class="panel an">
+      <h2>학습 분석</h2>
+      <div class="an-kpis"><div class="an-kpi ring">${ring}<small>전체 진척</small></div><div class="an-kpi"><b>${streak()}</b><small>연속 학습일</small></div><div class="an-kpi"><b>${longestStreak()}</b><small>최장 기록</small></div><div class="an-kpi"><b>${days.length}</b><small>총 학습일</small></div></div>
+      <p class="an-sub">이번 달 <b>${month}</b>일 · 최근 7일 중 <b>${wkDays}</b>일 · 총 <b>${totalSess}</b>일차 완료 · 하루 평균 <b>${days.length ? (totalSess / days.length).toFixed(1) : '0'}</b>일차 · 녹음 <b>${recCount}</b>개</p>
     </section>
-    <section class="panel"><button class="lesson" id="rm-pre">🌱 0주차 · 사전학습 (병음·4성) — 진도 제외</button></section>
-    <section class="panel">
-      <p class="hint">주차 번호에 마우스를 올리면 제목이 보이고, 누르면 해당 차시로 이동합니다.</p>
-      <div class="cells">${cells}</div>
-    </section>`;
-  const rp = document.getElementById('rm-pre');
-  if (rp) rp.onclick = () => renderPre();
+    <section class="panel an"><div class="an-hd"><h3>${unit}</h3><div class="an-ch">${[['7', '7일'], ['30', '30일'], ['12', '12주']].map(([k, t2]) => `<button type="button" data-anp="${k}" class="${anP === k ? 'on' : ''}">${t2}</button>`).join('')}</div></div>
+      <p class="an-sub">기간 합계 <b>${sum}</b>일차</p>${anBars(vals, labs)}</section>
+    <section class="panel an"><h3>학습 달력 <small>최근 16주</small></h3>${heat}<div class="an-key"><span><i class="h1"></i>1일차</span><span><i class="h3"></i>3일차 이상</span><span><i class="rest"></i>쉬어가기</span><span><i class="sun"></i>일요일</span></div></section>
+    <section class="panel an"><h3>단어 숙련도 <small>배운 단어 ${cards.length}개</small></h3>
+      <div class="an-stack"><i class="s1" style="width:${(nNew / tot) * 100}%"></i><i class="s2" style="width:${(nMid / tot) * 100}%"></i><i class="s3" style="width:${(nOk / tot) * 100}%"></i></div>
+      <div class="an-key"><span><i class="s1"></i>새로 배움 ${nNew}</span><span><i class="s2"></i>익히는 중 ${nMid}</span><span><i class="s3"></i>익숙 ${nOk}</span></div>
+      ${wkRows ? `<p class="an-sub">주차별 익숙한 단어</p>${wkRows}` : ''}</section>
+    <section class="panel an"><h3>점수 추이 <small>주차별</small></h3>${scoreChart}</section>
+    <section class="panel an"><h3>시간 기록 <small>게임·HSK 모의</small></h3>${gameRows || '<p class="muted">문장 게임이나 HSK 모의 문제를 끝까지 풀면 시간이 기록돼요.</p>'}</section>
+    <section class="panel an"><h3>밤부 <small>최근 14일 획득</small></h3>${anBars(bv, bl, 'bam')}<p class="an-sub">현재 <b>${B().bal}</b> · 누적 획득 <b>${B().total}</b></p></section>`;
 }
 
 async function renderStats() {
@@ -16153,22 +16271,7 @@ async function renderStats() {
   let recCount = '-';
   try { recCount = (await listRecs()).length; } catch (e) { /* 녹음 저장소 사용 불가 */ }
   if (tk !== viewToken) return;
-  const cards = Object.values(S.srs);
-  const mastered = cards.filter((c) => c.box >= 3).length;
-  const checks = Object.entries(S.checks).sort((a, b) => a[0] - b[0]);
-  app.innerHTML = `
-    <section class="panel">
-      <h2>학습 기록</h2>
-      <div class="stats-row">
-        <div class="stat"><b>${streak()}</b>연속 학습일</div>
-        <div class="stat"><b>${Object.keys(S.completed).length}</b>총 학습일</div>
-        <div class="stat"><b>${cards.length}</b>배운 단어</div>
-        <div class="stat"><b>${mastered}</b>익숙한 단어</div>
-        <div class="stat"><b>${recCount}</b>녹음</div>
-      </div>
-      <h2>주간 점검 점수</h2>
-      ${checks.length ? checks.map(([w, p]) => `<div>${w}주차: <b>${p}점</b></div>`).join('') : '<p class="muted">아직 주간 점검 기록이 없습니다.</p>'}
-    </section>
+  app.innerHTML = anHtml(recCount) + `
     <section class="panel">
       <h2>학습 기록 백업 · 복원</h2>
       <p class="hint">앱 파일을 새로 덮어써도 같은 브라우저(Chrome/Edge)에서 열면 기록은 그대로 남습니다. 다만 브라우저 방문 기록·사이트 데이터를 지우거나 다른 브라우저·PC로 옮길 때를 대비해 가끔 백업해 두세요.</p>
@@ -16184,6 +16287,7 @@ async function renderStats() {
       <button id="reset">진도 초기화</button>
       <p class="hint">진도 초기화는 학습 기록만 지우며, 녹음은 '녹음' 탭에서 따로 삭제합니다.</p>
     </section>`;
+  app.querySelectorAll('[data-anp]').forEach((b3) => { b3.onclick = () => { anP = b3.dataset.anp; renderStats(); }; });
   const bkMsg = (t, cls) => { const m = document.getElementById('bk-msg'); m.textContent = t; m.className = 'build-msg ' + (cls || ''); };
   document.getElementById('bk-out').onclick = async () => {
     try {
