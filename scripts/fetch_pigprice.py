@@ -4,7 +4,7 @@
 - 인증키는 환경변수 EKAPE_API_KEY (GitHub Secrets) 로만 받는다.
 - 날짜는 하루씩 조회한다. 휴장일(경매 없음)은 건너뛴다.
 - 처음 실행 때 응답 원문을 data/pig-raw-latest.xml 에 남기고, 어떤 항목이 5,708/1,740 같은 값인지 로그로 보여 준다."""
-import json, os, re, sys, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import json, os, re, sys, urllib.error, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,12 +16,28 @@ SKIN = os.environ.get('PIG_SKIN', 'Y')                  # Y=탕박, N=박피 (�
 KEY = os.environ.get('EKAPE_API_KEY', '').strip()
 MOCK = os.environ.get('PIG_MOCK_DIR')                    # 시험용: 날짜별 xml 파일 폴더
 
+CANDS = [BASE, BASE.replace('http://', 'https://'), BASE.replace('data.ekape.or.kr', 'data.ekape.or.kr:80')]
+_ok = [None]
+
+def diag():
+    print('== 접속 진단 ==', flush=True)
+    for u in dict.fromkeys(CANDS + ['http://data.ekape.or.kr/', 'https://www.ekapepia.com/', 'https://apis.data.go.kr/']):
+        t = time.time()
+        try:
+            with urllib.request.urlopen(u + ('?serviceKey=x' if 'openapi' in u else ''), timeout=8) as r:
+                print('OK  ', r.status, u, round(time.time() - t, 1), 's', flush=True)
+        except urllib.error.HTTPError as e:
+            print('도달(HTTP %s)' % e.code, u, flush=True)      # 서버에는 닿음 → 막힌 게 아님
+        except Exception as e:
+            print('실패', u, str(e)[:60], flush=True)
+
 def fetch(ymd):
     if MOCK:
         p = os.path.join(MOCK, ymd + '.xml')
         return open(p, encoding='utf-8').read() if os.path.exists(p) else ''
     key = KEY if '%' in KEY else urllib.parse.quote(KEY, safe='')
-    url = f'{BASE}?serviceKey={key}&startYmd={ymd}&endYmd={ymd}&skinYn={SKIN}'
+    base = _ok[0] or BASE
+    url = f'{base}?serviceKey={key}&startYmd={ymd}&endYmd={ymd}&skinYn={SKIN}'
     last = None
     for i in range(2):
         try:
@@ -54,6 +70,8 @@ def pick(rs):
     return None
 
 def main():
+    if os.environ.get('PIG_DIAG') or sys.argv[1:] == ['diag']:
+        diag(); return
     if not KEY and not MOCK:
         sys.exit('EKAPE_API_KEY 가 비어 있습니다 (GitHub → Settings → Secrets 에 등록).')
     data = json.load(open(OUT, encoding='utf-8')) if os.path.exists(OUT) else {'days': {}}
@@ -67,7 +85,7 @@ def main():
         try: xml = fetch(ymd)
         except Exception as e:
             print('!', e, flush=True); fails += 1
-            if fails >= 2: print('연속 실패 → 중단합니다. (서버 접속/인증키/주소 확인 필요)', flush=True); break
+            if fails >= 2: print('연속 실패 → 중단합니다.', flush=True); diag(); break
             continue
         fails = 0
         if first_raw and xml:
