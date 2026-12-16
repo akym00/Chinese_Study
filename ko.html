@@ -1316,6 +1316,16 @@ body.ko-khaki #nav-back{color:#5d6b3e;filter:drop-shadow(0 0 3px #e8e2c6)}
 .pg-opt button.hard{color:#b3510f;border-color:#b3510f}
 .pg-opt button.easy.on,.pg-opt button.hard.on{background:#fff;box-shadow:0 0 0 3px currentColor;font-weight:800}
 
+/* 시간 막대: 스크롤해도 화면 위에 고정(한국사·HSK 공통). 오른쪽은 뒤로 가기 아이콘 자리 */
+.ko-clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:30;margin-right:34px}
+.hk-dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.hk-dots i{width:8px;height:8px;border-radius:50%;background:#cfcaa6}.hk-dots i.cur{outline:2px solid var(--accent);outline-offset:1px}.hk-dots i.ok{background:var(--good,#4c8a3a)}
+/* 이전·다음: 스크롤해도 화면 아래까지만 따라오고, 위로 올라가면 제자리 */
+.hk-nav{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:30;display:flex;gap:10px;margin-top:14px}
+.hk-nav button{flex:1;height:46px;border-radius:12px;border:2px solid #8a9a5b;background:var(--panel,#efecd6);color:var(--text);font-size:1rem;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hk-nav button:disabled{opacity:.4}.hk-nav button.ready{background:var(--accent);border-color:var(--accent);color:#fff}
+.hk-rank{margin:12px 0}
+
 </style>
 </head>
 <body>
@@ -2246,7 +2256,7 @@ function buildSteps(w, type, practiceOnly, free) {
       // 6일차: 이 주차 문장을 단어 카드로 직접 만들어 보는 문장 만들기 (문제는 단계가 열릴 때 생성)
       steps.push({ kind: 'build', title: '문장 만들기', min: 25, data: w });
       // HSK 모의 문제: 이 레벨의 문제 은행이 있을 때만 (questions/ 폴더)
-      if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: 5, data: w });
+      if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: w.week >= 6 ? 6 : 3, data: w });
       break;
   }
   return steps;
@@ -3024,6 +3034,7 @@ async function hskLoad(i) {
 }
 // 듣기용 글: 대화의 'A：' 'B：' 표시는 읽지 않고 줄 사이에 쉼표 간격을 둔다
 const hskSayText = (q) => String(q.zh || '').split('\n').map((l) => l.replace(/^[A-Za-z][：:]\s*/, '')).join('。 ');
+const hskCount = (week) => (week >= 6 ? 10 : 5);   // 1~5주차는 5문제, 6주차부터 10문제(듣기·대화·읽기·대답·배열·문법·빈칸·뜻 고르기 골고루)
 function hskPick(all, week, n) {
   // 이번 주차 문제를 중심으로(약 60%), 바로 앞 1~2주차(20%), 그 이전(20%) 순으로 뽑는다. 부족하면 이번 주차 → 최근 → 이전 순으로 채운다.
   const pool = all.filter((q) => (q.w || 1) <= week && Array.isArray(q.opts) && q.opts.length >= 2);
@@ -3039,6 +3050,15 @@ function hskPick(all, week, n) {
   const picked = [];
   [[A, quota[0]], [B, quota[1]], [C, quota[2]]].forEach(([l, k]) => picked.push(...l.splice(0, k)));
   [A, B, C].forEach((l) => { while (picked.length < n && l.length) picked.push(l.shift()); });
+  if (n >= 8) {   // 유형이 빠지지 않게: 뽑힌 문제에 없는 유형이 있으면, 같은 유형이 둘 이상인 문제 하나와 바꾼다
+    const types = [...new Set(pool.map((q) => q.type))], cnt = (t) => picked.filter((q) => q.type === t).length;
+    types.forEach((t) => {
+      if (cnt(t)) return;
+      const cand = shuffle(pool.filter((q) => q.type === t && !picked.includes(q))).sort((a, b) => (b.w || 1) - (a.w || 1))[0];
+      const out = picked.map((q, k) => ({ q, k })).reverse().find((x) => cnt(x.q.type) > 1);
+      if (cand && out) picked[out.k] = cand;
+    });
+  }
   try { localStorage.setItem('cn-hsk-seen', JSON.stringify(seen.concat(picked.map((q) => q.id)).slice(-300))); } catch (e) { /* 무시 */ }
   return shuffle(picked);
 }
@@ -3050,14 +3070,26 @@ async function stepHsk(st, next) {
   // 레벨 첫 주차처럼 문제가 적으면(15개 미만) 앞 레벨 문제도 복습으로 섞는다
   if (lv > 0 && all.filter((q) => (q.w || 1) <= session.week).length < 15) all = all.concat(await hskLoad(lv - 1));
   if (tk !== viewToken) return;
-  const qs = hskPick(all, session.week, 5).map((q) => ({ q, opts: shuffle(q.opts.map((t, k) => ({ t, ok: k === 0 }))) }));
+  const qs = hskPick(all, session.week, hskCount(session.week)).map((q) => ({ q, opts: shuffle(q.opts.map((t, k) => ({ t, ok: k === 0 }))), wrong: new Set(), solved: false, first: null }));
   if (!qs.length) { markDone(st); return next(); }
-  let i = 0, score = 0;
+  // 문제 유형별 기본 풀이 시간(초) → 전체 제한 시간. 시간은 이 코너에 들어온 뒤 마지막 문제까지 풀고 끝낼 때까지 계속 흐른다.
+  const HK_T = { listen: 20, dialog: 30, read: 35, reply: 20, order: 30, error: 30, cloze: 25, match: 20 };
+  const limit = qs.reduce((a2, x) => a2 + (HK_T[x.q.type] || 25), 0);
+  let i = 0, t0 = Date.now(), frozen = null, timer = 0;
+  const here = viewToken, N = qs.length;
+  const el_s = () => ((frozen != null ? frozen : Date.now()) - t0) / 1000;
+  const paint = () => {
+    const el = document.getElementById('hk-clk'); if (!el || here !== viewToken) { clearInterval(timer); return; }
+    const t = el_s(), over = t > limit;
+    el.classList.toggle('over', over); el.classList.toggle('warn', !over && t > limit * 0.8);
+    document.getElementById('hk-clk-i').style.width = Math.min(100, (t / limit) * 100) + '%';
+    document.getElementById('hk-clk-t').textContent = `⏱ ${grFmt(t)} / ${grFmt(limit)}${over ? ' · 시간 초과' : ''}`;
+  };
+  const startTimer = () => { clearInterval(timer); paint(); timer = setInterval(paint, 250); };
   const show = () => {
-    if (i >= qs.length) return result();
-    const { q, opts } = qs[i];
+    const x = qs[i], { q, opts } = x;
     window.__hskQ = q;   // (테스트·점검용)
-    const say = hskSayText(q), cap = (x) => `<div class="hsk-ask">${esc(x)}</div>`, lines = (t) => esc(t).replace(/\n/g, '<br>');
+    const say = hskSayText(q), cap = (y) => `<div class="hsk-ask">${esc(y)}</div>`, lines = (t) => esc(t).replace(/\n/g, '<br>');
     const prompt = q.type === 'listen'
       ? `<p class="hint">🔊를 눌러 듣고, 알맞은 뜻을 고르세요.</p><button class="icon big-say" data-say="${esc(say)}">🔊 다시 듣기</button>`
       : q.type === 'dialog'
@@ -3073,31 +3105,63 @@ async function stepHsk(st, next) {
                 : q.type === 'cloze'
                   ? `<p class="hint">빈칸에 알맞은 말을 고르세요.</p><div class="hanzi">${esc(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`
                   : `<p class="hint">뜻에 맞는 중국어 문장을 고르세요.</p><div class="ko big">${esc(q.ko)}</div>`;
-    app.innerHTML = frame(`<p class="hint">HSK 모의 문제 ${i + 1} / ${qs.length}</p>
+    const dots = qs.map((y, k) => `<i class="${k === i ? 'cur' : ''}${y.solved ? ' ok' : ''}"></i>`).join('');
+    const last = i === N - 1;
+    app.innerHTML = frame(`<div class="ko-clock hk-clock" id="hk-clk"><i id="hk-clk-i"></i><span id="hk-clk-t"></span></div>
+      <p class="hint">HSK 모의 문제 ${i + 1} / ${N} <span class="hk-dots">${dots}</span></p>
       <div class="qframe"><div class="card big hsk-q">${prompt}</div>
-      <div class="opts hsk-opts">${opts.map((o, k) => `<button class="opt${['listen', 'dialog', 'read'].includes(q.type) ? (o.t.length > 9 ? ' long' : '') : (o.t.length > 7 ? ' zh long' : ' zh')}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div></div>`);
-    fitFrame(document.querySelector('.qframe'));
-    if (q.type === 'listen' || q.type === 'dialog') setTimeout(() => { if (tk === viewToken) speak(hskSayText(q)); }, 250);
-    const here = viewToken; let firstTry = true;
-    document.querySelectorAll('.opt').forEach((b) => {
+      <div class="opts hsk-opts">${opts.map((o, k) => `<button class="opt${['listen', 'dialog', 'read'].includes(q.type) ? (o.t.length > 9 ? ' long' : '') : (o.t.length > 7 ? ' zh long' : ' zh')}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div></div>
+      <div class="hk-nav"><button type="button" id="hk-prev" ${i === 0 ? 'disabled' : ''}>← 이전</button><button type="button" id="hk-next" class="${x.solved ? 'ready' : ''}">${last ? '마치기' : '다음 →'}</button></div>`);
+    startTimer();
+    const reveal = () => {
+      const box = document.querySelector('.hsk-q');
+      if (q.type === 'listen' || q.type === 'dialog') box.insertAdjacentHTML('beforeend', `<div class="hanzi sm">${esc(q.zh).replace(/\n/g, '<br>')}</div><div class="py">${esc(q.py || '').replace(/\n/g, '<br>')}</div>`);
+      if (q.type === 'read') box.insertAdjacentHTML('beforeend', `<div class="py">${esc(q.py || '')}</div>`);
+    };
+    const btns = [...document.querySelectorAll('.hsk-opts .opt')];
+    btns.forEach((b, k) => {   // 이미 푼 문제로 돌아오면 상태를 그대로 보여 준다
+      if (x.wrong.has(k)) { b.disabled = true; b.classList.add('wrong'); }
+      if (x.solved) { b.disabled = true; if (opts[k].ok) b.classList.add('right'); }
+    });
+    if (x.solved) reveal();
+    if (!x.solved && (q.type === 'listen' || q.type === 'dialog')) setTimeout(() => { if (here === viewToken && qs[i] === x) speak(hskSayText(q)); }, 250);
+    btns.forEach((b) => {
       b.onclick = () => {
-        const ok = opts[+b.dataset.k].ok;
-        if (firstTry) { firstTry = false; if (ok) score++; }
-        if (!ok) { b.disabled = true; b.classList.add('wrong'); toast('다시 선택해 주세요!', 'bad'); return; }
-        document.querySelectorAll('.opt').forEach((x) => { x.disabled = true; });
-        b.classList.add('right'); toast('정답입니다!', 'good');
-        if (q.type === 'listen' || q.type === 'dialog') document.querySelector('.hsk-q').insertAdjacentHTML('beforeend', `<div class="hanzi sm">${esc(q.zh).replace(/\n/g, '<br>')}</div><div class="py">${esc(q.py || '').replace(/\n/g, '<br>')}</div>`);
-        if (q.type === 'read') document.querySelector('.hsk-q').insertAdjacentHTML('beforeend', `<div class="py">${esc(q.py || '')}</div>`);
-        setTimeout(() => { if (here === viewToken) { i++; show(); } }, window.QUIZ_DELAY ?? (['listen', 'dialog', 'read'].includes(q.type) ? 2200 : 800));
+        const k = +b.dataset.k, ok = opts[k].ok;
+        if (x.first == null) x.first = ok;
+        if (!ok) { x.wrong.add(k); b.disabled = true; b.classList.add('wrong'); toast('다시 선택해 주세요!', 'bad'); return; }
+        x.solved = true; btns.forEach((y) => { y.disabled = true; }); b.classList.add('right'); toast('정답입니다!', 'good');
+        reveal(); document.getElementById('hk-next').classList.add('ready');
+        document.querySelectorAll('.hk-dots i')[i].classList.add('ok');
       };
     });
+    document.getElementById('hk-prev').onclick = () => { if (i > 0) { i--; show(); window.scrollTo(0, 0); } };
+    document.getElementById('hk-next').onclick = () => { if (!last) { i++; show(); window.scrollTo(0, 0); } else tryFinish(); };
   };
-  const result = () => {
-    const pct = Math.round((score / qs.length) * 100);
+  const tryFinish = async () => {
+    const left = qs.filter((y) => !y.solved).length;
+    if (!left) return finish();
+    const go = await askConfirm(`아직 풀지 않은 문제가 ${left}개 있어요. 이대로 마칠까요?\n(풀지 않은 문제가 있으면 시간 기록은 올라가지 않아요.)`, { ok: '그냥 마치기', no: '계속 풀기' });
+    if (go) return finish();
+    i = qs.findIndex((y) => !y.solved); show(); window.scrollTo(0, 0);
+  };
+  const finish = async () => {
+    if (here !== viewToken) return;
+    frozen = Date.now(); clearInterval(timer);   // 마지막 문제까지 풀고 빠져나올 때 시간이 멈춘다
+    const secs = Math.round(el_s()), score = qs.filter((y) => y.first).length, pct = Math.round((score / N) * 100), complete = qs.every((y) => y.solved);
     session.hskScore = pct; markDone(st);
-    app.innerHTML = frame(`<div class="center"><h2>HSK 모의 문제 ${score} / ${qs.length} (${pct}점)</h2>
-      <p class="muted">${pct >= 80 ? '훌륭해요! 👏' : '틀린 문제는 해당 주차 문장과 단어를 다시 복습해 보세요.'}</p><button id="nx" class="primary">계속 →</button></div>`);
+    const rec = grState('hsk');
+    app.innerHTML = frame(`<div class="center"><h2>HSK 모의 문제 ${score} / ${N} (${pct}점)</h2>
+      <p class="muted">${pct >= 80 ? '훌륭해요! 👏' : '틀린 문제는 해당 주차 문장과 단어를 다시 복습해 보세요.'}</p>
+      <div class="pg-rank hk-rank" id="hk-rank"><p class="pg-sm">⏱ 걸린 시간 <b>${grFmt(secs)}</b> (기준 ${grFmt(limit)})${complete ? ' · 기록을 집계하는 중…' : ' · 풀지 않은 문제가 있어 이번 기록은 올라가지 않아요.'}</p></div>
+      <button id="nx" class="primary">계속 →</button></div>`);
     document.getElementById('nx').onclick = next;
+    if (!complete) return;
+    rec.t.push(secs); if (rec.t.length > 50) rec.t.shift(); save();   // 몇 번을 풀어도 매번 기록한다
+    const r = await grSubmit('hsk', secs), box = document.getElementById('hk-rank'); if (!box) return;
+    const tries = rec.t.map((v, k) => `${k + 1}회 ${grFmt(v)}`).join(' · ');
+    box.innerHTML = `<div class="pg-res"><div><small>내 기록</small><b>${grFmt(secs)}</b></div>${r ? `<div><small>평균</small><b>${grFmt(r.avg)}</b></div><div><small>최고</small><b>${grFmt(r.best)}</b></div><div><small>내 순위</small><b>${r.rank}위<small>/${r.total}명</small></b></div>` : ''}</div>
+      <p class="pg-sm">내 시도별 기록: ${tries}</p>${r ? '' : '<p class="pg-sm muted">로그인하고 인터넷에 연결되면 평균·최고·순위를 볼 수 있어요.</p>'}`;
   };
   show();
 }
@@ -4497,6 +4561,9 @@ const PG = { TARGET: 270, FALL: 22, N: 20, CAP: 30 };
 const PG_SPEED = { slow: { f: 1.2, m: 0.8, t: '느리게 −20%' }, mid: { f: 1, m: 1, t: '보통' }, fast: { f: 0.8, m: 1.2, t: '빠르게 +20%' } };
 const PG_PATH = { straight: { m: 1.0, t: '직선' }, diag: { m: 1.2, t: '비스듬히' }, wave: { m: 1.3, t: '물결' }, spin: { m: 1.5, t: '빙글빙글' } };
 let pgSpeed = 'mid';
+// 병음 게임 전용 이름: 느리게 → 쉬운 모드(단어가 한 개씩 똑바로 내려옴), 빠르게 → 어려운 모드
+const PY_SPEED = { slow: { ...PG_SPEED.slow, t: '쉬운 모드', cls: 'easy' }, mid: PG_SPEED.mid, fast: { ...PG_SPEED.fast, t: '어려운 모드', cls: 'hard' } };
+const pgEasyFall = (n) => Math.min(PG.FALL * 1.2, PG.TARGET / Math.max(1, n));   // 쉬운 모드: 한 단어가 내려오는 시간(전체가 약 4~5분 안에 끝나게)
 const pgSyl = (it) => (String(it.py).match(/[a-zA-Züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/g) || []).length;
 function pgBam(it, recent) { const long = pgSyl(it) >= 3 || String(it.zh).length >= 3; return recent ? (long ? 3 : 2) : (long ? 2 : 1); }
 function pgPlan(items) {   // 떨어뜨릴 단어 목록(약 20개): 오늘 단어 + 이전 주차 복습, 모자라면 오늘 단어 반복
@@ -4534,21 +4601,22 @@ function stepPyGame(st, next) {
   fit();
 
   const intro = () => {
-    const iv = pgInterval(N, pgSpeed), total = Math.round(iv * (N - 1) + PG.FALL * PG_SPEED[pgSpeed].f), left = PG.CAP - pgGameBam();
+    const iv = pgInterval(N, pgSpeed), total = pgSpeed === 'slow' ? Math.round(pgEasyFall(N) * N) : Math.round(iv * (N - 1) + PG.FALL * PG_SPEED[pgSpeed].f), left = PG.CAP - pgGameBam();
     ov.innerHTML = `<div class="pg-intro"><h2>🎱 병음 게임</h2>
       <p>떨어지는 한자의 <b>병음</b>을 아래 칸에 쓰면 뿅! 터지고 밤부 🎋가 나와요.</p>
       <ul><li>오늘의 단어 + 지난 단어 복습 ${N}개 · 예상 시간 약 <b>${Math.floor(total / 60)}분 ${total % 60}초</b></li>
         <li>밤부: 최근 단어이면서 긴 단어 3개 · 오래된 짧은 단어 1개 · 그 사이 2개</li>
         <li>놓친 단어는 감점 없이 뒤에 다시 나와요</li><li>오늘 게임으로 받을 수 있는 밤부 <b>${left}</b>/${PG.CAP}개 남음</li></ul>
-      <div class="pg-opt">${Object.entries(PG_SPEED).map(([k, v]) => `<button type="button" class="${pgSpeed === k ? 'on' : ''}" data-sp="${k}">${v.t}${v.m !== 1 ? ` <small>점수 ×${v.m}</small>` : ''}</button>`).join('')}</div>
-      <p class="pg-sm">움직임에 따라서도 점수가 달라져요: 비스듬히 ×1.2 · 물결 ×1.3 · 빙글빙글 ×1.5</p>
+      <div class="pg-opt">${Object.entries(PY_SPEED).map(([k, v]) => `<button type="button" class="${pgSpeed === k ? 'on' : ''} ${v.cls || ''}" data-sp="${k}">${v.t}${v.m !== 1 ? ` <small>점수 ×${v.m}</small>` : ''}</button>`).join('')}</div>
+      <p class="pg-sm">${pgSpeed === 'slow' ? '쉬운 모드: 단어가 한 개씩 위에서 똑바로 내려와요. 한 개가 사라지면 다음 단어가 나타나요.' : ''}</p>
+      <p class="pg-sm">${pgSpeed === 'slow' ? '' : '움직임에 따라서도 점수가 달라져요: 비스듬히 ×1.2 · 물결 ×1.3 · 빙글빙글 ×1.5'}</p>
       <div class="pg-btns"><button type="button" class="pg-go" id="pg-go">시작!</button><button type="button" class="pg-x" id="pg-x">그만하기</button></div></div>`;
     ov.querySelectorAll('[data-sp]').forEach((b) => { b.onclick = () => { pgSpeed = b.dataset.sp; intro(); }; });
     ov.querySelector('#pg-go').onclick = () => { pgPopSound(); play(); }; ov.querySelector('#pg-x').onclick = () => { cleanup(); pgLeave(); };
   };
 
   const play = () => {
-    const sp = PG_SPEED[pgSpeed], iv = pgInterval(N, pgSpeed);
+    const sp = PY_SPEED[pgSpeed], iv = pgInterval(N, pgSpeed), easy = pgSpeed === 'slow';
     const pay = grTicket('py');   // 완료한 날 다시 풀기는 밤부를 1회만 인정
     ov.innerHTML = `<div class="pg-top"><button type="button" class="pg-q" id="pg-q" aria-label="나가기">✕</button>
         <span class="pg-st">🎯 <b id="pg-s">0</b></span><span class="pg-st">🎋 <b id="pg-b">0</b></span><span class="pg-st"><b id="pg-d">0</b>/${N}</span></div>
@@ -4562,11 +4630,11 @@ function stepPyGame(st, next) {
     const gone = [];   // 끝내 못 맞힌 단어
     const spawn = (w) => {
       const W = f.clientWidth, el = document.createElement('div'); el.className = 'pg-w';
-      const kinds = ['straight', 'straight', 'diag', 'wave', 'spin'], path = kinds[Math.floor(Math.random() * kinds.length)];
+      const kinds = ['straight', 'straight', 'diag', 'wave', 'spin'], path = easy ? 'straight' : kinds[Math.floor(Math.random() * kinds.length)];
       const wid = Math.max(80, String(w.it.zh).length * 34 + 24);
       el.innerHTML = `<b>${esc(w.it.zh)}</b><small>${esc(w.it.ko)}</small>`;
       f.appendChild(el);
-      const x0 = 8 + Math.random() * Math.max(10, W - wid - 16), fall = PG.FALL * sp.f * (path === 'spin' ? 1.35 : 1);
+      const x0 = 8 + Math.random() * Math.max(10, W - wid - 16), fall = easy ? pgEasyFall(N) : PG.FALL * sp.f * (path === 'spin' ? 1.35 : 1);
       live.push({ w, el, path, x0, wid, t: 0, fall, dir: Math.random() < 0.5 ? -1 : 1, rot: Math.random() * 360 });
     };
     const place = (o) => {
@@ -4580,7 +4648,7 @@ function stepPyGame(st, next) {
       const e = document.createElement('div'); e.className = 'pg-pop'; e.style.left = (o.x + o.wid / 2) + 'px'; e.style.top = (o.y + 20) + 'px'; e.innerHTML = txt; f.appendChild(e); setTimeout(() => e.remove(), 1100);
     };
     const finishWord = (o, ok) => {
-      live.splice(live.indexOf(o), 1);
+      live.splice(live.indexOf(o), 1); if (easy) nextAt = clock + 0.4;   // 쉬운 모드: 사라지면 잠깐 뒤 다음 단어
       if (ok) {
         o.el.classList.add('boom'); setTimeout(() => o.el.remove(), 260); pgPopSound();
         let n = pgBam(o.w.it, o.w.recent && !o.w.rep); if (o.w.miss) n = Math.min(1, n);
@@ -4625,7 +4693,7 @@ function stepPyGame(st, next) {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       if (!paused && !document.hidden) {
         clock += dt;
-        if (queue.length && clock >= nextAt && live.length < 5) { spawn(queue.shift()); nextAt = clock + iv; }
+        if (queue.length && clock >= nextAt && live.length < (easy ? 1 : 5)) { spawn(queue.shift()); nextAt = clock + iv; }
         const H = f.clientHeight;
         live.slice().forEach((o) => { o.t += dt; place(o); if (o.y > H) finishWord(o, false); });
         if (!queue.length && !live.length) return end(false);
@@ -4682,8 +4750,6 @@ async function grSubmit(kind, secs) {
 }
 const BG = { CAP: 30, TARGET: 270 };
 let bgSpeed = 'mid';
-// 당구공 문장 전용 이름: 느리게 → 쉬운 모드(공이 한 개씩 위에서 내려옴), 빠르게 → 어려운 모드
-const BG_SPEED = { slow: { ...PG_SPEED.slow, t: '쉬운 모드', cls: 'easy' }, mid: PG_SPEED.mid, fast: { ...PG_SPEED.fast, t: '어려운 모드', cls: 'hard' } };
 const bgBam = (q) => { const n = q.tokens.filter((t) => !PUNCT_CH.test(t)).length, hasP = q.tokens.some((t) => PUNCT_CH.test(t)); return (n >= 7 || hasP) ? 3 : n >= 5 ? 2 : 1; };
 const bgGameBam = () => (B().daily[todayStr()] || {}).game2 || 0;
 
@@ -4721,8 +4787,7 @@ function stepBuildGame(st, next) {
         <li>문장을 맞히면 읽어 주고, 읽기가 끝나야 다음 문장으로 넘어가요 · 한 판의 전체 시간이 기록돼요(평균보다 빠르면 🎋5, 최고 기록이면 🎋10)</li>
         ${grReplay() ? `<li>${grState('build').rep ? '이미 기록을 올린 주차라 이번 판은 연습이에요(밤부·기록 없음)' : '다시 풀기: 밤부와 기록은 이번 한 번만 인정돼요'}</li>` : ''}
         <li>오늘 문장 게임으로 받을 수 있는 밤부 <b>${left}</b>/${BG.CAP}개 남음</li></ul>
-      <div class="pg-opt">${Object.entries(BG_SPEED).map(([k, v]) => `<button type="button" class="${bgSpeed === k ? 'on' : ''} ${v.cls || ''}" data-sp="${k}">${v.t}${v.m !== 1 ? ` <small>점수 ×${v.m}</small>` : ''}</button>`).join('')}</div>
-      <p class="pg-sm">${bgSpeed === 'slow' ? '쉬운 모드: 공이 한 개씩 위에서 똑바로 내려와요. 한 개가 사라지면 다음 공이 나타나요.' : ''}</p>
+      <div class="pg-opt">${Object.entries(PG_SPEED).map(([k, v]) => `<button type="button" class="${bgSpeed === k ? 'on' : ''}" data-sp="${k}">${v.t}${v.m !== 1 ? ` <small>점수 ×${v.m}</small>` : ''}</button>`).join('')}</div>
       <p class="pg-sm">공의 움직임에 따라서도 점수가 달라져요: 비스듬히 ×1.2 · 물결 ×1.3 · 빙글빙글 ×1.5</p>
       <div class="pg-btns"><button type="button" class="pg-go" id="pg-go">시작!</button><button type="button" class="pg-x" id="pg-x">그만하기</button></div></div>`;
     ov.querySelectorAll('[data-sp]').forEach((b) => { b.onclick = () => { bgSpeed = b.dataset.sp; intro(); }; });
@@ -4732,7 +4797,7 @@ function stepBuildGame(st, next) {
 
   const play = () => {
     alive = true; paused = false;
-    const sp = BG_SPEED[bgSpeed], easy = bgSpeed === 'slow';
+    const sp = PG_SPEED[bgSpeed];
     ov.innerHTML = `<div class="pg-top"><button type="button" class="pg-q" id="pg-q" aria-label="나가기">✕</button>
         <span class="pg-st">🎯 <b id="pg-s">0</b></span><span class="pg-st">🎋 <b id="pg-b">0</b></span><span class="pg-st"><b id="pg-d">0</b>/${N}</span><span class="pg-st">⏱ <b id="pg-t">0:00</b></span></div>
       <div class="bg-ko"><div id="bg-kt"></div><div class="bg-clock"><i id="bg-ci"></i></div></div>
@@ -4741,10 +4806,10 @@ function stepBuildGame(st, next) {
     const f = ov.querySelector('#pg-f'), $s = ov.querySelector('#pg-s'), $b = ov.querySelector('#pg-b'), $d = ov.querySelector('#pg-d'), $sl = ov.querySelector('#bg-sl'), $t = ov.querySelector('#pg-t'), $kt = ov.querySelector('#bg-kt'), $ci = ov.querySelector('#bg-ci');
     const pay = grTicket('build');   // 이번 판에 밤부·기록을 인정하는가(완료한 날 다시 풀기는 1회만)
     let gt = 0, reading = false, rt0 = 0, per = 40, queue = qs0.map((q) => ({ ...q, miss: 0, wrong: 0 })), cur = null, balls = [], picked = 0, score = 0, bam = 0, done = 0, clock = 0, last = performance.now(), hold = 0, path = 'straight';
-    const gone = []; let spawnIn = 0;
+    const gone = [];
     const slots = () => { $sl.innerHTML = cur.tokens.map((t, k) => `<span class="bg-slot ${k < picked ? 'on' : ''}">${k < picked ? esc(t) : ''}</span>`).join(''); };
     const load = () => {
-      cur = queue.shift(); per = limOf(cur) * (easy ? 1.6 : 1); spawnIn = 0.4; picked = 0; clock = 0; hold = 0; f.innerHTML = ''; balls = [];
+      cur = queue.shift(); per = limOf(cur); picked = 0; clock = 0; hold = 0; f.innerHTML = ''; balls = [];
       path = ['straight', 'straight', 'diag', 'wave', 'spin'][Math.floor(Math.random() * 5)];
       $kt.innerHTML = `${esc(cur.line.ko)}${cur.miss ? ' <small>(다시)</small>' : ''}`; slots();
       const W = f.clientWidth, H = f.clientHeight, R = 29, spd = (path === 'spin' ? 22 : 34) / sp.f;
@@ -4755,19 +4820,16 @@ function stepBuildGame(st, next) {
         const a = Math.random() * Math.PI * 2, o = { el, k, t: bk.t, x: R + Math.random() * Math.max(10, W - 2 * R), y: R + Math.random() * Math.max(10, H - 2 * R), vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, rot: Math.random() * 360, ph: 0, used: false };
         for (let tr = 0; tr < 40 && balls.some((q) => Math.hypot(q.x - o.x, q.y - o.y) < 2 * R + 4); tr++) { o.x = R + Math.random() * Math.max(10, W - 2 * R); o.y = R + Math.random() * Math.max(10, H - 2 * R); }   // 처음부터 겹치지 않게 놓는다
         if (path === 'diag') { o.vx = (Math.random() < 0.5 ? -1 : 1) * spd * 1.15; o.vy = (Math.random() < 0.5 ? -1 : 1) * spd * 0.8; }
-        if (easy) { el.style.display = 'none'; o.fall = false; o.vx = 0; o.vy = 0; }
         el.onpointerdown = (e) => { e.preventDefault(); tap(o); };
         balls.push(o);
       });
     };
     const tap = (o) => {
       if (o.used || hold > 0 || paused) return;
-      if (easy && !o.fall) return;
       if (o.t === cur.tokens[picked]) {
-        o.used = true; o.fall = false; spawnIn = 0.3; o.el.classList.add('in'); setTimeout(() => o.el.remove(), 250); picked++; slots();
+        o.used = true; o.el.classList.add('in'); setTimeout(() => o.el.remove(), 250); picked++; slots();
         if (picked >= cur.tokens.length) solved();
-      } else { cur.wrong++; o.el.classList.add('no'); setTimeout(() => o.el.classList.remove('no'), 350);
-        if (easy) { o.fall = false; spawnIn = 0.4; setTimeout(() => { o.el.style.display = 'none'; }, 250); } else { o.vx = -o.vx * 1.4; o.vy = -o.vy * 1.4; } }
+      } else { cur.wrong++; o.el.classList.add('no'); setTimeout(() => o.el.classList.remove('no'), 350); o.vx = -o.vx * 1.4; o.vy = -o.vy * 1.4; }
     };
     const solved = () => {
       hold = 99; reading = true; rt0 = Date.now();   // 문장 읽기(1회)가 끝나면 다음 문장으로
@@ -4806,21 +4868,6 @@ function stepBuildGame(st, next) {
         else {
           clock += dt; const W = f.clientWidth, H = f.clientHeight, R = 29;
           $ci.style.width = Math.max(0, 100 - (clock / per) * 100) + '%';
-          if (easy) {   // 쉬운 모드: 공 한 개가 가로 위치를 고정한 채 위에서 아래로 내려온다. 사라지면(누르거나 바닥에 닿으면) 다음 공이 나온다.
-            const fl = balls.find((o) => o.fall && !o.used);
-            if (fl) {
-              fl.y += ((H + 2 * R) / 3.6) * dt;
-              fl.el.style.transform = `translate(${fl.x - R}px,${fl.y - R}px)`;
-              if (fl.y > H + R) { fl.fall = false; fl.el.style.display = 'none'; spawnIn = 0.3; }
-            } else if ((spawnIn -= dt) <= 0) {
-              const left = balls.filter((o) => !o.used), need = left.filter((o) => o.t === cur.tokens[picked]);
-              const pool = need.length && Math.random() < 0.5 ? need : left;
-              const nb = pool[Math.floor(Math.random() * pool.length)];
-              if (nb) { nb.fall = true; nb.x = R + Math.random() * Math.max(10, W - 2 * R); nb.y = -R; nb.el.style.display = ''; nb.el.style.transform = `translate(${nb.x - R}px,${nb.y - R}px)`; }
-            }
-            if (clock >= per) timeUp();
-            raf = requestAnimationFrame(tick); return;
-          }
           balls.forEach((o) => {
             if (o.used) return;
             o.x += o.vx * dt; o.y += o.vy * dt; o.ph += dt;

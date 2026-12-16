@@ -1316,6 +1316,16 @@ body.ko-khaki #nav-back{color:#5d6b3e;filter:drop-shadow(0 0 3px #e8e2c6)}
 .pg-opt button.hard{color:#b3510f;border-color:#b3510f}
 .pg-opt button.easy.on,.pg-opt button.hard.on{background:#fff;box-shadow:0 0 0 3px currentColor;font-weight:800}
 
+/* 시간 막대: 스크롤해도 화면 위에 고정(한국사·HSK 공통). 오른쪽은 뒤로 가기 아이콘 자리 */
+.ko-clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:30;margin-right:34px}
+.hk-dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.hk-dots i{width:8px;height:8px;border-radius:50%;background:#cfcaa6}.hk-dots i.cur{outline:2px solid var(--accent);outline-offset:1px}.hk-dots i.ok{background:var(--good,#4c8a3a)}
+/* 이전·다음: 스크롤해도 화면 아래까지만 따라오고, 위로 올라가면 제자리 */
+.hk-nav{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:30;display:flex;gap:10px;margin-top:14px}
+.hk-nav button{flex:1;height:46px;border-radius:12px;border:2px solid #8a9a5b;background:var(--panel,#efecd6);color:var(--text);font-size:1rem;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hk-nav button:disabled{opacity:.4}.hk-nav button.ready{background:var(--accent);border-color:var(--accent);color:#fff}
+.hk-rank{margin:12px 0}
+
 </style>
 </head>
 <body>
@@ -14415,7 +14425,7 @@ function buildSteps(w, type, practiceOnly, free) {
       // 6일차: 이 주차 문장을 단어 카드로 직접 만들어 보는 문장 만들기 (문제는 단계가 열릴 때 생성)
       steps.push({ kind: 'build', title: '문장 만들기', min: 25, data: w });
       // HSK 모의 문제: 이 레벨의 문제 은행이 있을 때만 (questions/ 폴더)
-      if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: w.week >= 6 ? 8 : 5, data: w });
+      if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: w.week >= 6 ? 6 : 3, data: w });
       break;
   }
   return steps;
@@ -15229,14 +15239,26 @@ async function stepHsk(st, next) {
   // 레벨 첫 주차처럼 문제가 적으면(15개 미만) 앞 레벨 문제도 복습으로 섞는다
   if (lv > 0 && all.filter((q) => (q.w || 1) <= session.week).length < 15) all = all.concat(await hskLoad(lv - 1));
   if (tk !== viewToken) return;
-  const qs = hskPick(all, session.week, hskCount(session.week)).map((q) => ({ q, opts: shuffle(q.opts.map((t, k) => ({ t, ok: k === 0 }))) }));
+  const qs = hskPick(all, session.week, hskCount(session.week)).map((q) => ({ q, opts: shuffle(q.opts.map((t, k) => ({ t, ok: k === 0 }))), wrong: new Set(), solved: false, first: null }));
   if (!qs.length) { markDone(st); return next(); }
-  let i = 0, score = 0;
+  // 문제 유형별 기본 풀이 시간(초) → 전체 제한 시간. 시간은 이 코너에 들어온 뒤 마지막 문제까지 풀고 끝낼 때까지 계속 흐른다.
+  const HK_T = { listen: 20, dialog: 30, read: 35, reply: 20, order: 30, error: 30, cloze: 25, match: 20 };
+  const limit = qs.reduce((a2, x) => a2 + (HK_T[x.q.type] || 25), 0);
+  let i = 0, t0 = Date.now(), frozen = null, timer = 0;
+  const here = viewToken, N = qs.length;
+  const el_s = () => ((frozen != null ? frozen : Date.now()) - t0) / 1000;
+  const paint = () => {
+    const el = document.getElementById('hk-clk'); if (!el || here !== viewToken) { clearInterval(timer); return; }
+    const t = el_s(), over = t > limit;
+    el.classList.toggle('over', over); el.classList.toggle('warn', !over && t > limit * 0.8);
+    document.getElementById('hk-clk-i').style.width = Math.min(100, (t / limit) * 100) + '%';
+    document.getElementById('hk-clk-t').textContent = `⏱ ${grFmt(t)} / ${grFmt(limit)}${over ? ' · 시간 초과' : ''}`;
+  };
+  const startTimer = () => { clearInterval(timer); paint(); timer = setInterval(paint, 250); };
   const show = () => {
-    if (i >= qs.length) return result();
-    const { q, opts } = qs[i];
+    const x = qs[i], { q, opts } = x;
     window.__hskQ = q;   // (테스트·점검용)
-    const say = hskSayText(q), cap = (x) => `<div class="hsk-ask">${esc(x)}</div>`, lines = (t) => esc(t).replace(/\n/g, '<br>');
+    const say = hskSayText(q), cap = (y) => `<div class="hsk-ask">${esc(y)}</div>`, lines = (t) => esc(t).replace(/\n/g, '<br>');
     const prompt = q.type === 'listen'
       ? `<p class="hint">🔊를 눌러 듣고, 알맞은 뜻을 고르세요.</p><button class="icon big-say" data-say="${esc(say)}">🔊 다시 듣기</button>`
       : q.type === 'dialog'
@@ -15252,31 +15274,63 @@ async function stepHsk(st, next) {
                 : q.type === 'cloze'
                   ? `<p class="hint">빈칸에 알맞은 말을 고르세요.</p><div class="hanzi">${esc(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`
                   : `<p class="hint">뜻에 맞는 중국어 문장을 고르세요.</p><div class="ko big">${esc(q.ko)}</div>`;
-    app.innerHTML = frame(`<p class="hint">HSK 모의 문제 ${i + 1} / ${qs.length}</p>
+    const dots = qs.map((y, k) => `<i class="${k === i ? 'cur' : ''}${y.solved ? ' ok' : ''}"></i>`).join('');
+    const last = i === N - 1;
+    app.innerHTML = frame(`<div class="ko-clock hk-clock" id="hk-clk"><i id="hk-clk-i"></i><span id="hk-clk-t"></span></div>
+      <p class="hint">HSK 모의 문제 ${i + 1} / ${N} <span class="hk-dots">${dots}</span></p>
       <div class="qframe"><div class="card big hsk-q">${prompt}</div>
-      <div class="opts hsk-opts">${opts.map((o, k) => `<button class="opt${['listen', 'dialog', 'read'].includes(q.type) ? (o.t.length > 9 ? ' long' : '') : (o.t.length > 7 ? ' zh long' : ' zh')}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div></div>`);
-    fitFrame(document.querySelector('.qframe'));
-    if (q.type === 'listen' || q.type === 'dialog') setTimeout(() => { if (tk === viewToken) speak(hskSayText(q)); }, 250);
-    const here = viewToken; let firstTry = true;
-    document.querySelectorAll('.opt').forEach((b) => {
+      <div class="opts hsk-opts">${opts.map((o, k) => `<button class="opt${['listen', 'dialog', 'read'].includes(q.type) ? (o.t.length > 9 ? ' long' : '') : (o.t.length > 7 ? ' zh long' : ' zh')}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div></div>
+      <div class="hk-nav"><button type="button" id="hk-prev" ${i === 0 ? 'disabled' : ''}>← 이전</button><button type="button" id="hk-next" class="${x.solved ? 'ready' : ''}">${last ? '마치기' : '다음 →'}</button></div>`);
+    startTimer();
+    const reveal = () => {
+      const box = document.querySelector('.hsk-q');
+      if (q.type === 'listen' || q.type === 'dialog') box.insertAdjacentHTML('beforeend', `<div class="hanzi sm">${esc(q.zh).replace(/\n/g, '<br>')}</div><div class="py">${esc(q.py || '').replace(/\n/g, '<br>')}</div>`);
+      if (q.type === 'read') box.insertAdjacentHTML('beforeend', `<div class="py">${esc(q.py || '')}</div>`);
+    };
+    const btns = [...document.querySelectorAll('.hsk-opts .opt')];
+    btns.forEach((b, k) => {   // 이미 푼 문제로 돌아오면 상태를 그대로 보여 준다
+      if (x.wrong.has(k)) { b.disabled = true; b.classList.add('wrong'); }
+      if (x.solved) { b.disabled = true; if (opts[k].ok) b.classList.add('right'); }
+    });
+    if (x.solved) reveal();
+    if (!x.solved && (q.type === 'listen' || q.type === 'dialog')) setTimeout(() => { if (here === viewToken && qs[i] === x) speak(hskSayText(q)); }, 250);
+    btns.forEach((b) => {
       b.onclick = () => {
-        const ok = opts[+b.dataset.k].ok;
-        if (firstTry) { firstTry = false; if (ok) score++; }
-        if (!ok) { b.disabled = true; b.classList.add('wrong'); toast('다시 선택해 주세요!', 'bad'); return; }
-        document.querySelectorAll('.opt').forEach((x) => { x.disabled = true; });
-        b.classList.add('right'); toast('정답입니다!', 'good');
-        if (q.type === 'listen' || q.type === 'dialog') document.querySelector('.hsk-q').insertAdjacentHTML('beforeend', `<div class="hanzi sm">${esc(q.zh).replace(/\n/g, '<br>')}</div><div class="py">${esc(q.py || '').replace(/\n/g, '<br>')}</div>`);
-        if (q.type === 'read') document.querySelector('.hsk-q').insertAdjacentHTML('beforeend', `<div class="py">${esc(q.py || '')}</div>`);
-        setTimeout(() => { if (here === viewToken) { i++; show(); } }, window.QUIZ_DELAY ?? (['listen', 'dialog', 'read'].includes(q.type) ? 2200 : 800));
+        const k = +b.dataset.k, ok = opts[k].ok;
+        if (x.first == null) x.first = ok;
+        if (!ok) { x.wrong.add(k); b.disabled = true; b.classList.add('wrong'); toast('다시 선택해 주세요!', 'bad'); return; }
+        x.solved = true; btns.forEach((y) => { y.disabled = true; }); b.classList.add('right'); toast('정답입니다!', 'good');
+        reveal(); document.getElementById('hk-next').classList.add('ready');
+        document.querySelectorAll('.hk-dots i')[i].classList.add('ok');
       };
     });
+    document.getElementById('hk-prev').onclick = () => { if (i > 0) { i--; show(); window.scrollTo(0, 0); } };
+    document.getElementById('hk-next').onclick = () => { if (!last) { i++; show(); window.scrollTo(0, 0); } else tryFinish(); };
   };
-  const result = () => {
-    const pct = Math.round((score / qs.length) * 100);
+  const tryFinish = async () => {
+    const left = qs.filter((y) => !y.solved).length;
+    if (!left) return finish();
+    const go = await askConfirm(`아직 풀지 않은 문제가 ${left}개 있어요. 이대로 마칠까요?\n(풀지 않은 문제가 있으면 시간 기록은 올라가지 않아요.)`, { ok: '그냥 마치기', no: '계속 풀기' });
+    if (go) return finish();
+    i = qs.findIndex((y) => !y.solved); show(); window.scrollTo(0, 0);
+  };
+  const finish = async () => {
+    if (here !== viewToken) return;
+    frozen = Date.now(); clearInterval(timer);   // 마지막 문제까지 풀고 빠져나올 때 시간이 멈춘다
+    const secs = Math.round(el_s()), score = qs.filter((y) => y.first).length, pct = Math.round((score / N) * 100), complete = qs.every((y) => y.solved);
     session.hskScore = pct; markDone(st);
-    app.innerHTML = frame(`<div class="center"><h2>HSK 모의 문제 ${score} / ${qs.length} (${pct}점)</h2>
-      <p class="muted">${pct >= 80 ? '훌륭해요! 👏' : '틀린 문제는 해당 주차 문장과 단어를 다시 복습해 보세요.'}</p><button id="nx" class="primary">계속 →</button></div>`);
+    const rec = grState('hsk');
+    app.innerHTML = frame(`<div class="center"><h2>HSK 모의 문제 ${score} / ${N} (${pct}점)</h2>
+      <p class="muted">${pct >= 80 ? '훌륭해요! 👏' : '틀린 문제는 해당 주차 문장과 단어를 다시 복습해 보세요.'}</p>
+      <div class="pg-rank hk-rank" id="hk-rank"><p class="pg-sm">⏱ 걸린 시간 <b>${grFmt(secs)}</b> (기준 ${grFmt(limit)})${complete ? ' · 기록을 집계하는 중…' : ' · 풀지 않은 문제가 있어 이번 기록은 올라가지 않아요.'}</p></div>
+      <button id="nx" class="primary">계속 →</button></div>`);
     document.getElementById('nx').onclick = next;
+    if (!complete) return;
+    rec.t.push(secs); if (rec.t.length > 50) rec.t.shift(); save();   // 몇 번을 풀어도 매번 기록한다
+    const r = await grSubmit('hsk', secs), box = document.getElementById('hk-rank'); if (!box) return;
+    const tries = rec.t.map((v, k) => `${k + 1}회 ${grFmt(v)}`).join(' · ');
+    box.innerHTML = `<div class="pg-res"><div><small>내 기록</small><b>${grFmt(secs)}</b></div>${r ? `<div><small>평균</small><b>${grFmt(r.avg)}</b></div><div><small>최고</small><b>${grFmt(r.best)}</b></div><div><small>내 순위</small><b>${r.rank}위<small>/${r.total}명</small></b></div>` : ''}</div>
+      <p class="pg-sm">내 시도별 기록: ${tries}</p>${r ? '' : '<p class="pg-sm muted">로그인하고 인터넷에 연결되면 평균·최고·순위를 볼 수 있어요.</p>'}`;
   };
   show();
 }
