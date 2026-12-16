@@ -16666,6 +16666,9 @@ const PG = { TARGET: 270, FALL: 22, N: 20, CAP: 30 };
 const PG_SPEED = { slow: { f: 1.2, m: 0.8, t: '느리게 −20%' }, mid: { f: 1, m: 1, t: '보통' }, fast: { f: 0.8, m: 1.2, t: '빠르게 +20%' } };
 const PG_PATH = { straight: { m: 1.0, t: '직선' }, diag: { m: 1.2, t: '비스듬히' }, wave: { m: 1.3, t: '물결' }, spin: { m: 1.5, t: '빙글빙글' } };
 let pgSpeed = 'mid';
+// 병음 게임 전용 이름: 느리게 → 쉬운 모드(단어가 한 개씩 똑바로 내려옴), 빠르게 → 어려운 모드
+const PY_SPEED = { slow: { ...PG_SPEED.slow, t: '쉬운 모드', cls: 'easy' }, mid: PG_SPEED.mid, fast: { ...PG_SPEED.fast, t: '어려운 모드', cls: 'hard' } };
+const pgEasyFall = (n) => Math.min(PG.FALL * 1.2, PG.TARGET / Math.max(1, n));   // 쉬운 모드: 한 단어가 내려오는 시간(전체가 약 4~5분 안에 끝나게)
 const pgSyl = (it) => (String(it.py).match(/[a-zA-Züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/g) || []).length;
 function pgBam(it, recent) { const long = pgSyl(it) >= 3 || String(it.zh).length >= 3; return recent ? (long ? 3 : 2) : (long ? 2 : 1); }
 function pgPlan(items) {   // 떨어뜨릴 단어 목록(약 20개): 오늘 단어 + 이전 주차 복습, 모자라면 오늘 단어 반복
@@ -16703,21 +16706,22 @@ function stepPyGame(st, next) {
   fit();
 
   const intro = () => {
-    const iv = pgInterval(N, pgSpeed), total = Math.round(iv * (N - 1) + PG.FALL * PG_SPEED[pgSpeed].f), left = PG.CAP - pgGameBam();
+    const iv = pgInterval(N, pgSpeed), total = pgSpeed === 'slow' ? Math.round(pgEasyFall(N) * N) : Math.round(iv * (N - 1) + PG.FALL * PG_SPEED[pgSpeed].f), left = PG.CAP - pgGameBam();
     ov.innerHTML = `<div class="pg-intro"><h2>🎱 병음 게임</h2>
       <p>떨어지는 한자의 <b>병음</b>을 아래 칸에 쓰면 뿅! 터지고 밤부 🎋가 나와요.</p>
       <ul><li>오늘의 단어 + 지난 단어 복습 ${N}개 · 예상 시간 약 <b>${Math.floor(total / 60)}분 ${total % 60}초</b></li>
         <li>밤부: 최근 단어이면서 긴 단어 3개 · 오래된 짧은 단어 1개 · 그 사이 2개</li>
         <li>놓친 단어는 감점 없이 뒤에 다시 나와요</li><li>오늘 게임으로 받을 수 있는 밤부 <b>${left}</b>/${PG.CAP}개 남음</li></ul>
-      <div class="pg-opt">${Object.entries(PG_SPEED).map(([k, v]) => `<button type="button" class="${pgSpeed === k ? 'on' : ''}" data-sp="${k}">${v.t}${v.m !== 1 ? ` <small>점수 ×${v.m}</small>` : ''}</button>`).join('')}</div>
-      <p class="pg-sm">움직임에 따라서도 점수가 달라져요: 비스듬히 ×1.2 · 물결 ×1.3 · 빙글빙글 ×1.5</p>
+      <div class="pg-opt">${Object.entries(PY_SPEED).map(([k, v]) => `<button type="button" class="${pgSpeed === k ? 'on' : ''} ${v.cls || ''}" data-sp="${k}">${v.t}${v.m !== 1 ? ` <small>점수 ×${v.m}</small>` : ''}</button>`).join('')}</div>
+      <p class="pg-sm">${pgSpeed === 'slow' ? '쉬운 모드: 단어가 한 개씩 위에서 똑바로 내려와요. 한 개가 사라지면 다음 단어가 나타나요.' : ''}</p>
+      <p class="pg-sm">${pgSpeed === 'slow' ? '' : '움직임에 따라서도 점수가 달라져요: 비스듬히 ×1.2 · 물결 ×1.3 · 빙글빙글 ×1.5'}</p>
       <div class="pg-btns"><button type="button" class="pg-go" id="pg-go">시작!</button><button type="button" class="pg-x" id="pg-x">그만하기</button></div></div>`;
     ov.querySelectorAll('[data-sp]').forEach((b) => { b.onclick = () => { pgSpeed = b.dataset.sp; intro(); }; });
     ov.querySelector('#pg-go').onclick = () => { pgPopSound(); play(); }; ov.querySelector('#pg-x').onclick = () => { cleanup(); pgLeave(); };
   };
 
   const play = () => {
-    const sp = PG_SPEED[pgSpeed], iv = pgInterval(N, pgSpeed);
+    const sp = PY_SPEED[pgSpeed], iv = pgInterval(N, pgSpeed), easy = pgSpeed === 'slow';
     const pay = grTicket('py');   // 완료한 날 다시 풀기는 밤부를 1회만 인정
     ov.innerHTML = `<div class="pg-top"><button type="button" class="pg-q" id="pg-q" aria-label="나가기">✕</button>
         <span class="pg-st">🎯 <b id="pg-s">0</b></span><span class="pg-st">🎋 <b id="pg-b">0</b></span><span class="pg-st"><b id="pg-d">0</b>/${N}</span></div>
@@ -16731,11 +16735,11 @@ function stepPyGame(st, next) {
     const gone = [];   // 끝내 못 맞힌 단어
     const spawn = (w) => {
       const W = f.clientWidth, el = document.createElement('div'); el.className = 'pg-w';
-      const kinds = ['straight', 'straight', 'diag', 'wave', 'spin'], path = kinds[Math.floor(Math.random() * kinds.length)];
+      const kinds = ['straight', 'straight', 'diag', 'wave', 'spin'], path = easy ? 'straight' : kinds[Math.floor(Math.random() * kinds.length)];
       const wid = Math.max(80, String(w.it.zh).length * 34 + 24);
       el.innerHTML = `<b>${esc(w.it.zh)}</b><small>${esc(w.it.ko)}</small>`;
       f.appendChild(el);
-      const x0 = 8 + Math.random() * Math.max(10, W - wid - 16), fall = PG.FALL * sp.f * (path === 'spin' ? 1.35 : 1);
+      const x0 = 8 + Math.random() * Math.max(10, W - wid - 16), fall = easy ? pgEasyFall(N) : PG.FALL * sp.f * (path === 'spin' ? 1.35 : 1);
       live.push({ w, el, path, x0, wid, t: 0, fall, dir: Math.random() < 0.5 ? -1 : 1, rot: Math.random() * 360 });
     };
     const place = (o) => {
@@ -16749,7 +16753,7 @@ function stepPyGame(st, next) {
       const e = document.createElement('div'); e.className = 'pg-pop'; e.style.left = (o.x + o.wid / 2) + 'px'; e.style.top = (o.y + 20) + 'px'; e.innerHTML = txt; f.appendChild(e); setTimeout(() => e.remove(), 1100);
     };
     const finishWord = (o, ok) => {
-      live.splice(live.indexOf(o), 1);
+      live.splice(live.indexOf(o), 1); if (easy) nextAt = clock + 0.4;   // 쉬운 모드: 사라지면 잠깐 뒤 다음 단어
       if (ok) {
         o.el.classList.add('boom'); setTimeout(() => o.el.remove(), 260); pgPopSound();
         let n = pgBam(o.w.it, o.w.recent && !o.w.rep); if (o.w.miss) n = Math.min(1, n);
@@ -16794,7 +16798,7 @@ function stepPyGame(st, next) {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       if (!paused && !document.hidden) {
         clock += dt;
-        if (queue.length && clock >= nextAt && live.length < 5) { spawn(queue.shift()); nextAt = clock + iv; }
+        if (queue.length && clock >= nextAt && live.length < (easy ? 1 : 5)) { spawn(queue.shift()); nextAt = clock + iv; }
         const H = f.clientHeight;
         live.slice().forEach((o) => { o.t += dt; place(o); if (o.y > H) finishWord(o, false); });
         if (!queue.length && !live.length) return end(false);
@@ -16851,8 +16855,6 @@ async function grSubmit(kind, secs) {
 }
 const BG = { CAP: 30, TARGET: 270 };
 let bgSpeed = 'mid';
-// 당구공 문장 전용 이름: 느리게 → 쉬운 모드(공이 한 개씩 위에서 내려옴), 빠르게 → 어려운 모드
-const BG_SPEED = { slow: { ...PG_SPEED.slow, t: '쉬운 모드', cls: 'easy' }, mid: PG_SPEED.mid, fast: { ...PG_SPEED.fast, t: '어려운 모드', cls: 'hard' } };
 const bgBam = (q) => { const n = q.tokens.filter((t) => !PUNCT_CH.test(t)).length, hasP = q.tokens.some((t) => PUNCT_CH.test(t)); return (n >= 7 || hasP) ? 3 : n >= 5 ? 2 : 1; };
 const bgGameBam = () => (B().daily[todayStr()] || {}).game2 || 0;
 
@@ -16890,8 +16892,7 @@ function stepBuildGame(st, next) {
         <li>문장을 맞히면 읽어 주고, 읽기가 끝나야 다음 문장으로 넘어가요 · 한 판의 전체 시간이 기록돼요(평균보다 빠르면 🎋5, 최고 기록이면 🎋10)</li>
         ${grReplay() ? `<li>${grState('build').rep ? '이미 기록을 올린 주차라 이번 판은 연습이에요(밤부·기록 없음)' : '다시 풀기: 밤부와 기록은 이번 한 번만 인정돼요'}</li>` : ''}
         <li>오늘 문장 게임으로 받을 수 있는 밤부 <b>${left}</b>/${BG.CAP}개 남음</li></ul>
-      <div class="pg-opt">${Object.entries(BG_SPEED).map(([k, v]) => `<button type="button" class="${bgSpeed === k ? 'on' : ''} ${v.cls || ''}" data-sp="${k}">${v.t}${v.m !== 1 ? ` <small>점수 ×${v.m}</small>` : ''}</button>`).join('')}</div>
-      <p class="pg-sm">${bgSpeed === 'slow' ? '쉬운 모드: 공이 한 개씩 위에서 똑바로 내려와요. 한 개가 사라지면 다음 공이 나타나요.' : ''}</p>
+      <div class="pg-opt">${Object.entries(PG_SPEED).map(([k, v]) => `<button type="button" class="${bgSpeed === k ? 'on' : ''}" data-sp="${k}">${v.t}${v.m !== 1 ? ` <small>점수 ×${v.m}</small>` : ''}</button>`).join('')}</div>
       <p class="pg-sm">공의 움직임에 따라서도 점수가 달라져요: 비스듬히 ×1.2 · 물결 ×1.3 · 빙글빙글 ×1.5</p>
       <div class="pg-btns"><button type="button" class="pg-go" id="pg-go">시작!</button><button type="button" class="pg-x" id="pg-x">그만하기</button></div></div>`;
     ov.querySelectorAll('[data-sp]').forEach((b) => { b.onclick = () => { bgSpeed = b.dataset.sp; intro(); }; });
@@ -16901,7 +16902,7 @@ function stepBuildGame(st, next) {
 
   const play = () => {
     alive = true; paused = false;
-    const sp = BG_SPEED[bgSpeed], easy = bgSpeed === 'slow';
+    const sp = PG_SPEED[bgSpeed];
     ov.innerHTML = `<div class="pg-top"><button type="button" class="pg-q" id="pg-q" aria-label="나가기">✕</button>
         <span class="pg-st">🎯 <b id="pg-s">0</b></span><span class="pg-st">🎋 <b id="pg-b">0</b></span><span class="pg-st"><b id="pg-d">0</b>/${N}</span><span class="pg-st">⏱ <b id="pg-t">0:00</b></span></div>
       <div class="bg-ko"><div id="bg-kt"></div><div class="bg-clock"><i id="bg-ci"></i></div></div>
@@ -16910,10 +16911,10 @@ function stepBuildGame(st, next) {
     const f = ov.querySelector('#pg-f'), $s = ov.querySelector('#pg-s'), $b = ov.querySelector('#pg-b'), $d = ov.querySelector('#pg-d'), $sl = ov.querySelector('#bg-sl'), $t = ov.querySelector('#pg-t'), $kt = ov.querySelector('#bg-kt'), $ci = ov.querySelector('#bg-ci');
     const pay = grTicket('build');   // 이번 판에 밤부·기록을 인정하는가(완료한 날 다시 풀기는 1회만)
     let gt = 0, reading = false, rt0 = 0, per = 40, queue = qs0.map((q) => ({ ...q, miss: 0, wrong: 0 })), cur = null, balls = [], picked = 0, score = 0, bam = 0, done = 0, clock = 0, last = performance.now(), hold = 0, path = 'straight';
-    const gone = []; let spawnIn = 0;
+    const gone = [];
     const slots = () => { $sl.innerHTML = cur.tokens.map((t, k) => `<span class="bg-slot ${k < picked ? 'on' : ''}">${k < picked ? esc(t) : ''}</span>`).join(''); };
     const load = () => {
-      cur = queue.shift(); per = limOf(cur) * (easy ? 1.6 : 1); spawnIn = 0.4; picked = 0; clock = 0; hold = 0; f.innerHTML = ''; balls = [];
+      cur = queue.shift(); per = limOf(cur); picked = 0; clock = 0; hold = 0; f.innerHTML = ''; balls = [];
       path = ['straight', 'straight', 'diag', 'wave', 'spin'][Math.floor(Math.random() * 5)];
       $kt.innerHTML = `${esc(cur.line.ko)}${cur.miss ? ' <small>(다시)</small>' : ''}`; slots();
       const W = f.clientWidth, H = f.clientHeight, R = 29, spd = (path === 'spin' ? 22 : 34) / sp.f;
@@ -16924,19 +16925,16 @@ function stepBuildGame(st, next) {
         const a = Math.random() * Math.PI * 2, o = { el, k, t: bk.t, x: R + Math.random() * Math.max(10, W - 2 * R), y: R + Math.random() * Math.max(10, H - 2 * R), vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, rot: Math.random() * 360, ph: 0, used: false };
         for (let tr = 0; tr < 40 && balls.some((q) => Math.hypot(q.x - o.x, q.y - o.y) < 2 * R + 4); tr++) { o.x = R + Math.random() * Math.max(10, W - 2 * R); o.y = R + Math.random() * Math.max(10, H - 2 * R); }   // 처음부터 겹치지 않게 놓는다
         if (path === 'diag') { o.vx = (Math.random() < 0.5 ? -1 : 1) * spd * 1.15; o.vy = (Math.random() < 0.5 ? -1 : 1) * spd * 0.8; }
-        if (easy) { el.style.display = 'none'; o.fall = false; o.vx = 0; o.vy = 0; }
         el.onpointerdown = (e) => { e.preventDefault(); tap(o); };
         balls.push(o);
       });
     };
     const tap = (o) => {
       if (o.used || hold > 0 || paused) return;
-      if (easy && !o.fall) return;
       if (o.t === cur.tokens[picked]) {
-        o.used = true; o.fall = false; spawnIn = 0.3; o.el.classList.add('in'); setTimeout(() => o.el.remove(), 250); picked++; slots();
+        o.used = true; o.el.classList.add('in'); setTimeout(() => o.el.remove(), 250); picked++; slots();
         if (picked >= cur.tokens.length) solved();
-      } else { cur.wrong++; o.el.classList.add('no'); setTimeout(() => o.el.classList.remove('no'), 350);
-        if (easy) { o.fall = false; spawnIn = 0.4; setTimeout(() => { o.el.style.display = 'none'; }, 250); } else { o.vx = -o.vx * 1.4; o.vy = -o.vy * 1.4; } }
+      } else { cur.wrong++; o.el.classList.add('no'); setTimeout(() => o.el.classList.remove('no'), 350); o.vx = -o.vx * 1.4; o.vy = -o.vy * 1.4; }
     };
     const solved = () => {
       hold = 99; reading = true; rt0 = Date.now();   // 문장 읽기(1회)가 끝나면 다음 문장으로
@@ -16975,21 +16973,6 @@ function stepBuildGame(st, next) {
         else {
           clock += dt; const W = f.clientWidth, H = f.clientHeight, R = 29;
           $ci.style.width = Math.max(0, 100 - (clock / per) * 100) + '%';
-          if (easy) {   // 쉬운 모드: 공 한 개가 가로 위치를 고정한 채 위에서 아래로 내려온다. 사라지면(누르거나 바닥에 닿으면) 다음 공이 나온다.
-            const fl = balls.find((o) => o.fall && !o.used);
-            if (fl) {
-              fl.y += ((H + 2 * R) / 3.6) * dt;
-              fl.el.style.transform = `translate(${fl.x - R}px,${fl.y - R}px)`;
-              if (fl.y > H + R) { fl.fall = false; fl.el.style.display = 'none'; spawnIn = 0.3; }
-            } else if ((spawnIn -= dt) <= 0) {
-              const left = balls.filter((o) => !o.used), need = left.filter((o) => o.t === cur.tokens[picked]);
-              const pool = need.length && Math.random() < 0.5 ? need : left;
-              const nb = pool[Math.floor(Math.random() * pool.length)];
-              if (nb) { nb.fall = true; nb.x = R + Math.random() * Math.max(10, W - 2 * R); nb.y = -R; nb.el.style.display = ''; nb.el.style.transform = `translate(${nb.x - R}px,${nb.y - R}px)`; }
-            }
-            if (clock >= per) timeUp();
-            raf = requestAnimationFrame(tick); return;
-          }
           balls.forEach((o) => {
             if (o.used) return;
             o.x += o.vx * dt; o.y += o.vy * dt; o.ph += dt;
