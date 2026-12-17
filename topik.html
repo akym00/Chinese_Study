@@ -1262,10 +1262,10 @@ body.ko-khaki .ko-top .chip, body.ko-khaki .ko-mis { background: #efecd6; border
 .gr-ex .sx-ko.sx-hz{color:#1f3a6b;font-size:1.3rem;min-height:3.6rem}
 .sx-out .sx-kot{font-size:1.1rem;font-weight:700;color:#2f3a1f;margin:0;text-align:left;line-height:1.45;word-break:keep-all}
 /* 이전 화면 버튼: 오른쪽 위 고정, 바탕 투명 */
-#nav-back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;z-index:900;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;color:var(--accent);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 1px #fff)}
+#nav-back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;z-index:900;width:46px;height:46px;padding:0;margin:0;border:0;border-radius:50%;background:rgba(255,255,255,.94)!important;box-shadow:0 2px 8px rgba(0,0,0,.28);color:#2b2b2b;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:none}
 #nav-back[hidden]{display:none}
 #nav-back:active{opacity:.45}
-body.ko-khaki #nav-back{color:#5d6b3e;filter:drop-shadow(0 0 3px #e8e2c6)}
+body.ko-khaki #nav-back{color:#4a5632;background:rgba(250,247,232,.95)!important}
 /* 문법 예문: 터치해 본 예문은 연한 초록으로 */
 .gr-ex .sx-ko{transition:background .25s ease,border-color .25s ease}
 .gr-ex.seen .sx-ko{background:#dfe8c8;border-color:#8a9a5b}
@@ -1887,7 +1887,7 @@ function zhVoice() {
   return vs.find((v) => /zh[-_]cn/i.test(v.lang)) || vs.find((v) => /^zh/i.test(v.lang)) || vs.find((v) => /chinese|中文|普通话|mandarin/i.test(v.name)) || null;
 }
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* 무시 */ } }
-/* 성우 녹음(mp3): audio/zh/<id>.mp3 가 있으면 그 소리로, 없거나 실패하면 기기 음성(TTS)으로 읽는다. id 는 zh-ids.js(= audio/zh-list.csv)의 파일명 */
+/* 성우 녹음(mp3): audio/zh/<종류글자>/<id>.mp3(없으면 audio/zh/<id>.mp3)가 있으면 그 소리로, 없거나 실패하면 기기 음성(TTS)으로 읽는다. id 는 zh-ids.js(= audio/zh-list.csv)의 파일명 */
 let zhAudioEl = null; const zhMiss = {};
 let speakBusy = false, speakTimer = 0;   // 발음이 끝나기 전에는 true (단어 학습에서 다음 단어 클릭을 막는 데 쓴다)
 const speakStart = () => { speakBusy = true; clearTimeout(speakTimer); speakTimer = setTimeout(() => { speakBusy = false; document.querySelectorAll('.wcard.speaking').forEach((c) => c.classList.remove('speaking')); }, 9000); };   // 끝 신호가 없어도 9초 뒤엔 풀림
@@ -1897,7 +1897,18 @@ function speak(text) {
   if (!id || zhMiss[id]) return speakTTS(text);
   try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
   speakStart();
-  try { if (zhAudioEl) zhAudioEl.pause(); const a = new Audio('audio/zh/' + id + '.mp3'); zhAudioEl = a; a.onended = speakEnd; a.onpause = speakEnd; const fb = () => { zhMiss[id] = 1; speakTTS(text); }; a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch((er) => { speakEnd(); fb(er); }); } catch (e) { speakTTS(text); }
+  // 새 위치(audio/zh/<종류글자>/id.mp3)를 먼저, 없으면 예전 위치(audio/zh/id.mp3), 그래도 없으면 기기 음성
+  const urls = ['audio/zh/' + id.charAt(0) + '/' + id + '.mp3', 'audio/zh/' + id + '.mp3'];
+  const tryAt = (n) => {
+    try {
+      if (zhAudioEl) zhAudioEl.pause();
+      const a = new Audio(urls[n]); zhAudioEl = a; let failed = false;
+      a.onended = speakEnd; a.onpause = speakEnd;
+      const fb = () => { if (failed || zhAudioEl !== a) return; failed = true; if (n + 1 < urls.length) tryAt(n + 1); else { zhMiss[id] = 1; speakTTS(text); } };
+      a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch((er) => { speakEnd(); fb(er); });
+    } catch (e) { speakTTS(text); }
+  };
+  tryAt(0);
 }
 function speakTTS(text) {
   if (!('speechSynthesis' in window)) { toast('이 기기·앱은 소리 재생을 지원하지 않아요. 크롬이나 사파리에서 열어 보세요.', 'bad'); return; }
@@ -2395,7 +2406,7 @@ function navInit() {
   if (typeof cs === 'function') window.chooseSubject = function (...a) { NAV.stack = []; return cs.apply(this, a); };
   const b = document.createElement('button');
   b.id = 'nav-back'; b.type = 'button'; b.hidden = true; b.setAttribute('aria-label', '이전 화면으로'); b.title = '이전 화면으로';
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4 5 8l4 4M5 8h9.5a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.5)"/></svg>';
   b.onclick = navBack; document.body.appendChild(b);
   new MutationObserver(navSync).observe(app, { childList: true });
   navSync();
@@ -3526,10 +3537,10 @@ function stepTrace(st, next) {
         const avail = Math.min(area.clientWidth || 360, 520);
         const perRow = 1;     // 한 줄에 한 글자씩 크게 (복잡한 한자도 손가락으로 쓰기 쉽게)
         let cell = Math.max(110, Math.min(275, Math.round(avail * 11 / 12)));
-        if (chars.length > 1) {   // 여러 글자는 한 화면에 모두 보이도록 높이에 맞춰 줄임
+        if (chars.length > 1) {   // 두 글자 이상은 두 글자 기준 크기로 맞추고, 세 글자 이상이면 위아래로 스크롤
           const docTop = area.getBoundingClientRect().top + window.scrollY;
-          const room = (window.innerHeight || 700) - Math.min(docTop, 220) - 210 - (chars.length - 1) * 6;
-          cell = Math.max(88, Math.min(cell, Math.floor(room / chars.length)));
+          const room = (window.innerHeight || 700) - Math.min(docTop, 220) - 210 - (Math.min(chars.length, 2) - 1) * 6;
+          cell = Math.max(88, Math.min(cell, Math.floor(room / Math.min(chars.length, 2))));
         }
         const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
         const cs = getComputedStyle(document.documentElement);
@@ -3560,6 +3571,7 @@ function stepTrace(st, next) {
             return;
           }
           cells.forEach((c, n) => c.classList.toggle('active', n === k));
+          if (chars.length > 2 && k >= 2) { try { cells[k].scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* ignore */ } }
           setMsg(chars.length > 1 ? `${k + 1}번째 글자(${chars[k]})를 획순대로 써 보세요.` : '획순대로 한 획씩 써 보세요.');
           writers[k].quiz({
             onCorrectStroke: (d) => { if (tk === token) setMsg(d.strokesRemaining ? `✓ 좋아요! 남은 획 ${d.strokesRemaining}` : '✓ 글자 완성!', 'good'); },
@@ -5045,7 +5057,7 @@ function stepBuildGame(st, next) {
      level     급수 1~6 (1급=가장 어려움 ... 6급=기초)  ← '급수별' 칸 · 내 급수 계산. 4~6급(기본)은 보기 4개, 1~3급(심화)은 보기 5개
      era       시대 (KO_ERAS 중 하나)              ← '학습' 지도의 '시대별' 칸
      person    인물(없으면 null)                    ← '인물별' 칸
-     system    제도 영역: '정치' | '사회' | '경제' | '문화' | '예술' | '군사' | '외교'(없으면 null)   ← '제도별' 칸
+     system    제도 영역: '정치' | '사회' | '경제' | '문화' | '예술' | '교육' | '군사' | '외교'(없으면 null)   ← '제도별' 칸
      world     세계사 연관 태그(예: '당·동아시아 전쟁', 없으면 null)    ← '세계사 연관별' 칸
      q, source(사료·인용문, 없으면 생략), img(그림), choices(5개), answer(0부터), explain(문단 배열)
    그림(img): { src: '이미지 주소 또는 data: 주소', alt: '그림 설명', credit: '출처·저작권 표시' }
@@ -5072,7 +5084,7 @@ const koLvFull = (g) => (KO_NICK ? `${g}급 ${koLvName(g)}` : `${g}급`);       
 const KO_AXES = [
   { id: 'era', name: '시대별', key: 'era', order: KO_ERAS },
   { id: 'person', name: '인물별', key: 'person' },
-  { id: 'system', name: '제도별', key: 'system', order: ['정치', '사회', '경제', '문화', '예술', '군사', '외교'] },
+  { id: 'system', name: '제도별', key: 'system', order: ['정치', '사회', '경제', '문화', '예술', '교육', '군사', '외교'] },
   { id: 'world', name: '세계사 연관', key: 'world' },
   { id: 'level', name: '급수별', key: 'level', get: (q) => (q.level ? koLvFull(q.level) : null), order: KO_LEVELS.map((l) => koLvFull(l.g)) },
 ];
@@ -6833,7 +6845,7 @@ const KO_QUESTIONS = [
   {"id": "ko-0157", "hint": "성리학의 ‘격물치지(이치를 먼저 알고 행한다)’와 달리, “앎과 행동은 하나”라고 주장하며 강화도에서 학파를 이룬 학자예요.", "level": 3, "era": "조선 후기", "person": "정제두", "system": "문화", "world": null, "q": "다음 글과 관련된 학문에 대한 설명으로 옳은 것은?", "source": "“마음이 곧 이치이니, 마음 밖에서 이치를 찾는 것은 옳지 않다. 안다는 것은 행하는 것의 시작이고 행하는 것은 아는 것의 완성이니, 앎과 행동은 둘이 아니다.”", "choices": ["이황과 이이가 도입하여 사림의 이념적 기반이 되었다.", "정제두가 체계화하였고, 그의 학문은 강화학파로 이어졌다.", "『성학집요』의 이론을 바탕으로 기호학파가 계승하였다.", "조선 정부가 지배 이념으로 채택하여 과거 시험의 기본 과목이 되었다.", "정약용과 박지원이 실용성을 강조하며 이 학문을 완성하였다."], "answer": 1, "explain": ["사료는 앎과 실천을 하나로 보는 지행합일, 마음이 곧 이치라는 심즉리를 말하고 있어 양명학입니다. 조선에서는 정제두가 체계화해 강화도에서 학파(강화학파)를 이루었고, 이후 일부 학자들이 계승했습니다.", "조선 정부와 사림은 주자의 성리학을 정통으로 삼았고, 양명학은 이단으로 몰려 크게 번지지 못했습니다. 실학과도 별개의 학문 갈래입니다."], "explainBy": "Sean", "explainStatus": "draft"},
   {"id": "ko-0158", "hint": "‘서학’에 맞서 ‘동학’이라 이름 붙인 경주 출신 학자가 만든 종교예요. 사람 안에 하늘이 있다고 보았고, 경전은 『동경대전』과 한글 가사 『용담유사』예요.", "level": 2, "era": "개항기", "person": null, "system": "사회", "world": "서양 열강의 진출과 천주교·동학", "q": "다음 글과 관련된 종교에 대한 설명으로 옳은 것은?", "source": "“사람이 곧 한울을 모시고 있으니(시천주) 사람을 대하기를 하늘같이 하라. 부자와 가난한 사람, 양반과 상민이 따로 없으니 모두가 한울님의 자손이다.”", "choices": ["정약용 등 남인 학자들이 신앙 공동체를 형성하며 처음 받아들였다.", "대종교로 이어져 단군을 숭배하며 무장 독립운동을 지원하였다.", "박중빈이 창시하여 일제강점기에 불교의 생활화를 내세웠다.", "최제우가 창시하였고, 인간 평등을 강조하여 농민층과 몰락한 양반에게 널리 퍼졌다.", "조선 정부가 공인하여 동학 교단의 활동을 지원하였다."], "answer": 3, "explain": ["사료는 동학의 ‘시천주’ 사상입니다. 최제우가 1860년 경주에서 창시했고, 유·불·선과 민간 신앙을 아울렀으며, ‘보국안민’을 내세우고 인간 평등을 강조해 농민과 몰락 양반의 호응을 얻었습니다. 최제우는 ‘혹세무민’의 죄로 처형(1864)되었고, 2대 교주 최시형이 교세를 키웠습니다.", "천주교(서학)는 남인 학자들이 받아들였고, 대종교는 단군을 모셨으며, 원불교는 박중빈이 세웠습니다. 동학은 조선 정부에서 금지했습니다."], "explainBy": "Sean", "explainStatus": "draft"},
   {"id": "ko-0159", "hint": "신라의 ‘6두품’은 높은 관직에 오르기 어려웠던 학자 집단이에요. 당에서 빈공과에 합격한 한 학자는 「토황소격문」을 쓰고 나라에 개혁안을 올렸지만 받아들여지지 않았어요.", "level": 4, "era": "남북국", "person": "최치원", "system": "문화", "world": null, "q": "다음 글을 올린 인물에 대한 설명으로 옳은 것은?", "source": "“…그리하여 가까이는 정치와 풍속을 바로잡을 시무책 10여 조를 올렸으나, 진골 귀족의 반대로 받아들여지지 않았다. 그는 관직에서 물러나 가야산 해인사에서 말년을 보냈다.”", "choices": ["세속 5계를 지어 화랑도의 규범으로 삼았다.", "이두를 정리하여 유교 경전을 읽기 쉽게 하였다.", "당의 빈공과에 합격하여 『계원필경』을 지었다.", "『왕오천축국전』을 저술하여 서역의 풍습을 기록하였다."], "answer": 2, "explain": ["개혁안을 올린 인물은 6두품 출신 최치원입니다. 당의 빈공과에 합격해 「토황소격문」으로 이름을 날렸고, 시문집 『계원필경』을 지었으며, 진성 여왕에게 시무 10여 조를 올렸으나 진골 귀족의 반대로 실행되지 못했습니다.", "세속 5계는 원광, 이두 정리는 설총, 『왕오천축국전』은 혜초가 지었습니다. 통일신라의 학문은 유학(강수·설총·최치원)과 불교(원효·의상·혜초)로 나누어 정리하면 좋습니다."], "explainBy": "Sean", "explainStatus": "draft"},
-  {"id": "ko-0160", "hint": "‘해동공자’라 불린 유학자가 퇴직 후 세운 사립 학교예요. 성적이 좋으면 과거에 유리해서 관학이 위축되자 정부는 새로운 관학 진흥책을 내놓았어요.", "level": 5, "era": "고려", "person": "최충", "system": "문화", "world": null, "q": "다음 기관과 관련된 설명으로 옳은 것은?", "source": "“…문종 때 시중을 지낸 최충이 퇴직한 뒤 후진 양성에 힘쓰니 학도가 문 앞을 메웠다. 마침내 9재로 나누어 가르치니 이를 ‘문헌공도’라 하였고, 이후 여러 유학자가 사학을 열어 학생들이 과거를 준비하였다.”", "choices": ["이 기관은 신라의 독서삼품과를 계승한 관립 학교였다.", "이 기관을 비롯한 사학 12도는 무신 정권 때 처음 등장하였다.", "이 기관은 서원의 선구로 지방 사림이 세운 교육 기관이었다.", "이후 관학 진흥을 위해 국자감에 전문 강좌인 7재를 설치하였다."], "answer": 3, "explain": ["고려 문종 때 최충이 세운 9재 학당(문헌공도)은 사립 학교의 대표입니다. 사학 12도가 번성하며 관학이 위축되자, 예종이 국학에 전문 강좌 7재를 두고 장학 재단 양현고를 설치해 관학을 되살리려 했습니다.", "독서삼품과는 통일신라의 관리 선발 제도이고, 사학 12도는 무신 정권 이전 문종 무렵의 일이며, 서원은 조선 중기 사림이 세운 사설 교육 기관입니다."], "explainBy": "Sean", "explainStatus": "draft"},
+  {"id": "ko-0160", "hint": "‘해동공자’라 불린 유학자가 퇴직 후 세운 사립 학교예요. 성적이 좋으면 과거에 유리해서 관학이 위축되자 정부는 새로운 관학 진흥책을 내놓았어요.", "level": 5, "era": "고려", "person": "최충", "system": "교육", "world": null, "q": "다음 기관과 관련된 설명으로 옳은 것은?", "source": "“…문종 때 시중을 지낸 최충이 퇴직한 뒤 후진 양성에 힘쓰니 학도가 문 앞을 메웠다. 마침내 9재로 나누어 가르치니 이를 ‘문헌공도’라 하였고, 이후 여러 유학자가 사학을 열어 학생들이 과거를 준비하였다.”", "choices": ["이 기관은 신라의 독서삼품과를 계승한 관립 학교였다.", "이 기관을 비롯한 사학 12도는 무신 정권 때 처음 등장하였다.", "이 기관은 서원의 선구로 지방 사림이 세운 교육 기관이었다.", "이후 관학 진흥을 위해 국자감에 전문 강좌인 7재를 설치하였다."], "answer": 3, "explain": ["고려 문종 때 최충이 세운 9재 학당(문헌공도)은 사립 학교의 대표입니다. 사학 12도가 번성하며 관학이 위축되자, 예종이 국학에 전문 강좌 7재를 두고 장학 재단 양현고를 설치해 관학을 되살리려 했습니다.", "독서삼품과는 통일신라의 관리 선발 제도이고, 사학 12도는 무신 정권 이전 문종 무렵의 일이며, 서원은 조선 중기 사림이 세운 사설 교육 기관입니다."], "explainBy": "Sean", "explainStatus": "draft"},
   {"id": "ko-0161", "hint": "일제가 “조선 사회는 스스로 발전하지 못했다”고 한 식민사학에 맞서, ‘혼’, ‘얼’, ‘낭가’, 유물사관 등 서로 다른 방식으로 우리 역사를 연구한 학자들이 있어요.", "level": 1, "era": "일제강점기", "person": null, "system": "문화", "world": "식민사학과 민족주의 역사학", "q": "(가)~(다) 역사학자에 대한 설명으로 옳은 것은?", "docs": [{"k": "book", "title": "세 학자의 글", "paras": ["(가) 나라는 형체이고 역사는 정신이다. 형체가 무너졌더라도 정신이 살아 있다면 나라는 되살아날 수 있으니, 우리 민족의 혼을 지키는 길은 역사를 지키는 일이다.", "(나) 역사란 아(我)와 비아(非我)의 투쟁이 시간과 공간 속에서 펼쳐진 기록이다. 따라서 역사는 민족이 다른 민족과 맞서 온 과정으로 읽어야 한다.", "(다) 한국사도 원시 공동체 사회, 고대 노예제 사회, 봉건 사회를 거쳐 왔다. 조선이 정체되어 있었다는 주장은 사실이 아니다."]}], "choices": ["(가)는 『한국통사』에서 ‘국혼’을 강조하고 이병도와 함께 진단학회를 만들었다.", "(나)는 ‘얼’을 강조하며 조선학 운동을 전개하였다.", "(나)는 『조선사회경제사』를 저술하여 식민사학의 정체성론을 비판하였다.", "(다)는 『조선상고사』에서 ‘아와 비아의 투쟁’을 역사로 보았다.", "(다)는 유물사관으로 한국사의 발전 법칙을 밝히려 한 사회경제 사학자이다."], "answer": 4, "explain": ["(가)는 박은식(국혼, 『한국통사』), (나)는 신채호(아와 비아의 투쟁, 『조선상고사』), (다)는 백남운(유물사관, 『조선사회경제사』)입니다. 백남운은 한국사도 세계사의 보편적 발전 단계를 거쳤다고 설명해 식민사학의 정체성론을 반박했습니다.", "‘얼’과 조선학 운동은 정인보, 진단학회와 문헌 고증 중심의 실증 사학은 이병도·손진태 등입니다."], "explainBy": "Sean", "explainStatus": "draft"},
   {"id": "ko-0162", "hint": "“장수와 재상의 씨가 따로 있겠는가.” 최충헌의 사노비가 신분 해방을 꿈꾸며 개경에서 모의했지만, 사전에 발각되어 실패한 사건이에요.", "level": 1, "era": "고려", "person": null, "system": "사회", "world": "무신 정권과 동아시아", "q": "다음 글과 관련된 사건에 대한 설명으로 옳은 것은?", "docs": [{"k": "news", "paper": "개경일보(재구성)", "date": "1198년 5월", "head": "사노비 만적 등 ‘노비 해방’ 모의 발각", "sub": "순정의 고발로 일당 100여 명 체포, 모두 강물에 던져져", "paras": ["개경 북산에서 최충헌의 사노비 만적 등이 노비들을 모아 모의하였다고 순정이 고발하였다.", "만적은 “경인·계사 이후 높은 벼슬이 천한 노비에서 많이 나왔으니 장수와 재상의 씨가 어찌 따로 있겠는가. 때가 오면 누구나 할 수 있다”고 말하며, 노비 문서를 불태워 이 땅에 노비가 없게 하자고 하였다 한다."]}], "choices": ["무신 집권기에 최충헌의 사노비가 신분 해방을 목표로 모의하였으나, 사전에 발각되어 실패하였다.", "공주 명학소에서 소(所)에 대한 차별에 반발하여 일어났다.", "홍건적의 침입을 계기로 개경에서 일어났다.", "농민들이 환곡의 폐단에 반발하여 진주에서 일어났다.", "김사미와 효심이 경상도 지역에서 신라 부흥을 내세우며 일으켰다."], "answer": 0, "explain": ["사료는 1198년 만적의 난입니다. 무신 정권 아래 이의민 같은 천민 출신 권력자가 나오자, 신분 질서가 흔들린다고 느낀 노비들이 “장수와 재상의 씨가 따로 있겠는가”라며 노비 문서를 불태우고 신분 해방을 꾀했지만 순정의 밀고로 실패했습니다.", "공주 명학소는 망이·망소이의 난(1176), 환곡과 진주는 임술 농민 봉기(1862), 김사미·효심은 경상도 운문·초전의 난(1193)입니다."], "explainBy": "Sean", "explainStatus": "draft"},
   {"id": "ko-0163", "hint": "고려에는 일반 군현과 달리 특정 물품(금·은·소금·도자기 등)을 만들어 바치는 ‘소’라는 곳이 있었어요. 그곳 주민은 일반 양민보다 무거운 부담을 졌어요.", "level": 2, "era": "고려", "person": null, "system": "사회", "world": null, "q": "다음 상황이 일어난 시기의 사회 모습으로 옳은 것은?", "source": "“공주 명학소 사람 망이·망소이 등이 무리를 모아 산행병마사를 자칭하며 공주를 함락시켰다. 소의 사람들이 한 해 내내 바치는 것은 많은데 일반 군현보다 천대받는 것을 견디지 못한 것이다. 조정은 명학소를 충순현으로 올려 달래려 하였다.”", "choices": ["환곡과 군포의 폐단이 심해져 삼정이정청이 설치되었다.", "왕건이 호족을 통합하기 위해 사심관 제도를 시행하였다.", "지방관에게 수령 7사가 주어져 농사와 학교를 장려하였다.", "무신 정권이 들어서며 신분 질서가 흔들렸고, 향·부곡·소 주민의 저항이 이어졌다.", "서얼에게 관직 진출의 길을 열어 주는 신해허통이 시행되었다."], "answer": 3, "explain": ["사료는 1176년 공주 명학소의 망이·망소이의 난입니다. 소(所) 주민이 가혹한 수취와 차별에 저항해 일어난 사건으로, 정부는 명학소를 충순현으로 올려 달래다가 다시 군대를 보내 진압했습니다. 무신 정변 이후 신분 질서가 흔들리자 농민·천민의 봉기가 이어졌습니다.", "삼정이정청은 임술 농민 봉기(1862), 신해허통은 철종(1851) 때의 일이라 시기가 맞지 않습니다."], "explainBy": "Sean", "explainStatus": "draft"},
