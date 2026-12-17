@@ -1,6 +1,6 @@
 # Chinese_Study — 중국어 학습 앱 「每天15分钟」 + 투자 자산관리
 
-GitHub: `akym00/Chinese_Study` (main 브랜치, 빌드 과정 없는 정적 사이트). 사용자는 한국어로 대화한다.
+GitHub: `akym00/Chinese_Study` (main 브랜치, `src/` 를 빌드한 결과를 올리는 정적 사이트). 사용자는 한국어로 대화한다.
 
 이 앱은 처음(2026-11-23 ~ 12-16)에 claude.ai **Chat** 에서 만들어졌다. 그때는 파일을 받아 GitHub 웹에 "Add files via upload" 로 올렸다.
 2026-12-17 부터 Claude Code 에서 이 폴더를 직접 고치고 커밋·푸시한다. Chat 대화 기록은 여기서 보이지 않으니,
