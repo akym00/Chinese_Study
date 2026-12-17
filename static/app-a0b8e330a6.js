@@ -880,8 +880,8 @@ function buildSteps(w, type, practiceOnly, free) {
       break;
     case 'grammar':
       steps.push({ kind: 'grammar', title: '문법 포인트', min: 10, items: w.grammar },
-                 { kind: 'dialogue', title: '대화문 듣기', min: 8, lines: w.dialogue },
-                 { kind: 'speak', title: '대화 롤플레이', min: 12, lines: w.dialogue, roleplay: true });
+                 { kind: 'dialogue', title: '대화문 듣기', min: 8, lines: w.dialogue, pages: w.dialoguePages },
+                 { kind: 'speak', title: '대화 롤플레이', min: 12, lines: w.dialogue, pages: w.dialoguePages, roleplay: true });
       break;
     case 'review': {
       const cit = w.corner ? w.corner.groups.flatMap((g) => g.items) : [];
@@ -1639,10 +1639,13 @@ function stepLines(st, next) {
   const html = (l) => mic ? speakLineHTML(l, session.week)
     : st.kind === 'dialogue' ? dlgLineHTML(l, session.week)
     : revealLineHTML(l, { week: session.week, base: 'zh', hide: ['py', 'ko'] });
-  // 대화문(듣기·롤플레이)은 두 줄씩 한 화면에, 문장 따라 말하기는 한 줄씩
+  // 대화문(듣기·롤플레이)은 두 줄씩 한 화면에, 문장 따라 말하기는 한 줄씩.
+  // 대화문 듣기·롤플레이는 주차 데이터의 dialoguePages(문맥 단위로 2~3줄씩 묶은 줄 수)가 있으면 그대로 나눈다.
   const pair = st.kind === 'dialogue' || st.roleplay;
   const pages = [];
-  for (let i = 0; i < st.lines.length; i += pair ? 2 : 1) pages.push(st.lines.slice(i, i + (pair ? 2 : 1)).map(html).join(''));
+  const sizes = Array.isArray(st.pages) && st.pages.reduce((a, n) => a + n, 0) === st.lines.length ? st.pages : null;
+  if (sizes) { let i = 0; sizes.forEach((n) => { pages.push(st.lines.slice(i, i + n).map(html).join('')); i += n; }); }
+  else for (let i = 0; i < st.lines.length; i += pair ? 2 : 1) pages.push(st.lines.slice(i, i + (pair ? 2 : 1)).map(html).join(''));
   const heard = new Set();   // 이 단계에서 이미 해 본 대사(이전 화면으로 돌아가도 유지)
   const role = (zh, sp) => (!mic ? 'say' : sp === 'A' ? 'say' : 'mic');   // 듣기 연습은 전부 🔊, 말하기 연습은 A=🔊·B(또는 화자 표시 없음)=🎤/녹음
   const dlg = st.kind === 'dialogue';

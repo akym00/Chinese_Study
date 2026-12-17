@@ -284,6 +284,10 @@ window.CN_DATA = {
       "ko": "안녕히 가세요!"
     }
   ],
+  "dialoguePages": [
+    3,
+    3
+  ],
   "corner": {
     "title": "쉬운 인사와 직업",
     "intro": "자주 쓰는 인사말과 아주 쉬운 직업 이름을 듣고 따라 읽은 뒤, 한국어 뜻만 보고 중국어로 말해 보세요.",
@@ -588,6 +592,10 @@ window.CN_DATA = {
       "py": "Wǒ yě xǐhuan hē chá! Nǐ shì wǒ de péngyou.",
       "ko": "저도 차를 좋아해요! 당신은 제 친구예요."
     }
+  ],
+  "dialoguePages": [
+    3,
+    3
   ],
   "corner": {
     "title": "나라·수도·나이",
@@ -914,6 +922,11 @@ window.CN_DATA = {
       "ko": "천만에요."
     }
   ],
+  "dialoguePages": [
+    2,
+    2,
+    2
+  ],
   "corner": {
     "title": "큰 숫자와 번호 읽기",
     "intro": "11부터 만까지의 큰 숫자와 전화번호, 층수·호수 읽는 법을 듣고 따라 한 뒤, 뜻을 보고 중국어로 말해 보세요.",
@@ -1238,6 +1251,10 @@ window.CN_DATA = {
       "py": "Rènshi nǐ, wǒ hěn gāoxìng!",
       "ko": "만나서 반가워요!"
     }
+  ],
+  "dialoguePages": [
+    3,
+    3
   ],
   "corner": {
     "title": "친척 호칭",
@@ -1584,6 +1601,11 @@ window.CN_DATA = {
       "ko": "내일은 목요일이네요, 생일 축하해요!"
     }
   ],
+  "dialoguePages": [
+    2,
+    2,
+    2
+  ],
   "corner": {
     "title": "요일·계절·시각",
     "intro": "요일, 달, 시각, 계절 표현을 듣고 따라 한 뒤, 뜻을 보고 중국어로 말해 보세요.",
@@ -1919,6 +1941,10 @@ window.CN_DATA = {
       "ko": "좋아요, 두 근 주세요."
     }
   ],
+  "dialoguePages": [
+    3,
+    3
+  ],
   "corner": {
     "title": "과일·단위·가격 말하기",
     "intro": "과일 이름, 물건을 세는 단위, 가격 읽는 법을 듣고 따라 한 뒤, 뜻을 보고 중국어로 말해 보세요.",
@@ -2249,6 +2275,10 @@ window.CN_DATA = {
       "ko": "좋아요, 저도 맥주 한 잔 주세요."
     }
   ],
+  "dialoguePages": [
+    3,
+    3
+  ],
   "corner": {
     "title": "중국 음식과 음료",
     "intro": "대표 음식·음료 이름과 주문 표현을 듣고 따라 읽은 뒤, 뜻을 보고 중국어로 말해 보세요.",
@@ -2574,6 +2604,11 @@ window.CN_DATA = {
       "ko": "아니요, 오른쪽에 있어요."
     }
   ],
+  "dialoguePages": [
+    2,
+    2,
+    2
+  ],
   "corner": {
     "title": "도시 장소와 길 안내",
     "intro": "도시의 장소, 방향·위치, 길 안내 표현을 듣고 따라 읽은 뒤 말해 보세요.",
@@ -2898,6 +2933,11 @@ window.CN_DATA = {
       "py": "Tài hǎo le!",
       "ko": "정말 좋아요!"
     }
+  ],
+  "dialoguePages": [
+    2,
+    2,
+    2
   ],
   "corner": {
     "title": "취미와 운동",
@@ -3229,6 +3269,10 @@ window.CN_DATA = {
       "ko": "고맙습니다!"
     }
   ],
+  "dialoguePages": [
+    3,
+    3
+  ],
   "corner": {
     "title": "신체 부위와 날씨 표현",
     "intro": "몸의 각 부분과 날씨 표현을 듣고 따라 읽은 뒤, 아픈 곳과 날씨를 말해 보세요.",
@@ -3558,6 +3602,10 @@ window.CN_DATA = {
       "py": "Wǒ hěn máng, yīnwèi wǒ de lǎobǎn měitiān dōu kāihuì.",
       "ko": "저는 바빠요, 사장님이 매일 회의를 하거든요."
     }
+  ],
+  "dialoguePages": [
+    3,
+    3
   ],
   "corner": {
     "title": "전공과 직장 용어",
@@ -3910,6 +3958,11 @@ window.CN_DATA = {
       "ko": "중국 친구와 중국어로 이야기하고 싶어서 매일 공부해요."
     }
   ],
+  "dialoguePages": [
+    2,
+    2,
+    2
+  ],
   "corner": {
     "title": "되묻기와 확인 표현",
     "intro": "못 알아들었을 때 되묻고, 이해했는지 확인하는 문장을 듣고 따라 말해 보세요.",
@@ -4261,6 +4314,11 @@ window.CN_DATA = {
       "ko": "네, 그래도 드디어 만났어요!"
     }
   ],
+  "dialoguePages": [
+    3,
+    2,
+    2
+  ],
   "corner": {
     "title": "지난 일 말하기",
     "intro": "어제와 지난주에 있었던 일을 말할 때 쓰는 시간 표현과 활동을 익혀 보세요.",
@@ -4606,6 +4664,11 @@ window.CN_DATA = {
       "py": "Zhēn de ma? Wǒmen yìqǐ qù chī ba!",
       "ko": "정말요? 우리 같이 먹으러 가요!"
     }
+  ],
+  "dialoguePages": [
+    2,
+    2,
+    3
   ],
   "corner": {
     "title": "나라와 해 본 일",
@@ -4953,6 +5016,11 @@ window.CN_DATA = {
       "ko": "문 열려 있으니 들어와요."
     }
   ],
+  "dialoguePages": [
+    3,
+    2,
+    2
+  ],
   "corner": {
     "title": "지금 하는 일",
     "intro": "지금 하고 있는 일과 계속되는 모습을 나타내는 표현을 듣고 따라 말해 보세요.",
@@ -5298,6 +5366,11 @@ window.CN_DATA = {
       "py": "Hǎo ba, nǐ xǐhuan jiù mǎi ba.",
       "ko": "좋아요, 마음에 들면 사요."
     }
+  ],
+  "dialoguePages": [
+    2,
+    3,
+    2
   ],
   "corner": {
     "title": "반대말과 비교 표현",
@@ -5655,6 +5728,11 @@ window.CN_DATA = {
       "ko": "고마워요! 이제 출근할 수 있겠어요."
     }
   ],
+  "dialoguePages": [
+    3,
+    2,
+    2
+  ],
   "corner": {
     "title": "결과와 가능 표현",
     "intro": "동작의 결과를 나타내는 말과 할 수 있다/없다를 나타내는 표현을 듣고 따라 해 보세요.",
@@ -6006,6 +6084,11 @@ window.CN_DATA = {
       "ko": "좋아요, 엘리베이터 앞에서 기다릴게요."
     }
   ],
+  "dialoguePages": [
+    2,
+    2,
+    3
+  ],
   "corner": {
     "title": "장소와 이동 표현",
     "intro": "건물 안팎의 장소와 이동 방향을 나타내는 표현을 듣고 따라 말해 보세요.",
@@ -6343,6 +6426,12 @@ window.CN_DATA = {
       "ko": "문제없어요, 토요일에 봐요!"
     }
   ],
+  "dialoguePages": [
+    2,
+    2,
+    2,
+    2
+  ],
   "corner": {
     "title": "전화와 약속 표현",
     "intro": "전화할 때와 약속을 잡을 때 자주 쓰는 말을 듣고 따라 한 뒤, 뜻을 보고 말해 보세요.",
@@ -6663,6 +6752,12 @@ window.CN_DATA = {
       "py": "Míngtiān zǎoshang qī diǎn chūfā, yào tíqián dào chēzhàn.",
       "ko": "내일 아침 7시에 출발하니까, 미리 역에 도착해야 해요."
     }
+  ],
+  "dialoguePages": [
+    2,
+    2,
+    2,
+    2
   ],
   "corner": {
     "title": "교통수단과 여행 준비",
@@ -6995,6 +7090,12 @@ window.CN_DATA = {
       "py": "Yǒu. Míngtiān zhōngwǔ shí'èr diǎn yǐqián qǐng tuìfáng.",
       "ko": "네, 있어요. 내일 정오 12시 전에 체크아웃해 주세요."
     }
+  ],
+  "dialoguePages": [
+    2,
+    2,
+    2,
+    2
   ],
   "corner": {
     "title": "호텔 시설과 요청",
@@ -7333,6 +7434,11 @@ window.CN_DATA = {
       "ko": "10% 할인해 드릴게요. 카드로 하시겠어요, 현금으로 하시겠어요?"
     }
   ],
+  "dialoguePages": [
+    3,
+    3,
+    2
+  ],
   "corner": {
     "title": "옷·색깔·가격 표현",
     "intro": "옷 이름, 색깔, 가격을 묻고 깎는 표현을 듣고 따라 한 뒤, 뜻을 보고 말해 보세요.",
@@ -7664,6 +7770,11 @@ window.CN_DATA = {
       "py": "Hǎo de, chī bu wán kěyǐ dǎbāo.",
       "ko": "네, 다 못 드시면 포장해 드릴 수 있어요."
     }
+  ],
+  "dialoguePages": [
+    2,
+    3,
+    3
   ],
   "corner": {
     "title": "맛과 주문 표현",
@@ -8012,6 +8123,11 @@ window.CN_DATA = {
       "ko": "문제없어요, 도착하면 전화 주세요."
     }
   ],
+  "dialoguePages": [
+    3,
+    3,
+    2
+  ],
   "corner": {
     "title": "길 찾기와 도움 요청",
     "intro": "장소 이름, 방향, 도움을 청하는 표현을 듣고 따라 한 뒤, 뜻을 보고 말해 보세요.",
@@ -8343,6 +8459,11 @@ window.CN_DATA = {
       "py": "Fàn hòu chī, hái yào duō hē shuǐ, duō xiūxi.",
       "ko": "식후에 드시고, 물도 많이 마시고 푹 쉬세요."
     }
+  ],
+  "dialoguePages": [
+    3,
+    2,
+    3
   ],
   "corner": {
     "title": "몸과 증상 표현",
@@ -8676,6 +8797,11 @@ window.CN_DATA = {
       "ko": "우리 건물은 엘리베이터도 있고 근처도 조용해요. 내일 와서 한번 보세요."
     }
   ],
+  "dialoguePages": [
+    2,
+    3,
+    3
+  ],
   "corner": {
     "title": "가구·집안일·층",
     "intro": "집 안의 가구와 집안일, 위아래 층 표현을 듣고 따라 한 뒤, 뜻을 보고 말해 보세요.",
@@ -9008,6 +9134,11 @@ window.CN_DATA = {
       "ko": "좋아요, 그럼 아침 8시에 정류장에서 만나요."
     }
   ],
+  "dialoguePages": [
+    3,
+    3,
+    2
+  ],
   "corner": {
     "title": "운동·문화 취미",
     "intro": "운동과 문화 취미를 나타내는 말과 취미를 묻는 문장을 듣고 따라 한 뒤, 뜻을 보고 말해 보세요.",
@@ -9334,6 +9465,12 @@ window.CN_DATA = {
       "py": "Méi wèntí, wǒ mǎshàng qù dǎyìn.",
       "ko": "문제없어요, 바로 가서 인쇄할게요."
     }
+  ],
+  "dialoguePages": [
+    2,
+    2,
+    2,
+    2
   ],
   "corner": {
     "title": "사무실 용어와 인사",
@@ -9672,6 +9809,12 @@ window.CN_DATA = {
       "ko": "좋아요, 같이 열심히 해요!"
     }
   ],
+  "dialoguePages": [
+    2,
+    2,
+    2,
+    2
+  ],
   "corner": {
     "title": "학교 생활 표현",
     "intro": "학교와 공부에 자주 쓰는 단어와 짧은 문장을 듣고 따라 한 뒤, 뜻을 보고 중국어로 말해 보세요.",
@@ -10008,6 +10151,11 @@ window.CN_DATA = {
       "py": "Yǐhòu bié bǎ shǒujī fàng zài yǐzi shang le.",
       "ko": "앞으로는 휴대폰을 의자 위에 두지 마세요."
     }
+  ],
+  "dialoguePages": [
+    3,
+    3,
+    2
   ],
   "corner": {
     "title": "물건 다루기 동작",
@@ -10366,6 +10514,11 @@ window.CN_DATA = {
       "ko": "문제없어, 가자."
     }
   ],
+  "dialoguePages": [
+    3,
+    3,
+    2
+  ],
   "corner": {
     "title": "사고와 수리 상황",
     "intro": "사고, 분실, 수리 상황에서 쓰는 말을 듣고 따라 한 뒤, 뜻을 보고 말해 보세요.",
@@ -10707,6 +10860,12 @@ window.CN_DATA = {
       "py": "Xièxie nǐ péi wǒ lái.",
       "ko": "같이 와 줘서 고마워."
     }
+  ],
+  "dialoguePages": [
+    2,
+    2,
+    2,
+    2
   ],
   "corner": {
     "title": "외모와 기분 말하기",
@@ -11054,6 +11213,11 @@ window.CN_DATA = {
       "py": "Zhège mùbiāo hěn búcuò.",
       "ko": "그 목표 괜찮네."
     }
+  ],
+  "dialoguePages": [
+    2,
+    3,
+    3
   ],
   "corner": {
     "title": "시간과 앞으로의 계획",
@@ -11406,6 +11570,11 @@ window.CN_DATA = {
       "ko": "문제없어요, 바로 보내 줄게요."
     }
   ],
+  "dialoguePages": [
+    3,
+    2,
+    2
+  ],
   "corner": {
     "title": "인터넷과 휴대폰",
     "intro": "휴대폰과 인터넷을 쓸 때 자주 나오는 말을 듣고 따라 한 뒤, 뜻을 보고 말해 보세요.",
@@ -11753,6 +11922,11 @@ window.CN_DATA = {
       "ko": "좋아요, 음료도 좀 가져갈게요."
     }
   ],
+  "dialoguePages": [
+    2,
+    3,
+    3
+  ],
   "corner": {
     "title": "제안하고 답하기",
     "intro": "제안, 초대, 동의와 거절에 쓰는 표현을 듣고 따라 한 뒤, 뜻을 보고 말해 보세요.",
@@ -12089,6 +12263,12 @@ window.CN_DATA = {
       "py": "Wǒ dǎsuàn qù Běijīng lǚyóu. Zhǐyào yǒu kòng, wǒ jiù xiǎng qù Chángchéng kànkan.",
       "ko": "베이징으로 여행 갈 계획이에요. 시간만 나면 만리장성에 가 보고 싶어요."
     }
+  ],
+  "dialoguePages": [
+    2,
+    2,
+    2,
+    2
   ],
   "corner": {
     "title": "생활 속 물건과 장소",
