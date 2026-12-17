@@ -1,14 +1,16 @@
 /* 每天15分钟 — 서비스워커
- * - 앱 화면(index.html): 인터넷이 되면 항상 새로 받고, 안 될 때만 저장본을 보여 줍니다. (파일을 덮어써서 올리면 바로 반영)
+ * - 앱 화면(각 페이지 HTML): 인터넷이 되면 항상 새로 받고, 안 될 때만 **그 페이지의** 저장본을 보여 줍니다. (파일을 덮어써서 올리면 바로 반영)
+ *   페이지를 하나 열 때마다 다른 과목 페이지(각 3KB 남짓)도 새로 받아 두어, 오프라인에서 어느 과목으로 옮겨 가도 열리게 합니다.
  * - 아이콘·문제 은행·외부 라이브러리(Hanzi Writer, Firebase): 한 번 받으면 저장해 두고 오프라인에서도 사용
  * - 공통 코드·데이터(static/이름-지문.js|css): 내용이 바뀌면 파일 이름이 바뀌므로, 한 번 받으면 저장해 두고 다시 받지 않음.
- *   같은 이름의 예전 지문 파일은 새 파일을 저장할 때 지웁니다.
+ *   저장된 페이지들이 더 이상 가리키지 않는 지문 파일은 지웁니다.
  * - 로그인·동기화(Firestore/Auth) 통신은 저장하지 않고 그대로 통과
  * 문제가 생기면 이 파일을 sw-kill.js 내용으로 바꿔 올리면 스스로 삭제됩니다.
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = 'cn-study-' + VERSION;
-const SHELL = ['./', 'zh.html', 'ko.html', 'ja.html', 'topik.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+const PAGES = ['./', 'index.html', 'zh.html', 'ko.html', 'ja.html', 'topik.html'];
+const SHELL = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'questions/hsk1.json', 'questions/hsk2-3.json'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js',
@@ -17,13 +19,51 @@ const LIBS = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
 ];
 const CACHEABLE_HOSTS = ['cdn.jsdelivr.net', 'unpkg.com', 'www.gstatic.com'];
+const HASHED = /\/static\/[a-z-]+-[0-9a-f]{10}\.(js|css)$/;
+const STATIC_REF = /static\/[a-z-]+-[0-9a-f]{10}\.(?:js|css)/g;
+
+const abs = (u) => new URL(u, self.registration.scope).href;
+// 페이지 저장 열쇠: 주소에서 ?검색어·#표시를 뗀 것
+const pageKey = (url) => { const u = new URL(url); u.search = ''; u.hash = ''; return u.href; };
+
+// 저장된 페이지들이 가리키는 static/ 파일을 모두 갖춰 두고, 아무 페이지도 가리키지 않는 지문 파일은 지운다.
+async function syncStatics(c) {
+  const want = new Set();
+  for (const p of PAGES) {
+    const r = await c.match(abs(p));
+    if (!r) continue;
+    const html = await r.text();
+    for (const m of html.matchAll(STATIC_REF)) want.add(abs(m[0]));
+  }
+  await Promise.all([...want].map(async (u) => {
+    if (await c.match(u)) return;
+    try { const res = await fetch(u); if (res.ok) await c.put(u, res); } catch (e) { /* 오프라인이면 다음 기회에 */ }
+  }));
+  for (const k of await c.keys()) {
+    if (HASHED.test(new URL(k.url).pathname) && !want.has(k.url)) await c.delete(k);
+  }
+}
+
+// 모든 과목 페이지를 새로 받아 저장(각 3KB 남짓). 너무 자주 하지 않도록 5분에 한 번.
+let lastRefresh = 0;
+async function refreshPages() {
+  if (Date.now() - lastRefresh < 5 * 60 * 1000) return;
+  lastRefresh = Date.now();
+  const c = await caches.open(CACHE);
+  await Promise.all(PAGES.map(async (p) => {
+    try { const res = await fetch(abs(p), { cache: 'no-store' }); if (res.ok) await c.put(abs(p), res); } catch (e) { /* 무시 */ }
+  }));
+  await syncStatics(c);
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     // 하나가 실패해도 설치는 계속(없는 파일 등)
-    await Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    await Promise.all([...PAGES, ...SHELL].map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
     await Promise.all(LIBS.map((u) => c.add(new Request(u, { mode: 'no-cors' })).catch(() => {})));
+    await syncStatics(c);
+    lastRefresh = Date.now();
     self.skipWaiting();
   })());
 });
@@ -36,14 +76,33 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
-const networkFirst = async (req, fallbackKey) => {
+// 페이지 이동: 네트워크 우선. 오프라인이면 그 페이지의 저장본('/'와 index.html 은 서로 대신함).
+const navigate = async (e) => {
+  const c = await caches.open(CACHE);
+  const key = pageKey(e.request.url);
+  try {
+    const res = await fetch(e.request, { cache: 'no-store' });
+    if (res && res.ok) {
+      await c.put(key, res.clone());
+      e.waitUntil(refreshPages());
+    }
+    return res;
+  } catch (err) {
+    const root = abs('./'), idx = abs('index.html');
+    const alt = key === root ? idx : key === idx ? root : null;
+    const hit = (await c.match(key)) || (alt && await c.match(alt));
+    if (hit) return hit;
+    throw err;
+  }
+};
+const networkFirst = async (req) => {
   const c = await caches.open(CACHE);
   try {
     const res = await fetch(req, { cache: 'no-store' });
-    if (res && res.ok) c.put(fallbackKey || req, res.clone());
+    if (res && res.ok) c.put(req, res.clone());
     return res;
   } catch (err) {
-    const hit = await c.match(fallbackKey || req, { ignoreSearch: true });
+    const hit = await c.match(req, { ignoreSearch: true });
     if (hit) return hit;
     throw err;
   }
@@ -57,35 +116,15 @@ const cacheFirst = async (req) => {
   return res;
 };
 
-// static/<이름>-<지문 10자리>.(js|css): 지문이 같으면 내용도 같으므로 저장본을 그대로 쓴다.
-const HASHED = /\/static\/([a-z-]+)-[0-9a-f]{10}\.(js|css)$/;
-const hashedFirst = async (req, prefix) => {
-  const c = await caches.open(CACHE);
-  const hit = await c.match(req);
-  if (hit) return hit;
-  const res = await fetch(req);
-  if (res && res.ok) {
-    await c.put(req, res.clone());
-    // 같은 이름의 예전 지문 파일은 지운다(저장 공간 정리)
-    for (const k of await c.keys()) {
-      const m = new URL(k.url).pathname.match(HASHED);
-      if (m && m[1] === prefix && k.url !== req.url) c.delete(k);
-    }
-  }
-  return res;
-};
-
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
-    // 화면(페이지 이동)과 문제 은행·설정 파일은 네트워크 우선
-    const hm = url.pathname.match(HASHED);
-    if (hm) return e.respondWith(hashedFirst(req, hm[1]));   // 공통 코드·데이터: 한 번 받으면 재사용
+    if (HASHED.test(url.pathname)) return e.respondWith(cacheFirst(req));   // 공통 코드·데이터: 지문이 같으면 내용도 같다
     if (url.pathname.includes('/images/')) return e.respondWith(cacheFirst(req));   // 시작 화면 그림: 한 번 받으면 저장해 두고 재사용
-    if (req.mode === 'navigate') return e.respondWith(networkFirst(req, './'));
-    return e.respondWith(networkFirst(req));
+    if (req.mode === 'navigate') return e.respondWith(navigate(e));
+    return e.respondWith(networkFirst(req));   // 문제 은행·설정 파일 등은 네트워크 우선
   }
   if (CACHEABLE_HOSTS.includes(url.hostname)) return e.respondWith(cacheFirst(req));
   // 그 밖(Firebase 로그인/데이터 통신 등)은 건드리지 않음
