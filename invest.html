@@ -887,7 +887,7 @@ function presetRange(p){
 function vStats(){
   const presets = [['all','전체'],['ty','올해'],['ly','작년'],['3m','3개월'],['1m','1개월'],['tw','이번 주']];
   app.innerHTML = `<div class="card" style="padding:10px 12px">
-    <div class="filters" style="margin-bottom:6px">${presets.map(([k,v])=>`<button class="btn sub sm" data-pr="${k}">${v}</button>`).join('')}</div>
+    <div class="seg" id="prSeg" style="margin-bottom:8px">${presets.map(([k,v])=>`<button data-pr="${k}">${v}</button>`).join('')}</div>
     <div class="filters" style="margin-bottom:6px"><input type="date" id="aFrom" value="${AF.from}" style="flex:1"> ~ <input type="date" id="aTo" value="${AF.to}" style="flex:1"></div>
     <div class="filters" style="margin:0"><select id="aInv"><option value="">전체 투자자</option>${INVESTORS().map(i=>`<option ${AF.inv===i?'selected':''}>${esc(i)}</option>`).join('')}</select>
     <select id="aUnit">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${AF.unit===k?'selected':''}>${v} 단위</option>`).join('')}</select>
@@ -895,9 +895,11 @@ function vStats(){
     <label class="muted" style="display:flex;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" id="aOpen" ${AF.noOpen?'checked':''}> 엑셀 시작 때의 기초 잔고 매수(${OPENING_END} 이전) 빼고 보기</label>
     <datalist id="dlAll">${uniq([...S.profits, ...S.trades].map(x=>x.name).filter(Boolean)).map(n=>`<option>${esc(n)}</option>`).join('')}</datalist></div>
     <div id="aBody"></div>`;
-  app.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { [AF.from, AF.to] = presetRange(b.dataset.pr); $('#aFrom').value = AF.from; $('#aTo').value = AF.to; draw(); });
-  $('#aFrom').onchange = e => { AF.from = e.target.value; draw(); };
-  $('#aTo').onchange = e => { AF.to = e.target.value; draw(); };
+  const markPr = () => app.querySelectorAll('#prSeg button').forEach(b => { const [f,t] = presetRange(b.dataset.pr); b.classList.toggle('on', f === AF.from && t === AF.to); });
+  app.querySelectorAll('#prSeg button').forEach(b => b.onclick = () => { [AF.from, AF.to] = presetRange(b.dataset.pr); $('#aFrom').value = AF.from; $('#aTo').value = AF.to; markPr(); draw(); });
+  $('#aFrom').onchange = e => { AF.from = e.target.value; markPr(); draw(); };
+  $('#aTo').onchange = e => { AF.to = e.target.value; markPr(); draw(); };
+  markPr();
   $('#aInv').onchange = e => { AF.inv = e.target.value; draw(); };
   $('#aUnit').onchange = e => { AF.unit = e.target.value; draw(); };
   $('#aOpen').onchange = e => { AF.noOpen = e.target.checked; draw(); };

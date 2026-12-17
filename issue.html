@@ -45,11 +45,22 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 .dlg button{flex:1;padding:11px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 .dlg button.del{background:var(--key);border-color:var(--key);color:#fff}
 .hint2{margin-top:8px;text-align:center;font-size:.78rem;color:var(--muted)}
+.pig{margin:10px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pig h2{margin:0 0 2px;font-size:.95rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pig h2 small{font-weight:400;font-size:.72rem;color:var(--muted)}
+.pig table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.pig th{font-weight:600;font-size:.72rem;color:var(--muted);text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
+.pig td{text-align:right;padding:4px;border-bottom:1px dashed var(--line)}
+.pig th:first-child,.pig td:first-child{text-align:left}
+.pig .up{color:var(--bad)}.pig .dn{color:#2f5f8a}
+.pig svg{display:block;width:100%;height:70px;margin-top:6px}
+.pig .nt{margin:4px 0 0;font-size:.72rem;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
   <div class="top"><a href="index.html">← 공부 앱</a><span>관심 이슈 동향</span></div>
+  <section class="pig" id="pig" hidden></section>
   <div id="kws"></div>
   <div id="tree"></div>
   <form id="form" autocomplete="off">
@@ -191,6 +202,37 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
     $('kw').value = ''; store.set('iss-kw', '');
     render();
   });
+
+  // 돈가: data/pig-price.json (GitHub Actions가 하루 2회 갱신)
+  (async function pig() {
+    const box = $('pig');
+    try {
+      const r = await fetch('data/pig-price.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      const keys = Object.keys(j.days || {}).sort(); if (!keys.length) throw 0;
+      const all = keys.map((k) => ({ k, ...j.days[k] }));
+      const last7 = all.slice(-7);
+      const fmt = (n) => Number(n).toLocaleString('ko-KR');
+      const md = (k) => +k.slice(5, 7) + '/' + +k.slice(8, 10);
+      const rows = last7.slice().reverse().map((d) => {
+        const i = all.findIndex((x) => x.k === d.k), p = all[i - 1];
+        let ch = '<span style="color:var(--muted)">–</span>';
+        if (p) { const df = d.price - p.price; ch = df === 0 ? '0' : `<span class="${df > 0 ? 'up' : 'dn'}">${df > 0 ? '▲' : '▼'}${fmt(Math.abs(Math.round(df)))}</span>`; }
+        return `<tr><td>${md(d.k)}</td><td>${fmt(d.price)}</td><td>${ch}</td><td>${fmt(d.heads)}</td></tr>`;
+      }).join('');
+      let svg = '';
+      if (last7.length > 1) {
+        const ps = last7.map((d) => d.price), mn = Math.min(...ps), mx = Math.max(...ps), rg = (mx - mn) || 1;
+        const pts = last7.map((d, i) => [10 + i * (300 / (last7.length - 1)), 10 + (1 - (d.price - mn) / rg) * 44]);
+        svg = `<svg viewBox="0 0 320 70" preserveAspectRatio="none" aria-label="최근 돈가 추이"><polyline fill="none" stroke="var(--key)" stroke-width="2" points="${pts.map((q) => q.join(',')).join(' ')}"/>${pts.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="var(--key)"/>`).join('')}</svg>`;
+      }
+      box.innerHTML = `<h2>돈가 · 최근 ${last7.length}일<small>${esc(j.basis || '')}</small></h2>
+        <table><thead><tr><th>날짜</th><th>원/kg</th><th>전일비</th><th>경락두수</th></tr></thead><tbody>${rows}</tbody></table>${svg}
+        <p class="nt">경매 없는 날은 표시되지 않습니다. 갱신: ${esc((j.updated || '').replace('T', ' ').slice(0, 16))}</p>`;
+      box.hidden = false; layout();
+    } catch (e) { box.hidden = true; }
+  })();
   render();
   window.addEventListener('load', layout);
 })();

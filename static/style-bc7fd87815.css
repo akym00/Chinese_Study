@@ -1421,3 +1421,13 @@ body.ko-khaki #nav-back{color:#4a5632;background:rgba(250,247,232,.95)!important
 .bi-cal i.sun { background: #f4f1ec; }
 .bi-cal i.c1 { background: #d8b98a; } .bi-cal i.c2 { background: #b98a4a; } .bi-cal i.c3 { background: #8a5a20; }
 .bi-cal i.td { outline: 2px solid #6f4a1c; }
+
+/* 매일 성경: 읽는 시간 막대(일차 화면 위에 고정) */
+.bi-timebar { position: fixed; left: 0; right: 0; top: 0; z-index: 22; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px; background: rgba(255, 248, 225, .97); border-bottom: 1px solid #f0d98a; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); color: #6f4a1c; }
+.bi-timebar .tm-t { font-variant-numeric: tabular-nums; font-size: 1.05rem; min-width: 3.4em; }
+.bi-timebar .tm-bar { flex: 1; height: 8px; background: #e3d8c4; border-radius: 6px; overflow: hidden; }
+.bi-timebar .tm-bar em { display: block; height: 100%; width: 0; background: #9a6b2f; border-radius: 6px; transition: width .4s linear; }
+.bi-timebar.pause .tm-bar em { background: #b9a98c; }
+.bi-timebar .tm-g { white-space: nowrap; color: #8a6a3b; }
+.bi-tl { list-style: none; padding: 0; margin: 10px 0 6px; display: flex; flex-direction: column; gap: 6px; }
+.bi-tl li { display: flex; justify-content: space-between; gap: 8px; }

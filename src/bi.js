@@ -8,6 +8,35 @@ const BI_NAV = [['home', '홈'], ['roadmap', '읽기표'], ['analysis', '분석'
 const BI_CPM = 350;   // 눈으로 읽는 속도(1분에 글자 수) — 읽는 시간 어림용
 const biS = () => (S.bi = S.bi || { done: {} }, S.bi.done = S.bi.done || {}, S.bi);
 const biIsDone = (n) => !!biS().done[n];
+const biSecs = () => { const s = biS(); return (s.secs = s.secs || {}); };   // 일차별 읽은 시간(초)
+const biFmt = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; };
+const biFmtK = (sec) => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${Math.max(1, m)}분`; };
+// 읽는 시간 막대: 일차 화면을 열면 위에 나타나 흐르고, 화면이 가려지면(다른 앱·화면 꺼짐) 멈춘다. 읽기 확인을 누르면 그 시간이 저장된다.
+let biTm = null;   // { n, ms, t0 } — ms: 쌓인 시간, t0: 지금 흐르는 구간의 시작(멈춰 있으면 0)
+const biElapsed = () => biTm ? (biTm.ms + (biTm.t0 ? Date.now() - biTm.t0 : 0)) / 1000 : 0;
+function biTimerStop() {
+  const b = document.getElementById('bi-timebar'); if (b) b.remove();
+  if (biTm && biTm.iv) { clearInterval(biTm.iv); biTm.iv = 0; }
+  if (biTm && biTm.t0) { biTm.ms += Date.now() - biTm.t0; biTm.t0 = 0; }
+}
+function biTimerStart(n, tk) {
+  biTimerStop();
+  if (!biTm || biTm.n !== n) biTm = { n, ms: 0, t0: 0, iv: 0 };
+  const bar = document.createElement('div'); bar.id = 'bi-timebar'; bar.className = 'bi-timebar';
+  bar.innerHTML = '<span class="tm-ic">⏱</span><b class="tm-t">00:00</b><i class="tm-bar"><em></em></i><span class="tm-g small"></span>';
+  document.body.appendChild(bar);
+  const goal = biMin(n) * 60, t = bar.querySelector('.tm-t'), em = bar.querySelector('em'), g = bar.querySelector('.tm-g');
+  g.textContent = `목표 약 ${biMin(n)}분`;
+  const tick = () => {
+    if (tk !== viewToken) return biTimerStop();
+    const e = biElapsed(); t.textContent = biFmt(e); em.style.width = Math.min(100, (e / goal) * 100) + '%';
+    bar.classList.toggle('pause', !biTm.t0);
+  };
+  const run = () => { if (!biTm.t0 && !document.hidden) biTm.t0 = Date.now(); };
+  const vis = () => { if (tk !== viewToken) return document.removeEventListener('visibilitychange', vis); if (document.hidden) { if (biTm.t0) { biTm.ms += Date.now() - biTm.t0; biTm.t0 = 0; } } else run(); tick(); };
+  document.addEventListener('visibilitychange', vis);
+  run(); tick(); biTm.iv = setInterval(tick, 500);
+}
 const biCursor = () => { for (let n = 1; n <= BI_DAYS; n++) if (!biIsDone(n)) return n; return BI_DAYS + 1; };
 const biToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const biIsSunday = () => new Date().getDay() === 0;
@@ -57,6 +86,12 @@ function biPace() {
   for (const d = new Date(start); d <= now; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0) should++;
   return { start: ds[0], diff: Object.keys(biS().done).length - Math.min(BI_DAYS, should) };
 }
+function biMergeSecs(remote) {   // 다른 기기에서 잰 읽은 시간: 이 기기에 없는 날만 채운다
+  if (!remote || typeof remote !== 'object') return false;
+  const d = biSecs(); let ch = false;
+  for (const [k, v] of Object.entries(remote)) if (!d[k] && v > 0) { d[k] = v; ch = true; }
+  return ch;
+}
 function biMerge(remote) {   // 다른 기기에서 읽은 기록을 합친다(먼저 읽은 날짜를 남긴다)
   if (!remote || typeof remote !== 'object') return false;
   const d = biS().done; let ch = false;
@@ -70,7 +105,7 @@ function biRing(pct) {
   return `<svg class="bi-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}" class="bg"/><circle cx="60" cy="60" r="${r}" class="fg" style="stroke-dasharray:${c.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}"/></svg>`;
 }
 function renderBiHome() {
-  ++viewToken; stopRec(); hideTip(); session = null;
+  ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
   const sm = biSummary(), cur = sm.cursor, pace = biPace(), sunday = biIsSunday();
   const todayDone = Object.values(biS().done).includes(biToday());
   let today;
@@ -100,7 +135,7 @@ function renderBiHome() {
 // ---- 읽기표(로드맵) ----
 let biOpen = null;
 function renderBiRoadmap() {
-  ++viewToken; stopRec(); hideTip(); session = null;
+  ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
   const cur = biCursor(), curSec = cur > BI_DAYS ? -1 : biSecOf(cur);
   if (!biOpen) biOpen = new Set([Math.max(0, curSec)]);
   const chapters = BI_SECTIONS.map(([name, b0, b1, icon], i) => {
@@ -137,7 +172,7 @@ async function biLoad(n) {
 }
 const BI_FS = [0.95, 1.05, 1.18, 1.32];
 async function renderBiDay(n, back) {
-  const tk = ++viewToken; stopRec(); hideTip(); session = null;
+  const tk = ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
   biDayBack = back || 'home';
   const s = biS(), fs = BI_FS[s.fs == null ? 1 : s.fs] || 1.05, secI = biSecOf(n);
   app.innerHTML = `<section class="panel bi-day"><div class="det-head"><button class="back-btn" data-bi="back" aria-label="돌아가기" title="돌아가기">←</button><h2>${n}일차 <small class="muted">${biWeek(n)}주차 ${biDayOfWeek(n)}일</small></h2></div>
@@ -153,10 +188,11 @@ async function renderBiDay(n, back) {
   }
   if (tk !== viewToken) return;
   const done = biS().done[n];
+  if (!done) biTimerStart(n, tk);
   const body = D.parts.map((p) => `<h3>${esc(BI_BOOKS[p.b - 1])} ${p.c}장</h3>${p.v.map((t, i) => `<p><sup>${i + 1}</sup>${esc(t)}</p>`).join('')}`).join('');
   document.getElementById('bi-text').innerHTML = `${body}
     <div class="bi-end" id="bi-end">${done
-      ? `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요</p><button type="button" class="bi-go" data-bi="next:${n}">${n < BI_DAYS ? `다음 말씀 (${n + 1}일차)` : '홈으로'}</button>`
+      ? `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요${biSecs()[n] ? ` · ${biFmt(biSecs()[n])}` : ''}</p><button type="button" class="bi-go" data-bi="next:${n}">${n < BI_DAYS ? `다음 말씀 (${n + 1}일차)` : '홈으로'}</button>`
       : `<button type="button" class="bi-go" id="bi-ok" data-bi="ok:${n}" disabled>끝까지 읽으면 눌러요</button><p class="muted small">읽기 확인을 눌러야 오늘 말씀을 마칠 수 있어요.</p>`}</div>`;
   const ok = document.getElementById('bi-ok');
   if (ok) {   // 본문 맨 아래까지 내려와야 버튼이 켜진다
@@ -167,7 +203,9 @@ async function renderBiDay(n, back) {
 let biDayBack = 'home';
 function biConfirm(n) {
   const s = biS(); if (s.done[n]) return;
-  s.done[n] = biToday(); save();
+  s.done[n] = biToday();
+  if (biTm && biTm.n === n) { const sec = Math.round(biElapsed()); if (sec >= 5) biSecs()[n] = sec; biTimerStop(); biTm = null; }
+  save();
   if (typeof cloudSync === 'function') cloudSync({ kind: 'bi', day: n });
   const sm = biSummary();
   const msg = sm.days >= BI_DAYS ? '1년 1독을 마쳤어요! 🎉' : biDayOfWeek(n) === 6 ? `${biWeek(n)}주차를 마쳤어요. 내일은 쉼의 날이에요 🕊️` : `${n}일차를 마쳤어요 · 연속 ${sm.streak}일`;
@@ -177,7 +215,7 @@ function biConfirm(n) {
 
 // ---- 분석 ----
 function renderBiAnalysis() {
-  ++viewToken; stopRec(); hideTip(); session = null;
+  ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
   const sm = biSummary(), done = biS().done;
   const secs = BI_SECTIONS.map(([name, , , icon], i) => { const ds = biSecDays(i), d = ds.filter(biIsDone).length; return `<li><span>${icon} ${esc(name)}</span><i><em style="width:${Math.round((d / ds.length) * 100)}%;background:${BI_COLORS[i]}"></em></i><b>${d}/${ds.length}</b></li>`; }).join('');
   // 최근 12주 달력: 날짜별로 읽은 일차 수
@@ -204,6 +242,13 @@ function renderBiAnalysis() {
     <section class="panel"><h2>묶음별 진척</h2><ul class="bi-secs">${secs}</ul></section>
     <section class="panel"><h2>최근 12주</h2><div class="bi-cal"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>${cells.join('')}</div>
       <p class="muted small">진할수록 그날 많이 읽은 날이에요. 일요일 칸은 쉼의 날이라 흐리게 보여요.</p></section>`;
+  const rs = biSecs(), ts = Object.values(rs).filter((x) => x > 0), tot = ts.reduce((a, b) => a + b, 0);
+  if (ts.length) {
+    const last = Object.keys(rs).map(Number).sort((a, b) => b - a).slice(0, 5).map((n) => `<li><span>${n}일차 ${esc(biRef(n))}</span><b>${biFmt(rs[n])}</b></li>`).join('');
+    app.insertAdjacentHTML('beforeend', `<section class="panel"><h2>읽은 시간</h2>
+      <div class="stats-row"><div class="stat"><b>${biFmtK(tot)}</b>합계</div><div class="stat"><b>${biFmtK(tot / ts.length)}</b>하루 평균</div><div class="stat"><b>${ts.length}</b>기록된 날</div></div>
+      <ul class="bi-tl">${last}</ul><p class="muted small">읽기 확인을 누른 날의 시간이 기록돼요(화면을 보고 있는 시간만).</p></section>`);
+  }
   window.scrollTo(0, 0);
 }
 
