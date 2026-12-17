@@ -401,7 +401,8 @@ function loadWelcomeImg(key) {
   return new Promise((resolve, reject) => {
     const IMG = window.CN_IMG || {};
     if (IMG[key]) return resolve(IMG[key]);
-    const url = 'images/' + key + '.jpg';
+    // 절대 주소로: CSS 변수(--wl)의 url() 은 그 변수를 쓰는 스타일시트(static/style-*.css) 위치 기준으로 풀리기 때문
+    const url = new URL('images/' + key + '.jpg', document.baseURI).href;
     const im = new Image();
     im.onload = () => resolve(url);
     im.onerror = () => reject(new Error('이미지 없음: ' + key));

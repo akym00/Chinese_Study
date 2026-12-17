@@ -57,10 +57,17 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 ## 소스와 빌드 (2026-12-17 부터 소스를 저장소에 둔다)
 
 앱 소스는 `src/` 폴더에 있다(`app.js`, `style.css`, `ko.js`, `cloud.js`, `ko-data.js`, `ko-study.js`, `tp*.js`, `config.js`, `zh-ids.js`, `build-single.py`, `data/week-*.json`, `questions/`, `assets/` 등).
-루트의 `index.html`, `zh.html`, `ko.html`, `ja.html`, `topik.html`, `admin.html` 과 `images/` 는 **빌드 결과물**이다. 직접 고치지 말고 소스를 고친 뒤 다시 빌드한다.
+루트의 `index.html`, `zh.html`, `ko.html`, `ja.html`, `topik.html`, `admin.html` 과 `images/`, `static/` 은 **빌드 결과물**이다. 직접 고치지 말고 소스를 고친 뒤 다시 빌드한다.
 
 - 빌드(저장소 루트에서): `python src/build-single.py index.html --hosted`
-  → 루트에 index/zh/ko/ja/topik/admin.html 과 images/ 를 새로 만든다. 같은 소스로 빌드하면 결과가 똑같다(2026-12-17 확인).
+  → 루트에 index/zh/ko/ja/topik/admin.html 과 images/, static/ 을 새로 만든다. 같은 소스로 빌드하면 결과가 똑같다(2026-12-17 확인).
+- 2026-12-17 부터 `--hosted` 빌드는 공통 코드·데이터를 페이지에 넣지 않고 `static/<이름>-<sha256 앞 10자리>.js|css` 로 따로 만든다
+  (`style`, `app`=zh-ids+app.js, `ko-tp`=한국사·TOPIK, `cloud`, `zh-data`=주차 데이터+문제 은행, `img`=표정·시작 그림). 페이지는 3KB 남짓.
+  내용이 바뀌면 파일 이름이 바뀌고, 빌드가 지난 `static/` 파일을 지운다. `--hosted` 없이 빌드하면 예전처럼 한 파일로 나온다.
+- 서비스워커(`sw.js`, 원본 `src/pwa/sw.js` — 둘을 같게 유지)는 `static/` 파일을 한 번 받으면 저장해 두고 다시 받지 않는다(같은 이름의 예전 지문 파일은 지움).
+  페이지(HTML)는 예전처럼 항상 새로 받는다. 그래서 `static/` 은 반드시 **새 HTML 과 같은 커밋**으로 올린다.
+- `static/` 의 CSS 안에서 쓰는 상대 주소는 `static/` 기준으로 풀린다. JS 에서 CSS 변수에 그림 주소를 넣을 때는 절대 주소로 만든다(`cloud.js` 의 `loadWelcomeImg` 참고).
+- 빌드는 소스를 읽을 때 CRLF 를 LF 로 바꾼다. Windows 와 Chat(리눅스) 빌드의 파일 지문이 같게 나오게 하려는 것.
 - 소스를 고쳤으면 **소스와 빌드 결과를 같은 커밋에 함께 올린다.** 결과만 올리면 다음 빌드가 되돌려 놓는다.
 - 문제 은행은 `src/questions/*.json`(빌드에 내장하는 예비 사본)과 루트 `questions/*.json`(앱이 실제로 불러오는 파일) 둘이 있다. 바꾸면 두 곳을 같이 맞춘다.
 - `src/zh-ids.js`(문장→음원 번호 표)와 `src/audio/zh-list.csv` 는 같이 간다. 음원 번호를 추가하면 둘 다 갱신하고 다시 빌드한다.
@@ -75,7 +82,7 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 
 - 사용자에게는 한국어로 보고한다. 단계별 과정 요약 없이 결과와 가정만 짧게 쓴다.
 - API 키·비밀번호는 이 저장소(코드, 문서, 채팅)에 적지 않는다. GitHub Secrets 또는 사용자 환경변수에만 둔다.
-- 앱 변경 후에는 `src/` 의 바뀐 소스와 빌드된 `index.html`, `zh.html`, `ko.html`, `ja.html`, `topik.html` 다섯 개를 함께 올린다. `sw.js` 가 바뀌지 않았으면 올리지 않는다.
+- 앱 변경 후에는 `src/` 의 바뀐 소스와 빌드된 `index.html`, `zh.html`, `ko.html`, `ja.html`, `topik.html` 다섯 개와 `static/` 을 함께 올린다. `sw.js` 가 바뀌지 않았으면 올리지 않는다.
 - 한국사 문제(`ko-data.js`, 현재 200개, ko-0001~0200)는 반드시 학습탭(`ko-study.js`)의 항목과 연결한다. 연결 없는 문제는 넣지 않는다.
   - 문제 내용·해설은 초안이며 Sean 의 검수 전이다(`explainStatus: draft`).
   - 급수 1~3 은 보기 5개, 4~6 은 보기 4개. 정답 위치는 고르게 분산한다.
@@ -92,10 +99,12 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 
 ## 현재 작업
 
-- 2026-12-17 Code: 공통 코드·데이터를 페이지 밖 파일로 분리(`src/build-single.py`, `sw.js`, `src/pwa/sw.js`). 끝날 때까지 이 세 파일은 Chat 에서 고치지 않는다.
+- (없음. 큰 작업을 시작하면 여기에 한 줄 적는다.)
 
 ## 확인이 필요한 일 (2026-12-17 현재)
 
 - `audio/zh/` 이동 후 앱에서 새 위치의 소리가 재생되는지 실기기 확인.
+- 공통 파일 분리(`static/`) 후 휴대폰에서 다섯 페이지가 정상인지, 두 번째 열 때 `static/` 을 다시 받지 않는지 실기기 확인.
+- 오프라인에서 앱이 「앱을 불러오는 중…」에 멈춘다(분리 전부터 있던 문제). `sw.js` 가 모든 페이지 이동 응답을 `./` 한 칸에 저장·대체하기 때문으로 보임.
 - 한국사 새 문제 30개(ko-0171~0200)와 그 학습 항목의 Sean 검수.
 - 돈가 API: 서비스키가 활성화되면 `scripts/fetch_pigprice.ps1 diag` 출력으로 주소·필드 확인.

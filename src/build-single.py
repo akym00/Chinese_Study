@@ -12,7 +12,8 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 HOSTED = "--hosted" in sys.argv   # GitHub Pages용: index.html(중국어·시작) + ko.html + ja.html 을 함께 만든다
 out = args[0] if args else os.path.join(base, "chinese-study.html")
 
-read = lambda name: open(os.path.join(base, name), encoding="utf-8").read()
+# 줄바꿈을 \n 으로 맞춘다(Windows 에서 CRLF 로 받아도 Chat(리눅스)과 같은 결과·같은 파일 지문이 나오게)
+read = lambda name: open(os.path.join(base, name), encoding="utf-8").read().replace("\r\n", "\n")
 html, css, js = read("index.html"), read("style.css"), read("zh-ids.js") + "\n" + read("app.js")
 config_js, cloud_js = read("config.js"), read("cloud.js")
 ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js")
@@ -71,15 +72,54 @@ if os.path.isdir(adir):
             os.makedirs(outimg, exist_ok=True)
             shutil.copy(os.path.join(adir, fn), os.path.join(outimg, fn))
 img_js = "window.CN_IMG = " + json.dumps(imgs) + ";\n"
+core_data_js = data_js   # 학습 데이터 + 문제 은행 (그림 제외)
 data_js += img_js
 
 link = '<link rel="stylesheet" href="style.css">'
 script = '<script src="config.js"></script>\n  <script src="zh-ids.js"></script>\n  <script src="app.js"></script>\n  <script src="ko-data.js"></script>\n  <script src="ko-study.js"></script>\n  <script src="ko.js"></script>\n  <script src="ko-analysis.js"></script>\n  <script src="tp-data.js"></script>\n  <script src="tp-study.js"></script>\n  <script src="tp.js"></script>\n  <script src="cloud.js"></script>'
 assert link in html and script in html, "index.html 형식이 바뀌었습니다"
 PAGES_JS = "window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', iv: 'invest.html', is: 'issue.html' };"
-html_base = html.replace(link, f"<style>\n{css}\n</style>")
+outdir = os.path.dirname(os.path.abspath(out))
+
+if HOSTED:
+    # GitHub Pages용: 페이지마다 같은 코드·데이터를 싣지 않고 static/ 의 공통 파일을 불러온다.
+    # 파일 이름에 내용 지문(sha256 앞 10자리)을 붙여, 내용이 바뀌면 이름도 바뀐다 → 서비스워커가 한 번 받은 파일을 오래 저장해도 안전.
+    import hashlib
+    import re
+    sdir = os.path.join(outdir, "static")
+    os.makedirs(sdir, exist_ok=True)
+    for fn in os.listdir(sdir):   # 지난 빌드의 파일 정리
+        if re.fullmatch(r"[a-z-]+-[0-9a-f]{10}\.(js|css)", fn):
+            os.remove(os.path.join(sdir, fn))
+
+    def emit(name, text, ext):
+        h = hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
+        fn = f"{name}-{h}.{ext}"
+        with open(os.path.join(sdir, fn), "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        print(f"static/{fn}: {len(text.encode('utf-8'))} bytes")
+        return "static/" + fn
+
+    S = {
+        "css": emit("style", css, "css"),
+        "app": emit("app", js, "js"),            # zh-ids.js + app.js
+        "ko": emit("ko-tp", ko_js, "js"),        # 한국사·TOPIK 코드와 데이터
+        "cloud": emit("cloud", cloud_js, "js"),
+        "data": emit("zh-data", core_data_js, "js"),   # 중국어 주차 데이터 + HSK 문제 은행
+        "img": emit("img", img_js, "js"),        # 표정·시작 화면 그림
+    }
+    tag = lambda key: f'<script src="{S[key]}"></script>\n'
+    html_base = html.replace(link, f'<link rel="stylesheet" href="{S["css"]}">')
+else:
+    html_base = html.replace(link, f"<style>\n{css}\n</style>")
+
 def page(subj, data, img=False):
     pre = f"<script>\n{PAGES_JS}\nwindow.PAGE_SUBJECT = '{subj}';\n</script>\n" if HOSTED else ""
+    if HOSTED:   # 실행 순서는 한 파일일 때와 같다: 설정 → (데이터·그림) → 앱 → 한국사·TOPIK → 클라우드
+        body = (f"<script>\n{config_js}\n</script>\n{pre}"
+                + ((tag("data") + tag("img")) if data else (tag("img") if img else ""))
+                + tag("app") + tag("ko") + tag("cloud").rstrip("\n"))
+        return html_base.replace(script, body)
     body = f"<script>\n{config_js}\n</script>\n{pre}" + (f"<script>\n{data_js}</script>\n" if data else (f"<script>\n{img_js}</script>\n" if img else "")) + f"<script>\n{js}\n</script>\n<script>\n{ko_js}\n</script>\n<script>\n{cloud_js}\n</script>"
     return html_base.replace(script, body)
 html = page("zh", True)   # 단일 파일(HOSTED 아님)은 중국어 학습 + 시작 화면이 한 파일
