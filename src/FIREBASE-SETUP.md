@@ -1,0 +1,109 @@
+# 계정·진척 공유 기능 설정 (Firebase 무료 요금제)
+
+앱은 **설정을 채우기 전에도 지금처럼 정상 동작**합니다. 아래 순서는 관리자(1명)가 한 번만 하면 됩니다.
+
+## 1. 프로젝트 만들기
+1. https://console.firebase.google.com 에서 Google 계정으로 로그인 → **프로젝트 추가** (이름 예: `cn-study`, Analytics는 꺼도 됨)
+
+## 2. 로그인 방식 켜기
+**빌드 → Authentication → 시작하기 → 로그인 방법 → 이메일/비밀번호 → 사용 설정 → 저장**
+
+## 3. 데이터베이스 만들기
+**빌드 → Firestore Database → 데이터베이스 만들기 → 프로덕션 모드로 시작 → 위치(asia-northeast3 서울) → 사용 설정**
+
+## 4. 승인된 도메인 추가
+**Authentication → 설정 → 승인된 도메인 → 도메인 추가** → `아이디.github.io` (GitHub Pages 주소의 앞부분만)
+
+## 5. 보안 규칙 붙여넣기 (중요)
+**Firestore Database → 규칙** 탭에 아래를 통째로 붙여넣고 **게시**합니다. `관리자@이메일` 자리에 관리자 이메일을 넣으세요(소문자).
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email.lower() in ['관리자@이메일']; }
+
+    // 전체 순위용 간단한 진척: 로그인한 사람은 모두 읽기, 본인만 쓰기
+    match /public/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+      allow delete: if isAdmin();
+    }
+    // 과목별 순위(한국사 ko · 일본어 ja): 로그인한 사람은 모두 읽기, 본인만 쓰기. (중국어는 위의 public)
+    match /subjrank/{subj}/members/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid && subj in ['ko', 'ja', 'tp'];
+      allow delete: if isAdmin();
+    }
+    // 한국사 문제별 같은 수준 풀이 시간 통계: 로그인한 사람은 읽기, 로그인한 사람이 한 번에 1명분(n+1)만 더할 수 있음
+    match /qstats/{qid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['a_n','a_sum','a_min','b_n','b_sum','b_min'])
+        && request.resource.data.get('a_n', 0) + request.resource.data.get('b_n', 0) == 1;
+      allow update: if signedIn() && request.resource.data.keys().hasOnly(['a_n','a_sum','a_min','b_n','b_sum','b_min'])
+        && request.resource.data.get('a_n', 0) + request.resource.data.get('b_n', 0) == resource.data.get('a_n', 0) + resource.data.get('b_n', 0) + 1
+        && request.resource.data.get('a_sum', 0) + request.resource.data.get('b_sum', 0) - resource.data.get('a_sum', 0) - resource.data.get('b_sum', 0) <= 600
+        && request.resource.data.get('a_sum', 0) + request.resource.data.get('b_sum', 0) - resource.data.get('a_sum', 0) - resource.data.get('b_sum', 0) >= 1;
+    }
+    // 문장 게임 기록·순위: 로그인한 사람은 모두 읽기, 본인 기록만 쓰기 (문서 id = 주차별 게임 키, 아래 members/{uid})
+    match /gamerank/{key}/members/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    // 상세 정보: 본인·관리자만 읽기, 본인만 쓰기(관리자는 아래 네 항목만 수정)
+    match /private/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if signedIn() && request.auth.uid == uid;
+      // 관리자는 과목·기본값 정리와 이용 중단/재개(status)에 필요한 항목만 고칠 수 있고, 사용자 제거(보관 후 삭제)를 할 수 있음
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subjects', 'bam', 'bamTotal', 'birthYear', 'status']);
+      allow delete: if isAdmin();
+      match /events/{id} {
+        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow create: if signedIn() && request.auth.uid == uid;
+        allow delete: if isAdmin();
+      }
+      match /rooms/{code} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+    // 제거한 사용자의 보관 기록: 관리자만 읽고 쓰기
+    match /removed/{uid} {
+      allow read, write: if isAdmin();
+      match /events/{id} { allow read, write: if isAdmin(); }
+    }
+    // 방: 코드를 아는 사람만 방 이름을 확인(get)할 수 있고, 목록(list)은 볼 수 없음
+    match /rooms/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      // 방 멤버끼리만 서로의 점수·진척을 읽을 수 있음 (관리자도 방 내용은 못 봄)
+      match /members/{uid} {
+        allow read: if signedIn() && exists(/databases/$(database)/documents/rooms/$(code)/members/$(request.auth.uid));
+        allow create, update, delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+  }
+}
+```
+
+## 6. 설정 값 복사 → 저에게 전달
+**프로젝트 설정(톱니바퀴) → 일반 → 내 앱 → 웹 앱(</>) 추가** 후 나오는 `firebaseConfig` 의 apiKey, authDomain, projectId, appId 값과 관리자 이메일을 알려 주세요. `config.js` 에 넣어 파일을 다시 만들어 드립니다.
+(apiKey는 비밀번호가 아니라 공개되어도 되는 식별값이며, 접근은 5번 규칙이 막습니다.)
+
+## 저장되는 정보
+- 모두에게 보임(과목별 전체·레벨 순위): 이름(닉네임), 레벨, 진척률, 완료 일차, 평균 성적, 연속 학습일, 최근 학습일
+- 같은 방 사람에게만 보임: 위 정보 + 주차별 점검 점수
+- 본인·관리자만: 이메일, 주간 점검 점수, 학습 이력(언제 몇 주차 몇 일차를 끝냈는지), 새 기기 복원용 진도 요약
+- 저장하지 않음: 녹음 파일, 복습 카드 상태
+
+## 참고
+- 무료 요금제(Spark)로 소규모 사용에 충분합니다. 카드 등록이 필요 없습니다.
+- 회사 네트워크가 gstatic.com / googleapis.com / firebaseio.com 을 막으면 이 기능만 연결되지 않습니다.
+
+## 규칙을 바꾼 뒤
+이미 5번 규칙을 게시했다면, 위 규칙으로 **다시 덮어쓰고 게시**해야 '방' 기능이 동작합니다.
+
+## 과목별 페이지·순위·방 (한국사·일본어 추가 시)
+- 중국어 순위는 예전 그대로 `public/{uid}`, 한국사·일본어 순위는 `subjrank/ko|ja/members/{uid}` 입니다. 위 규칙을 **다시 게시**해야 한국사 순위가 저장됩니다.
+- 방은 한 과목에 속합니다(`rooms/{코드}.subject`). 이 기능 이전에 만든 방은 과목 표시가 없으면 자동으로 중국어 방으로 봅니다.
+- 올릴 파일: index.html, ko.html, ja.html, admin.html, sw.js (+ 기존 manifest·아이콘·images·questions).

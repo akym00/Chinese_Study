@@ -1,0 +1,229 @@
+/* 한국사 '분석' 탭 — 푼 문제·정답·정답률을 오늘/7일/월/연도/급수/시대/분야/시간대로 본다.
+   기록: S.ko.days[YYYY-MM-DD] = { n 푼 횟수, ok 정답 횟수, f 첫 시도 수, fo 첫 시도 정답 수, bam 얻은 밤부, hint 힌트 수, m 미션 수, mp 만점 미션 수,
+            lv:{급수:[n,ok]}, era:{시대:[n,ok]}, sys:{분야:[n,ok]}, h:{시:[n,ok]} }.  (이 탭을 넣은 날부터 쌓인다. 그 전 기록은 문제별 누적만 있다.)
+   서버 state.kodays 로 백업·합치기(날짜별로 더 많이 푼 쪽을 살림). */
+const koDays = () => { S.ko = S.ko || { q: {} }; return (S.ko.days = S.ko.days || {}); };
+function koLog(Q, ok, first, gain, secs, over) {
+  if (!Q) return;
+  const d = koDays(), key = todayStr(), e = (d[key] = d[key] || { n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} });
+  const add = (o, k) => { if (!k && k !== 0) return; const a = (o[k] = o[k] || [0, 0]); a[0]++; if (ok) a[1]++; };
+  const firstOfDay = !e.n;
+  e.n++; if (ok) e.ok++; if (first) { e.f++; if (ok) e.fo++; }
+  e.bam = (e.bam || 0) + (gain || 0);
+  if (secs != null && secs >= 0) { const sc = Math.min(secs, 600); e.tt = (e.tt || 0) + sc; e.tn = (e.tn || 0) + 1; if (over) e.ot = (e.ot || 0) + 1; if (ok) { e.ct = (e.ct || 0) + sc; e.cn = (e.cn || 0) + 1; } else { e.wt = (e.wt || 0) + sc; e.wn = (e.wn || 0) + 1; } if (Q.level) { e.lvt = e.lvt || {}; const a = (e.lvt[Q.level] = e.lvt[Q.level] || [0, 0]); a[0] += sc; a[1]++; } }
+  if (firstOfDay && typeof streakPay === 'function') { const sp = streakPay('ko'); if (sp) { e.bam += sp; setTimeout(() => toast(`🔥 ${streakToday('ko').n}일 연속 학습! 보너스 ${sp}${BAM.name}`, 'good'), 600); } }
+  add(e.lv, Q.level); add(e.era, Q.era); add(e.sys, Q.system); add(e.h, new Date().getHours());
+}
+function koLogExtra(f, v) { const d = koDays(), key = todayStr(), e = (d[key] = d[key] || { n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} }); e[f] = (e[f] || 0) + v; }
+function koMergeDays(remote) {
+  if (!remote || typeof remote !== 'object') return false;
+  const d = koDays(); let ch = false;
+  Object.entries(remote).forEach(([k, r]) => { if (!r || typeof r.n !== 'number') return; if (!d[k] || (d[k].n || 0) < r.n) { d[k] = r; ch = true; } });
+  return ch;
+}
+
+// ---------- 화면 ----------
+let kaP = 'week', kaM = 'n', kaDim = 'lv', kaSel = {}, kaHeat = '';
+const KA_WD = ['일', '월', '화', '수', '목', '금', '토'];
+const kaEmpty = () => ({ ct: 0, cn: 0, wt: 0, wn: 0, tt: 0, tn: 0, ot: 0, lvt: {}, n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} });
+function kaSum(list) {
+  const t = kaEmpty();
+  list.forEach((e) => { if (!e) return;
+    ['n', 'ok', 'f', 'fo', 'bam', 'hint', 'm', 'mp', 'tt', 'tn', 'ot', 'ct', 'cn', 'wt', 'wn'].forEach((f) => { t[f] += e[f] || 0; });
+    Object.entries(e.lvt || {}).forEach(([k, v]) => { const a = (t.lvt[k] = t.lvt[k] || [0, 0]); a[0] += v[0]; a[1] += v[1]; });
+    ['lv', 'era', 'sys', 'h'].forEach((g) => Object.entries(e[g] || {}).forEach(([k, v]) => { const a = (t[g][k] = t[g][k] || [0, 0]); a[0] += v[0]; a[1] += v[1]; }));
+  });
+  return t;
+}
+const kaPct = (a, b) => (b ? Math.round((a / b) * 100) : null);
+const kaTone = (p) => (p == null ? 'na' : p >= 80 ? 'hi' : p >= 60 ? 'mid' : 'lo');
+const kaDate = (s) => { const d = new Date(s + 'T00:00:00'); return `${d.getMonth() + 1}/${d.getDate()}(${KA_WD[d.getDay()]})`; };
+function kaBuckets() {
+  const D = koDays(), t = todayStr();
+  if (kaP === 'today') {
+    const e = D[t] || kaEmpty();
+    return Array.from({ length: 24 }, (_, h) => { const v = (e.h || {})[h] || [0, 0]; return { label: String(h), full: `${h}시`, a: { ...kaEmpty(), n: v[0], ok: v[1] } }; });
+  }
+  if (kaP === 'week') return Array.from({ length: 7 }, (_, i) => { const k = addDays(t, i - 6); return { label: KA_WD[new Date(k + 'T00:00:00').getDay()], sub: k.slice(8), full: kaDate(k), key: k, a: kaSum([D[k]]) }; });
+  const keys = Object.keys(D);
+  if (kaP === 'month') {
+    const now = new Date(); const out = [];
+    for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); const pre = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; out.push({ label: `${d.getMonth() + 1}월`, sub: d.getMonth() === 0 || i === 11 ? String(d.getFullYear()).slice(2) : '', full: `${d.getFullYear()}년 ${d.getMonth() + 1}월`, a: kaSum(keys.filter((k) => k.startsWith(pre)).map((k) => D[k])) }); }
+    return out;
+  }
+  const y1 = new Date().getFullYear(), y0 = Math.min(y1, ...keys.map((k) => +k.slice(0, 4)), y1 - 2);
+  return Array.from({ length: y1 - y0 + 1 }, (_, i) => { const y = y0 + i; return { label: `${y}`, full: `${y}년`, a: kaSum(keys.filter((k) => k.startsWith(y + '-')).map((k) => D[k])) }; });
+}
+function kaQAgg() {   // 전체: 문제별 누적(이 탭 이전 기록 포함)에서 계산 — 문제 단위
+  const q = (S.ko && S.ko.q) || {}, a = kaEmpty();
+  Object.entries(q).forEach(([id, r]) => { const Q = koById(id); if (!Q || !(r.tries > 0)) return;
+    a.n++; if (r.ok) a.ok++; a.f++; if (r.firstOk) a.fo++;
+    const put = (g, k) => { if (k == null) return; const x = (a[g][k] = a[g][k] || [0, 0]); x[0]++; if (r.ok) x[1]++; };
+    put('lv', Q.level); put('era', Q.era); put('sys', Q.system); });
+  return a;
+}
+function kaBarsSvg(bs, sel) {
+  const W = 340, H = 176, L = 30, R = 8, T = 16, Bt = 34, cw = (W - L - R) / bs.length, bw = Math.max(3, Math.min(26, cw * 0.62));
+  const avgT = (a) => (a.tn ? Math.round(a.tt / a.tn) : null);
+  const val = (b) => (kaM === 'time' ? avgT(b.a) : kaM === 'rate' ? kaPct(b.a.ok, b.a.n) : kaM === 'first' ? kaPct(b.a.fo, b.a.f) : kaM === 'bam' ? b.a.bam : b.a.n);
+  const isPct = kaM === 'rate' || kaM === 'first';
+  let mx = isPct ? 100 : kaM === 'time' ? Math.max(30, ...bs.map((b) => avgT(b.a) || 0)) : Math.max(5, ...bs.map((b) => b.a.n), ...(kaM === 'bam' ? bs.map((b) => b.a.bam) : [0]));
+  mx = isPct ? 100 : Math.ceil(mx / (kaM === 'time' ? 10 : 5)) * (kaM === 'time' ? 10 : 5);
+  const y = (v) => T + (H - T - Bt) * (1 - v / mx), x = (i) => L + cw * i + cw / 2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="ka-svg" role="img" aria-label="추이 그래프">`;
+  [0, 0.5, 1].forEach((f) => { const yy = y(mx * f); s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="ka-grid"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end" class="ka-ax">${Math.round(mx * f)}${isPct ? '%' : ''}</text>`; });
+  bs.forEach((b, i) => {
+    const v = val(b), on = i === sel;
+    s += `<g data-ko="ka:s${i}" class="ka-bar${on ? ' on' : ''}"><rect x="${x(i) - cw / 2}" y="${T}" width="${cw}" height="${H - T - Bt + 28}" fill="transparent"/>`;
+    if (v != null) {
+      const cls = isPct ? 'ka-t-' + kaTone(v) : 'ka-b-n';
+      s += `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(0, y(0) - y(v))}" rx="2" class="${cls}"/>`;
+      if (!isPct && kaM === 'n') s += `<rect x="${x(i) - bw / 2}" y="${y(b.a.ok)}" width="${bw}" height="${Math.max(0, y(0) - y(b.a.ok))}" rx="2" class="ka-b-ok"/>`;
+      if (bs.length <= 12 && v > 0) s += `<text x="${x(i)}" y="${y(v) - 3}" text-anchor="middle" class="ka-val">${v}${isPct ? '' : ''}</text>`;
+    }
+    s += `<text x="${x(i)}" y="${H - 18}" text-anchor="middle" class="ka-lb${on ? ' on' : ''}">${bs.length > 12 ? (i % 3 === 0 ? b.label : '') : b.label}</text>`;
+    if (b.sub) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" class="ka-sb">${b.sub}</text>`;
+    s += '</g>';
+  });
+  if (!isPct && kaM !== 'bam' && kaM !== 'time') {   // 정답률 선(오른쪽 눈금 0~100%)
+    const pts = bs.map((b, i) => (b.a.n ? [x(i), T + (H - T - Bt) * (1 - b.a.ok / b.a.n)] : null));
+    const path = pts.map((p, i) => (p ? `${pts.slice(0, i).some(Boolean) && pts[i - 1] ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}` : '')).join(' ');
+    s += `<path d="${path}" class="ka-line"/>` + pts.map((p) => (p ? `<circle cx="${p[0]}" cy="${p[1]}" r="2.4" class="ka-dot"/>` : '')).join('');
+  }
+  return s + '</svg>';
+}
+function kaRing(p, big, label, sub) {
+  const r = 26, c = 2 * Math.PI * r, f = p == null ? 0 : Math.min(1, p / 100);
+  return `<div class="ka-ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" class="ka-rg"/><circle cx="32" cy="32" r="${r}" class="ka-rv ka-t-${kaTone(p)}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" class="ka-rt">${big}</text></svg><b>${label}</b><small>${sub}</small></div>`;
+}
+function kaDimRows(a, dim) {
+  const src = a[dim] || {}, names = dim === 'lv' ? [6, 5, 4, 3, 2, 1] : dim === 'era' ? KO_ERAS : Object.keys(src).sort((x, y) => (src[y][0] - src[x][0]));
+  const rows = names.map((k) => ({ k, v: src[k] || [0, 0] }));
+  const mx = Math.max(1, ...rows.map((r) => r.v[0])), lvt = a.lvt || {};
+  return rows.map(({ k, v }) => { const p = kaPct(v[1], v[0]), nm = dim === 'lv' ? `${k}급 <small>${esc(koLv(k).tier)}</small>` : esc(k);
+    return `<div class="ka-row"><span class="ka-rn">${nm}</span><span class="ka-track"><i class="ka-fill ka-b-n" style="width:${(v[0] / mx) * 100}%"></i><i class="ka-fill ka-b-ok" style="width:${(v[1] / mx) * 100}%"></i></span><span class="ka-rv2"><b>${v[0]}</b>/${v[1]}${dim === 'lv' && lvt[k] && lvt[k][1] ? ` · ${Math.round(lvt[k][0] / lvt[k][1])}초` : ''}</span><span class="ka-pc ka-t-${kaTone(p)}">${p == null ? '-' : p + '%'}</span></div>`; }).join('');
+}
+function kaStreaks() {
+  const D = koDays(), t = todayStr(); let cur = 0, k = D[t] && D[t].n ? t : addDays(t, -1);
+  while (D[k] && D[k].n) { cur++; k = addDays(k, -1); }
+  const ks = Object.keys(D).filter((x) => D[x].n).sort(); let best = 0, run = 0, prev = null;
+  ks.forEach((x) => { run = prev && addDays(prev, 1) === x ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+  return { cur, best, days: ks.length };
+}
+function kaHeatSvg() {
+  const D = koDays(), t = todayStr(), dow = (new Date(t + 'T00:00:00').getDay() + 6) % 7, WK = 16;   // 월요일 시작
+  const start = addDays(t, -(dow + (WK - 1) * 7)); const cell = 15, gap = 3, L = 18;
+  let s = `<svg viewBox="0 0 ${L + WK * (cell + gap)} ${7 * (cell + gap) + 14}" class="ka-svg ka-heat">`;
+  ['월', '', '수', '', '금', '', '일'].forEach((c, i) => { if (c) s += `<text x="0" y="${14 + i * (cell + gap) + 11}" class="ka-ax">${c}</text>`; });
+  for (let w = 0; w < WK; w++) for (let d = 0; d < 7; d++) {
+    const k = addDays(start, w * 7 + d); if (k > t) continue;
+    const n = (D[k] && D[k].n) || 0, lv = n === 0 ? 0 : n < 5 ? 1 : n < 10 ? 2 : n < 20 ? 3 : 4;
+    s += `<rect data-ko="ka:h${k}" x="${L + w * (cell + gap)}" y="${14 + d * (cell + gap)}" width="${cell}" height="${cell}" rx="3" class="ka-h${lv}${kaHeat === k ? ' sel' : ''}"/>`;
+    if (d === 0 && k.slice(8) <= '07') s += `<text x="${L + w * (cell + gap)}" y="9" class="ka-ax">${+k.slice(5, 7)}월</text>`;
+  }
+  return s + '</svg>';
+}
+function renderKoAnalysis() {
+  koCtx = 'analysis'; ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
+  const D = koDays(), t = todayStr(), bs = kaBuckets();
+  const sel = Math.min(kaSel[kaP] == null ? bs.length - 1 : kaSel[kaP], bs.length - 1);
+  const todayAgg = kaSum([D[t]]);
+  const main = kaP === 'today' ? todayAgg : kaP === 'all' ? kaQAgg() : bs[sel].a;
+  const label = kaP === 'today' ? '오늘' : kaP === 'all' ? '전체(문제 단위)' : bs[sel].full;
+  const goal = (S.ko && S.ko.goal) || 10, gp = Math.min(100, Math.round((todayAgg.n / goal) * 100));
+  const rate = kaPct(main.ok, main.n), first = kaPct(main.fo, main.f), st = kaStreaks();
+  const chips = (cur, arr, pre) => arr.map(([v, tx]) => `<button type="button" class="ka-chip${cur === v ? ' on' : ''}" data-ko="ka:${pre}${v}">${tx}</button>`).join('');
+  // 요일·시간대 패턴(전체 기록)
+  const all = Object.entries(D), wdN = Array(7).fill(0), wdD = Array(7).fill(0), hh = Array.from({ length: 24 }, () => [0, 0]);
+  all.forEach(([k, e]) => { if (!e.n) return; const w = new Date(k + 'T00:00:00').getDay(); wdN[w] += e.n; wdD[w]++; Object.entries(e.h || {}).forEach(([h, v]) => { hh[h][0] += v[0]; hh[h][1] += v[1]; }); });
+  const wdAvg = wdN.map((n, i) => (wdD[i] ? n / wdD[i] : 0)), wdMax = Math.max(1, ...wdAvg);
+  const bestWd = wdAvg.some((x) => x) ? wdAvg.indexOf(Math.max(...wdAvg)) : -1;
+  const hMax = Math.max(1, ...hh.map((x) => x[0])), bestH = hh.some((x) => x[0]) ? hh.map((x) => x[0]).indexOf(Math.max(...hh.map((x) => x[0]))) : -1;
+  // 인사이트
+  const tot = kaSum(all.map(([, e]) => e)), wk = kaSum(Array.from({ length: 7 }, (_, i) => D[addDays(t, -i)])), pw = kaSum(Array.from({ length: 7 }, (_, i) => D[addDays(t, -7 - i)]));
+  const ins = [];
+  if (pw.n || wk.n) ins.push(`📈 최근 7일 ${wk.n}문제 (지난 7일 ${pw.n}문제) ${wk.n > pw.n ? '— 늘었어요!' : wk.n < pw.n ? '— 조금 줄었어요' : '— 같아요'}`);
+  if (pw.n >= 5 && wk.n >= 5) { const a = kaPct(wk.ok, wk.n), b = kaPct(pw.ok, pw.n); ins.push(`🎯 정답률 ${a}% (지난 7일 ${b}%) ${a > b ? '▲ 올랐어요' : a < b ? '▼ 내렸어요' : '변화 없음'}`); }
+  if (bestWd >= 0 && all.length >= 3) ins.push(`📅 가장 많이 푸는 요일은 ${KA_WD[bestWd]}요일(하루 평균 ${wdAvg[bestWd].toFixed(1)}문제)`);
+  if (bestH >= 0) ins.push(`⏰ ${bestH}시 무렵에 가장 많이 풀어요`);
+  const lvW = Object.entries(tot.lv).filter(([, v]) => v[0] >= 5).map(([k, v]) => [k, v[1] / v[0]]).sort((a, b) => a[1] - b[1])[0];
+  if (lvW) ins.push(`🔍 정답률이 가장 낮은 급수는 ${lvW[0]}급(${Math.round(lvW[1] * 100)}%) — 여기를 다시 보면 좋아요`);
+  const eraW = Object.entries(tot.era).filter(([, v]) => v[0] >= 5).map(([k, v]) => [k, v[1] / v[0]]).sort((a, b) => a[1] - b[1])[0];
+  if (eraW) ins.push(`🏛️ 약한 시대: ${esc(eraW[0])}(${Math.round(eraW[1] * 100)}%)`);
+  if (tot.tn >= 3) { ins.push(`⏱ 문제당 평균 ${Math.round(tot.tt / tot.tn)}초 걸려요${tot.ot ? ` · 시간 초과 ${tot.ot}회(${Math.round((tot.ot / tot.tn) * 100)}%)` : ' · 시간 초과 없음 👏'}`); const lt = Object.entries(tot.lvt).filter(([, v]) => v[1] >= 3).map(([k, v]) => [k, v[0] / v[1]]).sort((a, b) => b[1] - a[1])[0]; if (lt) ins.push(`🐢 가장 오래 걸리는 급수는 ${lt[0]}급(평균 ${Math.round(lt[1])}초)`); }
+  if (tot.hint) ins.push(`💡 힌트는 지금까지 ${tot.hint}번 썼어요`);
+  if (!ins.length) ins.push('💬 문제를 풀면 이곳에 나만의 분석 문장이 생겨요.');
+  // 기록실
+  const bestDay = all.filter(([, e]) => e.n).sort((a, b) => b[1].n - a[1].n)[0];
+  const bestRate = all.filter(([, e]) => e.n >= 5).sort((a, b) => b[1].ok / b[1].n - a[1].ok / a[1].n)[0];
+  const q = (S.ko && S.ko.q) || {}, vq = Object.values(q), solvedQ = vq.filter((x) => x.tries > 0).length, okQ = vq.filter((x) => x.ok).length;
+  const nQ = (typeof KO_QUESTIONS !== 'undefined' ? KO_QUESTIONS.length : 0) || 1;
+  const wrong = Object.entries(q).map(([id, r]) => [id, (r.tries || 0) - (r.ok ? 1 : 0)]).filter(([id, w]) => w > 0 && koById(id)).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const rec = (ic, k, v) => `<div class="ka-rec"><span>${ic}</span><small>${k}</small><b>${v}</b></div>`;
+  app.innerHTML = `<div class="ka">
+    <section class="panel ka-card ka-head"><div class="ka-title"><b>📊 학습 분석</b><small>${esc(label)} 기준</small></div>
+      <div class="ka-chips">${chips(kaP, [['today', '오늘'], ['week', '7일'], ['month', '월별'], ['year', '연도별'], ['all', '전체']], 'p')}</div>
+      <div class="ka-kpis">
+        <div class="ka-kpi"><small>푼 문제</small><b>${main.n}</b></div>
+        <div class="ka-kpi"><small>정답</small><b class="ka-t-hi">${main.ok}</b></div>
+        <div class="ka-kpi"><small>오답</small><b class="ka-t-lo">${main.n - main.ok}</b></div>
+        ${kaRing(rate, rate == null ? '-' : rate + '%', '정답률', rate == null ? '기록 없음' : rate >= 80 ? '합격권' : rate >= 60 ? '조금만 더' : '복습 필요')}
+      </div>
+      <div class="ka-sub"><span>첫 시도 정답률 <b>${first == null ? '-' : first + '%'}</b></span><span>${BAM.icon} 얻은 밤부 <b>${main.bam}</b></span><span>💡 힌트 <b>${main.hint}</b></span>${main.tn ? `<span>⏱ 평균 풀이 <b>${Math.round(main.tt / main.tn)}초</b></span><span>⌛ 시간 초과 <b>${main.ot}회</b></span>` : ''}${main.m ? `<span>🏅 미션 <b>${main.m}</b>(만점 ${main.mp})</span>` : ''}</div>
+      ${kaP === 'all' ? '<p class="ka-note">※ 전체는 지금까지 푼 문제를 문제 단위로 센 값이에요(같은 문제를 여러 번 풀어도 1개).</p>' : ''}
+    </section>
+    <section class="panel ka-card"><div class="ka-title"><b>🎯 오늘의 목표</b><small>하루 ${goal}문제</small></div>
+      <div class="ka-goal"><div class="ka-gbar"><i style="width:${gp}%"></i></div><b>${todayAgg.n} / ${goal}</b></div>
+      <div class="ka-chips sm">${chips(goal, [[5, '5'], [10, '10'], [20, '20'], [30, '30'], [50, '50']], 'g')}</div>
+      <div class="ka-sub"><span>🔥 연속 학습 <b>${st.cur}일</b></span><span>🏆 최장 <b>${st.best}일</b></span><span>📆 학습한 날 <b>${st.days}일</b></span></div></section>
+    ${kaP === 'all' ? '' : `<section class="panel ka-card"><div class="ka-title"><b>📈 추이</b><small>${kaP === 'today' ? '시간대별' : kaP === 'week' ? '요일·일자별' : kaP === 'month' ? '최근 12개월' : '연도별'} · 막대를 누르면 아래 분석이 바뀌어요</small></div>
+      <div class="ka-chips sm">${chips(kaM, [['n', '푼·정답'], ['rate', '정답률'], ['first', '첫 시도'], ['bam', '밤부'], ['time', '풀이 시간']], 'm')}</div>
+      ${kaBarsSvg(bs, kaP === 'today' ? -1 : sel)}
+      <div class="ka-legend">${kaM === 'n' ? '<i class="ka-b-n"></i>푼 문제 <i class="ka-b-ok"></i>정답 <i class="ka-lg"></i>정답률(선)' : kaM === 'time' ? '<i class="ka-b-n"></i>문제당 평균 풀이 시간(초)' : kaM === 'bam' ? '<i class="ka-b-n"></i>얻은 밤부' : '<i class="ka-t-hi"></i>80%+ <i class="ka-t-mid"></i>60~79 <i class="ka-t-lo"></i>60 미만'}</div>
+      ${kaP === 'today' ? '' : `<p class="ka-pick"><b>${esc(bs[sel].full)}</b> · 푼 ${bs[sel].a.n} · 정답 ${bs[sel].a.ok} · 정답률 ${kaPct(bs[sel].a.ok, bs[sel].a.n) ?? '-'}${bs[sel].a.n ? '%' : ''}</p>`}</section>`}
+    ${main.tn ? kaTimeCard(main, label) : ''}
+    <section class="panel ka-card"><div class="ka-title"><b>🧩 기준별 분석</b><small>${esc(label)}</small></div>
+      <div class="ka-chips sm">${chips(kaDim, [['lv', '급수별'], ['era', '시대별'], ['sys', '분야별']], 'd')}</div>
+      ${(main[kaDim] && Object.keys(main[kaDim]).length) ? `<div class="ka-rows">${kaDimRows(main, kaDim)}</div><div class="ka-legend"><i class="ka-b-n"></i>푼 문제 <i class="ka-b-ok"></i>정답 · 오른쪽: 푼/정답(급수별은 평균 풀이 초), 정답률</div>` : '<p class="ka-empty">이 기간에는 아직 기록이 없어요.</p>'}</section>
+    <section class="panel ka-card"><div class="ka-title"><b>🗓️ 학습 달력</b><small>최근 16주 · 진할수록 많이 푼 날</small></div>
+      <div class="ka-scroll">${kaHeatSvg()}</div>
+      <p class="ka-pick">${kaHeat ? `<b>${kaDate(kaHeat)}</b> · 푼 ${(D[kaHeat] || {}).n || 0} · 정답 ${(D[kaHeat] || {}).ok || 0}` : '칸을 누르면 그날의 기록이 보여요'}</p>
+      <div class="ka-legend">적음 <i class="ka-h1"></i><i class="ka-h2"></i><i class="ka-h3"></i><i class="ka-h4"></i> 많음</div></section>
+    <section class="panel ka-card"><div class="ka-title"><b>🕒 나의 학습 패턴</b><small>지금까지 기록 전체</small></div>
+      <div class="ka-mini"><b>요일별 하루 평균</b><div class="ka-cols">${wdAvg.map((v, i) => `<div class="${i === bestWd ? 'top' : ''}"><i style="height:${(v / wdMax) * 100}%"></i><span>${KA_WD[i]}</span><em>${v ? v.toFixed(1) : ''}</em></div>`).join('')}</div></div>
+      <div class="ka-mini"><b>시간대별 푼 문제</b><div class="ka-cols h24">${hh.map((v, i) => `<div class="${i === bestH ? 'top' : ''}"><i style="height:${(v[0] / hMax) * 100}%"></i><span>${i % 6 === 0 ? i : ''}</span></div>`).join('')}</div></div></section>
+    <section class="panel ka-card"><div class="ka-title"><b>💬 한 줄 진단</b></div><ul class="ka-ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul></section>
+    <section class="panel ka-card"><div class="ka-title"><b>🏆 기록실</b></div><div class="ka-recs">
+      ${rec('📚', '푼 문제(중복 제외)', `${solvedQ} / ${nQ}`)}${rec('✅', '맞힌 문제', `${okQ} / ${nQ}`)}${rec('🔢', '누적 풀이', tot.n || vq.reduce((a, x) => a + (x.tries || 0), 0))}
+      ${rec('⚡', '하루 최다', bestDay ? `${bestDay[1].n}문제 · ${kaDate(bestDay[0])}` : '-')}${rec('🎖️', '최고 정답률(5문제↑)', bestRate ? `${Math.round((bestRate[1].ok / bestRate[1].n) * 100)}% · ${kaDate(bestRate[0])}` : '-')}${rec('🏅', '만점 미션', `${tot.mp}회`)}</div></section>
+    <section class="panel ka-card"><div class="ka-title"><b>🚨 자주 틀리는 문제 TOP 5</b></div>${wrong.length ? wrong.map(([id, w], i) => { const Q = koById(id); return `<div class="ka-wr"><span class="ka-no">${i + 1}</span><span class="ka-wq">${esc(String(Q.q).slice(0, 44))}${String(Q.q).length > 44 ? '…' : ''}<small>${Q.level}급 · ${esc(Q.era)}</small></span><b class="ka-t-lo">${w}회</b><button type="button" class="ka-chip" data-ko="open:${id}">풀기</button></div>`; }).join('') : '<p class="ka-empty">아직 틀린 문제가 없어요 👏</p>'}</section>
+    <p class="ka-foot">분석 기록은 이 탭이 생긴 날부터 쌓여요. 그 전에 푼 문제는 '전체'와 기록실에 문제 단위로 반영돼요.</p></div>`;
+  window.scrollTo(0, 0);
+}
+// 풀이 시간 분석: 맞힌 문제 vs 틀린 문제, 급수별 내 시간 vs 고수·하수 기준(제한 시간 대비 비율로 잡은 참고선)
+function kaTimeCard(a, label) {
+  const avg = (t, n) => (n ? Math.round(t / n) : null), c = avg(a.ct, a.cn), w = avg(a.wt, a.wn);
+  const mx0 = Math.max(10, c || 0, w || 0);
+  const bar = (v, cls) => `<span class="ka-track"><i class="ka-fill ${cls}" style="width:${v ? (v / mx0) * 100 : 0}%"></i></span>`;
+  let cmp = '';
+  if (c != null && w != null) cmp = w > c ? `틀린 문제에 평균 ${w - c}초 더 오래 걸렸어요 — 헷갈려 망설인 문제일 수 있어요` : w < c ? `틀린 문제를 ${c - w}초 더 빨리 풀었어요 — 성급하게 고르지 않았는지 확인해 보세요` : '맞힌 문제와 틀린 문제의 풀이 시간이 같아요';
+  const lvs = [6, 5, 4, 3, 2, 1].filter((l) => (a.lvt || {})[l] && a.lvt[l][1]);
+  const rows = lvs.map((l) => { const lim = KO_TIME[l], my = Math.round(a.lvt[l][0] / a.lvt[l][1]), pro = Math.round(lim * 0.5), nov = Math.round(lim * 0.9), mxv = Math.max(lim, my);
+    const pos = my <= pro ? '고수 속도' : my <= (pro + nov) / 2 ? '숙련자 속도' : my <= nov ? '보통 속도' : '하수 속도';
+    return `<div class="ka-tr"><div class="ka-trh"><b>${l}급 <small>${esc(koLv(l).tier)}</small></b><span>내 평균 <b>${my}초</b> · ${pos}</span></div>
+      <div class="ka-tbar"><i class="ka-b-n" style="width:${(my / mxv) * 100}%"></i><u class="pro" style="left:${(pro / mxv) * 100}%"></u><u class="nov" style="left:${(nov / mxv) * 100}%"></u></div>
+      <small class="muted">고수 기준 ${pro}초 · 하수 기준 ${nov}초 · 제한 ${lim}초</small></div>`; }).join('');
+  return `<section class="panel ka-card"><div class="ka-title"><b>⏱ 풀이 시간 분석</b><small>${esc(label)}</small></div>
+    <div class="ka-rows"><div class="ka-row"><span class="ka-rn">맞힌 문제</span>${bar(c, 'ka-b-ok')}<span class="ka-rv2"><b>${c == null ? '-' : c + '초'}</b></span></div>
+    <div class="ka-row"><span class="ka-rn">틀린 문제</span>${bar(w, 'ka-b-bad')}<span class="ka-rv2"><b>${w == null ? '-' : w + '초'}</b></span></div></div>
+    ${cmp ? `<p class="ka-pick">${cmp}</p>` : ''}
+    ${rows ? `<div class="ka-mini"><b>급수별 내 풀이 시간 vs 고수·하수</b>${rows}</div><p class="ka-note">※ 고수·하수 기준은 실제 사용자 통계가 아니라 급수별 제한 시간의 50%(고수)·90%(하수)로 잡은 참고선이에요. 사용자가 늘면 실제 통계로 바꿀 수 있어요.</p>` : ''}
+  </section>`;
+}
+function kaClick(v) {
+  const y = window.scrollY, c = v[0], x = v.slice(1);
+  if (c === 'p') { kaP = x; } else if (c === 'm') kaM = x; else if (c === 'd') kaDim = x;
+  else if (c === 's') kaSel[kaP] = +x; else if (c === 'h') kaHeat = kaHeat === x ? '' : x;
+  else if (c === 'g') { S.ko = S.ko || { q: {} }; S.ko.goal = +x; save(); }
+  renderKoAnalysis(); window.scrollTo(0, y);
+}

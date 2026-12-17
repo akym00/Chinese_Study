@@ -9,7 +9,7 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 ## 파일 구조
 
 - `index.html`, `zh.html`, `ko.html`, `ja.html`, `topik.html` — 학습 앱. 각각 1~2MB 의 단일 HTML(코드·데이터 내장).
-  다섯 파일 모두 같은 `ZH_IDS` 표를 갖고 있다. 하나를 고치면 나머지도 맞춰야 하는지 먼저 확인할 것.
+  `src/` 에서 빌드한 결과물이라 직접 고치지 않는다(아래 「소스와 빌드」). 다섯 파일 모두 `src/zh-ids.js` 의 `ZH_IDS` 표를 내장한다.
 - `questions/hsk1.json`, `questions/hsk2-3.json` — 문제 은행.
 - `admin.html`, `issue.html` — 관리, 문의 페이지.
 - `sw.js` — 서비스워커(`VERSION` 상수). 앱 화면은 온라인이면 항상 새로 받음. 아이콘·문제 은행·라이브러리는 캐시.
@@ -53,3 +53,50 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 - git 사용자: `akym00` / `91929819+akym00@users.noreply.github.com`(실제 이메일 비공개). 로그인은 Git Credential Manager 에 저장됨.
 - GitHub Actions 가 장중 30분마다 커밋하므로 **푸시 전에 항상 `git pull --no-rebase`**. 그 때문에 생기는 merge 커밋은 정상.
 - 커밋·푸시는 사용자가 「올려줘」 처럼 요청한 일에 한해 한다.
+
+## 소스와 빌드 (2026-12-17 부터 소스를 저장소에 둔다)
+
+앱 소스는 `src/` 폴더에 있다(`app.js`, `style.css`, `ko.js`, `cloud.js`, `ko-data.js`, `ko-study.js`, `tp*.js`, `config.js`, `zh-ids.js`, `build-single.py`, `data/week-*.json`, `questions/`, `assets/` 등).
+루트의 `index.html`, `zh.html`, `ko.html`, `ja.html`, `topik.html`, `admin.html` 과 `images/` 는 **빌드 결과물**이다. 직접 고치지 말고 소스를 고친 뒤 다시 빌드한다.
+
+- 빌드(저장소 루트에서): `python src/build-single.py index.html --hosted`
+  → 루트에 index/zh/ko/ja/topik/admin.html 과 images/ 를 새로 만든다. 같은 소스로 빌드하면 결과가 똑같다(2026-12-17 확인).
+- 소스를 고쳤으면 **소스와 빌드 결과를 같은 커밋에 함께 올린다.** 결과만 올리면 다음 빌드가 되돌려 놓는다.
+- 문제 은행은 `src/questions/*.json`(빌드에 내장하는 예비 사본)과 루트 `questions/*.json`(앱이 실제로 불러오는 파일) 둘이 있다. 바꾸면 두 곳을 같이 맞춘다.
+- `src/zh-ids.js`(문장→음원 번호 표)와 `src/audio/zh-list.csv` 는 같이 간다. 음원 번호를 추가하면 둘 다 갱신하고 다시 빌드한다.
+- Chat(claude.ai)에서도 같은 `src/` 로 작업한다. 서로 작업하기 전에 `git pull` 로 최신을 받는다.
+
+## 역할 나누기
+
+- 앱 기능·화면·한국사 문제는 Chat 과 Code 어느 쪽에서든 고칠 수 있다. 다만 같은 파일을 동시에 고치지 않도록, 큰 작업을 시작할 때 이 문서의 「현재 작업」에 한 줄 적는다.
+- Code 가 주로 맡는 일: 음원(`audio/zh/`) 생성·정리, `scripts/` 의 수집·자동화, 데이터 파일(`data/`, `prices.json`), 커밋·푸시.
+
+## 지켜야 할 규칙
+
+- 사용자에게는 한국어로 보고한다. 단계별 과정 요약 없이 결과와 가정만 짧게 쓴다.
+- API 키·비밀번호는 이 저장소(코드, 문서, 채팅)에 적지 않는다. GitHub Secrets 또는 사용자 환경변수에만 둔다.
+- 앱 변경 후에는 `src/` 의 바뀐 소스와 빌드된 `index.html`, `zh.html`, `ko.html`, `ja.html`, `topik.html` 다섯 개를 함께 올린다. `sw.js` 가 바뀌지 않았으면 올리지 않는다.
+- 한국사 문제(`ko-data.js`, 현재 200개, ko-0001~0200)는 반드시 학습탭(`ko-study.js`)의 항목과 연결한다. 연결 없는 문제는 넣지 않는다.
+  - 문제 내용·해설은 초안이며 Sean 의 검수 전이다(`explainStatus: draft`).
+  - 급수 1~3 은 보기 5개, 4~6 은 보기 4개. 정답 위치는 고르게 분산한다.
+  - 자료 제목은 답을 드러내지 않는 중립 제목("사료 (재구성)" 등)을 쓴다.
+- 중국어 음원 파일명 규칙: 번호 첫 글자 폴더(`w`/`s`/`g`/`d`/`c`) 안에 `<번호>.mp3`. 앱은 새 위치 → 예전 위치 → 기기 TTS 순으로 찾는다.
+- 음원은 사용자가 만든 녹음과 AI 음성(Xiaoxiao)이 섞여 있다. 같은 번호가 겹치면 덮어쓰기 전에 사용자에게 어느 쪽을 쓸지 묻는다.
+
+## 앱 구성 메모 (Chat 쪽 소스 기준)
+
+- 과목: 중국어(zh), 한국사(ko), 일본어(ja), 한국어 TOPIK(tp), 별도 페이지로 투자(`invest.html`)와 관심 이슈 동향(`issue.html`).
+- 호스팅은 GitHub Pages, 로그인·기록은 Firebase Auth + Firestore. 주로 휴대폰에서 쓴다.
+- 중국어 탭: 홈 / 로드맵 / 녹음 / 분석 / 나눔방 / 내 정보. 한국사에는 제도별 묶음(정치·사회·경제·문화·예술·교육·군사·외교)이 있다.
+- HSK 모의문제: 1~5주차 5문제, 6주차부터 10문제. 문제 은행은 `questions/hsk1.json`, `questions/hsk2-3.json`.
+
+## 현재 작업
+
+- (없음. 큰 작업을 시작하면 여기에 한 줄 적는다.)
+
+## 확인이 필요한 일 (2026-12-17 현재)
+
+- `audio/zh/` 이동 후 앱에서 새 위치의 소리가 재생되는지 실기기 확인.
+- 저장소 루트에 남은 `s151.mp3`~`s160.mp3` 는 `audio/zh/s/` 에 같은 파일이 있어 지워도 된다.
+- 한국사 새 문제 30개(ko-0171~0200)와 그 학습 항목의 Sean 검수.
+- 돈가 API: 서비스키가 활성화되면 `scripts/fetch_pigprice.ps1 diag` 출력으로 주소·필드 확인.
