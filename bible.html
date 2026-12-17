@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>매일 성경</title>
+  <meta name="theme-color" content="#b3392f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="每天15分钟">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="static/style-471d209db4.css">
+</head>
+<body>
+  <header>
+    <div class="ttl-row"><button id="subj-btn" class="subj-btn" hidden aria-haspopup="listbox" aria-expanded="false" aria-label="과목 선택" title="과목 선택">▼</button><h1>每天15分钟 <small>중국어 회화</small></h1><div id="subj-menu" class="subj-menu" role="listbox" hidden></div></div>
+    <nav class="ko6">
+      <button data-view="home" class="on">홈</button>
+      <button data-view="roadmap">로드맵</button>
+      <button data-view="recs">녹음</button>
+      <button data-view="stats">분석</button>
+      <button data-view="share">나눔방</button>
+      <button data-view="cloud">내 정보</button>
+    </nav>
+  </header>
+  <main id="app">
+    <section class="panel" id="boot-msg">
+      <h2>앱을 불러오는 중…</h2>
+      <p class="hint">이 문구가 계속 보이면 지금 화면(카카오톡·메일·파일 미리보기 등)이 프로그램 실행을 막고 있는 것입니다.
+        링크를 Safari/Chrome 같은 브라우저에서 열어 주세요.</p>
+    </section>
+  </main>
+  <script>
+/* =====================================================================
+   서버(클라우드) 연결 설정 — 계정·진척 공유 기능
+   값을 비우면(firebase: null) 앱은 이 기기 안에서만 동작합니다.
+   ===================================================================== */
+window.CN_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyBSO_QTYXpGU29cSuvgov-BtW-Hcd_y4n4",
+    authDomain: "cn-study-4e619.firebaseapp.com",
+    projectId: "cn-study-4e619",
+    storageBucket: "cn-study-4e619.firebasestorage.app",
+    messagingSenderId: "99992054244",
+    appId: "1:99992054244:web:6a99507cf1b7605ea7fff1"
+  },
+};
+
+</script>
+<script>
+window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', bi: 'bible.html', iv: 'invest.html', is: 'issue.html' };
+window.PAGE_SUBJECT = 'bi';
+</script>
+<script src="static/app-d3dffbcaa3.js"></script>
+<script src="static/ko-tp-827bb237b9.js"></script>
+<script src="static/cloud-89c777c991.js"></script>
+</body>
+</html>

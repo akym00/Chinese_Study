@@ -174,6 +174,16 @@ const SUBJ_ADAPTER = {
     cols: () => '<th>#</th><th>이름</th><th>급수</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
     row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.lvl ? esc(tpLvFull(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
   },
+  bi: {   // 매일 성경: 아직 순위·방은 없고(Firebase 규칙에 subjrank/bi 가 없다) 내 기록만 서버에 저장한다
+    live: false, levelScope: false,
+    summary: () => (typeof biSummary === 'function' ? biSummary() : {}),
+    hero: (sm) => `<div class="stats-row ko-one">${statBox((sm.pct ?? 0) + '%', '진척률')}${statBox(sm.days ?? 0, '읽은 일차')}${statBox(sm.chapters ?? 0, '읽은 장')}${statBox(sm.streak ?? 0, '연속 읽은 날')}</div>`,
+    note: '말씀을 읽고 「읽기 확인」을 누를 때마다 서버에 자동 저장됩니다.',
+    sorts: [['name', '이름 순']],
+    sortVal: () => 0, tie: () => 0,
+    cols: () => '<th>#</th><th>이름</th>',
+    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td>`,
+  },
   ja: {
     live: false, levelScope: false,   // 준비 중: 일본어 담당자(Paul)가 summary/hero/sorts/cols/row 를 채우면 서버 저장·순위·방이 함께 켜진다
     summary: () => ({}),
@@ -207,9 +217,10 @@ async function cloudPush(event) {
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       bam: bam.bal, bamTotal: bam.total,
-      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } } : { state: { bam, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
+      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null, biread: (S.bi && S.bi.done) || {} } } : { state: { bam, biread: (S.bi && S.bi.done) || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ko: koSummary(),
       tp: tpSummary(),
+      ...(typeof biSummary === 'function' && S.bi ? { bi: biSummary() } : {}),
       ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
       ...opsSnapshot(),
       updated: ts,
@@ -284,6 +295,7 @@ async function cloudOnAuth(u) {
       if (st && st.koread && koMergeRead(st.koread)) { save(); changed = true; }
       if (st && st.tpq && tpMerge(st.tpq)) { save(); changed = true; }
       if (st && st.tpread && tpMergeRead(st.tpread)) { save(); changed = true; }
+      if (st && st.biread && typeof biMerge === 'function' && biMerge(st.biread)) { save(); changed = true; }   // 다른 기기에서 읽은 성경 일차
       if (st && st.tplang && !(S.tp && S.tp.lang)) { S.tp = S.tp || { q: {} }; S.tp.lang = st.tplang; save(); changed = true; }   // PC·휴대폰에서 푼 한국사 기록(급수 포함)을 합친다
       // 학습할 과목: 서버 값이 있으면 그대로, 없으면 방금 가입 때 고른 것 → 이 계정으로 저장해 둔 것 → 중국어만
       if (sd && Array.isArray(sd.subjects) && sd.subjects.length) { S.subjects = cleanSubjects(sd.subjects); CLOUD.subjDirty = false; }
@@ -327,7 +339,7 @@ async function cloudOnAuth(u) {
 
 /* ---------- 화면 ---------- */
 const fmtTime = (ms) => { if (!ms) return '-'; const d = new Date(ms); const p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-const KIND_LABEL = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인', ko: '한국사 문제', koexp: '한국사 해설 열람', tp: '한국어 문제', tpexp: '한국어 해설 열람' };
+const KIND_LABEL = { real: '진도 학습', free: '복습·미리보기', practice: '복습 카드', login: '로그인', ko: '한국사 문제', koexp: '한국사 해설 열람', tp: '한국어 문제', tpexp: '한국어 해설 열람', bi: '성경 읽기' };
 
 async function renderCloud() {
   const tk = ++viewToken;
@@ -587,7 +599,7 @@ async function renderCloudIn(tk) {
   const myName = u.displayName || u.email, sjn = subjName(sj);
   const isPw = ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password') === 'password';
   if (!AD.sorts.some((x) => x[0] === CLOUD.sort)) CLOUD.sort = AD.sorts[0][0];
-  const part = sj === 'ko' || sj === 'tp' || sj === 'zh' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 중국어·한국사·TOPIK은 '내 정보'와 '나눔방'을 나눈다
+  const part = sj === 'bi' ? 'me' : sj === 'ko' || sj === 'tp' || sj === 'zh' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 성경: 순위·방이 아직 없어 '내 정보'만   // 중국어·한국사·TOPIK은 '내 정보'와 '나눔방'을 나눈다
   const $$ = (id) => document.getElementById(id) || {};
   const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
   const secHero = `<section class="panel">

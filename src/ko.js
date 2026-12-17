@@ -21,11 +21,11 @@ let koNavOrig = null, koNavOn = '';
 function koNav() {
   const nav = document.querySelector('nav'); if (!nav) return;
   if (koNavOrig === null) koNavOrig = nav.innerHTML;
-  const sj = curSubject(), want = sj === 'ko' || sj === 'tp' ? sj : '';
-  nav.classList.toggle('ko6', want !== 'tp');   // 버튼이 6개(중국어·한국사)면 간격을 좁힌다
+  const sj = curSubject(), want = sj === 'ko' || sj === 'tp' || sj === 'bi' ? sj : '';
+  nav.classList.toggle('ko6', want !== 'tp' && want !== 'bi');   // 버튼이 6개(중국어·한국사)면 간격을 좁힌다
   if (want === koNavOn) return;
   koNavOn = want;
-  nav.innerHTML = want ? KO_NAV.filter(([v]) => v !== 'analysis' || want === 'ko').map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : koNavOrig;
+  nav.innerHTML = want === 'bi' ? BI_NAV.map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : want ? KO_NAV.filter(([v]) => v !== 'analysis' || want === 'ko').map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : koNavOrig;
 }
 
 

@@ -988,6 +988,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 async function renderHome() {
   if (curSubject() === 'ko') return renderKoHome();
   if (curSubject() === 'tp') return renderTpHome();
+  if (curSubject() === 'bi') return renderBiHome();
   if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   const bamMsgs = bamUpkeep(); openMessages('zh');
@@ -2593,6 +2594,7 @@ async function loadThemes() {
 
 let rmOpen = null;   // 펼친 챕터(레벨) 번호들
 async function renderRoadmap() {
+  if (curSubject() === 'bi') return renderBiRoadmap();
   if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   hideTip();
@@ -3124,6 +3126,7 @@ const SUBJECTS = [
   { id: 'ko', name: '한국사', html: '韓國史 거기섯!' },
   { id: 'ja', name: '일본어', html: '일본어 마스터' },
   { id: 'tp', name: '한국어(TOPIK)', html: '한국어 <small>TOPIK</small>' },
+  { id: 'bi', name: '매일 성경', html: '매일 <small>성경</small>' },
   { id: 'iv', name: '투자 자산관리', html: '투자 자산관리', ext: true },
   { id: 'is', name: '관심 이슈 동향', html: '관심 이슈 동향', ext: true },   // 별도 페이지(issue.html)로 연결만 한다. 호스팅 버전에서만 보인다.   // ext: 이 앱 안의 과목이 아니라 별도 페이지(invest.html)로 연결만 한다. 호스팅 버전에서만 보인다.
 ].filter((s) => !s.ext || (window.SUBJECT_PAGES && window.SUBJECT_PAGES[s.id]));
@@ -3191,7 +3194,7 @@ function hubStart() {
 }
 function hubPicker() {
   document.querySelectorAll('.hub-pick').forEach((e) => e.remove());   // 다시 불리면 새 목록으로 교체(창은 항상 1개)
-  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷', iv: '📈', is: '📰' }, last = curSubject();
+  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷', bi: '📖', iv: '📈', is: '📰' }, last = curSubject();
   const ov = document.createElement('div'); ov.className = 'modal-ov hub-pick';
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>오늘은 어떤 과목을 공부할까요?</h4><div class="hub-pick-list">${activeSubjects().map((id) => `<button type="button" class="chip${id === last ? ' on' : ''}" data-hp="${id}">${icon[id] || '📘'} ${esc(subjName(id))}${id === last ? ' <small>(최근)</small>' : ''}</button>`).join('')}</div></div>`;
   ov.querySelectorAll('[data-hp]').forEach((b) => { b.onclick = () => { ov.remove(); chooseSubject(b.dataset.hp); }; });
@@ -3206,7 +3209,7 @@ function go(view) {
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   document.body.classList.toggle('ko-khaki', curSubject() === 'ko');   // 한국사: 모든 탭 카키 배경
   ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
-    analysis: () => renderKoAnalysis(), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
+    analysis: () => (curSubject() === 'bi' ? renderBiAnalysis() : renderKoAnalysis()), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
 }
 // 마우스 올림 / 키보드 포커스 / 터치 길게 누름 중 어느 것으로도 툴팁이 뜨고 사라지게 한다
 app.addEventListener('mouseover', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });

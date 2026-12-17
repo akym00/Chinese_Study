@@ -1365,3 +1365,59 @@ body.ko-khaki #nav-back{color:#4a5632;background:rgba(250,247,232,.95)!important
 
 /* 백업·초기화 박스: 아래 여백을 위 여백과 같게(마지막 요소의 바깥 여백 제거) */
 .panel.bk>:last-child{margin-bottom:0}
+
+/* ============ 매일 성경 (bi) ============ */
+.bi-home { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 20px; }
+.bi-hero { display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, #fbf5ea, #f3ead8); border: 1px solid #e6d7b8; border-radius: 18px; padding: 16px; }
+.bi-ringwrap { position: relative; width: 116px; height: 116px; flex: none; }
+.bi-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.bi-ring circle { fill: none; stroke-width: 11; }
+.bi-ring .bg { stroke: #e9dcc2; }
+.bi-ring .fg { stroke: #9a6b2f; stroke-linecap: round; transition: stroke-dashoffset .6s; }
+.bi-ringtx { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.bi-ringtx strong { font-size: 1.5rem; color: #6f4a1c; }
+.bi-ringtx small { color: var(--muted); font-size: .8rem; }
+.bi-herotx small { color: #8a6a3b; font-weight: 600; }
+.bi-herotx b { display: block; font-size: 1.5rem; margin: 2px 0 4px; }
+.bi-today { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.bi-today small { color: #8a6a3b; font-weight: 600; }
+.bi-today > b { font-size: 1.35rem; }
+.bi-today p { margin: 0; }
+.bi-today.rest { background: #eef5f1; border-color: #cfe3d7; }
+.bi-today.done { background: #fff8e1; border-color: #f0d98a; }
+.bi-go { align-self: stretch; margin-top: 6px; padding: 14px; font-size: 1.1rem; font-weight: 700; border-radius: 12px; border: none; background: #9a6b2f; color: #fff; cursor: pointer; }
+.bi-go:disabled { background: #cbbca3; cursor: default; }
+.bi-sub { margin-top: 6px; padding: 10px; border-radius: 10px; border: 1px solid #9a6b2f; background: #fff; color: #6f4a1c; cursor: pointer; }
+.bi-wk { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 6px 0; }
+.bi-wkd { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.bi-wkd small { font-size: .7rem; color: var(--muted); }
+.bi-wkd.ok { background: #e3f1e6; border-color: #a9d2b1; }
+.bi-wkd.ok b::before { content: '✓ '; color: var(--good); }
+.bi-stats { margin: 0; }
+.bi-stats .stat b { color: #8a5a20; }
+.bi-stats .stat small { color: var(--muted); }
+.bi-testa { display: flex; flex-direction: column; gap: 8px; background: var(--soft); border-radius: 12px; padding: 12px; }
+.bi-testa div, .bi-secs li { display: grid; grid-template-columns: 7.5em 1fr 3.6em; align-items: center; gap: 8px; }
+.bi-testa i, .bi-secs i { height: 10px; background: #e3d8c4; border-radius: 6px; overflow: hidden; }
+.bi-testa em, .bi-secs em { display: block; height: 100%; background: #9a6b2f; border-radius: 6px; }
+.bi-testa b, .bi-secs b { text-align: right; font-size: .9rem; }
+.bi-note { margin: 0; text-align: center; }
+.bi-secs { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.bi-rest { text-align: center; color: #5b8a72; font-size: .85rem; margin: -4px 0 10px; }
+.bi-day .bi-dhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.bi-day .bi-dhead .chip { font-size: .85rem; padding: 4px 10px; border: 1px solid var(--c); color: var(--c); background: #fff; }
+.bi-day .bi-dhead > b { font-size: 1.15rem; }
+.bi-fs { margin-left: auto; display: flex; gap: 4px; }
+.bi-fs button { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.bi-text { line-height: 1.85; font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; }
+.bi-text h3 { font-family: inherit; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #e6d7b8; color: #6f4a1c; }
+.bi-text p { margin: 0 0 6px; }
+.bi-text sup { color: #9a6b2f; font-size: .7em; margin-right: 4px; font-family: system-ui, sans-serif; }
+.bi-end { margin: 28px 0 8px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: center; }
+.bi-donemsg { color: var(--good); font-weight: 700; margin: 0; }
+.bi-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 360px; }
+.bi-cal span { font-size: .75rem; text-align: center; color: var(--muted); }
+.bi-cal i { aspect-ratio: 1; border-radius: 4px; background: #eee6d8; }
+.bi-cal i.sun { background: #f4f1ec; }
+.bi-cal i.c1 { background: #d8b98a; } .bi-cal i.c2 { background: #b98a4a; } .bi-cal i.c3 { background: #8a5a20; }
+.bi-cal i.td { outline: 2px solid #6f4a1c; }
