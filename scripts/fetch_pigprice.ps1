@@ -1,4 +1,4 @@
-# 돈가 수집 (Windows 기본 PowerShell용, 설치할 것 없음)
+﻿# 돈가 수집 (Windows 기본 PowerShell용, 설치할 것 없음)
 # 사용: powershell -ExecutionPolicy Bypass -File scripts\fetch_pigprice.ps1 [diag]
 param([string]$Mode = '')
 $ErrorActionPreference = 'Continue'
