@@ -1556,3 +1556,53 @@ button.wide{width:100%;max-width:420px;min-height:50px}
 .le-btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px}
 .le-more{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .le-more .row{margin-top:8px}
+/* 홈 2차(2026-12-18): 틀 없는 가는 진척 막대 · 오늘의 15분 머리말 · 오늘 할 칸은 인주색으로 */
+.pbar{margin:2px 2px 14px}
+.pb-track{display:flex;gap:3px;height:16px}
+.pb-seg{position:relative;min-width:0;border-radius:4px;background:#ece5d8;overflow:hidden}
+.pb-seg i{position:absolute;left:0;top:0;bottom:0;background:#b8322a;opacity:.75}
+.pb-seg span{position:relative;display:block;text-align:center;font-size:.66rem;line-height:16px;color:rgba(31,27,22,.45);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.pb-seg.now span{color:rgba(31,27,22,.8);font-weight:700}
+.pb-meta{display:flex;justify-content:space-between;gap:8px;margin-top:5px}
+.pb-link{border:0;background:none;padding:2px 0;font-size:.78rem;font-weight:500;color:var(--muted);cursor:pointer}
+.pb-link:hover:not(:disabled){text-decoration:underline}
+.tc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tc-sub{font-size:.85rem;color:var(--muted)}
+.tc-title{font-size:1.6rem;margin:2px 0 0}
+.tc-streak{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;padding:6px 10px;border:1px solid var(--line);background:var(--panel);white-space:nowrap;flex:none}
+.tc-streak i{width:14px;height:14px;border-radius:50%;border:2px solid #b8322a}
+.tc-note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.t15-slot.todo{background:#fbefea;border:1.5px dashed #e0a79c}
+.t15-slot.todo .t15-n{color:#c4685d}
+.t15-slot.now{background:#f7e3de;border:2px solid #b8322a}
+.t15-slot.now .t15-n{color:#9a2a23}
+.t15-slot.done{background:var(--panel);border:1px solid var(--line)}
+.sb-c.now{border:2px solid #b8322a;background:#f7e3de}
+/* 홈 3차(2026-12-18): 진척률 틀 + 단계별 색, 오늘 칸 = 지금 학습 단계 색(--lv/--lvt), 도장판 = 단계 색 테두리 + 빨간 学, 아래 메뉴 */
+.pbar{margin:0 0 16px;padding:14px 16px 10px}
+.pb-head{display:flex;align-items:baseline;gap:4px;font-size:1.05rem;margin-bottom:8px}
+.pb-pct{color:#b8322a}
+.pb-seg i{opacity:1}
+.pb-seg span{color:rgba(31,27,22,.5)}
+.pb-seg.now span{color:rgba(31,27,22,.85)}
+.pb-seg.full span{color:rgba(255,255,255,.92)}
+.t15-slot.todo{background:var(--panel);border:1.5px dashed #cfc4b1}
+.t15-slot.todo .t15-n{color:#a89d8a}
+.t15-slot.now{background:var(--lvt,#f7e3de);border:2px solid var(--lv,#b8322a)}
+.t15-slot.now .t15-n{color:var(--lv,#9a2a23)}
+.sb-c.on{position:relative;background:var(--panel);border:2px solid var(--lv,#b8322a);opacity:1;display:grid;place-items:center;overflow:hidden}
+.sb-c.on::after{content:'学';color:#b8322a;font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif;font-weight:900;font-size:1.35rem;line-height:1;transform:rotate(-14deg)}
+.sb-c.now{background:var(--lvt,#f7e3de);border:2px solid var(--lv,#b8322a)}
+/* 아래 메뉴 (중국어) */
+body.zh-ink{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+body.zh-ink header nav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;background:#fffdf8!important;border-top:1px solid #e3dacb;padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px))}
+body.zh-ink header nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:0;font-size:.74rem;font-weight:600;color:#5e564a;background:transparent!important;box-shadow:none!important}
+body.zh-ink header nav button::before{content:'';width:24px;height:24px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+body.zh-ink header nav button.on{color:#1f1b16;font-weight:800}
+body.zh-ink header nav button.on::after{content:'';width:18px;height:3px;border-radius:2px;background:#b8322a}
+body.zh-ink header nav button[data-view=home]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3C/svg%3E")}
+body.zh-ink header nav button[data-view=roadmap]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z'/%3E%3Cpath d='M9 4v14M15 6v14'/%3E%3C/svg%3E")}
+body.zh-ink header nav button[data-view=recs]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")}
+body.zh-ink header nav button[data-view=stats]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16'/%3E%3Cpath d='M7 16v-5M12 16V6M17 16v-8'/%3E%3C/svg%3E")}
+body.zh-ink header nav button[data-view=share]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='9' r='3'/%3E%3Ccircle cx='17' cy='10' r='2.5'/%3E%3Cpath d='M3 19c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5'/%3E%3Cpath d='M15 15c2.5 0 4.5 1.2 5.5 4'/%3E%3C/svg%3E")}
+body.zh-ink header nav button[data-view=cloud]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E")}

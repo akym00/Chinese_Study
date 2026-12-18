@@ -929,9 +929,9 @@ function courseHTML(plan, todayCount) {
   const req = plan.filter((x) => !x.opt), extra = plan.filter((x) => x.opt);
   const done = req.filter((x) => x.done).length, nextK = req.findIndex((x) => !x.done);
   const mins = req.reduce((n, x) => n + x.min, 0), left = req.reduce((n, x) => n + (x.done ? 0 : x.min), 0);
-  const slots = req.map((x, k) => `<div class="t15"><div class="t15-slot${k === nextK ? ' now' : ''}">${x.done ? sealHTML(x) : `<span class="t15-n">${k + 1}</span>`}</div>
+  const slots = req.map((x, k) => `<div class="t15"><div class="t15-slot ${x.done ? 'done' : k === nextK ? 'now' : 'todo'}">${x.done ? sealHTML(x) : `<span class="t15-n">${k + 1}</span>`}</div>
     <b>${esc(x.title)}</b><small>${x.done ? '끝' : `${x.min}분${k === nextK ? ' · 지금' : ''}`}</small></div>`).join('');
-  return `<div class="t15-head"><b class="t15-title">오늘의 15분</b><span class="muted small">${done === req.length ? '오늘 칸을 다 채웠어요' : `도장 ${done} / ${req.length} · ${done ? '남은 시간' : '예상'} 약 ${done ? left : mins}분`}</span></div>
+  return `<div class="tc-note">${done === req.length ? '오늘 칸을 다 채웠어요' : `도장 ${done} / ${req.length} · ${done ? '남은 시간' : '예상'} 약 ${done ? left : mins}분`}</div>
     <div class="today15" style="grid-template-columns:repeat(${req.length},minmax(0,1fr))">${slots}</div>
     ${extra.length ? `<p class="t15-more">더 하기(선택): ${extra.map((x) => esc(x.title)).join(' · ')} — 오늘 레슨을 마친 뒤 이어서 할 수 있어요.</p>` : ''}
     ${todayCount ? `<p class="t15-more">오늘 ${todayCount}일차를 마쳤어요. 더 공부하고 싶다면 다음 일차를 이어서 할 수 있어요.</p>` : ''}`;
@@ -1032,21 +1032,18 @@ async function renderHome() {
   const pct = Math.min(100, (c / TOTAL_SESSIONS) * 100);
   const curWeek = Math.min(weekOf(c), TOTAL_WEEKS);
   const curLv = levelOfCursor(c);
+  // 전체 진척률: 틀 없이 가는 막대 하나, 칸마다 단계 이름을 희미하게 (2026-12-18)
   const segs = curriculum.stages.map((s, i) => {
     const L = LV(i), a0 = (s.from - 1) * DAYS_PER_WEEK, a1 = s.to * DAYS_PER_WEEK;
     const f = Math.max(0, Math.min(100, ((c - a0) / (a1 - a0)) * 100));
-    return `<div class="lvseg" style="flex:${s.to - s.from + 1};background:${L.tint}" title="${L.name}"><div style="width:${f}%;background:${L.color}"></div></div>`;
+    return `<div class="pb-seg${i === curLv ? ' now' : ''}${f >= 100 ? ' full' : ''}" style="flex:${s.to - s.from + 1};background:${L.tint}" title="${L.name} · ${s.from}~${s.to}주"><i style="width:${f}%;background:${L.color}"></i><span>${L.name}</span></div>`;
   }).join('');
-  const legend = curriculum.stages.map((s, i) => {
-    const L = LV(i);
-    return `<div class="lvcell${i === curLv ? ' now' : ''}" style="flex:${s.to - s.from + 1};background:${L.tint};border-color:${L.color}"><span class="lvi">${L.icon}</span><b style="color:${L.color}">${L.name}</b><small>${s.from}~${s.to}</small></div>`;
-  }).join('');
-  const progress = `<section class="panel">
-    <div class="prog-head"><b>전체 진척률</b><span class="prog-pct">${pct.toFixed(1)}%</span></div>
-    <div class="lvbar">${segs}</div>
-    <div class="lvlegend">${legend}</div>
-    <div class="muted small">${Math.min(c, TOTAL_SESSIONS)} / ${TOTAL_SESSIONS} 학습일 완료 · ${curWeek} / ${TOTAL_WEEKS}주차 진행 중</div>
+  const progress = `<section class="panel pbar">
+    <div class="pb-head"><b>전체 진척률</b><b class="pb-pct">: ${pct.toFixed(1)}%</b></div>
+    <div class="pb-track">${segs}</div>
+    <div class="pb-meta"><button class="pb-link" data-stat="cursor">${Math.min(c, TOTAL_SESSIONS)} / ${TOTAL_SESSIONS}일 · ${curWeek}주차</button></div>
   </section>`;
+  const LVc = LV(curLv), lvVars = `--lv:${LVc.color};--lvt:${LVc.tint}`;   // 오늘 칸·도장판 테두리는 지금 학습 단계 색
 
   if (c >= TOTAL_SESSIONS) {
     app.innerHTML = progress + `<section class="panel center"><h2>🎓 2년 과정을 모두 마쳤습니다!</h2><p class="muted">수고하셨습니다. 분석 탭에서 전체 성장을 확인해 보세요.</p></section>`;
@@ -1054,26 +1051,13 @@ async function renderHome() {
   }
 
   const w = weekOf(c), type = DAY_TYPES[dayOf(c)];
-  const stage = stageOf(w);
-  const around = [w - 1, w, w + 1];
-  const datas = await Promise.all(around.map((n) => (n >= 1 && n <= TOTAL_WEEKS ? getJSON(weekPath(n)) : Promise.resolve(null))));
+  const data = await getJSON(weekPath(w));
   if (tk !== viewToken) return;
-  const data = datas[1];
   const todayCount = Number(S.completed[todayStr()]) || 0;
   const plan = data ? buildSteps(data, type, false, false) : [];
   const prog = S.progress && S.progress.cursor === c ? S.progress.done : [];
   plan.forEach((x) => { if (prog.includes(stepKey(x))) x.done = true; });
   const dueCount = Object.values(S.srs).filter((x) => x.due <= todayStr()).length;
-
-  const labels = ['이전', '현재', '다음'];
-  const lessons = around.map((n, k) => {
-    if (n < 1 || n > TOTAL_WEEKS) {
-      return `<div class="lesson off"><span class="lab">${labels[k]}</span><b class="wk">—</b><span class="muted">없음</span></div>`;
-    }
-    const d = datas[k];
-    return `<button class="lesson ${k === 1 ? 'now' : ''}" data-week="${n}">
-      <span class="lab">${labels[k]} (${n}주차)</span><span class="wt">${d ? esc(d.theme) : '준비 중'}</span></button>`;
-  }).join('');
 
   let action;
   if (!data) {
@@ -1090,25 +1074,13 @@ async function renderHome() {
     <div class="row" style="margin:0"><button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기' : '시작하기'}</button>
     ${preAll ? '' : '<button id="skip-pre">건너뛰기</button>'}</div></section>`;
   app.innerHTML = preBox + progress + `
-    <section class="panel">
-      <div class="stage">${esc(stage.title)} · ${esc(stage.hsk)}</div>
-      <h2>${data ? esc(data.theme) : `${w}주차`} — ${esc(type.label)}</h2>
-      ${data ? `<p class="hint">이번 주 목표: ${esc(data.goal)}</p>` : ''}
+    <section class="panel today-card" style="${lvVars}">
+      <div class="tc-head"><div><div class="tc-sub">${w}주차 ${dayOf(c) + 1}일차${data ? ` · ${esc(String(data.theme).split(':')[0])}` : ''}</div><h2 class="tc-title">오늘의 15분</h2></div>
+        <button class="tc-streak" data-stat="streak" aria-label="연속 학습일 자세히 보기"><i></i>연속 ${streak()}일</button></div>
       ${plan.length ? courseHTML(plan, todayCount) : ''}
       ${action}
     </section>
-    ${data ? `<section class="panel">${stampBoardHTML(w, c, plan)}</section>` : ''}
-    <section class="panel">
-      <div class="lessons">${lessons}</div>
-    </section>
-    <section class="panel">
-      <div class="stats-row">
-        <button class="stat link" data-stat="streak" aria-label="연속 학습일 자세히 보기"><b>${streak()}</b>연속 학습일</button>
-        <button class="stat link" data-stat="cursor" aria-label="완료 일차 자세히 보기"><b>${S.cursor}</b>완료 일차</button>
-        <button class="stat link" data-stat="today" aria-label="오늘 완료 자세히 보기"><b>${todayCount}</b>오늘 완료</button>
-        <button class="stat link" data-stat="words" aria-label="배운 단어 자세히 보기"><b>${Object.keys(S.srs).length}</b>배운 단어</button>
-      </div>
-    </section>`;
+    ${data ? `<section class="panel" style="${lvVars}">${stampBoardHTML(w, c, plan)}</section>` : ''}`;
   bamMsgs.forEach((m, k) => setTimeout(() => toast(m, 'good'), 300 + k * 1800));
   const sk = document.getElementById('skip-pre');
   if (sk) sk.onclick = async () => {
