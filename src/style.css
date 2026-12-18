@@ -1484,3 +1484,6 @@ body.bi-bmmode .bi-text p[data-v] { cursor: pointer; border-radius: 6px; }
 body.bi-bmmode .bi-text p[data-v]:hover { background: #fff1c2; }
 .bi-bmtip { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 950; padding: 14px 22px; border-radius: 14px; background: rgba(111, 74, 28, .94); color: #fff; font: 700 1.05rem system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); pointer-events: none; white-space: nowrap; animation: bi-tip 1s ease forwards; }
 @keyframes bi-tip { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 한국사(카키): PC 에서는 앱 폭(760px)만 카키, 바깥은 브라우저 기본색 */
+@media (min-width: 761px) { body.ko-khaki { background: linear-gradient(90deg, transparent calc(50% - 380px), #dedab9 0 calc(50% + 380px), transparent 0); } }

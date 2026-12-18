@@ -55,6 +55,8 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 .pig .up{color:var(--bad)}.pig .dn{color:#2f5f8a}
 .pig svg{display:block;width:100%;height:70px;margin-top:6px}
 .pig .nt{margin:4px 0 0;font-size:.72rem;color:var(--muted)}
+/* PC: 중국어 앱과 같은 폭(760px) 가운데, 그 바깥은 브라우저 기본색 */
+@media (min-width:761px){body{background:linear-gradient(90deg,transparent calc(50% - 380px),var(--bg) 0 calc(50% + 380px),transparent 0)}.wrap{max-width:760px;margin:0 auto;box-sizing:border-box}}
 </style>
 </head>
 <body>

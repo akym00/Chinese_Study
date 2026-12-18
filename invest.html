@@ -86,6 +86,8 @@ input.inl{width:96px;padding:4px 6px;border:1px solid var(--line);border-radius:
 .dd div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #f0f1f3;cursor:pointer;font-size:14px}
 .dd div:last-child{border:0}
 .dd div:hover,.dd div.on{background:var(--key2)}
+/* PC: 중국어 앱과 같은 폭(760px) 가운데, 그 바깥은 브라우저 기본색 */
+@media (min-width:761px){body{background:linear-gradient(90deg,transparent calc(50% - 380px),var(--bg) 0 calc(50% + 380px),transparent 0)}header{max-width:760px;margin:0 auto;box-sizing:border-box}main{box-sizing:border-box}nav{left:50%;right:auto;width:760px;transform:translateX(-50%)}}
 </style>
 </head>
 <body>
