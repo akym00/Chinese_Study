@@ -1610,3 +1610,28 @@ body.zh-ink header nav button[data-view=cloud]{--ic:url("data:image/svg+xml,%3Cs
 .sb-c.on{border-width:1px}
 .sb-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;max-width:420px}
 .sb-nav button{font-size:.88rem;padding:7px 14px}
+/* 6·7단계(2026-12-18): 🐢 천천히 듣기, 롤플레이 역할 바꾸기, 성조 듣기, 긴 대화, 단계 평가, 문장 복습 카드 */
+.steps .slow-tg{margin-left:auto;font-size:.8rem;padding:4px 10px;border-radius:999px;background:transparent;border:1px dashed var(--line,#cfc4b1);color:var(--muted,#5e564a)}
+.steps .slow-tg.on{background:#1f1b16;color:#fff;border:1px solid #1f1b16}
+.rp-swap{margin-left:6px;font-size:.82rem}
+.tone-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tone-opts .opt{display:flex;justify-content:center;gap:10px;align-items:center;padding:14px 6px}
+.tn{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.82rem}
+.tn b{font-size:1.5rem;font-weight:900;height:1.2em}
+.tn.t1 b{color:#1d7fd1}.tn.t2 b{color:#2e9d4f}.tn.t3 b{color:#e07b1a}.tn.t4 b{color:#b8322a}
+.long-card{text-align:left;display:flex;flex-direction:column;gap:6px}
+.long-title{font-size:1.15rem}
+.long-lines{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ll{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;transition:background .2s}
+.ll.ll-b{flex-direction:row-reverse;text-align:right}
+.ll .sp{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ede6d8;font-size:.8rem}
+.ll-b .sp{background:#dfe6ee}
+.ll-bar{display:block;height:10px;border-radius:6px;background:#ede6d8;flex:1;max-width:70%}
+.ll.on{background:#fbeee0}.ll.on .ll-bar{background:#e8c9a8}
+.long-lines.open .ll{align-items:flex-start}
+.big-say{font-size:1.2rem;padding:14px 22px}
+.lt-result .seal{width:84px;height:84px;font-size:2.6rem;margin:6px auto 10px}
+.lt-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.lt-parts div{border:1px solid var(--line,#e3dacb);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column}
+.lt-parts b{font-size:1.2rem}.lt-parts small{color:var(--muted,#5e564a);font-size:.75rem}
+.srs-sent .hanzi{font-size:clamp(1.3rem,6vw,1.9rem);line-height:1.5}

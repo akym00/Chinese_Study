@@ -460,6 +460,14 @@ function zhVoice() {
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* 무시 */ } }
 /* 성우 녹음(mp3): audio/zh/<종류글자>/<id>.mp3(없으면 audio/zh/<id>.mp3)가 있으면 그 소리로, 없거나 실패하면 기기 음성(TTS)으로 읽는다. id 는 zh-ids.js(= audio/zh-list.csv)의 파일명 */
 let zhAudioEl = null; const zhMiss = {};
+// 천천히 듣기(0.8배): 기기마다 따로 기억(localStorage). 레슨 화면 위 🐢 버튼으로 켜고 끈다.
+const slowOn = () => { try { return localStorage.getItem('zh-slow') === '1'; } catch (e) { return false; } };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-slow]'); if (!b) return;
+  const on = !slowOn(); try { localStorage.setItem('zh-slow', on ? '1' : '0'); } catch (er) { /* 무시 */ }
+  document.querySelectorAll('[data-slow]').forEach((x) => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  toast(on ? '천천히 듣기(0.8배) 켬' : '보통 빠르기로 들어요', 'good');
+});
 let speakBusy = false, speakTimer = 0;   // 발음이 끝나기 전에는 true (단어 학습에서 다음 단어 클릭을 막는 데 쓴다)
 const speakStart = () => { speakBusy = true; clearTimeout(speakTimer); speakTimer = setTimeout(() => { speakBusy = false; document.querySelectorAll('.wcard.speaking').forEach((c) => c.classList.remove('speaking')); }, 9000); };   // 끝 신호가 없어도 9초 뒤엔 풀림
 const speakEnd = () => { speakBusy = false; clearTimeout(speakTimer); document.querySelectorAll('.wcard.speaking').forEach((c) => c.classList.remove('speaking')); };
@@ -476,6 +484,7 @@ function speak(text, sp) {
     try {
       if (zhAudioEl) zhAudioEl.pause();
       const a = new Audio(urls[n]); zhAudioEl = a; let failed = false;
+      if (slowOn()) { a.preservesPitch = true; a.playbackRate = 0.8; }   // 🐢 천천히 듣기(0.8배)
       a.onended = speakEnd; a.onpause = speakEnd;
       const fb = () => { if (failed || zhAudioEl !== a) return; failed = true; if (n + 1 < urls.length) tryAt(n + 1); else { zhMiss[id] = 1; speakTTS(text); } };
       a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch((er) => { speakEnd(); fb(er); });
@@ -491,7 +500,7 @@ function speakTTS(text) {
     const u = new SpeechSynthesisUtterance(text);
     const v = zhVoice();
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'zh-CN';
-    u.rate = 0.85; u.volume = 1;
+    u.rate = slowOn() ? 0.68 : 0.85; u.volume = 1;
     u.onend = speakEnd; speakStart();
     let started = false;
     u.onstart = () => { started = true; };
@@ -833,7 +842,7 @@ async function hydrateRecs() {
 // 복습용: 이전 주차에서 배운 단어를 고른다. 최근 주차 · 약한(낮은 상자) 단어를 먼저, 한 주차에 몰리지 않게 돌려 가며 뽑는다.
 function prevWeekWords(week, n, exclude) {
   const skip = new Set(exclude || []);
-  const all = Object.entries(S.srs || {}).filter(([zh, c]) => !skip.has(zh) && (c.wk ? c.wk < week : true))
+  const all = Object.entries(S.srs || {}).filter(([zh, c]) => !skip.has(zh) && !c.t && (c.wk ? c.wk < week : true))
     .map(([zh, c]) => ({ zh, py: c.py, ko: c.ko, wk: c.wk || 0, box: c.box || 0, seen: c.seen ? 0 : 1, r: Math.random() }));
   const by = {};
   all.forEach((x) => { (by[x.wk] = by[x.wk] || []).push(x); });
@@ -849,7 +858,7 @@ function prevWeekWords(week, n, exclude) {
 // 레슨마다 도장 1개. 복습 카드는 필수 레슨일 때 하루 SRS_DAILY_MAX 장까지(「복습 카드 더 하기」는 제한 없음).
 const SRS_DAILY_MAX = 10;
 const stepKey = (x) => x.key || x.kind;   // 진도 저장용 이름(같은 kind 가 두 번 나오면 key 로 구분)
-const SEAL_CH = { srs: '复', words: '词', quiz: '考', sentences: '句', speak: '说', grammar: '法', dialogue: '听', cread: '读', csay: '说', cquiz: '考', build: '造', hsk: '试', trace: '写', typepy: '拼' };
+const SEAL_CH = { srs: '复', words: '词', quiz: '考', sentences: '句', speak: '说', grammar: '法', dialogue: '听', cread: '读', csay: '说', cquiz: '考', build: '造', hsk: '试', trace: '写', typepy: '拼', tone: '声', ltest: '级', long: '听' };
 function buildSteps(w, type, practiceOnly, free) {
   const steps = [];
   if (!free) {
@@ -874,6 +883,7 @@ function buildSteps(w, type, practiceOnly, free) {
       const it = type.id === 'words1' ? a : b;
       steps.push({ kind: 'words', title: '오늘의 단어', min: 5, items: it },
                  { kind: 'quiz', title: '미니 퀴즈', min: 5, items: it, pool: v },
+                 { kind: 'tone', title: '성조 듣기', min: 4, items: it, opt: true },
                  { kind: 'trace', title: '한자 쓰기', min: 6, items: it, opt: true },
                  { kind: 'typepy', title: '병음 쓰기', min: 6, items: it, opt: true });
       break;
@@ -899,6 +909,8 @@ function buildSteps(w, type, practiceOnly, free) {
                    { kind: 'cquiz', title: '코너: 퀴즈', min: 5, items: shuffle(cit).slice(0, 8), pool: cit },
                    { kind: 'csay', title: '코너: 말하기', min: 6, corner: w.corner, opt: true });
       }
+      // 25주차~: 대본 없이 듣는 긴 대화(10줄)와 이해 문제 2개(「더 하기」)
+      if (w.long) steps.push({ kind: 'long', title: '긴 대화 듣기', min: 5, long: w.long, opt: true });
       break;
     }
     case 'check':
@@ -906,6 +918,8 @@ function buildSteps(w, type, practiceOnly, free) {
       steps.push({ kind: 'build', title: '문장 만들기', min: 8, data: w });
       // HSK 모의 문제: 이 레벨의 문제 은행이 있을 때만 (questions/ 폴더)
       if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: w.week >= 6 ? 6 : 3, data: w });
+      // 학습 단계의 마지막 주차(12·36주…): 그 단계 전체를 보는 단계 평가 20문제(「더 하기」, 언제든 다시)
+      { const li = levelIdxOfWeek(w.week), sg = curriculum.stages[li]; if (sg && sg.to === w.week) steps.push({ kind: 'ltest', title: `${LV(li).name} 단계 평가`, min: 10, stage: li, opt: true }); }
       break;
   }
   if (free) steps.forEach((x) => { x.opt = false; });   // 지난 날 다시 보기·미리 보기는 전부 한다
@@ -914,7 +928,7 @@ function buildSteps(w, type, practiceOnly, free) {
 
 const frame = (body) => `<section class="panel">
   <div class="steps">${session.steps.map((s, k) =>
-    `<button type="button" class="dot ${s.done ? 'done' : ''} ${k === session.i ? 'now' : ''}${s.opt ? ' opt' : ''}" data-step="${k}">${s.opt ? '+ ' : ''}${esc(s.title)}</button>`).join('')}</div>
+    `<button type="button" class="dot ${s.done ? 'done' : ''} ${k === session.i ? 'now' : ''}${s.opt ? ' opt' : ''}" data-step="${k}">${s.opt ? '+ ' : ''}${esc(s.title)}</button>`).join('')}<button type="button" class="slow-tg${slowOn() ? ' on' : ''}" data-slow aria-pressed="${slowOn()}" title="천천히 듣기(0.8배)">🐢 0.8×</button></div>
   ${body}
 </section>`;
 
@@ -1171,7 +1185,7 @@ function renderStatDetail(kind) {
 }
 function drawStatWords() {
   const box = document.getElementById('sw-box'); if (!box) return;
-  const t = todayStr(), all = Object.entries(S.srs).map(([zh, c]) => ({ zh, ...c })).reverse();   // 최근에 배운 것이 위
+  const t = todayStr(), all = Object.entries(S.srs).filter(([, c]) => !c.t).map(([zh, c]) => ({ zh, ...c })).reverse();   // 최근에 배운 것이 위
   const fam = all.filter((c) => c.box >= 3), due = all.filter((c) => (c.due || '') <= t);
   const list = statWordFilter === 'fam' ? fam : statWordFilter === 'due' ? due : statWordFilter === 'learn' ? all.filter((c) => c.box < 3) : all;
   const chip = (k, tx, n) => `<button class="chip${statWordFilter === k ? ' on' : ''}" data-wf="${k}">${tx} ${n}</button>`;
@@ -1337,7 +1351,7 @@ function renderStep() {
   const handlers = {
     srs: stepSRS, words: stepWords, sentences: stepSentences,
     grammar: stepGrammar, speak: stepLines, dialogue: stepLines, quiz: stepQuiz, build: stepBuildGame,
-    trace: stepTrace, typepy: stepPyGame, hsk: stepHsk,
+    trace: stepTrace, typepy: stepPyGame, hsk: stepHsk, tone: stepTone, ltest: stepLevelTest, long: stepLong,
     cread: stepCornerRead, csay: stepCornerSay, cquiz: stepQuiz,
   };
   handlers[st.kind](st, next);
@@ -1351,7 +1365,8 @@ function stepSRS(st, next) {
     const c = st.cards[i];
     app.innerHTML = frame(`
       <p class="hint">${i + 1} / ${st.cards.length} · 뜻이 기억나는지 먼저 떠올려 보세요.</p>
-      <div class="card big srs-card">
+      <div class="card big srs-card${c.t === 's' ? ' srs-sent' : ''}">
+        ${c.t === 's' ? '<div class="muted small">문장 카드 · 뜻을 떠올리고 소리 내어 읽어 보세요</div>' : ''}
         <div class="hanzi">${esc(c.zh)}</div>
         <div id="ans" hidden><div class="py">${esc(c.py)}</div><div>${esc(c.ko)}</div></div>
       </div>
@@ -1502,6 +1517,11 @@ function pagedStep(pages, next, o) {
 }
 
 function stepSentences(st, next) {
+  // 핵심 문장도 복습 카드에 넣는다(t:'s' = 문장 카드, 단어 목록·단어 퀴즈에는 안 나옴). 미리 보기 주차는 넣지 않는다.
+  if (!session.free || session.week <= weekOf(S.cursor)) {
+    st.items.forEach((it) => { if (!S.srs[it.zh]) S.srs[it.zh] = { py: it.py, ko: it.ko, box: 0, due: addDays(todayStr(), 2), wk: session.week, t: 's' }; });
+    save();
+  }
   const page = (l) => `<div class="sx">
     <div class="sx-ko wfx">${esc(l.ko)}</div>
     <div class="sx-btns">
@@ -1668,9 +1688,12 @@ function dlgLineHTML(l, week) {
 function stepLines(st, next) {
   const mic = st.kind === 'speak';
   const hint = st.roleplay
-    ? 'A 대사는 🔊로 듣고, B 대사는 🎤로 말해 확인해 보세요. ⏺ 녹음으로 내 목소리를 남길 수도 있습니다. 다음에는 역할을 바꿔 보세요.'
+    ? ''
     : mic ? '🔊로 듣고 🎤로 따라 말해 보세요. ⏺ 녹음으로 내 목소리를 남길 수 있습니다. (음성 인식은 Chrome 권장)' : '🔊로 들으며 대화 흐름을 익히세요. 모르는 줄은 \'한어병음\'·\'한글\' 버튼으로 확인하세요.';
-  const html = (l) => mic ? speakLineHTML(l, session.week)
+  // 롤플레이(가리고 말하기): 내 역할(처음 B) 대사는 뜻만 보이고 한자·병음은 가린 채 🎤로 말한다. 상대 대사는 보이며 🔊로 듣는다. 위 버튼으로 역할을 바꾼다.
+  const me = st.roleplay ? (st.me || 'B') : '';
+  const html = (l) => st.roleplay && l.sp && l.sp !== me ? dlgLineHTML(l, session.week)
+    : mic ? speakLineHTML(l, session.week)
     : st.kind === 'dialogue' ? dlgLineHTML(l, session.week)
     : revealLineHTML(l, { week: session.week, base: 'zh', hide: ['py', 'ko'] });
   // 대화문(듣기·롤플레이)은 두 줄씩 한 화면에, 문장 따라 말하기는 한 줄씩.
@@ -1681,9 +1704,13 @@ function stepLines(st, next) {
   if (sizes) { let i = 0; sizes.forEach((n) => { pages.push(st.lines.slice(i, i + n).map(html).join('')); i += n; }); }
   else for (let i = 0; i < st.lines.length; i += pair ? 2 : 1) pages.push(st.lines.slice(i, i + (pair ? 2 : 1)).map(html).join(''));
   const heard = new Set();   // 이 단계에서 이미 해 본 대사(이전 화면으로 돌아가도 유지)
-  const role = (zh, sp) => (!mic ? 'say' : sp === 'A' ? 'say' : 'mic');   // 듣기 연습은 전부 🔊, 말하기 연습은 A=🔊·B(또는 화자 표시 없음)=🎤/녹음
+  const role = (zh, sp) => (!mic ? 'say' : st.roleplay ? (sp && sp !== me ? 'say' : 'mic') : sp === 'A' ? 'say' : 'mic');   // 듣기 연습은 전부 🔊, 말하기 연습은 A=🔊·B(또는 화자 표시 없음)=🎤/녹음, 롤플레이는 상대=🔊·나=🎤
   const dlg = st.kind === 'dialogue';
-  pagedStep(pages, next, { hint: dlg ? '🔊나 문장 박스를 누르면 소리가 나고, A 대사를 들으면 이어서 B 대사가 나와요. 모르는 줄은 \'한글\'·\'한어병음\' 버튼으로 확인하세요.' : hint, done: '마쳤어요 →', after: mic ? () => { hydrateRecs(); fitWfx(app); } : dlg ? () => fitWfx(app) : null, cls: dlg ? 'sx-paged' : (pair ? 'two' : (mic ? 'sx-paged' : '')), gate: { heard, role, chain: dlg } });
+  const rpHint = `<b>나는 ${me}역</b> · 내 대사는 한자를 가렸어요. 뜻을 보고 중국어로 말한 뒤(🎤) 「한자」로 확인하세요. 상대(${me === 'B' ? 'A' : 'B'}) 대사는 🔊로 들어요. <button type="button" class="sx-b rp-swap" data-rpswap>역할 바꾸기 → ${me === 'B' ? 'A' : 'B'}역</button>`;
+  pagedStep(pages, next, { hint: dlg ? '🔊나 문장 박스를 누르면 소리가 나고, A 대사를 들으면 이어서 B 대사가 나와요. 모르는 줄은 \'한글\'·\'한어병음\' 버튼으로 확인하세요.' : st.roleplay ? rpHint : hint, done: '마쳤어요 →', after: mic ? () => {
+    hydrateRecs(); fitWfx(app);
+    const sw = app.querySelector('[data-rpswap]'); if (sw) sw.onclick = () => { st.me = me === 'B' ? 'A' : 'B'; stepLines(st, next); };
+  } : dlg ? () => fitWfx(app) : null, cls: dlg ? 'sx-paged' : (pair ? 'two' : (mic ? 'sx-paged' : '')), gate: { heard, role, chain: dlg } });
 }
 
 // 문제·보기 프레임이 화면 안에 통째로 들어오도록 스크롤 (프레임이 화면보다 크면 위쪽에 맞춤)
@@ -1913,6 +1940,178 @@ function stepQuiz(st, next) {
     const msg = pct >= 80 ? '훌륭해요! 👏' : '틀린 단어는 다음 학습 때 복습 카드로 다시 나옵니다.';
     app.innerHTML = frame(`<div class="center"><div class="resultpanda">${pandaFace(moodOf(score, qs.length))}</div><h2>${score} / ${qs.length} (${pct}점)</h2>
       <p class="muted">${msg}</p><button id="nx" class="primary">계속 →</button></div>`);
+    document.getElementById('nx').onclick = next;
+  };
+  show();
+}
+
+/* ============ 성조 듣기 (1·2일차 「더 하기」): 소리를 듣고 성조 짝을 고른다 ============ */
+// 병음 표기의 성조(1~4)를 글자 수만큼 읽는다. 경성이 섞여 글자 수와 표기 수가 다르면 null(문제에서 뺌).
+function tonesOf(it) {
+  const n = (it.zh.match(/[\u4e00-\u9fff]/g) || []).length, out = [];
+  for (const ch of it.py.normalize('NFC')) { const g = TONE_GROUPS.find((x) => x.includes(ch)); if (g) out.push(g.indexOf(ch) + 1); }
+  return n >= 1 && n <= 4 && out.length === n ? out : null;
+}
+const TONE_SIGN = ['', '—', '／', '∨', '＼'];   // 높게 평평 · 올라감 · 내렸다 올라감 · 내려감
+const toneLabel = (t) => t.map((x) => `<span class="tn t${x}"><b>${TONE_SIGN[x]}</b>${x}성</span>`).join('');
+function toneNote(it, t) {   // 표기와 실제 발음이 다른 경우 안내
+  const notes = [];
+  for (let k = 0; k + 1 < t.length; k++) if (t[k] === 3 && t[k + 1] === 3) notes.push('3성이 이어지면 앞 글자는 2성처럼 읽어요');
+  if (/不/.test(it.zh) && /bù/.test(it.py.normalize('NFC'))) { const k = [...it.zh].indexOf('不'); if (t[k + 1] === 4) notes.push('不 뒤에 4성이 오면 bú(2성)로 읽어요'); }
+  if (/一/.test(it.zh) && t.length > 1) notes.push('一는 뒤 글자 성조에 따라 yí·yì로 바뀌어요');
+  return [...new Set(notes)].join(' · ');
+}
+function stepTone(st, next) {
+  const items = shuffle(st.items.filter(tonesOf)).slice(0, 8);
+  if (items.length < 3) return next();
+  const rnd = (n) => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 4));
+  const qs = items.map((it) => {
+    const t = tonesOf(it), key = t.join(''), opts = [t];
+    for (let g = 0; opts.length < 4 && g < 60; g++) {
+      const o = g < 20 ? t.map((x, k) => (k === g % t.length ? 1 + ((x + g) % 4) : x)) : rnd(t.length);   // 먼저 한 글자만 다른 짝
+      if (!opts.some((p) => p.join('') === o.join(''))) opts.push(o);
+    }
+    return { it, t, key, opts: shuffle(opts) };
+  });
+  let i = 0, score = 0;
+  const show = () => {
+    if (i >= qs.length) return result();
+    const q = qs[i], tk = viewToken;
+    app.innerHTML = frame(`
+      <p class="hint">${i + 1} / ${qs.length} · 소리를 듣고 성조를 고르세요. (병음에 적힌 성조 기준)</p>
+      <div class="qframe"><div class="card big"><div class="hanzi">${esc(q.it.zh)}</div><button class="icon" data-say="${esc(q.it.zh)}">🔊</button><div class="py" id="tn-py" hidden>${esc(q.it.py)} · ${esc(q.it.ko)}</div></div>
+      <div class="opts tone-opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}">${toneLabel(o)}</button>`).join('')}</div>
+      <p class="muted small center" id="tn-note"></p></div>`);
+    setTimeout(() => { if (tk === viewToken) speak(q.it.zh); }, 300);
+    let first = true;
+    app.querySelectorAll('.tone-opts .opt').forEach((b) => {
+      b.onclick = () => {
+        const ok = q.opts[+b.dataset.k].join('') === q.key;
+        if (first) { first = false; if (ok) score++; }
+        if (!ok) { b.disabled = true; b.classList.add('wrong'); speak(q.it.zh); return; }
+        app.querySelectorAll('.tone-opts .opt').forEach((x) => { x.disabled = true; });
+        b.classList.add('right'); document.getElementById('tn-py').hidden = false;
+        const nt = toneNote(q.it, q.t); document.getElementById('tn-note').textContent = nt;
+        setTimeout(() => { if (tk === viewToken) { i++; show(); } }, nt ? 2200 : 1100);
+      };
+    });
+  };
+  const result = () => {
+    markDone(st);
+    app.innerHTML = frame(`<div class="center"><div class="resultpanda">${pandaFace(moodOf(score, qs.length))}</div><h2>성조 ${score} / ${qs.length}</h2>
+      <p class="muted">${score === qs.length ? '귀가 아주 좋아요! 👏' : '헷갈린 단어는 🐢 0.8× 로 천천히 다시 들어 보세요.'}</p><button id="nx" class="primary">계속 →</button></div>`);
+    document.getElementById('nx').onclick = next;
+  };
+  show();
+}
+
+/* ============ 긴 대화 듣기 (25주차~, 5일차 「더 하기」): 대본 없이 끝까지 듣고 이해 문제 ============ */
+// 한 줄씩 이어서 재생한다(speak 가 끝나면 speakBusy 가 풀린다). 다른 화면으로 가면(viewToken) 멈춘다.
+async function playLines(lines, onLine) {
+  const tk = viewToken, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let k = 0; k < lines.length; k++) {
+    if (tk !== viewToken) return false;
+    onLine && onLine(k); speak(lines[k].zh, lines[k].sp);
+    await wait(300); const t0 = Date.now();
+    while (speakBusy && Date.now() - t0 < 15000) { if (tk !== viewToken) return false; await wait(150); }
+    await wait(450);
+  }
+  onLine && onLine(-1);
+  return tk === viewToken;
+}
+function stepLong(st, next) {
+  const L = st.long, qs = L.qs.map((q) => ({ ...q, order: shuffle(q.opts.map((_, k) => k)) }));
+  let script = false, played = false;
+  const listen = () => {
+    app.innerHTML = frame(`
+      <p class="hint">대본 없이 대화를 끝까지 들어 보세요. 다 듣고 나면 문제 ${qs.length}개를 풉니다. 어려우면 🐢 0.8× 로 천천히 들을 수 있어요.</p>
+      <div class="card big long-card"><b class="long-title">「${esc(L.title)}」</b><span class="muted small">대화 ${L.lines.length}줄</span>
+        <div class="long-lines${script ? ' open' : ''}">${L.lines.map((l, k) => `<div class="ll ${l.sp === 'B' ? 'll-b' : 'll-a'}" data-k="${k}"><b class="sp">${esc(l.sp)}</b>${script
+          ? `<div><div class="hanzi sm">${esc(l.zh)}</div><div class="py">${esc(l.py)}</div><div class="ko">${esc(l.ko)}</div></div>` : '<i class="ll-bar"></i>'}</div>`).join('')}</div></div>
+      <div class="row"><button id="lg-play" class="primary">▶ ${played ? '다시 듣기' : '처음부터 듣기'}</button><button id="lg-script">${script ? '대본 숨기기' : '대본 보기'}</button></div>
+      <div class="row"><button id="lg-q" ${played ? '' : 'disabled'}>문제 풀기 →</button></div>`);
+    const mark = (k) => app.querySelectorAll('.ll').forEach((e) => e.classList.toggle('on', +e.dataset.k === k));
+    document.getElementById('lg-play').onclick = async (e) => {
+      e.target.disabled = true; played = true; document.getElementById('lg-q').disabled = false;
+      await playLines(L.lines, mark); const b = document.getElementById('lg-play'); if (b) b.disabled = false;
+    };
+    document.getElementById('lg-script').onclick = () => { script = !script; listen(); };
+    document.getElementById('lg-q').onclick = () => { i = 0; ask(); };
+  };
+  let i = 0, score = 0;
+  const ask = () => {
+    if (i >= qs.length) return result();
+    const q = qs[i], tk = viewToken; let first = true;
+    app.innerHTML = frame(`<p class="hint">${i + 1} / ${qs.length} · 들은 대화를 떠올려 고르세요.</p>
+      <div class="qframe"><div class="card big"><div class="ko big">${esc(q.q)}</div></div>
+      <div class="opts">${q.order.map((k) => `<button class="opt" data-k="${k}">${esc(q.opts[k])}</button>`).join('')}</div></div>
+      <div class="row"><button id="lg-back">↺ 대화 다시 듣기</button></div>`);
+    document.getElementById('lg-back').onclick = () => { played = true; listen(); };
+    app.querySelectorAll('.opt').forEach((b) => { b.onclick = () => {
+      const ok = +b.dataset.k === q.a;
+      if (first) { first = false; if (ok) score++; }
+      if (!ok) { b.disabled = true; b.classList.add('wrong'); return; }
+      app.querySelectorAll('.opt').forEach((x) => { x.disabled = true; }); b.classList.add('right');
+      setTimeout(() => { if (tk === viewToken) { i++; ask(); } }, 900);
+    }; });
+  };
+  const result = () => {
+    markDone(st); script = true;
+    app.innerHTML = frame(`<div class="center"><div class="resultpanda">${pandaFace(moodOf(score, qs.length))}</div><h2>${score} / ${qs.length}</h2>
+      <p class="muted">대본을 보며 한 번 더 들어 보면 안 들린 곳을 찾을 수 있어요.</p>
+      <div class="row"><button id="lg-sc">대본 보며 듣기</button><button id="nx" class="primary">계속 →</button></div></div>`);
+    document.getElementById('lg-sc').onclick = () => { listen(); const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<button class="primary" id="nx2">계속 →</button>'; app.querySelector('.panel').appendChild(r); document.getElementById('nx2').onclick = next; };
+    document.getElementById('nx').onclick = next;
+  };
+  listen();
+}
+
+/* ============ 단계 평가 (학습 단계 마지막 주차 6일차 「더 하기」): 그 단계 전체에서 20문제 ============ */
+// 단어 뜻 8 · 듣고 뜻 고르기 6 · 뜻 보고 문장 고르기 6. 결과는 이 기기에 S.ltest[단계] = {pct, best, date}.
+async function stepLevelTest(st, next) {
+  const sg = curriculum.stages[st.stage], Lv = LV(st.stage);
+  app.innerHTML = frame('<p class="muted center">문제를 준비하고 있어요…</p>');
+  const tk0 = viewToken, weeks = [];
+  for (let w = sg.from; w <= sg.to; w++) { const d = await getJSON(weekPath(w)); if (d) weeks.push(d); }
+  if (tk0 !== viewToken) return;
+  const vocab = weeks.flatMap((d) => d.vocab), sents = weeks.flatMap((d) => d.sentences);
+  const pick = (pool, it, key, n = 3) => shuffle([it, ...shuffle(pool.filter((p) => p[key] !== it[key])).slice(0, n)]);
+  const qs = [
+    ...shuffle(vocab).slice(0, 8).map((it) => ({ t: 'word', it, opts: pick(vocab, it, 'ko') })),
+    ...shuffle(sents).slice(0, 6).map((it) => ({ t: 'listen', it, opts: pick(sents, it, 'ko') })),
+    ...shuffle(sents).slice(6, 12).map((it) => ({ t: 'read', it, opts: pick(sents, it, 'zh') })),
+  ];
+  const NAME = { word: '단어 뜻', listen: '듣고 뜻 고르기', read: '뜻 보고 문장 고르기' }, got = { word: 0, listen: 0, read: 0 }, all = { word: 0, listen: 0, read: 0 };
+  qs.forEach((q) => all[q.t]++);
+  let i = 0, score = 0;
+  const show = () => {
+    if (i >= qs.length) return result();
+    const q = qs[i], tk = viewToken;
+    const prompt = q.t === 'word' ? `<div class="hanzi">${esc(q.it.zh)}</div><button class="icon" data-say="${esc(q.it.zh)}">🔊</button>`
+      : q.t === 'listen' ? `<button class="icon big-say" data-say="${esc(q.it.zh)}">🔊 다시 듣기</button>` : `<div class="ko big">${esc(q.it.ko)}</div>`;
+    app.innerHTML = frame(`<p class="hint">${Lv.name} 단계 평가 · ${i + 1} / ${qs.length} · ${NAME[q.t]}</p>
+      <div class="qframe"><div class="card big">${prompt}</div>
+      <div class="opts${q.t === 'read' ? ' qz-zh' : ''}">${q.opts.map((o, k) => `<button class="opt${q.t === 'read' ? ' zh' : ''}" data-k="${k}">${esc(q.t === 'read' ? o.zh : o.ko)}</button>`).join('')}</div></div>`);
+    if (q.t === 'listen') setTimeout(() => { if (tk === viewToken) speak(q.it.zh); }, 300);
+    app.querySelectorAll('.opt').forEach((b) => { b.onclick = () => {   // 평가는 한 번만 고른다(맞으면 초록, 틀리면 정답을 보여 줌)
+      const ok = q.opts[+b.dataset.k] === q.it;
+      if (ok) { score++; got[q.t]++; }
+      app.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (q.opts[+x.dataset.k] === q.it) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      setTimeout(() => { if (tk === viewToken) { i++; show(); } }, ok ? 700 : 1500);
+    }; });
+  };
+  const result = () => {
+    const pct = Math.round(score / qs.length * 100), old = (S.ltest || {})[st.stage] || {};
+    S.ltest = S.ltest || {}; S.ltest[st.stage] = { pct, best: Math.max(pct, old.best || 0), date: todayStr() }; save();
+    markDone(st);
+    const pass = pct >= 70;
+    app.innerHTML = frame(`<div class="center lt-result"><span class="seal pop" style="--lvc:${Lv.color}">${pass ? '级' : '练'}</span>
+      <h2>${Lv.name} 단계 평가 ${pct}점</h2>
+      <p class="muted">${pass ? `${Lv.name} 단계를 잘 마쳤어요! 다음 단계로 넘어가도 좋아요.` : '70점이 넘으면 이 단계를 마친 것으로 봐요. 약한 부분을 복습한 뒤 다시 풀어 보세요.'}</p>
+      <div class="lt-parts">${Object.keys(NAME).map((k) => `<div><b>${got[k]} / ${all[k]}</b><small>${NAME[k]}</small></div>`).join('')}</div>
+      ${old.best ? `<p class="muted small">지난 최고 ${old.best}점</p>` : ''}
+      <button id="nx" class="primary">계속 →</button></div>`);
     document.getElementById('nx').onclick = next;
   };
   show();
@@ -2696,7 +2895,7 @@ function anBars(vals, labels, cls) {   // 막대 그래프(div)
   return `<div class="an-bars ${cls || ''}">${vals.map((v, k) => `<div class="an-b"><i style="height:${Math.round((v / mx) * 100)}%" class="${v ? '' : 'z'}"></i><em>${v || ''}</em><span>${labels[k]}</span></div>`).join('')}</div>`;
 }
 function anHtml(recCount) {
-  const t = todayStr(), cards = Object.values(S.srs), done = (d) => Number(S.completed[d]) || 0;
+  const t = todayStr(), cards = Object.values(S.srs).filter((c) => !c.t), done = (d) => Number(S.completed[d]) || 0;
   const days = Object.keys(S.completed).filter((d) => done(d));
   const totalSess = days.reduce((a, d) => a + done(d), 0), pct = Math.round((S.cursor / TOTAL_SESSIONS) * 1000) / 10;
   const month = days.filter((d) => d.startsWith(t.slice(0, 7))).length;
