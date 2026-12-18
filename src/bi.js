@@ -460,7 +460,7 @@ function biSelCheck() {
   const info = curSubject() === 'bi' ? biSelInfo() : null;
   if (!info) return biSelHide();
   biSelCur = info;
-  let bar = document.getElementById('bi-selbar');
+  let bar = document.getElementById('bi-selbar'); const fresh = !bar;
   if (!bar) {
     bar = document.createElement('div'); bar.id = 'bi-selbar'; bar.className = 'bi-selbar';
     bar.innerHTML = '<span class="sb-ref"></span><button type="button" class="sb-no">닫기</button><button type="button" class="sb-ok">✏️ 메모 저장</button>';
@@ -469,6 +469,19 @@ function biSelCheck() {
     document.body.appendChild(bar);
   }
   bar.querySelector('.sb-ref').textContent = info.ref;
+  biSelPlace(bar, fresh);
+}
+// 막대는 고른 범위 바로 아래, 본문 패널 폭에 맞춘다(휴대폰 선택 손잡이에 가리지 않게 조금 띄움)
+function biSelPlace(bar, fresh) {
+  const sel = window.getSelection(), txt = document.getElementById('bi-text');
+  if (!sel || !sel.rangeCount || !txt) return;
+  const rr = sel.getRangeAt(0).getBoundingClientRect(), pan = (txt.closest('.panel') || txt).getBoundingClientRect();
+  const w = Math.min(pan.width, window.innerWidth - 20), left = Math.max(10, pan.left + (pan.width - w) / 2);
+  bar.classList.add('at');
+  bar.style.left = `${Math.round(left + window.scrollX)}px`; bar.style.width = `${Math.round(w)}px`;
+  bar.style.top = `${Math.round(rr.bottom + window.scrollY + 28)}px`;
+  const b = bar.getBoundingClientRect();
+  if (fresh && b.bottom > window.innerHeight - 8) window.scrollBy({ top: b.bottom - window.innerHeight + 16, behavior: 'smooth' });
 }
 // 손가락(또는 마우스)을 뗀 뒤, 선택 손잡이로 범위를 고치는 동안에는 기다렸다가 멈추면 묻는다
 document.addEventListener('selectionchange', () => { clearTimeout(biSelT); biSelT = setTimeout(biSelCheck, 600); });

@@ -1487,3 +1487,9 @@ body.bi-bmmode .bi-text p[data-v]:hover { background: #fff1c2; }
 
 /* 한국사(카키): PC 에서는 앱 폭(760px)만 카키, 바깥은 브라우저 기본색 */
 @media (min-width: 761px) { body.ko-khaki { background: linear-gradient(90deg, transparent calc(50% - 380px), #dedab9 0 calc(50% + 380px), transparent 0); } }
+
+/* 메모 저장 막대: PC 에서는 앱 화면(패널) 폭 728px 에 맞춰 가운데 */
+@media (min-width: 749px) { .bi-selbar { left: 50%; right: auto; width: 728px; box-sizing: border-box; transform: translateX(-50%); } }
+
+/* 메모 저장 막대: 고른 범위 바로 아래(위치는 bi.js 가 정함) */
+.bi-selbar.at { position: absolute; right: auto; bottom: auto; transform: none; box-sizing: border-box; }
