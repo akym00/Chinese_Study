@@ -4019,20 +4019,27 @@ function biBookmark(p) {
   biRibbonDraw();
   if (typeof toast === 'function') toast(`🔖 ${biWhere(biPos()[n])}에 책갈피를 꽂았어요`);
 }
-function biChipHide() { document.querySelectorAll('.bi-bmchip').forEach((e) => e.remove()); }
+// 책갈피 고르기는 ⏸(멈춤)을 누른 동안에만: 「책갈피 할 곳을 터치하세요!」 1초 → 절을 누르면 책갈피. 평소에는 절을 눌러도 아무 일 없다.
+let biBmMode = false;
+function biBmModeSet(on) {
+  biBmMode = !!on; document.body.classList.toggle('bi-bmmode', biBmMode);
+  if (on) {
+    document.querySelectorAll('.bi-bmtip').forEach((e) => e.remove());
+    const tip = document.createElement('div'); tip.className = 'bi-bmtip'; tip.textContent = '책갈피 할 곳을 터치하세요!';
+    document.body.appendChild(tip); setTimeout(() => tip.remove(), 1000);
+  }
+}
 app.addEventListener('click', (e) => {
   if (curSubject() !== 'bi' || !document.getElementById('bi-text')) return;
-  const chip = e.target.closest('.bi-bmchip');
-  if (chip) { const p = chip.closest('p[data-v]'); biChipHide(); if (p) biBookmark(p); return; }
   if (e.target.closest('[data-bi="bmkoff"]')) {
     const ps = biPos()[biDayN]; if (ps) { delete ps.mark; ps.t = Date.now(); save(); if (typeof cloudSync === 'function') cloudSync(null); }
     biRibbonDraw(); if (typeof toast === 'function') toast('책갈피를 뺐어요'); return;
   }
+  if (!biBmMode) return;
   const p = e.target.closest('#bi-text p[data-v]');
   const sel = window.getSelection();
-  biChipHide();
   if (!p || biIsDone(biDayN) || (sel && !sel.isCollapsed)) return;   // 범위를 고르는 중이면 메모가 먼저
-  p.insertAdjacentHTML('beforeend', '<button type="button" class="bi-bmchip">🔖 여기까지 읽음</button>');
+  biBmModeSet(false); biBookmark(p); biPauseSheet(biDayN);
 });
 function biMergePos(remote) {
   if (!remote || typeof remote !== 'object') return false;
@@ -4042,6 +4049,7 @@ function biMergePos(remote) {
 }
 function biTimerStop() {
   biPosSave(true);   // 다른 화면으로 가기 전에 읽던 곳 기억
+  if (biBmMode) biBmModeSet(false);
   const b = document.getElementById('bi-timebar'); if (b) b.remove();
   if (biTm && biTm.iv) { clearInterval(biTm.iv); biTm.iv = 0; }
   if (biTm && biTm.t0) { biTm.ms += Date.now() - biTm.t0; biTm.t0 = 0; }
@@ -4065,8 +4073,8 @@ function biTimerStart(n, tk) {
   const halt = () => { if (biTm.t0) { biTm.ms += Date.now() - biTm.t0; biTm.t0 = 0; } };
   const vis = () => { if (tk !== viewToken) return document.removeEventListener('visibilitychange', vis); if (document.hidden) { halt(); biPosSave(true); } else run(); tick(); };
   document.addEventListener('visibilitychange', vis);
-  biTm.pause = () => { biTm.hold = true; halt(); biPosSave(true); tick(); biPauseSheet(n); };
-  biTm.resume = () => { biTm.hold = false; run(); tick(); const sh = document.getElementById('bi-pause'); if (sh) sh.remove(); };
+  biTm.pause = () => { biTm.hold = true; halt(); biPosSave(true); tick(); biBmModeSet(true); };   // 멈추고 책갈피 할 절을 고르게 한다
+  biTm.resume = () => { biTm.hold = false; biBmModeSet(false); run(); tick(); const sh = document.getElementById('bi-pause'); if (sh) sh.remove(); };
   pp.onclick = () => (biTm.hold ? biTm.resume() : biTm.pause());
   run(); tick(); biTm.iv = setInterval(tick, 500);
 }
@@ -4077,8 +4085,7 @@ function biPauseSheet(n) {
   const ov = document.createElement('div'); ov.className = 'modal-ov'; ov.id = 'bi-pause';
   ov.innerHTML = `<div class="modal bi-nd" role="dialog" aria-modal="true"><h4>⏸ 잠깐 멈췄어요</h4>
     <p>${ps && ps.mark ? `책갈피 <b>🔖 ${esc(where)}</b>와 읽은 시간 <b>${biFmt(biElapsed())}</b>을 기억해 두었어요.<br>다음에 열면 그 다음 절부터 이어 읽어요.`
-      : `${where ? `화면 맨 위의 <b>${esc(where)}</b>와 읽은 시간 <b>${biFmt(biElapsed())}</b>을 기억해 두었어요.` : '읽은 시간을 기억해 두었어요.'}<br>다음에 이 날을 열면 여기서부터 이어 읽어요.</p>
-    <p class="muted small">정확히 어디까지 읽었는지 남기려면, 「지금 이어 읽기」를 누른 뒤 마지막으로 읽은 절을 한 번 눌러 「🔖 여기까지 읽음」으로 책갈피를 꽂으세요.`}</p>
+      : `${where ? `화면 맨 위의 <b>${esc(where)}</b>와 읽은 시간 <b>${biFmt(biElapsed())}</b>을 기억해 두었어요.` : '읽은 시간을 기억해 두었어요.'}<br>다음에 이 날을 열면 여기서부터 이어 읽어요.`}</p>
     <div class="row"><button type="button" data-later>나중에 이어 읽기</button><button type="button" class="primary" data-go>▶ 지금 이어 읽기</button></div></div>`;
   ov.querySelector('[data-go]').onclick = () => biTm && biTm.resume && biTm.resume();
   ov.querySelector('[data-later]').onclick = () => { ov.remove(); go('home'); };

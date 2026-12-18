@@ -1472,3 +1472,15 @@ body.ko-khaki #nav-back{color:#4a5632;background:rgba(250,247,232,.95)!important
 /* 시간 막대의 ⏸ 가 오른쪽 위 되돌아가기 버튼(#nav-back, 46px) 밑에 숨지 않게 오른쪽을 비운다 */
 .bi-timebar { padding-right: calc(62px + env(safe-area-inset-right, 0px)); min-height: 52px; box-sizing: border-box; }
 .bi-timebar .tm-pp { width: 40px; height: 40px; font-size: 1.05rem; }
+/* 시간 막대: PC 에서는 앱 화면(패널) 폭 728px 에 맞춰 가운데. 휴대폰에서는 화면 전체 폭 */
+.bi-timebar { left: 50%; right: auto; width: 100%; max-width: 728px; transform: translateX(-50%); }
+@media (min-width: 729px) { .bi-timebar { border: 1px solid #f0d98a; border-top: 0; border-radius: 0 0 14px 14px; } }
+@media (min-width: 840px) { .bi-timebar { padding-right: 14px; } }   /* 되돌아가기 버튼(화면 오른쪽 끝)과 겹치지 않을 만큼 넓으면 오른쪽을 비우지 않는다 */
+/* 멈춤 버튼: 원 없이 기호만 */
+.bi-timebar .tm-pp, .bi-timebar.pause .tm-pp { width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: #6f4a1c; font-size: 1.25rem; box-shadow: none; }
+.bi-timebar .tm-pp:active { background: rgba(154, 107, 47, .12); }
+/* 멈춤 중 책갈피 고르기 */
+body.bi-bmmode .bi-text p[data-v] { cursor: pointer; border-radius: 6px; }
+body.bi-bmmode .bi-text p[data-v]:hover { background: #fff1c2; }
+.bi-bmtip { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 950; padding: 14px 22px; border-radius: 14px; background: rgba(111, 74, 28, .94); color: #fff; font: 700 1.05rem system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); pointer-events: none; white-space: nowrap; animation: bi-tip 1s ease forwards; }
+@keyframes bi-tip { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
