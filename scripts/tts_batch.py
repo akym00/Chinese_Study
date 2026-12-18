@@ -16,7 +16,8 @@ import sys, os, re, json, asyncio
 from collections import Counter
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ["index.html", "zh.html", "ja.html", "ko.html", "topik.html"]
+# 2026-12-17 부터 페이지에는 ZH_IDS 가 없고 static/app-*.js 에 들어 있다. 원본 src/zh-ids.js 와 대조한다.
+PAGES = ["src/zh-ids.js"]
 
 
 def read_list(path):
