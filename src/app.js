@@ -932,8 +932,9 @@ function courseHTML(plan, todayCount) {
     ${todayCount ? `<p class="t15-more">오늘 ${todayCount}일차를 마쳤어요. 더 공부하고 싶다면 다음 일차를 이어서 할 수 있어요.</p>` : ''}`;
 }
 /* 이번 주 도장판: 1~6일차 × 레슨 3칸 + 쉬는 날. 지난 일차는 모두 도장, 오늘 일차는 끝낸 레슨 수만큼 */
+// 지난 주차를 볼 때(w < 지금 주차)는 오늘 표시 없이 모두 도장. 아래 버튼으로 이전·다음 주차로 넘긴다.
 function stampBoardHTML(w, cursor, plan) {
-  const req = plan.filter((x) => !x.opt), today = dayOf(cursor), doneN = req.filter((x) => x.done).length;
+  const cw = weekOf(cursor), req = plan.filter((x) => !x.opt), today = w === cw ? dayOf(cursor) : -1, doneN = req.filter((x) => x.done).length;
   const head = [...Array(DAYS_PER_WEEK)].map((_, d) => `<span class="sb-h${d === today ? ' now' : ''}">${d + 1}일</span>`).join('') + '<span class="sb-h">쉼</span>';
   let cells = '', filled = 0;
   for (let r = 0; r < 3; r++) {
@@ -947,9 +948,20 @@ function stampBoardHTML(w, cursor, plan) {
     }
     cells += '<span class="sb-c rest"></span>';
   }
-  return `<div class="t15-head"><b class="t15-title">${w}주차 도장판</b><span class="muted small">도장 ${filled}개</span></div>
+  return `<div class="t15-head"><b class="t15-title">${w}주차 도장판${w < cw ? ' <small class="muted">· 지난 주차</small>' : ''}</b><span class="muted small">도장 ${filled}개</span></div>
     <div class="stampboard">${head}${cells}</div>
-    <div class="sb-foot"><span>세로 칸 = 하루 · 레슨 하나에 도장 하나</span><span>일요일은 쉬어요</span></div>`;
+    <div class="sb-foot"><span>세로 칸 = 하루 · 레슨 하나에 도장 하나</span><span>일요일은 쉬어요</span></div>
+    <div class="sb-nav">${w > 1 ? `<button type="button" data-sbw="${w - 1}">◀ 이전 주차 학습 보기</button>` : ''}${w < cw ? `<button type="button" data-sbw="${w + 1}">${w + 1 === cw ? '이번 주차로 ▶' : '다음 주차 ▶'}</button>` : ''}</div>`;
+}
+// 도장판 상자(홈) 안에서 주차를 바꿔 그린다. 상자의 테두리 색도 그 주차의 학습 단계 색으로.
+function bindStampBoard(box, cursor, plan) {
+  if (!box) return;
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sbw]'); if (!b) return;
+    const n = +b.dataset.sbw, L = LV(levelIdxOfWeek(n));
+    box.style.setProperty('--lv', L.color); box.style.setProperty('--lvt', L.tint);
+    box.innerHTML = stampBoardHTML(n, cursor, n === weekOf(cursor) ? plan : []);
+  });
 }
 
 /* ============ 어느 화면에서나 쓰는 '이전' 버튼 (오른쪽 위 고정, 투명 배경) ============
@@ -1075,7 +1087,8 @@ async function renderHome() {
       ${plan.length ? courseHTML(plan, todayCount) : ''}
       ${action}
     </section>
-    ${data ? `<section class="panel" style="${lvVars}">${stampBoardHTML(w, c, plan)}</section>` : ''}`;
+    ${data ? `<section class="panel" id="sb-box" style="${lvVars}">${stampBoardHTML(w, c, plan)}</section>` : ''}`;
+  bindStampBoard(document.getElementById('sb-box'), c, plan);
   bamMsgs.forEach((m, k) => setTimeout(() => toast(m, 'good'), 300 + k * 1800));
   const sk = document.getElementById('skip-pre');
   if (sk) sk.onclick = async () => {
@@ -2501,7 +2514,7 @@ function stepBuild(st, next) {
         q.checked = got.map(() => true);
         if (q.attempts === 0) { score++; q.msg = '정답입니다! 👏'; }
         else { missed.push(q); q.msg = '정답입니다. (처음에 틀려서 점수에는 포함되지 않아요)'; }
-        speak(target);   // 정답이면 완성된 문장을 중국어로 읽어 준다
+        speak(q.line.zh);   // 정답이면 완성된 문장을 중국어로 읽어 준다(원문으로 찾아야 녹음 파일이 나온다)
       } else {
         q.attempts++;
         q.checked = got.map((t, p) => t === q.tokens[p]);
@@ -3583,7 +3596,7 @@ function stepBuildGame(st, next) {
       score += pts; bam += g; done++; $s.textContent = score; $b.textContent = bam; $d.textContent = done;
       const e = document.createElement('div'); e.className = 'pg-pop'; e.style.left = '50%'; e.style.top = '30%'; e.innerHTML = g ? `🎋×${g}<small>+${pts}</small>` : `<small>오늘 한도 · +${pts}</small>`; f.appendChild(e); setTimeout(() => e.remove(), 1100);
       f.insertAdjacentHTML('beforeend', `<div class="bg-line"><em>정답입니다! 👏${g ? ` 🎋 ${g}개` : ''}</em><b>${esc(cur.line.zh)}</b><span>${esc(cur.line.py)}</span></div>`);
-      pgPopSound(); speak(cur.tokens.join(''));
+      pgPopSound(); speak(cur.line.zh);   // 조각을 이은 글(끝 문장부호가 빠질 수 있음)이 아니라 원문으로 찾아야 녹음 파일이 나온다
     };
     const timeUp = () => {   // 시간이 지난 문장: 정답을 보여 주고 감점 없이 뒤에 다시(최대 3번)
       hold = 2.4; cur.miss++;

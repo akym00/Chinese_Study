@@ -1606,3 +1606,7 @@ body.zh-ink header nav button[data-view=recs]{--ic:url("data:image/svg+xml,%3Csv
 body.zh-ink header nav button[data-view=stats]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16'/%3E%3Cpath d='M7 16v-5M12 16V6M17 16v-8'/%3E%3C/svg%3E")}
 body.zh-ink header nav button[data-view=share]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='9' r='3'/%3E%3Ccircle cx='17' cy='10' r='2.5'/%3E%3Cpath d='M3 19c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5'/%3E%3Cpath d='M15 15c2.5 0 4.5 1.2 5.5 4'/%3E%3C/svg%3E")}
 body.zh-ink header nav button[data-view=cloud]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E")}
+/* 도장판: 완료 칸 테두리 얇게, 이전·다음 주차 버튼 */
+.sb-c.on{border-width:1px}
+.sb-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;max-width:420px}
+.sb-nav button{font-size:.88rem;padding:7px 14px}
