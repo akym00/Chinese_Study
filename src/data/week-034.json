@@ -156,9 +156,9 @@
       "ko": "QR코드를 스캔하면 바로 다운로드할 수 있어요."
     },
     {
-      "zh": "我在朋友圈发了照片。",
-      "py": "Wǒ zài péngyouquān fā le zhàopiàn.",
-      "ko": "모멘트에 사진을 올렸어요."
+      "zh": "我的照片被朋友发到朋友圈了。",
+      "py": "Wǒ de zhàopiàn bèi péngyou fā dào péngyouquān le.",
+      "ko": "친구가 제 사진을 모멘트에 올렸어요."
     }
   ],
   "grammar": [
@@ -276,9 +276,9 @@
     },
     {
       "sp": "A",
-      "zh": "没问题，我马上发给你。",
-      "py": "Méi wèntí, wǒ mǎshàng fā gěi nǐ.",
-      "ko": "문제없어요, 바로 보내 줄게요."
+      "zh": "没问题，我马上发给你。收到了告诉我。",
+      "py": "Méi wèntí, wǒ mǎshàng fā gěi nǐ. Shōudào le gàosu wǒ.",
+      "ko": "문제없어요, 바로 보내 줄게요. 받으면 알려 줘요."
     }
   ],
   "dialoguePages": [

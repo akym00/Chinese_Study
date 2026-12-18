@@ -231,9 +231,9 @@
     },
     {
       "sp": "B",
-      "zh": "我想先工作一年，再去留学。",
-      "py": "Wǒ xiǎng xiān gōngzuò yì nián, zài qù liúxué.",
-      "ko": "먼저 1년 일하고 나서 유학 가고 싶어."
+      "zh": "我想先工作一年，然后去留学。",
+      "py": "Wǒ xiǎng xiān gōngzuò yì nián, ránhòu qù liúxué.",
+      "ko": "먼저 1년 일하고, 그다음에 유학 가고 싶어."
     },
     {
       "sp": "A",
@@ -249,9 +249,9 @@
     },
     {
       "sp": "A",
-      "zh": "韩国？太好了，到时候我请你吃饭。",
-      "py": "Hánguó? Tài hǎo le, dào shíhou wǒ qǐng nǐ chīfàn.",
-      "ko": "한국? 잘됐다, 그때 내가 밥 살게."
+      "zh": "韩国？太好了，到时候我去机场接你，请你吃饭。",
+      "py": "Hánguó? Tài hǎo le, dào shíhou wǒ qù jīchǎng jiē nǐ, qǐng nǐ chī fàn.",
+      "ko": "한국? 잘됐다, 그때 내가 공항에 마중 나가서 밥 살게."
     },
     {
       "sp": "B",
@@ -261,9 +261,9 @@
     },
     {
       "sp": "A",
-      "zh": "我打算明年存钱，后年开一家小咖啡店。",
-      "py": "Wǒ dǎsuan míngnián cúnqián, hòunián kāi yì jiā xiǎo kāfēidiàn.",
-      "ko": "나는 내년에 돈을 모으고, 내후년에 작은 카페를 열 계획이야."
+      "zh": "我打算明年把钱存好，后年开一家小咖啡店。",
+      "py": "Wǒ dǎsuàn míngnián bǎ qián cún hǎo, hòunián kāi yì jiā xiǎo kāfēidiàn.",
+      "ko": "나는 내년에 돈을 잘 모아서, 내후년에 작은 카페를 열 계획이야."
     },
     {
       "sp": "B",

@@ -96,9 +96,9 @@
   ],
   "sentences": [
     {
-      "zh": "我昨天去超市买东西了。",
-      "py": "Wǒ zuótiān qù chāoshì mǎi dōngxi le.",
-      "ko": "어제 슈퍼에 장 보러 갔어요."
+      "zh": "我昨天去超市买东西了，还买了一个新杯子。",
+      "py": "Wǒ zuótiān qù chāoshì mǎi dōngxi le, hái mǎi le yí ge xīn bēizi.",
+      "ko": "어제 슈퍼에 장 보러 가서 새 컵도 하나 샀어요."
     },
     {
       "zh": "你去过北京吗？",
@@ -272,9 +272,9 @@
     },
     {
       "sp": "B",
-      "zh": "没问题，到了给我打电话。",
-      "py": "Méi wèntí, dào le gěi wǒ dǎ diànhuà.",
-      "ko": "문제없어요, 도착하면 전화 주세요."
+      "zh": "没问题，到了给我打电话或者发短信。",
+      "py": "Méi wèntí, dàole gěi wǒ dǎ diànhuà huòzhě fā duǎnxìn.",
+      "ko": "문제없어요, 도착하면 전화나 문자 주세요."
     }
   ],
   "dialoguePages": [

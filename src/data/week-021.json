@@ -233,9 +233,9 @@
     },
     {
       "sp": "B",
-      "zh": "在八楼，这是您的钥匙。",
-      "py": "Zài bā lóu, zhè shì nín de yàoshi.",
-      "ko": "8층이고, 이게 열쇠예요."
+      "zh": "在八楼，电梯在左边。这是您的钥匙。",
+      "py": "Zài bā lóu, diàntī zài zuǒbian. Zhè shì nín de yàoshi.",
+      "ko": "8층이고, 엘리베이터는 왼쪽에 있어요. 이게 열쇠예요."
     },
     {
       "sp": "A",
@@ -257,9 +257,9 @@
     },
     {
       "sp": "B",
-      "zh": "有。明天中午十二点以前请退房。",
-      "py": "Yǒu. Míngtiān zhōngwǔ shí'èr diǎn yǐqián qǐng tuìfáng.",
-      "ko": "네, 있어요. 내일 정오 12시 전에 체크아웃해 주세요."
+      "zh": "当然有。明天中午十二点以前请退房。要不要给您叫出租车去机场？",
+      "py": "Dāngrán yǒu. Míngtiān zhōngwǔ shí'èr diǎn yǐqián qǐng tuìfáng. Yào bu yào gěi nín jiào chūzūchē qù jīchǎng?",
+      "ko": "물론 있어요. 내일 정오 12시 전에 체크아웃해 주세요. 공항 가는 택시를 불러 드릴까요?"
     }
   ],
   "dialoguePages": [
