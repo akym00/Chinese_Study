@@ -3212,7 +3212,7 @@ function go(view) {
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   document.body.classList.toggle('ko-khaki', curSubject() === 'ko');   // 한국사: 모든 탭 카키 배경
   ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
-    analysis: () => (curSubject() === 'bi' ? renderBiAnalysis() : renderKoAnalysis()), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
+    analysis: () => (curSubject() === 'bi' ? renderBiAnalysis() : renderKoAnalysis()), birec: () => renderBiRecords(), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
 }
 // 마우스 올림 / 키보드 포커스 / 터치 길게 누름 중 어느 것으로도 툴팁이 뜨고 사라지게 한다
 app.addEventListener('mouseover', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });

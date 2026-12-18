@@ -3974,12 +3974,12 @@ const BI_SECTIONS = [["모세오경", 1, 5, "📜"], ["역사서", 6, 17, "🏛�
 const BI_PLAN = [[1,1,1,4,4,106,5716],[1,5,1,9,5,129,5359],[1,10,1,14,5,126,5549],[1,15,1,18,4,97,5456],[1,19,1,21,3,90,5071],[1,22,1,24,3,111,6483],[1,25,1,27,3,115,6343],[1,28,1,30,3,100,5607],[1,31,1,32,2,87,5250],[1,33,1,36,4,123,6276],[1,37,1,40,4,112,6215],[1,41,1,42,2,95,5140],[1,43,1,45,3,96,5847],[1,46,1,48,3,87,5128],[1,49,2,2,4,106,5610],[2,3,2,6,4,106,6555],[2,7,2,9,3,92,5538],[2,10,2,12,3,90,5413],[2,13,2,15,3,80,5075],[2,16,2,18,3,79,4949],[2,19,2,22,4,118,6218],[2,23,2,26,4,128,5955],[2,27,2,29,3,110,5586],[2,30,2,33,4,114,6424],[2,34,2,36,3,108,5584],[2,37,2,40,4,141,6148],[3,1,3,5,5,104,5850],[3,6,3,8,3,104,5422],[3,9,3,12,4,99,5280],[3,13,3,14,2,116,6099],[3,15,3,18,4,113,6110],[3,19,3,21,3,88,4809],[3,22,3,24,3,100,5305],[3,25,3,26,2,101,5663],[3,27,4,2,3,122,5515],[4,3,4,5,3,131,6580],[4,6,4,7,2,116,5658],[4,8,4,11,4,120,6861],[4,12,4,14,3,94,4877],[4,15,4,17,3,104,5753],[4,18,4,20,3,83,5393],[4,21,4,23,3,106,6392],[4,24,4,26,3,108,5499],[4,27,4,30,4,110,5685],[4,31,4,32,2,96,4703],[4,33,4,36,4,132,5684],[5,1,5,2,2,83,5201],[5,3,5,4,2,78,5380],[5,5,5,8,4,104,6734],[5,9,5,11,3,83,5468],[5,12,5,14,3,79,4901],[5,15,5,18,4,87,5637],[5,19,5,22,4,94,5973],[5,23,5,26,4,85,5580],[5,27,5,28,2,94,5694],[5,29,5,31,3,79,5613],[5,32,5,34,3,93,5369],[6,1,6,4,4,83,5483],[6,5,6,7,3,68,5012],[6,8,6,9,2,62,4143],[6,10,6,12,3,90,5508],[6,13,6,16,4,121,5656],[6,17,6,20,4,106,5683],[6,21,6,23,3,95,6249],[6,24,7,2,3,92,6194],[7,3,7,5,3,86,5412],[7,6,7,7,2,65,5005],[7,8,7,9,2,92,5860],[7,10,7,12,3,73,4872],[7,13,7,15,3,65,4837],[7,16,7,18,3,75,5492],[7,19,7,20,2,78,5173],[7,21,8,3,4,88,6053],[8,4,9,2,3,86,5792],[9,3,9,6,4,76,5307],[9,7,9,9,3,66,4450],[9,10,9,13,4,90,6247],[9,14,9,15,2,87,6057],[9,16,9,17,2,81,5267],[9,18,9,20,3,96,6412],[9,21,9,24,4,89,6222],[9,25,9,27,3,81,5986],[9,28,9,31,4,79,5474],[10,1,10,3,3,98,6312],[10,4,10,7,4,89,5776],[10,8,10,11,4,77,4904],[10,12,10,13,2,70,4658],[10,14,10,15,2,70,4879],[10,16,10,18,3,85,6279],[10,19,10,20,2,69,5217],[10,21,10,23,3,112,5910],[10,24,11,1,2,78,5245],[11,2,11,4,3,108,6888],[11,5,11,7,3,107,6058],[11,8,11,8,1,66,4677],[11,9,11,11,3,100,6385],[11,12,11,13,2,67,4751],[11,14,11,16,3,99,6237],[11,17,11,18,2,70,4573],[11,19,11,20,2,64,4914],[11,21,11,22,2,82,5444],[12,1,12,3,3,70,5174],[12,4,12,5,2,71,5224],[12,6,12,8,3,82,6098],[12,9,12,10,2,73,5296],[12,11,12,13,3,67,4379],[12,14,12,16,3,87,5343],[12,17,12,18,2,78,5417],[12,19,12,21,3,84,5421],[12,22,12,24,3,77,5561],[12,25,13,2,3,139,5597],[13,3,13,5,3,93,4422],[13,6,13,8,3,161,6422],[13,9,13,11,3,105,5235],[13,12,13,15,4,100,5554],[13,16,13,19,4,106,6054],[13,20,13,23,4,89,5369],[13,24,13,27,4,128,5890],[13,28,14,2,4,86,6286],[14,3,14,6,4,95,6130],[14,7,14,10,4,90,5878],[14,11,14,15,5,95,5858],[14,16,14,19,4,78,5236],[14,20,14,22,3,69,4987],[14,23,14,25,3,76,5539],[14,26,14,29,4,95,6110],[14,30,14,32,3,81,5904],[14,33,14,35,3,85,6053],[14,36,15,3,4,117,5367],[15,4,15,7,4,91,6181],[15,8,15,10,3,95,5744],[16,1,16,4,4,86,5856],[16,5,16,7,3,111,5057],[16,8,16,9,2,56,4507],[16,10,16,12,3,122,5726],[16,13,17,2,3,76,5237],[17,3,17,7,5,70,4851],[17,8,18,2,5,87,5704],[18,3,18,8,6,147,5932],[18,9,18,14,6,152,6061],[18,15,18,20,6,152,5806],[18,21,18,27,7,149,5677],[18,28,18,32,5,146,5787],[18,33,18,37,5,143,5731],[18,38,18,42,5,146,5632],[19,1,19,11,11,127,5473],[19,12,19,20,9,125,5615],[19,21,19,29,9,128,5510],[19,30,19,35,6,119,5219],[19,36,19,42,7,128,5727],[19,43,19,50,8,125,5283],[19,51,19,59,9,116,5450],[19,60,19,68,9,128,5758],[19,69,19,74,6,135,5773],[19,75,19,79,5,127,5174],[19,80,19,88,9,128,5315],[19,89,19,95,7,139,5645],[19,96,19,104,9,141,5749],[19,105,19,108,4,149,5412],[19,109,19,118,10,143,5365],[19,119,19,119,1,176,6422],[19,120,19,136,17,148,5533],[19,137,19,145,9,119,5416],[19,146,20,3,8,149,5406],[20,4,20,8,5,148,5423],[20,9,20,13,5,134,5263],[20,14,20,17,4,129,5280],[20,18,20,22,5,143,5774],[20,23,20,27,5,152,6055],[20,28,21,1,5,137,5689],[21,2,21,6,5,96,5519],[21,7,21,12,6,108,5978],[22,1,22,7,7,104,5336],[22,8,23,4,5,99,5540],[23,5,23,8,4,90,5614],[23,9,23,13,5,99,5899],[23,14,23,19,6,101,6440],[23,20,23,25,6,101,6079],[23,26,23,29,4,87,5714],[23,30,23,33,4,86,5684],[23,34,23,37,4,87,5846],[23,38,23,41,4,90,5768],[23,42,23,44,3,81,5379],[23,45,23,48,4,75,5394],[23,49,23,52,4,75,5749],[23,53,23,57,5,75,5348],[23,58,23,62,5,80,5954],[23,63,23,66,4,80,5967],[24,1,24,3,3,81,5732],[24,4,24,6,3,92,6064],[24,7,24,9,3,82,5690],[24,10,24,13,4,92,6160],[24,14,24,16,3,64,4896],[24,17,24,20,4,83,5943],[24,21,24,23,3,84,6024],[24,24,24,26,3,72,4921],[24,27,24,29,3,71,5162],[24,30,24,31,2,64,4591],[24,32,24,34,3,92,6578],[24,35,24,37,3,72,5031],[24,38,24,41,4,80,5998],[24,42,24,44,3,65,5288],[24,45,24,48,4,87,5376],[24,49,24,50,2,85,6022],[24,51,24,52,2,98,5962],[25,1,25,3,3,110,5634],[25,4,26,3,5,109,5989],[26,4,26,7,4,75,4848],[26,8,26,11,4,76,4947],[26,12,26,15,4,82,5575],[26,16,26,17,2,87,5584],[26,18,26,20,3,95,6460],[26,21,26,23,3,112,6703],[26,24,26,27,4,101,6267],[26,28,26,31,4,91,6204],[26,32,26,33,2,65,4898],[26,34,26,36,3,84,5612],[26,37,26,39,3,80,5463],[26,40,26,42,3,95,5390],[26,43,26,45,3,83,5702],[26,46,26,48,3,82,5324],[27,1,27,2,2,70,4666],[27,3,27,4,2,67,5313],[27,5,27,7,3,87,6415],[27,8,27,10,3,75,5538],[27,11,28,1,3,69,4915],[28,2,28,7,6,89,5454],[28,8,28,13,6,88,5631],[28,14,29,3,4,82,5212],[30,1,30,5,5,86,5464],[30,6,31,1,5,81,5660],[32,1,33,3,7,89,5772],[33,4,34,1,5,79,5359],[34,2,35,3,5,88,5542],[36,1,37,2,5,91,6264],[38,1,38,7,7,98,5967],[38,8,38,13,6,92,6335],[38,14,39,4,5,76,6074],[40,1,40,4,4,90,4475],[40,5,40,6,2,82,4356],[40,7,40,9,3,101,5022],[40,10,40,12,3,122,6171],[40,13,40,15,3,133,6025],[40,16,40,18,3,90,4714],[40,19,40,21,3,110,5731],[40,22,40,24,3,136,6172],[40,25,40,26,2,121,6079],[40,27,41,1,3,131,5998],[41,2,41,4,3,104,4919],[41,5,41,6,2,99,4735],[41,7,41,9,3,125,6308],[41,10,41,12,3,129,6813],[41,13,41,14,2,109,5408],[41,15,42,1,3,147,6316],[42,2,42,4,3,134,6507],[42,5,42,6,2,88,4758],[42,7,42,8,2,106,5779],[42,9,42,10,2,104,5530],[42,11,42,12,2,113,5996],[42,13,42,15,3,102,5300],[42,16,42,18,3,111,5606],[42,19,42,21,3,133,6059],[42,22,42,23,2,127,5614],[42,24,43,1,2,104,4793],[43,2,43,4,3,115,5503],[43,5,43,6,2,118,5803],[43,7,43,8,2,112,5700],[43,9,43,11,3,140,6703],[43,12,43,14,3,119,6477],[43,15,43,17,3,86,5091],[43,18,43,20,3,113,6387],[43,21,44,2,3,98,5496],[44,3,44,5,3,105,5376],[44,6,44,8,3,115,5799],[44,9,44,11,3,121,5996],[44,12,44,14,3,105,5451],[44,15,44,17,3,115,6083],[44,18,44,20,3,107,5650],[44,21,44,23,3,105,5858],[44,24,44,26,3,86,4914],[44,27,45,1,3,107,5665],[45,2,45,5,4,106,5673],[45,6,45,8,3,87,4893],[45,9,45,12,4,111,5967],[45,13,45,16,4,97,5432],[46,1,46,5,5,104,5962],[46,6,46,9,4,100,5874],[46,10,46,13,4,111,5455],[46,14,46,15,2,98,5066],[46,16,47,4,5,101,5553],[47,5,47,9,5,94,5724],[47,10,47,13,4,85,5312],[48,1,48,4,4,105,5806],[48,5,49,3,5,110,5460],[49,4,50,1,4,119,5607],[50,2,51,1,4,103,5511],[51,2,52,2,5,96,5270],[52,3,53,3,6,106,5378],[54,1,54,6,6,113,5847],[55,1,56,2,6,114,6002],[56,3,58,4,6,107,5858],[58,5,58,9,5,103,5753],[58,10,58,12,3,108,5792],[58,13,59,4,5,113,5845],[59,5,60,3,4,92,5363],[60,4,62,1,6,104,6201],[62,2,62,5,4,95,5764],[63,1,66,2,5,102,6173],[66,3,66,8,6,94,5949],[66,9,66,13,5,86,5290],[66,14,66,18,5,91,6012],[66,19,66,22,4,84,5155]];
 
 /* ============ 매일 성경 (bi) ============
-   1년 1독: 성경 순서, 주 6일 × 52주 = 312일, 일요일은 쉼. 본문은 개역한글(1961, 저작권 만료).
-   화면: 홈(진척·오늘 읽을 말씀) / 읽기표(묶음별 일차 지도) / 분석 / 내 정보
+   1년 1독: 성경 순서, 주 6일 × 52주 = 312일, 일요일은 쉼. 본문은 개역한글(1961, 저작권·이용 조건 확인 전).
+   화면: 홈(진척·오늘 읽을 말씀) / 읽기표(묶음별 일차 지도) / 기록(인상 구절) / 분석 / 내 정보
    데이터: bi-data.js(BI_BOOKS·BI_ABBR·BI_SECTIONS·BI_PLAN), 일차 본문은 bible/dNNN.json 을 열 때 받는다.
    기록: S.bi = { done: { 일차: 'YYYY-MM-DD' }, fs: 글자 크기 단계 }  →  서버 private/{uid}.state.biread, events(kind: bi) */
 const BI_DAYS = 312;
-const BI_NAV = [['home', '홈'], ['roadmap', '읽기표'], ['analysis', '분석'], ['cloud', '내 정보']];
+const BI_NAV = [['home', '홈'], ['roadmap', '읽기표'], ['birec', '기록'], ['analysis', '분석'], ['cloud', '내 정보']];
 const BI_CPM = 350;   // 눈으로 읽는 속도(1분에 글자 수) — 읽는 시간 어림용
 const biS = () => (S.bi = S.bi || { done: {} }, S.bi.done = S.bi.done || {}, S.bi);
 const biIsDone = (n) => !!biS().done[n];
@@ -3989,29 +3989,103 @@ const biFmtK = (sec) => { const m = Math.round(sec / 60); return m >= 60 ? `${Ma
 // 읽는 시간 막대: 일차 화면을 열면 위에 나타나 흐르고, 화면이 가려지면(다른 앱·화면 꺼짐) 멈춘다. 읽기 확인을 누르면 그 시간이 저장된다.
 let biTm = null;   // { n, ms, t0 } — ms: 쌓인 시간, t0: 지금 흐르는 구간의 시작(멈춰 있으면 0)
 const biElapsed = () => biTm ? (biTm.ms + (biTm.t0 ? Date.now() - biTm.t0 : 0)) / 1000 : 0;
+// 읽던 곳: S.bi.pos[일차] = { b, c, v, ms, t } — 화면 맨 위에 보이는 절과 그때까지 읽은 시간. 다시 열면 거기서부터 이어 읽는다(서버 state.bipos).
+const biPos = () => { const s = biS(); return (s.pos = s.pos || {}); };
+function biTopVerse() {
+  const ps = document.querySelectorAll('#bi-text p[data-v]'), top = 100;   // 위쪽 시간 막대 아래, 앞 절의 끝 한 줄 조각은 건너뛴다
+  for (const p of ps) if (p.getBoundingClientRect().bottom > top) return p;
+  return null;
+}
+function biPosSave(push) {
+  if (!biTm || biTm.n !== biDayN || !document.getElementById('bi-text') || biIsDone(biTm.n)) return;
+  const old = biPos()[biTm.n], ms = Math.round(biElapsed() * 1000);
+  if (old && old.mark) biPos()[biTm.n] = { ...old, ms, t: Date.now() };   // 내가 꽂은 책갈피는 그대로 두고 시간만
+  else { const p = biTopVerse(); if (!p) return; biPos()[biTm.n] = { b: +p.dataset.b, c: +p.dataset.c, v: +p.dataset.v, ms, t: Date.now() }; }
+  save(); if (push && typeof cloudSync === 'function') cloudSync(null);
+}
+// 책갈피: 절을 한 번 누르면 옆에 「🔖 여기까지 읽음」 → 누르면 그 절 아래에 책갈피 띠. 띠를 누르면 뺄 수 있다.
+const biWhere = (ps) => `${BI_BOOKS[ps.b - 1]} ${ps.c}:${ps.v}`;
+function biRibbonDraw() {
+  document.querySelectorAll('#bi-text .bi-ribbon').forEach((e) => e.remove());
+  const ps = biPos()[biDayN]; if (!ps || !ps.mark) return null;
+  const p = document.querySelector(`#bi-text p[data-b="${ps.b}"][data-c="${ps.c}"][data-v="${ps.v}"]`); if (!p) return null;
+  p.insertAdjacentHTML('afterend', `<div class="bi-ribbon" data-bi="bmkoff"><span>🔖 ${esc(biWhere(ps))}까지 읽었어요</span><small>빼기 ✕</small></div>`);
+  return p;
+}
+function biBookmark(p) {
+  const n = biDayN; if (!n || biIsDone(n)) return;
+  biPos()[n] = { b: +p.dataset.b, c: +p.dataset.c, v: +p.dataset.v, ms: Math.round(biElapsed() * 1000), t: Date.now(), mark: true };
+  save(); if (typeof cloudSync === 'function') cloudSync(null);
+  biRibbonDraw();
+  if (typeof toast === 'function') toast(`🔖 ${biWhere(biPos()[n])}에 책갈피를 꽂았어요`);
+}
+function biChipHide() { document.querySelectorAll('.bi-bmchip').forEach((e) => e.remove()); }
+app.addEventListener('click', (e) => {
+  if (curSubject() !== 'bi' || !document.getElementById('bi-text')) return;
+  const chip = e.target.closest('.bi-bmchip');
+  if (chip) { const p = chip.closest('p[data-v]'); biChipHide(); if (p) biBookmark(p); return; }
+  if (e.target.closest('[data-bi="bmkoff"]')) {
+    const ps = biPos()[biDayN]; if (ps) { delete ps.mark; ps.t = Date.now(); save(); if (typeof cloudSync === 'function') cloudSync(null); }
+    biRibbonDraw(); if (typeof toast === 'function') toast('책갈피를 뺐어요'); return;
+  }
+  const p = e.target.closest('#bi-text p[data-v]');
+  const sel = window.getSelection();
+  biChipHide();
+  if (!p || biIsDone(biDayN) || (sel && !sel.isCollapsed)) return;   // 범위를 고르는 중이면 메모가 먼저
+  p.insertAdjacentHTML('beforeend', '<button type="button" class="bi-bmchip">🔖 여기까지 읽음</button>');
+});
+function biMergePos(remote) {
+  if (!remote || typeof remote !== 'object') return false;
+  const d = biPos(); let ch = false;
+  for (const [k, v] of Object.entries(remote)) if (v && !biIsDone(+k) && (!d[k] || (v.t || 0) > (d[k].t || 0))) { d[k] = v; ch = true; }
+  return ch;
+}
 function biTimerStop() {
+  biPosSave(true);   // 다른 화면으로 가기 전에 읽던 곳 기억
   const b = document.getElementById('bi-timebar'); if (b) b.remove();
   if (biTm && biTm.iv) { clearInterval(biTm.iv); biTm.iv = 0; }
   if (biTm && biTm.t0) { biTm.ms += Date.now() - biTm.t0; biTm.t0 = 0; }
 }
 function biTimerStart(n, tk) {
   biTimerStop();
-  if (!biTm || biTm.n !== n) biTm = { n, ms: 0, t0: 0, iv: 0 };
+  if (!biTm || biTm.n !== n) { const ps = biPos()[n]; biTm = { n, ms: ps && ps.ms ? ps.ms : 0, t0: 0, iv: 0 }; }   // 지난번에 읽은 시간부터 이어서
+  biTm.hold = false;
   const bar = document.createElement('div'); bar.id = 'bi-timebar'; bar.className = 'bi-timebar';
-  bar.innerHTML = '<span class="tm-ic">⏱</span><b class="tm-t">00:00</b><i class="tm-bar"><em></em></i><span class="tm-g small"></span>';
+  bar.innerHTML = '<span class="tm-ic">⏱</span><b class="tm-t">00:00</b><i class="tm-bar"><em></em></i><span class="tm-g small"></span><button type="button" class="tm-pp" aria-label="잠깐 멈춤">⏸</button>';
   document.body.appendChild(bar);
-  const goal = biMin(n) * 60, t = bar.querySelector('.tm-t'), em = bar.querySelector('em'), g = bar.querySelector('.tm-g');
-  g.textContent = `목표 약 ${biMin(n)}분`;
+  const goal = biMin(n) * 60, t = bar.querySelector('.tm-t'), em = bar.querySelector('em'), g = bar.querySelector('.tm-g'), pp = bar.querySelector('.tm-pp');
   const tick = () => {
     if (tk !== viewToken) return biTimerStop();
     const e = biElapsed(); t.textContent = biFmt(e); em.style.width = Math.min(100, (e / goal) * 100) + '%';
     bar.classList.toggle('pause', !biTm.t0);
+    g.textContent = biTm.hold ? '멈춤' : `목표 약 ${biMin(n)}분`;
+    pp.textContent = biTm.hold ? '▶' : '⏸'; pp.setAttribute('aria-label', biTm.hold ? '이어 읽기' : '잠깐 멈춤');
   };
-  const run = () => { if (!biTm.t0 && !document.hidden) biTm.t0 = Date.now(); };
-  const vis = () => { if (tk !== viewToken) return document.removeEventListener('visibilitychange', vis); if (document.hidden) { if (biTm.t0) { biTm.ms += Date.now() - biTm.t0; biTm.t0 = 0; } } else run(); tick(); };
+  const run = () => { if (!biTm.t0 && !biTm.hold && !document.hidden) biTm.t0 = Date.now(); };
+  const halt = () => { if (biTm.t0) { biTm.ms += Date.now() - biTm.t0; biTm.t0 = 0; } };
+  const vis = () => { if (tk !== viewToken) return document.removeEventListener('visibilitychange', vis); if (document.hidden) { halt(); biPosSave(true); } else run(); tick(); };
   document.addEventListener('visibilitychange', vis);
+  biTm.pause = () => { biTm.hold = true; halt(); biPosSave(true); tick(); biPauseSheet(n); };
+  biTm.resume = () => { biTm.hold = false; run(); tick(); const sh = document.getElementById('bi-pause'); if (sh) sh.remove(); };
+  pp.onclick = () => (biTm.hold ? biTm.resume() : biTm.pause());
   run(); tick(); biTm.iv = setInterval(tick, 500);
 }
+// 잠깐 멈춤: 읽던 곳을 기억했다고 알려 주고, 바로 이어 읽거나 나중에 이어 읽기(홈으로)
+function biPauseSheet(n) {
+  const old = document.getElementById('bi-pause'); if (old) old.remove();
+  const ps = biPos()[n], where = ps ? biWhere(ps) : '';
+  const ov = document.createElement('div'); ov.className = 'modal-ov'; ov.id = 'bi-pause';
+  ov.innerHTML = `<div class="modal bi-nd" role="dialog" aria-modal="true"><h4>⏸ 잠깐 멈췄어요</h4>
+    <p>${ps && ps.mark ? `책갈피 <b>🔖 ${esc(where)}</b>와 읽은 시간 <b>${biFmt(biElapsed())}</b>을 기억해 두었어요.<br>다음에 열면 그 다음 절부터 이어 읽어요.`
+      : `${where ? `화면 맨 위의 <b>${esc(where)}</b>와 읽은 시간 <b>${biFmt(biElapsed())}</b>을 기억해 두었어요.` : '읽은 시간을 기억해 두었어요.'}<br>다음에 이 날을 열면 여기서부터 이어 읽어요.</p>
+    <p class="muted small">정확히 어디까지 읽었는지 남기려면, 「지금 이어 읽기」를 누른 뒤 마지막으로 읽은 절을 한 번 눌러 「🔖 여기까지 읽음」으로 책갈피를 꽂으세요.`}</p>
+    <div class="row"><button type="button" data-later>나중에 이어 읽기</button><button type="button" class="primary" data-go>▶ 지금 이어 읽기</button></div></div>`;
+  ov.querySelector('[data-go]').onclick = () => biTm && biTm.resume && biTm.resume();
+  ov.querySelector('[data-later]').onclick = () => { ov.remove(); go('home'); };
+  document.body.appendChild(ov);
+}
+let biScrollT = 0;
+window.addEventListener('scroll', () => { if (!biTm || !document.getElementById('bi-text')) return; clearTimeout(biScrollT); biScrollT = setTimeout(() => biPosSave(false), 800); }, { passive: true });
 const biCursor = () => { for (let n = 1; n <= BI_DAYS; n++) if (!biIsDone(n)) return n; return BI_DAYS + 1; };
 const biToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const biIsSunday = () => new Date().getDay() === 0;
@@ -4083,6 +4157,7 @@ function renderBiHome() {
   ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
   const sm = biSummary(), cur = sm.cursor, pace = biPace(), sunday = biIsSunday();
   const todayDone = Object.values(biS().done).includes(biToday());
+  const cp = cur <= BI_DAYS ? biPos()[cur] : null;   // 오늘 말씀을 읽다 멈춘 곳
   let today;
   if (cur > BI_DAYS) today = `<div class="bi-today done"><b>🎉 1년 1독을 마쳤어요!</b><p class="muted">312일 동안 창세기부터 요한계시록까지 모두 읽었어요.</p></div>`;
   else if (sunday && !(pace && pace.diff < 0)) {
@@ -4093,7 +4168,8 @@ function renderBiHome() {
   } else {
     today = `<div class="bi-today"><small>${sunday ? '밀린 말씀 · ' : ''}${cur}일차 · ${biWeek(cur)}주차 ${biDayOfWeek(cur)}일</small><b>${esc(biRef(cur))}</b>
       <p class="muted">${BI_PLAN[cur - 1][5]}절 · 약 ${biMin(cur)}분${todayDone ? ' · 오늘 한 번 읽었어요' : ''}</p>
-      <button type="button" class="bi-go" data-bi="open:${cur}">${todayDone ? '이어서 읽기' : '오늘 말씀 읽기'}</button></div>`;
+      ${cp ? `<p class="bi-resume">${cp.mark ? `🔖 ${esc(biWhere(cp))}까지 읽었어요` : `⏸ ${esc(biWhere(cp))} 부근에서 멈췄어요`} · ${biFmt((cp.ms || 0) / 1000)}</p>` : ''}
+      <button type="button" class="bi-go" data-bi="open:${cur}">${cp ? '▶ 이어서 읽기' : todayDone ? '이어서 읽기' : '오늘 말씀 읽기'}</button></div>`;
   }
   const paceTxt = !pace ? '첫 말씀을 읽으면 오늘이 시작일이 돼요' : pace.diff === 0 ? `계획대로 가고 있어요 (시작 ${pace.start})` : pace.diff > 0 ? `계획보다 ${pace.diff}일 앞서 있어요` : `계획보다 ${-pace.diff}일 늦어요 — 일요일에 따라잡을 수 있어요`;
   app.innerHTML = `<section class="bi-home">
@@ -4146,8 +4222,9 @@ async function biLoad(n) {
   return (biCache[n] = await r.json());
 }
 const BI_FS = [0.95, 1.05, 1.18, 1.32];
-async function renderBiDay(n, back) {
-  const tk = ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
+async function renderBiDay(n, back, focus) {
+  const tk = ++viewToken; stopRec(); hideTip(); session = null; biTimerStop(); biSelHide();
+  biDayN = 0;   // 새 본문이 다 그려질 때까지 읽던 곳을 저장하지 않는다
   biDayBack = back || 'home';
   const s = biS(), fs = BI_FS[s.fs == null ? 1 : s.fs] || 1.05, secI = biSecOf(n);
   app.innerHTML = `<section class="panel bi-day"><div class="det-head"><button class="back-btn" data-bi="back" aria-label="돌아가기" title="돌아가기">←</button><h2>${n}일차 <small class="muted">${biWeek(n)}주차 ${biDayOfWeek(n)}일</small></h2></div>
@@ -4164,7 +4241,8 @@ async function renderBiDay(n, back) {
   if (tk !== viewToken) return;
   const done = biS().done[n];
   if (!done) biTimerStart(n, tk);
-  const body = D.parts.map((p) => `<h3>${esc(BI_BOOKS[p.b - 1])} ${p.c}장</h3>${p.v.map((t, i) => `<p><sup>${i + 1}</sup>${esc(t)}</p>`).join('')}`).join('');
+  biDayData = D;   // 메모한 범위는 형광펜으로
+  const body = D.parts.map((p) => `<h3>${esc(BI_BOOKS[p.b - 1])} ${p.c}장</h3>${p.v.map((t, i) => `<p data-b="${p.b}" data-c="${p.c}" data-v="${i + 1}"><sup>${i + 1}</sup>${biVerseHTML(t, biHLFor(n, p.b, p.c, i + 1, t.length))}</p>`).join('')}`).join('');
   document.getElementById('bi-text').innerHTML = `${body}
     <div class="bi-end" id="bi-end">${done
       ? `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요${biSecs()[n] ? ` · ${biFmt(biSecs()[n])}` : ''}</p><button type="button" class="bi-go" data-bi="next:${n}">${n < BI_DAYS ? `다음 말씀 (${n + 1}일차)` : '홈으로'}</button>`
@@ -4174,12 +4252,34 @@ async function renderBiDay(n, back) {
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { ok.disabled = false; ok.textContent = '✅ 읽기 확인'; io.disconnect(); } });
     io.observe(document.getElementById('bi-end'));
   }
+  biDayN = n;
+  if (focus) {   // 기록에서 '본문 보기'로 왔으면 그 구절로
+    const el = document.querySelector(`#bi-text p[data-b="${focus.b}"][data-c="${focus.c}"][data-v="${focus.v}"]`);
+    if (el) { el.classList.add('flash'); setTimeout(() => el.scrollIntoView({ block: 'center' }), 60); }
+  } else if (!done && biPos()[n] && biPos()[n].mark) {   // 내가 꽂은 책갈피: 띠를 보여 주고 그 다음 절부터
+    const ps = biPos()[n], el = biRibbonDraw();
+    if (el) {
+      const nx = el.nextElementSibling && el.nextElementSibling.nextElementSibling;
+      if (nx && nx.matches('p[data-v]')) nx.classList.add('flash');
+      setTimeout(() => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 90), 60);
+      if (typeof toast === 'function') toast(`🔖 ${biWhere(ps)}까지 읽었어요 · 다음 절부터 이어 읽어요`);
+    }
+  } else if (!done && biPos()[n]) {   // 지난번에 멈춘 곳부터 이어 읽기
+    const ps = biPos()[n], el = document.querySelector(`#bi-text p[data-b="${ps.b}"][data-c="${ps.c}"][data-v="${ps.v}"]`);
+    if (el && el !== document.querySelector('#bi-text p[data-v]')) {
+      el.classList.add('flash');
+      setTimeout(() => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 80), 60);
+      if (typeof toast === 'function') toast(`지난번 읽던 곳(${BI_BOOKS[ps.b - 1]} ${ps.c}:${ps.v})부터 이어 읽어요`);
+    }
+  }
 }
+let biDayN = 0;
 let biDayBack = 'home';
 function biConfirm(n) {
   const s = biS(); if (s.done[n]) return;
   s.done[n] = biToday();
   if (biTm && biTm.n === n) { const sec = Math.round(biElapsed()); if (sec >= 5) biSecs()[n] = sec; biTimerStop(); biTm = null; }
+  delete biPos()[n];   // 다 읽었으니 '읽던 곳'은 지운다
   save();
   if (typeof cloudSync === 'function') cloudSync({ kind: 'bi', day: n });
   const sm = biSummary();
@@ -4231,9 +4331,15 @@ function renderBiAnalysis() {
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-bi]'); if (!el || curSubject() !== 'bi') return;
   const [k, v] = el.dataset.bi.split(':');
+  if (k === 'notes') return renderBiNotes();
+  if (k === 'recs') return go('birec');
+  if (k === 'nopen') { const x = biNotes()[v]; if (x) return renderBiDay(x.day, 'birec', { b: x.b1, c: x.c1, v: x.v1 }); return; }
+  if (k === 'nedit') { const x = biNotes()[v]; if (x) biNoteDialog(x); return; }
+  if (k === 'nshare') { const x = biNotes()[v]; if (x) biShare(x); return; }
+  if (k === 'ndel') return biNoteDelete(v);
   if (k === 'open') return renderBiDay(+v, document.querySelector('nav button.on') && document.querySelector('nav button.on').dataset.view === 'roadmap' ? 'roadmap' : 'home');
   if (k === 'sec') { const i = +v; if (biOpen.has(i)) biOpen.delete(i); else biOpen.add(i); return renderBiRoadmap(); }
-  if (k === 'back') return go(biDayBack);
+  if (k === 'back') { if (biDayBack === 'birec') { go('birec'); return renderBiNotes(); } return go(biDayBack); }
   if (k === 'ok') return biConfirm(+v);
   if (k === 'next') { const n = +v; return n < BI_DAYS ? renderBiDay(n + 1, biDayBack) : go('home'); }
   if (k === 'fs') {
@@ -4241,3 +4347,177 @@ app.addEventListener('click', (e) => {
     const t = document.getElementById('bi-text'); if (t) t.style.fontSize = BI_FS[s.fs] + 'rem';
   }
 });
+
+/* ---- 인상 구절(메모) ----
+   본문에서 손가락으로 범위를 고르고 떼면 아래에 「메모 저장」 막대가 뜬다 → 구절 + 짧은 인상을 저장하고, 원하면 공유한다.
+   S.bi.notes = { id: { id, day, b1, c1, v1, b2, c2, v2, ref, quote, memo, at, up, del? } }  → 서버 state.binotes (id 별로 up 이 새로운 쪽을 남긴다) */
+const biNotes = () => { const s = biS(); return (s.notes = s.notes || {}); };
+const biNoteList = () => Object.values(biNotes()).filter((x) => x && !x.del).sort((a, b) => b.at - a.at);
+// 형광펜: 이 일차의 메모들이 칠한 글자 범위. 절마다 [시작, 끝] 목록 (o1·o2 가 없는 예전 메모는 절 전체)
+const biKey = (b, c, v) => b * 1e6 + c * 1e3 + v;   // 절 순서 비교용
+function biHLFor(n, b, c, v, len) {
+  const k = biKey(b, c, v), out = [];
+  biNoteList().filter((x) => x.day === n).forEach((x) => {
+    const k1 = biKey(x.b1, x.c1, x.v1), k2 = biKey(x.b2, x.c2, x.v2);
+    if (k < k1 || k > k2) return;
+    const s = k === k1 && x.o1 != null ? x.o1 : 0, e = k === k2 && x.o2 != null ? x.o2 : len;
+    if (e > s) out.push([s, Math.min(e, len)]);
+  });
+  return out.sort((p, q) => p[0] - q[0]).reduce((m, r) => { const l = m[m.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else m.push(r); return m; }, []);
+}
+function biVerseHTML(t, hl) {
+  let h = '', i = 0;
+  hl.forEach(([s, e]) => { h += esc(t.slice(i, s)) + `<mark class="bi-hl">${esc(t.slice(s, e))}</mark>`; i = e; });
+  return h + esc(t.slice(i));
+}
+let biDayData = null;
+function biPaintHL() {   // 메모를 저장·지운 뒤 본문의 형광펜을 다시 칠한다(스크롤 위치는 그대로)
+  if (!biDayData) return;
+  const vs = {}; biDayData.parts.forEach((p) => p.v.forEach((t, i) => { vs[`${p.b}:${p.c}:${i + 1}`] = t; }));
+  document.querySelectorAll('#bi-text p[data-v]').forEach((p) => {
+    const { b, c, v } = p.dataset, t = vs[`${b}:${c}:${v}`]; if (t == null) return;
+    p.innerHTML = `<sup>${v}</sup>` + biVerseHTML(t, biHLFor(biDayN, +b, +c, +v, t.length));
+  });
+}
+// p 안에서 (node, offset) 까지 본문 글자 수(절 번호 제외)
+function biOffsetIn(p, node, off) {
+  const rr = document.createRange(); rr.selectNodeContents(p); rr.setEnd(node, off);
+  const f = rr.cloneContents(); f.querySelectorAll('sup, .bi-bmchip').forEach((e) => e.remove());
+  return f.textContent.length;
+}
+function biRefOf(x) {
+  if (x.b1 !== x.b2) return `${BI_ABBR[x.b1 - 1]} ${x.c1}:${x.v1} - ${BI_ABBR[x.b2 - 1]} ${x.c2}:${x.v2}`;
+  const bk = BI_BOOKS[x.b1 - 1];
+  if (x.c1 !== x.c2) return `${bk} ${x.c1}:${x.v1}-${x.c2}:${x.v2}`;
+  return x.v1 === x.v2 ? `${bk} ${x.c1}:${x.v1}` : `${bk} ${x.c1}:${x.v1}-${x.v2}`;
+}
+function biMergeNotes(remote) {
+  if (!remote || typeof remote !== 'object') return false;
+  const d = biNotes(); let ch = false;
+  for (const [k, v] of Object.entries(remote)) if (v && (!d[k] || (v.up || 0) > (d[k].up || 0))) { d[k] = v; ch = true; }
+  return ch;
+}
+const biNoteSync = () => { save(); if (typeof cloudSync === 'function') cloudSync(null); };
+
+// 고른 범위 → 절 범위와 인용문
+function biSelInfo() {
+  const box = document.getElementById('bi-text'), sel = window.getSelection();
+  if (!box || !sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const r = sel.getRangeAt(0).cloneRange();
+  if (!box.contains(r.commonAncestorContainer)) return null;
+  // 낱말 중간에서 시작·끝났으면 낱말 단위로 넓힌다 ("하나님|이 가라사대" → "하나님이 가라사대")
+  if (r.startContainer.nodeType === 3) { const t = r.startContainer.data; let i = r.startOffset; while (i > 0 && !/\s/.test(t[i - 1])) i--; r.setStart(r.startContainer, i); }
+  if (r.endContainer.nodeType === 3) { const t = r.endContainer.data; let i = r.endOffset; while (i > 0 && i < t.length && !/\s/.test(t[i])) i++; r.setEnd(r.endContainer, i); }
+  const ps = [...box.querySelectorAll('p[data-v]')].filter((p) => r.intersectsNode(p));
+  if (!ps.length) return null;
+  const f = r.cloneContents(); f.querySelectorAll('sup, h3, .bi-end, .bi-ribbon, .bi-bmchip').forEach((e) => e.remove());
+  const parts = f.querySelector('p') ? [...f.childNodes].map((nd) => nd.textContent) : [f.textContent];
+  const quote = parts.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
+  if (quote.length < 2) return null;
+  const a = ps[0].dataset, z = ps[ps.length - 1].dataset;
+  const vlen = (p) => { const f = p.cloneNode(true); f.querySelectorAll('sup, .bi-bmchip').forEach((e) => e.remove()); return f.textContent.length; };
+  const o1 = ps[0].contains(r.startContainer) ? biOffsetIn(ps[0], r.startContainer, r.startOffset) : 0;
+  const o2 = ps[ps.length - 1].contains(r.endContainer) ? biOffsetIn(ps[ps.length - 1], r.endContainer, r.endOffset) : vlen(ps[ps.length - 1]);
+  const x = { day: biDayN, b1: +a.b, c1: +a.c, v1: +a.v, b2: +z.b, c2: +z.c, v2: +z.v, o1, o2, quote };
+  x.ref = biRefOf(x);
+  return x;
+}
+let biSelT = 0, biSelCur = null;
+function biSelHide() { const b = document.getElementById('bi-selbar'); if (b) b.remove(); biSelCur = null; }
+function biSelCheck() {
+  const info = curSubject() === 'bi' ? biSelInfo() : null;
+  if (!info) return biSelHide();
+  biSelCur = info;
+  let bar = document.getElementById('bi-selbar');
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'bi-selbar'; bar.className = 'bi-selbar';
+    bar.innerHTML = '<span class="sb-ref"></span><button type="button" class="sb-no">닫기</button><button type="button" class="sb-ok">✏️ 메모 저장</button>';
+    bar.querySelector('.sb-ok').onclick = () => { const x = biSelCur; biSelHide(); try { window.getSelection().removeAllRanges(); } catch (e) { /* 무시 */ } if (x) biNoteDialog(x); };
+    bar.querySelector('.sb-no').onclick = () => { biSelHide(); try { window.getSelection().removeAllRanges(); } catch (e) { /* 무시 */ } };
+    document.body.appendChild(bar);
+  }
+  bar.querySelector('.sb-ref').textContent = info.ref;
+}
+// 손가락(또는 마우스)을 뗀 뒤, 선택 손잡이로 범위를 고치는 동안에는 기다렸다가 멈추면 묻는다
+document.addEventListener('selectionchange', () => { clearTimeout(biSelT); biSelT = setTimeout(biSelCheck, 600); });
+['touchend', 'mouseup'].forEach((t) => document.addEventListener(t, () => { clearTimeout(biSelT); biSelT = setTimeout(biSelCheck, 350); }));
+
+function biShareText(x) {
+  return `“${x.quote}”\n— ${x.ref} (개역한글)${x.memo ? `\n\n${x.memo}` : ''}`;
+}
+async function biShare(x) {
+  const text = biShareText(x);
+  if (navigator.share) {   // 휴대폰: 카카오톡·밴드·메시지·메일·블로그 앱 등 공유 창
+    try { await navigator.share({ title: `인상 구절 · ${x.ref}`, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch (e) { /* 무시 */ }
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal bi-nd" role="dialog" aria-modal="true"><h4>공유하기</h4>
+    <p class="muted small">${copied ? '글을 복사했어요. 카카오톡·밴드·블로그 등에 붙여 넣으세요.' : '아래 글을 길게 눌러 복사한 뒤 붙여 넣으세요.'}</p>
+    <textarea readonly rows="6"></textarea>
+    <div class="row"><a class="btn-like" href="mailto:?subject=${encodeURIComponent('인상 구절 · ' + x.ref)}&body=${encodeURIComponent(text)}">✉️ 이메일</a><a class="btn-like" href="sms:?&body=${encodeURIComponent(text)}">💬 문자</a><button type="button" class="primary" data-x>닫기</button></div></div>`;
+  ov.querySelector('textarea').value = text;
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
+// 저장 창: 구절 + 인상 메모 / 저장 · 저장하고 공유 · 취소
+function biNoteDialog(x) {
+  const isNew = !x.id;
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal bi-nd" role="dialog" aria-modal="true"><h4>${isNew ? '인상 구절 메모' : '메모 고치기'}</h4>
+    <blockquote class="bi-q"><b></b><span></span></blockquote>
+    <textarea rows="4" maxlength="500" placeholder="이 말씀에서 받은 인상을 짧게 적어 보세요 (안 적어도 돼요)"></textarea>
+    <div class="row bi-nd-btns"><button type="button" data-no>취소</button><button type="button" data-share>저장하고 공유</button><button type="button" class="primary" data-ok>저장</button></div></div>`;
+  ov.querySelector('.bi-q b').textContent = x.ref;
+  ov.querySelector('.bi-q span').textContent = x.quote;
+  const ta = ov.querySelector('textarea'); ta.value = x.memo || '';
+  const store = () => {
+    const now = Date.now();
+    const rec = { ...x, id: x.id || now.toString(36) + Math.random().toString(36).slice(2, 6), memo: ta.value.trim(), at: x.at || now, up: now };
+    biNotes()[rec.id] = rec; biNoteSync();
+    return rec;
+  };
+  const after = () => {
+    if (document.getElementById('bi-text')) biPaintHL();   // 본문 화면이면 형광펜으로 칠한다
+    else if (document.getElementById('bi-notes')) renderBiNotes();
+  };
+  ov.querySelector('[data-no]').onclick = () => ov.remove();
+  ov.querySelector('[data-ok]').onclick = () => { store(); ov.remove(); after(); if (typeof toast === 'function') toast('인상 구절을 저장했어요 · 기록 탭에서 볼 수 있어요'); };
+  ov.querySelector('[data-share]').onclick = () => { const r = store(); ov.remove(); after(); biShare(r); };
+  document.body.appendChild(ov);
+  setTimeout(() => ta.focus(), 50);
+}
+async function biNoteDelete(id) {
+  const x = biNotes()[id]; if (!x) return;
+  if (!(await askConfirm(`「${x.ref}」 메모를 지울까요?`, { ok: '지우기', no: '취소' }))) return;
+  biNotes()[id] = { id, del: true, up: Date.now() }; biNoteSync(); renderBiNotes();
+}
+
+// ---- 기록 탭 ----
+function renderBiRecords() {
+  ++viewToken; stopRec(); hideTip(); session = null; biTimerStop(); biSelHide();
+  const ns = biNoteList(), last = ns[0];
+  app.innerHTML = `<section class="panel"><h2>기록</h2>
+    <button type="button" class="bi-frame" data-bi="notes">
+      <span class="bf-ic">✏️</span>
+      <span class="bf-tx"><b>인상 구절 <small>${ns.length}개</small></b>
+        ${last ? `<span class="bf-last">${esc(last.ref)} · “${esc(last.quote.length > 40 ? last.quote.slice(0, 40) + '…' : last.quote)}”</span>` : '<span class="bf-last muted">아직 없어요. 본문에서 구절을 손가락으로 길게 눌러 고르면 메모할 수 있어요.</span>'}
+      </span><span class="bf-go">›</span></button></section>`;
+  window.scrollTo(0, 0);
+}
+function renderBiNotes() {
+  ++viewToken; stopRec(); hideTip(); session = null; biTimerStop(); biSelHide();
+  const ns = biNoteList();
+  const fmtD = (t) => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+  app.innerHTML = `<section class="panel" id="bi-notes"><div class="det-head"><button class="back-btn" data-bi="recs" aria-label="기록으로" title="기록으로">←</button><h2>인상 구절 <small class="muted">${ns.length}개</small></h2></div>
+    ${ns.length ? ns.map((x) => `<article class="bi-note">
+      <div class="bn-h"><b>${esc(x.ref)}</b><small class="muted">${fmtD(x.at)} · ${x.day}일차</small></div>
+      <blockquote>${esc(x.quote)}</blockquote>
+      ${x.memo ? `<p class="bn-m">${esc(x.memo)}</p>` : ''}
+      <div class="bn-b"><button type="button" data-bi="nopen:${x.id}">본문 보기</button><button type="button" data-bi="nshare:${x.id}">공유</button><button type="button" data-bi="nedit:${x.id}">고치기</button><button type="button" data-bi="ndel:${x.id}">지우기</button></div>
+    </article>`).join('') : '<p class="muted">아직 저장한 인상 구절이 없어요. 말씀을 읽다가 마음에 남는 구절을 손가락으로 길게 눌러 범위를 고르고 떼면 「메모 저장」이 나와요.</p>'}
+  </section>`;
+  window.scrollTo(0, 0);
+}

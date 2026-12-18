@@ -1431,3 +1431,41 @@ body.ko-khaki #nav-back{color:#4a5632;background:rgba(250,247,232,.95)!important
 .bi-timebar .tm-g { white-space: nowrap; color: #8a6a3b; }
 .bi-tl { list-style: none; padding: 0; margin: 10px 0 6px; display: flex; flex-direction: column; gap: 6px; }
 .bi-tl li { display: flex; justify-content: space-between; gap: 8px; }
+
+/* 매일 성경: 인상 구절(메모)·기록 탭 */
+.bi-text mark.bi-hl { background: linear-gradient(transparent 12%, #fff08a 12%, #ffe55c 88%, transparent 88%); color: inherit; padding: 0 1px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.bi-timebar .tm-pp { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #d9b56e; background: #fff; color: #6f4a1c; font-size: .95rem; cursor: pointer; }
+.bi-timebar.pause .tm-pp { background: #9a6b2f; border-color: #9a6b2f; color: #fff; }
+.bi-today .bi-resume { margin: 2px 0 0; color: #8a5a20; font-weight: 600; }
+.bi-text p.flash { animation: bi-flash 2.4s ease-out; border-radius: 6px; }
+@keyframes bi-flash { 0%, 40% { background: #fff1c2; } 100% { background: transparent; } }
+.bi-selbar { position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 25; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #fffaf0; border: 1px solid #e6d7b8; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
+.bi-selbar .sb-ref { flex: 1; min-width: 0; font-weight: 700; color: #6f4a1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bi-selbar button { padding: 9px 12px; border-radius: 10px; border: 1px solid #d8c8a6; background: #fff; cursor: pointer; white-space: nowrap; }
+.bi-selbar .sb-ok { background: #9a6b2f; border-color: #9a6b2f; color: #fff; font-weight: 700; }
+.bi-nd { text-align: left; }
+.bi-nd h4 { margin: 0 0 10px; }
+.bi-nd textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); resize: vertical; margin: 8px 0 12px; }
+.bi-nd .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.bi-nd .btn-like { display: inline-block; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); color: inherit; text-decoration: none; background: #fff; }
+.bi-q { margin: 0; padding: 10px 12px; border-left: 4px solid #d9a441; background: #fbf5ea; border-radius: 0 10px 10px 0; max-height: 34vh; overflow: auto; font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; line-height: 1.7; }
+.bi-q b { display: block; font-family: system-ui, sans-serif; color: #6f4a1c; margin-bottom: 4px; }
+.bi-frame { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 16px; border-radius: 16px; border: 1px solid #e6d7b8; background: linear-gradient(135deg, #fbf5ea, #f3ead8); cursor: pointer; font: inherit; color: inherit; }
+.bi-frame .bf-ic { font-size: 1.8rem; }
+.bi-frame .bf-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.bi-frame .bf-tx b { font-size: 1.15rem; }
+.bi-frame .bf-tx b small { color: #8a6a3b; font-weight: 600; margin-left: 4px; }
+.bi-frame .bf-last { font-size: .9rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bi-frame .bf-go { font-size: 1.6rem; color: #9a6b2f; }
+.bi-note { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; background: #fff; }
+.bi-note .bn-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: #6f4a1c; }
+.bi-note blockquote { margin: 8px 0; padding: 8px 10px; border-left: 3px solid #d9a441; background: #fbf5ea; border-radius: 0 8px 8px 0; font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; line-height: 1.7; }
+.bi-note .bn-m { margin: 6px 0 8px; white-space: pre-wrap; }
+.bi-note .bn-b { display: flex; gap: 6px; flex-wrap: wrap; }
+.bi-note .bn-b button { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: .9rem; }
+
+/* 매일 성경: 책갈피 */
+.bi-text p[data-v] { position: relative; cursor: pointer; }
+.bi-bmchip { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid #c0392b; background: #fff; color: #c0392b; font: 600 .8rem system-ui, sans-serif; vertical-align: middle; cursor: pointer; }
+.bi-ribbon { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px -6px 12px; padding: 7px 12px; background: #c0392b; color: #fff; border-radius: 4px 14px 14px 4px; font: 700 .9rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(192, 57, 43, .3); }
+.bi-ribbon small { font-weight: 500; opacity: .85; }
