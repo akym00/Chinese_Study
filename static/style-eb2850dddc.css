@@ -1469,3 +1469,6 @@ body.ko-khaki #nav-back{color:#4a5632;background:rgba(250,247,232,.95)!important
 .bi-bmchip { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid #c0392b; background: #fff; color: #c0392b; font: 600 .8rem system-ui, sans-serif; vertical-align: middle; cursor: pointer; }
 .bi-ribbon { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px -6px 12px; padding: 7px 12px; background: #c0392b; color: #fff; border-radius: 4px 14px 14px 4px; font: 700 .9rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(192, 57, 43, .3); }
 .bi-ribbon small { font-weight: 500; opacity: .85; }
+/* 시간 막대의 ⏸ 가 오른쪽 위 되돌아가기 버튼(#nav-back, 46px) 밑에 숨지 않게 오른쪽을 비운다 */
+.bi-timebar { padding-right: calc(62px + env(safe-area-inset-right, 0px)); min-height: 52px; box-sizing: border-box; }
+.bi-timebar .tm-pp { width: 40px; height: 40px; font-size: 1.05rem; }
