@@ -1321,15 +1321,14 @@ function stepSRS(st, next) {
         <div class="hanzi">${esc(c.zh)}</div>
         <div id="ans" hidden><div class="py">${esc(c.py)}</div><div>${esc(c.ko)}</div></div>
       </div>
-      <div class="row"><button class="icon" data-say="${esc(c.zh)}">🔊</button><button id="reveal">정답 보기</button></div>
-      <div class="row" id="rate" hidden>
-        <button id="no" class="bad">헷갈려요</button>
-        <button id="yes" class="good">알아요</button>
+      <div class="row srs-row"><button class="icon" data-say="${esc(c.zh)}">🔊</button><button id="reveal">정답 보기</button>
+        <button id="no" class="bad" hidden>헷갈려요</button>
+        <button id="yes" class="good" hidden>알아요</button>
       </div>`);
     const reveal = document.getElementById('reveal');
-    reveal.onclick = () => {
+    reveal.onclick = () => {   // 정답을 보면 🔊 옆(같은 줄)에 헷갈려요·알아요
       document.getElementById('ans').hidden = false;
-      document.getElementById('rate').hidden = false;
+      document.getElementById('no').hidden = false; document.getElementById('yes').hidden = false;
       reveal.hidden = true;
       speak(c.zh);   // 정답을 보면 자동으로 들려준다
     };

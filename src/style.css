@@ -1493,3 +1493,7 @@ body.bi-bmmode .bi-text p[data-v]:hover { background: #fff1c2; }
 
 /* 메모 저장 막대: 고른 범위 바로 아래(위치는 bi.js 가 정함) */
 .bi-selbar.at { position: absolute; right: auto; bottom: auto; transform: none; box-sizing: border-box; }
+
+/* 복습 카드: 🔊 · 헷갈려요 · 알아요 를 한 줄에 같은 높이로 */
+.srs-row { flex-wrap: nowrap; align-items: stretch; }
+.srs-row button.icon { padding: 5px 14px; }
