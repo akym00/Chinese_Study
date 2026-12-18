@@ -1497,3 +1497,62 @@ body.bi-bmmode .bi-text p[data-v]:hover { background: #fff1c2; }
 /* 복습 카드: 🔊 · 헷갈려요 · 알아요 를 한 줄에 같은 높이로 */
 .srs-row { flex-wrap: nowrap; align-items: stretch; }
 .srs-row button.icon { padding: 5px 14px; }
+
+/* 중국어 「도장 수첩」 화면 (2026-12-18): 한지 바탕 · 먹 버튼 · 인주 도장. 맞음 = 빨간 동그라미, 다시 보기 = 청먹 */
+body.zh-ink{--bg:#f5f0e6;--panel:#fffdf8;--text:#1f1b16;--muted:#5e564a;--accent:#b8322a;--accent-soft:#f7e3de;--good:#9a2a23;--bad:#3a5670;--line:#e3dacb;--soft:#ece5d8;--mint:#f7e3de;--mint-line:#e8b9b0;background:#f5f0e6}
+body.zh-ink header,body.zh-ink nav{background:transparent}
+body.zh-ink h1,body.zh-ink h2,body.zh-ink .t15-title,body.zh-ink .le-title{font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",serif;font-weight:900}
+body.zh-ink .hanzi{font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif;font-weight:700}
+body.zh-ink .panel{border-radius:10px}
+body.zh-ink button{border-radius:8px}
+body.zh-ink button:hover:not(:disabled){border-color:#1f1b16}
+body.zh-ink button.primary{background:#1f1b16;border-color:#1f1b16;color:#fffdf8}
+body.zh-ink nav button{border-radius:0}
+body.zh-ink nav button.on{background:transparent;color:#1f1b16;box-shadow:inset 0 -3px 0 #b8322a}
+body.zh-ink .dot{border-radius:6px}
+body.zh-ink .dot.now{background:#1f1b16;color:#fffdf8}
+body.zh-ink .dot.done{background:#f7e3de;color:#9a2a23}
+body.zh-ink .dot.opt:not(.now):not(.done){background:transparent;border:1px dashed #cfc4b1}
+body.zh-ink .card{background:#fffdf8;border:1px solid #e3dacb}
+body.zh-ink .card.big:has(+ .opts){background:#fffdf8;border-color:#e3dacb}
+body.zh-ink .stat{background:#fffdf8;border:1px solid #e3dacb}
+body.zh-ink .opt.right{background:#fffdf8;color:#1f1b16;border:2px solid #1f1b16;position:relative;overflow:visible}
+body.zh-ink .opt.right::after{content:'';position:absolute;inset:-7px -5px;border:3px solid #b8322a;border-radius:50%;transform:rotate(-3deg);pointer-events:none}
+body.zh-ink .opt.wrong{background:#e6edf3;border-color:#3a5670;color:#2c4357}
+@media (min-width:761px){body.zh-ink{background:linear-gradient(90deg,transparent calc(50% - 380px),#f5f0e6 0 calc(50% + 380px),transparent 0)}}
+button.wide{width:100%;max-width:420px;min-height:50px}
+/* 도장 */
+.seal{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:8px;background:#b8322a;color:#fffdf8;font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif;font-weight:900;font-size:1.65rem;line-height:1;transform:rotate(-7deg);opacity:.93;flex:none}
+.seal.empty{background:transparent;border:1.5px dashed #cfc4b1;color:#8a8070;transform:none;opacity:1;font-family:inherit;font-size:.72rem;font-weight:700;padding:4px;text-align:center;line-height:1.25;word-break:keep-all}
+.seal.pop{animation:seal-pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes seal-pop{from{transform:scale(1.9) rotate(-7deg);opacity:0}to{transform:rotate(-7deg);opacity:.93}}
+@media (prefers-reduced-motion:reduce){.seal.pop{animation:none}}
+/* 홈: 오늘의 15분 · 도장판 */
+.t15-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 4px}
+.t15-title{font-size:1.15rem}
+.today15{display:grid;gap:10px;margin:10px 0 4px;text-align:center}
+.t15-slot{height:76px;border:1px dashed #cfc4b1;border-radius:8px;display:grid;place-items:center}
+.t15-slot.now{border:2px solid var(--text)}
+.t15-n{font-family:"Noto Serif KR",serif;font-weight:900;font-size:1.3rem;color:#a89d8a}
+.t15-slot.now .t15-n{color:var(--text)}
+.t15 b{display:block;margin-top:6px;font-size:.88rem;line-height:1.3;word-break:keep-all}
+.t15 small{color:var(--muted);font-size:.78rem}
+.t15-more{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.stampboard{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px;margin-top:10px}
+.sb-h{text-align:center;font-size:.75rem;font-weight:700;color:var(--muted)}
+.sb-h.now{color:var(--text)}
+.sb-c{aspect-ratio:1;border-radius:6px;border:1px dashed #cfc4b1}
+.sb-c.on{background:#b8322a;border-color:#b8322a;opacity:.9}
+.sb-c.now{border:2px solid var(--text)}
+.sb-c.rest{background:#ece5d8;border:0}
+.sb-c.na{border:0;background:repeating-linear-gradient(45deg,transparent 0 5px,#ece5d8 5px 6px)}
+.sb-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:8px;max-width:420px}
+/* 레슨 끝 */
+.lessonend{text-align:center;padding:28px 20px}
+.le-title{font-size:1.5rem;margin:6px 0 0}
+.le-seals{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:22px 0 16px}
+.le-seals .seal{width:66px;height:66px;font-size:2rem}
+.le-seals .seal.empty{font-size:.75rem}
+.le-btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px}
+.le-more{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.le-more .row{margin-top:8px}

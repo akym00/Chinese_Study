@@ -845,6 +845,11 @@ function prevWeekWords(week, n, exclude) {
   }
   return out.map(({ zh, py, ko }) => ({ zh, py, ko }));
 }
+// 하루 15분(2026-12-18): 하루 = 5분 안팎의 레슨 2~3개(필수). 나머지 활동은 opt(「더 하기」, 선택)로 두고 일차 완료와 상관없다.
+// 레슨마다 도장 1개. 복습 카드는 필수 레슨일 때 하루 SRS_DAILY_MAX 장까지(「복습 카드 더 하기」는 제한 없음).
+const SRS_DAILY_MAX = 10;
+const stepKey = (x) => x.key || x.kind;   // 진도 저장용 이름(같은 kind 가 두 번 나오면 key 로 구분)
+const SEAL_CH = { srs: '复', words: '词', quiz: '考', sentences: '句', speak: '说', grammar: '法', dialogue: '听', cread: '读', csay: '说', cquiz: '考', build: '造', hsk: '试', trace: '写', typepy: '拼' };
 function buildSteps(w, type, practiceOnly, free) {
   const steps = [];
   if (!free) {
@@ -852,7 +857,10 @@ function buildSteps(w, type, practiceOnly, free) {
     const vv = w && w.vocab ? w.vocab : [], hf = Math.ceil(vv.length / 2);
     const todayZh = new Set(type && type.id === 'words1' ? vv.slice(0, hf).map((x) => x.zh) : type && type.id === 'words2' ? vv.slice(hf).map((x) => x.zh) : []);
     const due = dueCards().filter((c) => !todayZh.has(c.zh));
-    if (due.length) steps.push({ kind: 'srs', title: '복습 카드', min: 5, cards: due });
+    if (practiceOnly) { if (due.length) steps.push({ kind: 'srs', title: '복습 카드', min: 5, cards: due }); return steps; }
+    // 단어·문장 날(1~3일차)은 복습 카드가 첫 레슨, 문법·복습·점검 날(4~6일차)은 「더 하기」
+    const late = type && ['grammar', 'review', 'check'].includes(type.id);
+    if (due.length) { const cards = due.slice(0, SRS_DAILY_MAX); steps.push({ kind: 'srs', title: '복습 카드', min: Math.max(2, Math.ceil(cards.length / 3)), cards, opt: late }); }
   }
   if (practiceOnly) return steps;
 
@@ -862,66 +870,86 @@ function buildSteps(w, type, practiceOnly, free) {
 
   switch (type.id) {
     case 'words1':
-      steps.push({ kind: 'words', title: '오늘의 단어', min: 8, items: a },
-                 { kind: 'trace', title: '한자 쓰기', min: 6, items: a },
-                 { kind: 'typepy', title: '병음 쓰기', min: 6, items: a },
-                 { kind: 'quiz', title: '미니 퀴즈', min: 5, items: a, pool: v });
+    case 'words2': {
+      const it = type.id === 'words1' ? a : b;
+      steps.push({ kind: 'words', title: '오늘의 단어', min: 5, items: it },
+                 { kind: 'quiz', title: '미니 퀴즈', min: 5, items: it, pool: v },
+                 { kind: 'trace', title: '한자 쓰기', min: 6, items: it, opt: true },
+                 { kind: 'typepy', title: '병음 쓰기', min: 6, items: it, opt: true });
       break;
-    case 'words2':
-      steps.push({ kind: 'words', title: '오늘의 단어', min: 8, items: b },
-                 { kind: 'trace', title: '한자 쓰기', min: 6, items: b },
-                 { kind: 'typepy', title: '병음 쓰기', min: 6, items: b },
-                 { kind: 'quiz', title: '미니 퀴즈', min: 5, items: b, pool: v });
-      break;
+    }
     case 'sentences':
-      steps.push({ kind: 'sentences', title: '핵심 문장', min: 15, items: w.sentences },
-                 { kind: 'speak', title: '따라 말하기', min: 10, lines: w.sentences.slice(0, 4) });
+      steps.push({ kind: 'sentences', title: '핵심 문장', min: 5, items: w.sentences },
+                 { kind: 'speak', title: '따라 말하기', min: 5, lines: w.sentences.slice(0, 4) });
+      if (w.sentences.length > 4) steps.push({ kind: 'speak', key: 'speak2', title: '나머지 문장 말하기', min: 5, lines: w.sentences.slice(4), opt: true });
       break;
     case 'grammar':
-      steps.push({ kind: 'grammar', title: '문법 포인트', min: 10, items: w.grammar },
-                 { kind: 'dialogue', title: '대화문 듣기', min: 8, lines: w.dialogue, pages: w.dialoguePages },
-                 { kind: 'speak', title: '대화 롤플레이', min: 12, lines: w.dialogue, pages: w.dialoguePages, roleplay: true });
+      steps.push({ kind: 'grammar', title: '문법 포인트', min: 5, items: w.grammar },
+                 { kind: 'dialogue', title: '대화문 듣기', min: 5, lines: w.dialogue, pages: w.dialoguePages },
+                 { kind: 'speak', title: '대화 롤플레이', min: 5, lines: w.dialogue, pages: w.dialoguePages, roleplay: true });
       break;
     case 'review': {
       const cit = w.corner ? w.corner.groups.flatMap((g) => g.items) : [];
       if (!cit.length) {
-        { const old = prevWeekWords(w.week, 5, v.map((x) => x.zh)); steps.push({ kind: 'quiz', title: '복습 퀴즈', min: 25, items: shuffle([...shuffle(v).slice(0, 10 - old.length), ...old]), pool: v.concat(old) }); }
+        { const old = prevWeekWords(w.week, 5, v.map((x) => x.zh)); steps.push({ kind: 'quiz', title: '복습 퀴즈', min: 8, items: shuffle([...shuffle(v).slice(0, 10 - old.length), ...old]), pool: v.concat(old) }); }
       } else {
         const old4 = prevWeekWords(w.week, 4, v.map((x) => x.zh));
-        steps.push({ kind: 'quiz', title: '복습 퀴즈', min: 8, items: shuffle([...shuffle(v).slice(0, 8 - old4.length), ...old4]), pool: v.concat(old4) },
-                   { kind: 'cread', title: '코너: 듣고 읽기', min: 8, corner: w.corner },
-                   { kind: 'csay', title: '코너: 말하기', min: 8, corner: w.corner },
-                   { kind: 'cquiz', title: '코너: 퀴즈', min: 6, items: shuffle(cit).slice(0, 8), pool: cit });
+        steps.push({ kind: 'quiz', title: '복습 퀴즈', min: 5, items: shuffle([...shuffle(v).slice(0, 8 - old4.length), ...old4]), pool: v.concat(old4) },
+                   { kind: 'cread', title: '코너: 듣고 읽기', min: 5, corner: w.corner },
+                   { kind: 'cquiz', title: '코너: 퀴즈', min: 5, items: shuffle(cit).slice(0, 8), pool: cit },
+                   { kind: 'csay', title: '코너: 말하기', min: 6, corner: w.corner, opt: true });
       }
       break;
     }
     case 'check':
       // 6일차: 이 주차 문장을 단어 카드로 직접 만들어 보는 문장 만들기 (문제는 단계가 열릴 때 생성)
-      steps.push({ kind: 'build', title: '문장 만들기', min: 25, data: w });
+      steps.push({ kind: 'build', title: '문장 만들기', min: 8, data: w });
       // HSK 모의 문제: 이 레벨의 문제 은행이 있을 때만 (questions/ 폴더)
       if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: w.week >= 6 ? 6 : 3, data: w });
       break;
   }
-  return steps;
+  if (free) steps.forEach((x) => { x.opt = false; });   // 지난 날 다시 보기·미리 보기는 전부 한다
+  return steps.filter((x) => !x.opt).concat(steps.filter((x) => x.opt));   // 필수 레슨 먼저, 「더 하기」는 뒤에
 }
 
 const frame = (body) => `<section class="panel">
   <div class="steps">${session.steps.map((s, k) =>
-    `<button type="button" class="dot ${s.done ? 'done' : ''} ${k === session.i ? 'now' : ''}" data-step="${k}">${esc(s.title)}</button>`).join('')}</div>
+    `<button type="button" class="dot ${s.done ? 'done' : ''} ${k === session.i ? 'now' : ''}${s.opt ? ' opt' : ''}" data-step="${k}">${s.opt ? '+ ' : ''}${esc(s.title)}</button>`).join('')}</div>
   ${body}
 </section>`;
 
-/* 오늘의 코스: 단계 목록 + 진행 링 + 도장 (안내용. 시작은 아래 버튼 하나로만) */
+/* 오늘의 15분: 필수 레슨마다 도장 칸 하나(끝낸 레슨은 도장), 「더 하기」는 아래 한 줄 (안내용. 시작은 아래 버튼 하나로만) */
+const sealHTML = (x, cls = '') => `<span class="seal${cls ? ' ' + cls : ''}" aria-hidden="true">${SEAL_CH[x.kind] || '好'}</span>`;
 function courseHTML(plan, todayCount) {
-  const done = plan.filter((x) => x.done).length, total = plan.length, nextK = plan.findIndex((x) => !x.done);
-  const mins = plan.reduce((n, x) => n + (x.done ? 0 : x.min), 0);
-  const rows = plan.map((x, k) => `<li class="${x.done ? 'done' : k === nextK ? 'next' : ''}"><span class="crs-n">${x.done ? '✓' : k + 1}</span><span class="crs-t">${esc(x.title)}</span><span class="crs-m">${x.min}분</span></li>`).join('');
-  const stamp = todayCount
-    ? `<div class="crs-stamp ok"><span class="crs-seal">끝</span><span>오늘 ${todayCount}일차를 마쳤어요. 더 공부하고 싶다면 다음 일차를 이어서 할 수 있어요.</span></div>`
-    : `<div class="crs-stamp"><span class="crs-seal">끝</span><span>${total}단계를 모두 마치면 오늘 도장이 찍혀요.</span></div>`;
-  return `<div class="crs-head"><div><b>오늘의 코스</b><div class="muted small">위에서부터 차례로 · ${done === total ? '모두 마쳤어요' : `남은 시간 약 ${mins}분`}</div></div>
-    <div class="crs-ring" style="--p:${Math.round((done / total) * 100)}"><span>${done}/${total}</span></div></div>
-    <ol class="crs">${rows}</ol>${stamp}`;
+  const req = plan.filter((x) => !x.opt), extra = plan.filter((x) => x.opt);
+  const done = req.filter((x) => x.done).length, nextK = req.findIndex((x) => !x.done);
+  const mins = req.reduce((n, x) => n + x.min, 0), left = req.reduce((n, x) => n + (x.done ? 0 : x.min), 0);
+  const slots = req.map((x, k) => `<div class="t15"><div class="t15-slot${k === nextK ? ' now' : ''}">${x.done ? sealHTML(x) : `<span class="t15-n">${k + 1}</span>`}</div>
+    <b>${esc(x.title)}</b><small>${x.done ? '끝' : `${x.min}분${k === nextK ? ' · 지금' : ''}`}</small></div>`).join('');
+  return `<div class="t15-head"><b class="t15-title">오늘의 15분</b><span class="muted small">${done === req.length ? '오늘 칸을 다 채웠어요' : `도장 ${done} / ${req.length} · ${done ? '남은 시간' : '예상'} 약 ${done ? left : mins}분`}</span></div>
+    <div class="today15" style="grid-template-columns:repeat(${req.length},minmax(0,1fr))">${slots}</div>
+    ${extra.length ? `<p class="t15-more">더 하기(선택): ${extra.map((x) => esc(x.title)).join(' · ')} — 오늘 레슨을 마친 뒤 이어서 할 수 있어요.</p>` : ''}
+    ${todayCount ? `<p class="t15-more">오늘 ${todayCount}일차를 마쳤어요. 더 공부하고 싶다면 다음 일차를 이어서 할 수 있어요.</p>` : ''}`;
+}
+/* 이번 주 도장판: 1~6일차 × 레슨 3칸 + 쉬는 날. 지난 일차는 모두 도장, 오늘 일차는 끝낸 레슨 수만큼 */
+function stampBoardHTML(w, cursor, plan) {
+  const req = plan.filter((x) => !x.opt), today = dayOf(cursor), doneN = req.filter((x) => x.done).length;
+  const head = [...Array(DAYS_PER_WEEK)].map((_, d) => `<span class="sb-h${d === today ? ' now' : ''}">${d + 1}일</span>`).join('') + '<span class="sb-h">쉼</span>';
+  let cells = '', filled = 0;
+  for (let r = 0; r < 3; r++) {
+    for (let d = 0; d < DAYS_PER_WEEK; d++) {
+      const idx = (w - 1) * DAYS_PER_WEEK + d;
+      let cls = '';
+      if (idx < cursor) cls = 'on';
+      else if (idx === cursor) cls = r >= req.length ? 'na' : r < doneN ? 'on' : r === doneN ? 'now' : '';
+      if (cls === 'on') filled++;
+      cells += `<span class="sb-c ${cls}"></span>`;
+    }
+    cells += '<span class="sb-c rest"></span>';
+  }
+  return `<div class="t15-head"><b class="t15-title">${w}주차 도장판</b><span class="muted small">도장 ${filled}개</span></div>
+    <div class="stampboard">${head}${cells}</div>
+    <div class="sb-foot"><span>세로 칸 = 하루 · 레슨 하나에 도장 하나</span><span>일요일은 쉬어요</span></div>`;
 }
 
 /* ============ 어느 화면에서나 쓰는 '이전' 버튼 (오른쪽 위 고정, 투명 배경) ============
@@ -1029,7 +1057,7 @@ async function renderHome() {
   const todayCount = Number(S.completed[todayStr()]) || 0;
   const plan = data ? buildSteps(data, type, false, false) : [];
   const prog = S.progress && S.progress.cursor === c ? S.progress.done : [];
-  plan.forEach((x) => { if (prog.includes(x.kind)) x.done = true; });
+  plan.forEach((x) => { if (prog.includes(stepKey(x))) x.done = true; });
   const dueCount = Object.values(S.srs).filter((x) => x.due <= todayStr()).length;
 
   const labels = ['이전', '현재', '다음'];
@@ -1046,7 +1074,8 @@ async function renderHome() {
   if (!data) {
     action = `<p class="muted">이 주차 콘텐츠(<code>${weekPath(w)}</code>)가 아직 없습니다. 파일을 추가하면 바로 열립니다.</p>`;
   } else {
-    action = `<div class="row"><button id="start" class="primary">${prog.length ? '이어서 학습하기 →' : todayCount ? '다음 일차 학습하기 →' : '오늘 학습 시작 →'}</button>
+    const nk = plan.filter((x) => !x.opt).findIndex((x) => !x.done);
+    action = `<div class="row"><button id="start" class="primary wide">${prog.length && nk > 0 ? `이어서 하기 · 레슨 ${nk + 1}` : todayCount ? '다음 일차 시작하기' : '오늘 학습 시작'}</button>
       ${todayCount ? `<button id="practice" ${dueCount ? '' : 'disabled'}>복습 카드 더 하기${dueCount ? ` (${dueCount})` : ''}</button>` : ''}</div>`;
   }
 
@@ -1063,6 +1092,7 @@ async function renderHome() {
       ${plan.length ? courseHTML(plan, todayCount) : ''}
       ${action}
     </section>
+    ${data ? `<section class="panel">${stampBoardHTML(w, c, plan)}</section>` : ''}
     <section class="panel">
       <div class="lessons">${lessons}</div>
     </section>
@@ -1264,10 +1294,10 @@ async function startSession(practice, target) {
   session = { steps, i: 0, type, practice, free, week: w, checkScore: null, lex, bam0: B().total };
   // 오늘 진도 학습: 이전에 완료한 단계 복원
   if (!practice && !free && S.progress && S.progress.cursor === S.cursor) {
-    steps.forEach((x) => { if (S.progress.done.includes(x.kind)) x.done = true; });
+    steps.forEach((x) => { if (S.progress.done.includes(stepKey(x))) x.done = true; });
   }
   const first = steps.findIndex((x) => !x.done);
-  if (first < 0) return finish();
+  if (first < 0 || steps.every((x) => x.done || x.opt)) return finish();
   session.i = first;
   renderStep();
 }
@@ -1276,18 +1306,38 @@ async function startSession(practice, target) {
 function markDone(st) {
   st.done = true;
   if (session && !session.free && !session.practice) {
-    S.progress = { cursor: S.cursor, done: session.steps.filter((x) => x.done).map((x) => x.kind) };
+    S.progress = { cursor: S.cursor, done: session.steps.filter((x) => x.done).map(stepKey) };
     save();
   }
 }
-// 다음 미완료 단계로, 전부 끝났으면 그날 학습 완료
+// 필수 레슨 하나를 끝내면(마지막 레슨 제외) 도장 화면: 오늘 수첩에 도장 N개 → 다음 레슨 / 오늘은 여기까지
+function lessonBreak(st) {
+  if (!session || session.practice || session.free || session.extra || st.opt) return false;
+  const req = session.steps.filter((x) => !x.opt), left = req.filter((x) => !x.done);
+  if (!left.length) return false;
+  const nx = left[0], done = req.filter((x) => x.done).length;
+  viewToken++; stopRec();
+  const seals = req.map((x) => (x.done ? sealHTML(x, x === st ? 'pop' : '') : `<span class="seal empty">${esc(x.title)}</span>`)).join('');
+  app.innerHTML = `<section class="panel lessonend">
+    <div class="muted small">${session.week}주차 ${(S.cursor % DAYS_PER_WEEK) + 1}일차 · 레슨 ${done} / ${req.length}</div>
+    <h2 class="le-title">오늘 수첩에 도장 ${done}개</h2>
+    <div class="le-seals">${seals}</div>
+    <p class="muted">${left.reduce((n, x) => n + x.min, 0)}분만 더 하면 오늘 칸이 다 찹니다.</p>
+    <div class="le-btns"><button id="le-next" class="primary wide">다음 레슨 · ${esc(nx.title)} (${nx.min}분)</button>
+    <button id="le-stop" class="wide">오늘은 여기까지</button></div>
+  </section>`;
+  window.scrollTo(0, 0);
+  document.getElementById('le-next').onclick = () => advance();
+  document.getElementById('le-stop').onclick = () => go('home');
+  return true;
+}
+// 다음 미완료 단계로, 필수 레슨이 전부 끝났으면 그날 학습 완료(「더 하기」만 하는 세션은 전부 끝나야)
 function advance() {
   const n = session.steps.length;
-  if (session.steps.every((x) => x.done)) return finish();
-  for (let k = 1; k <= n; k++) {
-    const j = (session.i + k) % n;
-    if (!session.steps[j].done) { session.i = j; break; }
-  }
+  if (session.steps.every((x) => x.done || (x.opt && !session.extra))) return finish();
+  const order = [...Array(n)].map((_, k) => (session.i + 1 + k) % n), S_ = session.steps;
+  const j = order.find((k) => !S_[k].done && !S_[k].opt) ?? order.find((k) => !S_[k].done);   // 필수 레슨을 먼저
+  if (j != null) session.i = j;
   renderStep();
 }
 
@@ -1298,7 +1348,7 @@ function renderStep() {
   stopRec();
   if (session.i >= session.steps.length) return finish();
   const st = session.steps[session.i];
-  const next = () => { markDone(st); advance(); };
+  const next = () => { markDone(st); if (!lessonBreak(st)) advance(); };
   const handlers = {
     srs: stepSRS, words: stepWords, sentences: stepSentences,
     grammar: stepGrammar, speak: stepLines, dialogue: stepLines, quiz: stepQuiz, build: stepBuildGame,
@@ -2527,7 +2577,7 @@ async function warnIncomplete(target) {
   const c = S.cursor, cw = weekOf(c), cd = dayOf(c);
   const data = await getJSON(weekPath(cw));
   const prog = S.progress && S.progress.cursor === c ? S.progress.done : [];
-  const left = data ? buildSteps(data, DAY_TYPES[cd], false, false).filter((x) => !prog.includes(x.kind)).map((x) => x.title) : [];
+  const left = data ? buildSteps(data, DAY_TYPES[cd], false, false).filter((x) => !x.opt && !prog.includes(stepKey(x))).map((x) => x.title) : [];
   const msg = `⚠️ ${cw}주차 ${cd + 1}일차(${DAY_TYPES[cd].label})를 아직 마치지 않았어요.\n` +
     (left.length ? `남은 단계: ${left.join(' · ')}\n` : '') +
     `\n각 일차의 모든 단계를 완료해야 다음 일차로 넘어갈 수 있고 진척률에 반영됩니다.\n\n[확인] 지금 일차를 이어서 학습\n[취소] 선택한 일차를 미리 보기만 하기(진척률 미반영)`;
@@ -2537,13 +2587,27 @@ async function warnIncomplete(target) {
 async function exitSession() {
   if (!session) return go('home');
   const { free, week } = session;
+  if (session.extra) return go('home');
   if (free) return renderWeek(week);
   if (!(await askConfirm('학습을 중단하고 홈으로 돌아갈까요?\n(완료한 단계는 저장되며, 모든 단계를 마쳐야 오늘 진도에 반영됩니다)'))) return;
   go('home');
 }
 
+// 「더 하기」 한 가지만 하는 세션(진도·도장과 상관없음)
+function startExtra(st, type, week) {
+  session = { steps: [{ ...st, done: false }], i: 0, type, practice: false, free: true, extra: true, week, checkScore: null, lex: null, bam0: B().total };
+  renderStep();
+}
 function finish() {
   const { practice, free, week } = session;
+  if (session.extra) {
+    app.innerHTML = `<section class="panel center"><div class="resultpanda">${pandaFace('love')}</div><h2>더 하기 완료! 👍</h2>
+      <p class="muted">${esc(session.steps[0].title)}까지 해냈어요.</p><div class="row"><button id="home" class="primary wide">홈으로</button></div></section>`;
+    document.getElementById('home').onclick = () => go('home');
+    session = null;
+    return;
+  }
+  const req = session.steps.filter((x) => !x.opt), extras = session.steps.filter((x) => x.opt && !x.done), dType = session.type;
   let bamLines = [];
   if (!practice && !free) {
     if (session.type.id === 'check' && session.checkScore !== null) S.checks[week] = session.checkScore;
@@ -2565,18 +2629,20 @@ function finish() {
   const more = !practice && !free && S.cursor < TOTAL_SESSIONS;
   const note = free ? '<p class="muted">현재 진도가 아닌 차시여서 진척률에는 반영되지 않았습니다.</p>'
     : practice ? '' : `<p>연속 학습 <b>${streak()}일</b> · 오늘 <b>${todayN}일차</b> 완료</p>`;
-  app.innerHTML = `<section class="panel center">
-    <div class="resultpanda">${pandaFace('love')}</div>
-    <h2>${title}</h2>
+  const real = !practice && !free;
+  app.innerHTML = `<section class="panel center${real ? ' lessonend' : ''}">
+    ${real ? `<h2 class="le-title">오늘 칸을 다 채웠어요</h2><div class="le-seals">${req.map((x, k) => sealHTML(x, k === req.length - 1 ? 'pop' : '')).join('')}</div>` : `<div class="resultpanda">${pandaFace('love')}</div><h2>${title}</h2>`}
     ${note}
     ${bamGain > 0 ? `<p class="bam-gain">${BAM.icon} <b>+${bamGain} ${BAM.name}</b></p><div class="muted small">${bamLines.map(esc).join(' · ')}</div>` : ''}
     ${bamNew.map((m) => `<p class="muted small">${esc(m)}</p>`).join('')}
+    ${real && extras.length ? `<div class="le-more"><b>더 하기 (선택)</b><div class="row">${extras.map((x, k) => `<button data-extra="${k}">+ ${esc(x.title)} (${x.min}분)</button>`).join('')}</div></div>` : ''}
     <div class="row">
       ${free ? '<button id="toweek">차시 화면으로</button>' : ''}
       ${more ? '<button id="again">다음 일차 이어서 학습 →</button>' : ''}
       <button id="home" class="primary">홈으로</button>
     </div>
   </section>`;
+  app.querySelectorAll('[data-extra]').forEach((b) => { b.onclick = () => startExtra(extras[+b.dataset.extra], dType, week); });
   document.getElementById('home').onclick = () => go('home');
   const tw = document.getElementById('toweek');
   if (tw) tw.onclick = () => renderWeek(week);
@@ -3216,6 +3282,7 @@ function go(view) {
   session = null;
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   document.body.classList.toggle('ko-khaki', curSubject() === 'ko');   // 한국사: 모든 탭 카키 배경
+  document.body.classList.toggle('zh-ink', curSubject() === 'zh');     // 중국어: 도장 수첩(한지·먹·인주) 색
   ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
     analysis: () => (curSubject() === 'bi' ? renderBiAnalysis() : renderKoAnalysis()), birec: () => renderBiRecords(), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
 }
