@@ -42,12 +42,18 @@ def check_against_app(rows):
         p = os.path.join(REPO, page)
         if not os.path.exists(p):
             continue
-        m = re.search(r"const ZH_IDS = (\{.*?\});", open(p, encoding="utf-8").read(), re.S)
+        src = open(p, encoding="utf-8").read()
+        m = re.search(r"const ZH_IDS = (\{.*?\});", src, re.S)
         if not m:
             print(f"{page}: ZH_IDS 를 못 찾음")
             continue
+        table = json.loads(m.group(1))
+        mb = re.search(r"const ZH_B = (\{.*?\});", src, re.S)   # 대화 B역 남성 음성(b 번호)
+        if mb:
+            table = {**{f"{t}\x00b": i for t, i in json.loads(mb.group(1)).items()}, **table}
         by_id = {}
-        for text, id_ in json.loads(m.group(1)).items():
+        for text, id_ in table.items():
+            text = text.split("\x00")[0]
             by_id.setdefault(id_, set()).add(text)
         bad = [(i, t, sorted(by_id.get(i, []))) for i, t in rows if t not in by_id.get(i, ())]
         if bad:

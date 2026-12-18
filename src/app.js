@@ -463,8 +463,10 @@ let zhAudioEl = null; const zhMiss = {};
 let speakBusy = false, speakTimer = 0;   // 발음이 끝나기 전에는 true (단어 학습에서 다음 단어 클릭을 막는 데 쓴다)
 const speakStart = () => { speakBusy = true; clearTimeout(speakTimer); speakTimer = setTimeout(() => { speakBusy = false; document.querySelectorAll('.wcard.speaking').forEach((c) => c.classList.remove('speaking')); }, 9000); };   // 끝 신호가 없어도 9초 뒤엔 풀림
 const speakEnd = () => { speakBusy = false; clearTimeout(speakTimer); document.querySelectorAll('.wcard.speaking').forEach((c) => c.classList.remove('speaking')); };
-function speak(text) {
-  const id = ZH_IDS[String(text).trim()];
+// sp === 'B' 이면 대화 B역 전용 남성 음성(ZH_B, audio/zh/b/)을 먼저 쓴다. 없으면 공통 음원.
+function speak(text, sp) {
+  const t = String(text).trim();
+  const id = (sp === 'B' && typeof ZH_B !== 'undefined' && ZH_B[t]) || ZH_IDS[t];
   if (!id || zhMiss[id]) return speakTTS(text);
   try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
   speakStart();
@@ -1595,7 +1597,7 @@ function lineHTML(l, o = {}) {
 
 // 따라 말하기: 핵심 문장과 같은 3단 구성(뜻 / 한자·병음 버튼 / 결과), 🔊·🎤·⏺는 맨 아래
 function speakLineHTML(l, week) {
-  return `<div class="line sxl" data-zh="${esc(l.zh)}" data-lw="${week}"><div class="sx">
+  return `<div class="line sxl" data-zh="${esc(l.zh)}" data-lw="${week}"${l.sp ? ` data-sp="${esc(l.sp)}"` : ''}><div class="sx">
     <div class="sx-ko wfx">${esc(l.ko)}</div>
     <div class="sx-btns">
       <button type="button" class="sx-b" data-rv="zh" aria-expanded="false">한자</button>
@@ -3043,7 +3045,10 @@ if (titleEl) {
 }
 app.addEventListener('click', (e) => {
   const say = e.target.closest('[data-say]');
-  if (say) return speak(say.dataset.say);
+  if (say) {   // 대화 줄이면 화자(A/B)를 함께 넘겨 B역은 남성 음성으로
+    const ln = say.closest('.line'), spEl = ln && ln.querySelector('.sp');
+    return speak(say.dataset.say, spEl ? spEl.textContent.trim() : (ln && ln.dataset.sp) || '');
+  }
 
   const kb = e.target.closest('[data-ko]');
   if (kb) return koClick(kb.dataset.ko);

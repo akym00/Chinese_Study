@@ -1825,3 +1825,129 @@ d284.mp3,35,회화,行，我再带点儿饮料和啤酒。,"Xíng, wǒ zài dài
 s378.mp3,36,문장,我的自行车被弟弟骑走了，今天坐地铁上班。,"Wǒ de zìxíngchē bèi dìdi qí zǒu le, jīntiān zuò dìtiě shàngbān.",남동생이 제 자전거를 타고 가 버려서 오늘은 지하철로 출근해요.
 d285.mp3,36,회화,你好，我先介绍一下，我叫王明，是中国人，住在北京。你呢？,"Nǐ hǎo, wǒ xiān jièshào yíxià, wǒ jiào Wáng Míng, shì Zhōngguórén, zhù zài Běijīng. Nǐ ne?","안녕하세요, 먼저 소개할게요. 저는 왕밍이고 중국인이에요, 베이징에 살아요. 당신은요?"
 d286.mp3,36,회화,学了一年多。我每天学十五分钟，周末也练习。,"Xué le yì nián duō. Wǒ měitiān xué shíwǔ fēnzhōng, zhōumò yě liànxí.",1년 조금 넘었어요. 매일 15분씩 공부하고 주말에도 연습해요.
+b001.mp3,1,회화B,你好！我叫王明。你呢？,Nǐ hǎo! Wǒ jiào Wáng Míng. Nǐ ne?,안녕하세요! 저는 왕밍입니다. 당신은요?
+b002.mp3,1,회화B,我也很高兴。我是中国人，你呢？,"Wǒ yě hěn gāoxìng. Wǒ shì Zhōngguórén, nǐ ne?","저도 반갑습니다. 저는 중국인인데, 당신은요?"
+b003.mp3,1,회화B,再见！,Zàijiàn!,안녕히 가세요!
+b004.mp3,2,회화B,我是韩国人。你呢？,Wǒ shì Hánguórén. Nǐ ne?,저는 한국인입니다. 당신은요?
+b005.mp3,2,회화B,我住在首尔。你喜欢吃什么？,Wǒ zhù zài Shǒu'ěr. Nǐ xǐhuan chī shénme?,저는 서울에 삽니다. 무엇을 즐겨 드세요?
+b006.mp3,2,회화B,我也喜欢喝茶！你是我的朋友。,Wǒ yě xǐhuan hē chá! Nǐ shì wǒ de péngyou.,저도 차를 좋아해요! 당신은 제 친구예요.
+b007.mp3,3,회화B,我今年三十岁。你呢？,Wǒ jīnnián sānshí suì. Nǐ ne?,저는 올해 서른입니다. 당신은요?
+b008.mp3,3,회화B,我的号码是零一零，一二三四，五六七八。,"Wǒ de hàomǎ shì líng yāo líng, yāo èr sān sì, wǔ liù qī bā.",제 번호는 010-1234-5678입니다.
+b009.mp3,3,회화B,不客气。,Bú kèqi.,천만에요.
+b010.mp3,4,회화B,我家有四口人：爸爸、妈妈、姐姐和我。你呢？,"Wǒ jiā yǒu sì kǒu rén: bàba, māma, jiějie hé wǒ. Nǐ ne?","우리 가족은 네 명이에요. 아빠, 엄마, 누나(언니)와 저예요. 당신은요?"
+b011.mp3,4,회화B,你的弟弟和妹妹都是学生吗？,Nǐ de dìdi hé mèimei dōu shì xuésheng ma?,남동생과 여동생은 모두 학생이에요?
+b012.mp3,4,회화B,认识你，我很高兴！,"Rènshi nǐ, wǒ hěn gāoxìng!",만나서 반가워요!
+b013.mp3,5,회화B,今天十一月十八号，星期三。,"Jīntiān shíyī yuè shíbā hào, xīngqī sān.",오늘은 11월 18일 수요일이에요.
+b014.mp3,5,회화B,我的生日是三月五号。你呢？,Wǒ de shēngrì shì sān yuè wǔ hào. Nǐ ne?,제 생일은 3월 5일이에요. 당신은요?
+b015.mp3,5,회화B,明天星期四，生日快乐！,"Míngtiān xīngqī sì, shēngrì kuàilè!","내일은 목요일이네요, 생일 축하해요!"
+b016.mp3,6,회화B,我想买苹果。这个多少钱？,Wǒ xiǎng mǎi píngguǒ. Zhège duōshao qián?,사과를 사고 싶어요. 이건 얼마예요?
+b017.mp3,6,회화B,太贵了！那个呢？,Tài guì le! Nàge ne?,너무 비싸요! 저건요?
+b018.mp3,6,회화B,好，我要两斤。,"Hǎo, wǒ yào liǎng jīn.","좋아요, 두 근 주세요."
+b019.mp3,7,회화B,你好！请问，你们想吃什么？,"Nǐ hǎo! Qǐngwèn, nǐmen xiǎng chī shénme?",안녕하세요! 무엇을 드시겠어요?
+b020.mp3,7,회화B,好的。这个菜不辣。你想喝什么？,Hǎo de. Zhège cài bú là. Nǐ xiǎng hē shénme?,알겠습니다. 이 요리는 맵지 않아요. 뭘 마시겠어요?
+b021.mp3,7,회화B,有。,Yǒu.,있어요.
+b022.mp3,8,회화B,银行在医院旁边。你坐地铁去。,Yínháng zài yīyuàn pángbiān. Nǐ zuò dìtiě qù.,은행은 병원 옆에 있어요. 지하철을 타고 가세요.
+b023.mp3,8,회화B,不远，很近。,"Bù yuǎn, hěn jìn.","멀지 않아요, 아주 가까워요."
+b024.mp3,8,회화B,不是，在右边。,"Bú shì, zài yòubiān.","아니요, 오른쪽에 있어요."
+b025.mp3,9,회화B,我常常看电影，听音乐。你呢？,"Wǒ chángchang kàn diànyǐng, tīng yīnyuè. Nǐ ne?",자주 영화를 보고 음악을 들어요. 당신은요?
+b026.mp3,9,회화B,我不会，我想学。,"Wǒ bú huì, wǒ xiǎng xué.","못해요, 배우고 싶어요."
+b027.mp3,9,회화B,太好了！,Tài hǎo le!,정말 좋아요!
+b028.mp3,10,회화B,我头疼，我感冒了。,"Wǒ tóu téng, wǒ gǎnmào le.","머리가 아파요, 감기에 걸렸어요."
+b029.mp3,10,회화B,好。今天天气怎么样？,Hǎo. Jīntiān tiānqì zěnmeyàng?,네. 오늘 날씨는 어때요?
+b030.mp3,10,회화B,谢谢！,Xièxie!,고맙습니다!
+b031.mp3,11,회화B,我在公司上班。你呢？,Wǒ zài gōngsī shàngbān. Nǐ ne?,회사에 다녀요. 당신은요?
+b032.mp3,11,회화B,你每天都很忙吗？,Nǐ měitiān dōu hěn máng ma?,매일 바빠요?
+b033.mp3,11,회화B,我很忙，因为我的老板每天都开会。,"Wǒ hěn máng, yīnwèi wǒ de lǎobǎn měitiān dōu kāihuì.","저는 바빠요, 사장님이 매일 회의를 하거든요."
+b034.mp3,12,회화B,我叫金敏，我是韩国人。我在学习汉语。,"Wǒ jiào Jīn Mǐn, wǒ shì Hánguórén. Wǒ zài xuéxí Hànyǔ.",저는 김민이고 한국인이에요. 중국어를 공부하고 있어요.
+b035.mp3,12,회화B,不，我的汉语不太好，但是我觉得汉语很有意思。,"Bù, wǒ de Hànyǔ bú tài hǎo, dànshì wǒ juéde Hànyǔ hěn yǒu yìsi.","아니에요, 아직 잘 못하지만 중국어가 재미있다고 생각해요."
+b036.mp3,12,회화B,因为我想和中国朋友说汉语，所以我每天学习。,"Yīnwèi wǒ xiǎng hé Zhōngguó péngyou shuō Hànyǔ, suǒyǐ wǒ měitiān xuéxí.",중국 친구와 중국어로 이야기하고 싶어서 매일 공부해요.
+b037.mp3,13,회화B,我去逛街了，还买了一件衣服。你呢？,"Wǒ qù guàngjiē le, hái mǎile yí jiàn yīfu. Nǐ ne?",쇼핑하러 가서 옷도 한 벌 샀어요. 당신은요?
+b038.mp3,13,회화B,你昨天没和大学同学见面吗？,Nǐ zuótiān méi hé dàxué tóngxué jiànmiàn ma?,어제 대학 동창이랑 안 만났어요?
+b039.mp3,13,회화B,他迟到了吗？,Tā chídào le ma?,그가 지각했어요?
+b040.mp3,14,회화B,去过，我以前去过北京和上海。,"Qùguo, wǒ yǐqián qùguo Běijīng hé Shànghǎi.","네, 예전에 베이징과 상하이에 가 봤어요."
+b041.mp3,14,회화B,我是去年夏天和朋友一起去的。,Wǒ shì qùnián xiàtiān hé péngyou yìqǐ qù de.,작년 여름에 친구와 같이 갔어요.
+b042.mp3,14,회화B,去过，我在长城拍了很多照片。,"Qùguo, wǒ zài Chángchéng pāile hěn duō zhàopiàn.",가 봤어요. 만리장성에서 사진을 많이 찍었어요.
+b043.mp3,14,회화B,吃过，很好吃！但是我从来没吃过火锅。,"Chīguo, hěn hǎochī! Dànshì wǒ cónglái méi chīguo huǒguō.","먹어 봤어요, 맛있어요! 하지만 훠궈는 한 번도 안 먹어 봤어요."
+b044.mp3,15,회화B,我在路上，正在坐地铁。你呢？,"Wǒ zài lùshang, zhèngzài zuò dìtiě. Nǐ ne?",가는 길이고 지금 지하철 타고 있어요. 당신은요?
+b045.mp3,15,회화B,他做的菜好吃吗？,Tā zuò de cài hǎochī ma?,그가 만든 요리 맛있어요?
+b046.mp3,15,회화B,好，我马上到。,"Hǎo, wǒ mǎshàng dào.","네, 곧 도착해요."
+b047.mp3,16,회화B,是，但是这件比那件贵。,"Shì, dànshì zhè jiàn bǐ nà jiàn guì.","맞아요, 하지만 이게 저것보다 비싸요."
+b048.mp3,16,회화B,贵五十块。,Guì wǔshí kuài.,50위안 비싸요.
+b049.mp3,16,회화B,但是这件更新，也更漂亮。,"Dànshì zhè jiàn gèng xīn, yě gèng piàoliang.",하지만 이게 더 새것이고 더 예뻐요.
+b050.mp3,17,회화B,没看见。你找了吗？,Méi kànjiàn. Nǐ zhǎo le ma?,못 봤어요. 찾아 봤어요?
+b051.mp3,17,회화B,你再找一下吧，我帮你。,"Nǐ zài zhǎo yíxià ba, wǒ bāng nǐ.","다시 한번 찾아 봐요, 제가 도와줄게요."
+b052.mp3,17,회화B,太好了！你没丢。,Tài hǎo le! Nǐ méi diū.,잘됐네요! 안 잃어버렸네요.
+b053.mp3,18,회화B,还没有，我还在路上。你在哪儿？,"Hái méiyǒu, wǒ hái zài lùshang. Nǐ zài nǎr?","아직요, 아직 가는 중이에요. 어디예요?"
+b054.mp3,18,회화B,外面在下雨，你进去等吧。,"Wàimiàn zài xià yǔ, nǐ jìnqu děng ba.",밖에 비 오니까 안에 들어가서 기다려요.
+b055.mp3,18,회화B,带了。我马上到，我们一起上楼去吧。,"Dài le. Wǒ mǎshàng dào, wǒmen yìqǐ shàng lóu qù ba.",가져왔어요. 곧 도착하니까 같이 올라가요.
+b056.mp3,19,회화B,你好，金敏！有什么事吗？,"Nǐ hǎo, Jīn Mǐn! Yǒu shénme shì ma?","안녕하세요, 김민 씨! 무슨 일이에요?"
+b057.mp3,19,회화B,周六下午我方便。要不要一起看电影？,Zhōuliù xiàwǔ wǒ fāngbiàn. Yào bu yào yìqǐ kàn diànyǐng?,토요일 오후에 괜찮아요. 같이 영화 볼래요?
+b058.mp3,19,회화B,两点吧，在电影院门口见。,"Liǎng diǎn ba, zài diànyǐngyuàn ménkǒu jiàn.","2시요, 영화관 입구에서 봐요."
+b059.mp3,19,회화B,没问题，生日快乐！周六见！,"Méi wèntí, shēngrì kuàilè! Zhōuliù jiàn!","문제없어요, 생일 축하해요! 토요일에 봐요!"
+b060.mp3,20,회화B,订好了，我们坐高铁。,"Dìng hǎo le, wǒmen zuò gāotiě.","예약했어요, 우리 고속철도 타요."
+b061.mp3,20,회화B,从北京到上海，坐高铁很方便，也不贵。,"Cóng Běijīng dào Shànghǎi, zuò gāotiě hěn fāngbiàn, yě bú guì.",베이징에서 상하이까지는 고속철도가 편하고 비싸지도 않아요.
+b062.mp3,20,회화B,大概四个半小时。,Dàgài sì ge bàn xiǎoshí.,대략 네 시간 반이요.
+b063.mp3,20,회화B,明天早上七点出发，要提前到车站。一会儿我给你发短信。,"Míngtiān zǎoshang qī diǎn chūfā, yào tíqián dào chēzhàn. Yíhuìr wǒ gěi nǐ fā duǎnxìn.",내일 아침 7시에 출발하니까 미리 역에 가야 해요. 이따가 문자 보낼게요.
+b064.mp3,21,회화B,好的，请给我看一下您的护照。,"Hǎo de, qǐng gěi wǒ kàn yíxià nín de hùzhào.","네, 여권을 좀 보여 주세요."
+b065.mp3,21,회화B,在八楼，电梯在左边。这是您的钥匙。,"Zài bā lóu, diàntī zài zuǒbian. Zhè shì nín de yàoshi.","8층이고, 엘리베이터는 왼쪽에 있어요. 이게 열쇠예요."
+b066.mp3,21,회화B,早上六点半到十点，在一楼。,"Zǎoshang liù diǎn bàn dào shí diǎn, zài yī lóu.","아침 6시 반부터 10시까지, 1층에서 해요."
+b067.mp3,21,회화B,当然有。明天中午十二点以前请退房。要不要给您叫出租车去机场？,Dāngrán yǒu. Míngtiān zhōngwǔ shí'èr diǎn yǐqián qǐng tuìfáng. Yào bu yào gěi nín jiào chūzūchē qù jīchǎng?,물론 있어요. 내일 정오 12시 전에 체크아웃해 주세요. 공항 가는 택시를 불러 드릴까요?
+b068.mp3,22,회화B,可以。您要什么尺码？,Kěyǐ. Nín yào shénme chǐmǎ?,네. 무슨 사이즈를 원하세요?
+b069.mp3,22,회화B,好的，您试试这件。这两件差不多，这件比较便宜。,"Hǎo de, nín shìshi zhè jiàn. Zhè liǎng jiàn chàbuduō, zhè jiàn bǐjiào piányi.","네, 이걸 입어 보세요. 두 벌이 비슷한데 이게 비교적 싸요."
+b070.mp3,22,회화B,有黑色和白色。您要黑色的还是白色的？,Yǒu hēisè hé báisè. Nín yào hēisè de háishi báisè de?,"검은색과 흰색이 있어요. 검은색으로 하시겠어요, 흰색으로 하시겠어요?"
+b071.mp3,22,회화B,可以打九折。您刷卡还是付现金？,Kěyǐ dǎ jiǔ zhé. Nín shuākǎ háishi fù xiànjīn?,"10% 할인해 드릴게요. 카드로 하시겠어요, 현금으로 하시겠어요?"
+b072.mp3,23,회화B,好的，这是菜单。要不要我推荐一下？,"Hǎo de, zhè shì càidān. Yào bu yào wǒ tuījiàn yíxià?","네, 메뉴판이에요. 제가 추천해 드릴까요?"
+b073.mp3,23,회화B,我们的饺子和汤都很有名。,Wǒmen de jiǎozi hé tāng dōu hěn yǒumíng.,저희 만두와 국이 모두 유명해요.
+b074.mp3,23,회화B,好的。请问您要辣的还是不辣的？,Hǎo de. Qǐngwèn nín yào là de háishi bú là de?,"네. 매운 것으로 하시겠어요, 안 매운 것으로 하시겠어요?"
+b075.mp3,23,회화B,好的，吃不完可以打包。,"Hǎo de, chī bu wán kěyǐ dǎbāo.","네, 다 못 드시면 포장해 드릴 수 있어요."
+b076.mp3,24,회화B,我去超市买东西了，还给你打了电话。,"Wǒ qù chāoshì mǎi dōngxi le, hái gěi nǐ dǎ le diànhuà.","슈퍼에 장 보러 갔고, 당신에게 전화도 했어요."
+b077.mp3,24,회화B,没关系。周末你有空吗？要不要一起去公园？,Méi guānxi. Zhōumò nǐ yǒu kòng ma? Yào bu yào yìqǐ qù gōngyuán?,괜찮아요. 주말에 시간 있어요? 같이 공원에 갈래요?
+b078.mp3,24,회화B,邮局离公园很近，我们在公园入口见吧。,"Yóujú lí gōngyuán hěn jìn, wǒmen zài gōngyuán rùkǒu jiàn ba.","우체국은 공원에서 가까우니까, 공원 입구에서 만나요."
+b079.mp3,24,회화B,没问题，到了给我打电话或者发短信。,"Méi wèntí, dàole gěi wǒ dǎ diànhuà huòzhě fā duǎnxìn.","문제없어요, 도착하면 전화나 문자 주세요."
+b080.mp3,25,회화B,是不是感冒了？咳嗽吗？,Shì bu shì gǎnmào le? Késou ma?,감기 아니에요? 기침도 해요?
+b081.mp3,25,회화B,先量一下体温吧。,Xiān liáng yíxià tǐwēn ba.,먼저 체온을 재 봅시다.
+b082.mp3,25,회화B,不严重。我给你开退烧药，一天三次，每次两片。,"Bù yánzhòng. Wǒ gěi nǐ kāi tuìshāoyào, yì tiān sān cì, měicì liǎng piàn.","심각하진 않아요. 해열제를 처방해 드릴게요. 하루 세 번, 한 번에 두 알씩이에요."
+b083.mp3,25,회화B,饭后吃，还要多喝水，多休息。健康最重要！,"Fànhòu chī, hái yào duō hē shuǐ, duō xiūxi. Jiànkāng zuì zhòngyào!","식후에 드시고, 물을 많이 마시고 푹 쉬세요. 건강이 제일 중요해요!"
+b084.mp3,26,회화B,我住在公司附近，房子不太大，但是很干净。,"Wǒ zhù zài gōngsī fùjìn, fángzi bú tài dà, dànshì hěn gānjìng.",회사 근처에 살아요. 집이 그다지 크진 않지만 아주 깨끗해요.
+b085.mp3,26,회화B,一个月四千块，不便宜。,"Yí ge yuè sìqiān kuài, bù piányi.",한 달에 4천 위안이라 싸진 않아요.
+b086.mp3,26,회화B,你想租什么样的房子？,Nǐ xiǎng zū shénme yàng de fángzi?,어떤 집을 구하고 싶어요?
+b087.mp3,26,회화B,我们楼有电梯，房间里有空调和网络，你明天来看看吧。,"Wǒmen lóu yǒu diàntī, fángjiān lǐ yǒu kōngtiáo hé wǎngluò, nǐ míngtiān lái kànkan ba.",우리 건물은 엘리베이터가 있고 방에 에어컨과 인터넷도 있어요. 내일 와서 한번 보세요.
+b088.mp3,27,회화B,我喜欢运动，常常去公园跑步。除了跑步以外，我还喜欢游泳。,"Wǒ xǐhuan yùndòng, chángcháng qù gōngyuán pǎobù. Chúle pǎobù yǐwài, wǒ hái xǐhuan yóuyǒng.",운동을 좋아해서 공원에 자주 뛰러 가요. 달리기 말고 수영도 좋아해요.
+b089.mp3,27,회화B,爬山很有意思。你一个人去吗？,Páshān hěn yǒu yìsi. Nǐ yí ge rén qù ma?,등산 재미있죠. 혼자 가요?
+b090.mp3,27,회화B,有空！我也想去。,Yǒu kòng! Wǒ yě xiǎng qù.,시간 있어요! 저도 가고 싶어요.
+b091.mp3,27,회화B,好啊，那我们早上八点在车站见吧。,"Hǎo a, nà wǒmen zǎoshang bā diǎn zài chēzhàn jiàn ba.","좋아요, 그럼 아침 8시에 정류장에서 만나요."
+b092.mp3,28,회화B,还没有，我马上看。,"Hái méiyǒu, wǒ mǎshàng kàn.","아직요, 바로 볼게요."
+b093.mp3,28,회화B,还没写完，事情太多了，我今天要加班。,"Hái méi xiěwán, shìqing tài duō le, wǒ jīntiān yào jiābān.",아직 다 못 썼어요. 일이 너무 많아서 오늘 야근해야 해요.
+b094.mp3,28,회화B,好的，谢谢你的帮助。我写完就发给你。,"Hǎo de, xièxie nǐ de bāngzhù. Wǒ xiě wán jiù fā gěi nǐ.","알겠어요, 도와줘서 고마워요. 다 쓰면 바로 보낼게요."
+b095.mp3,28,회화B,没问题，我马上去打印。,"Méi wèntí, wǒ mǎshàng qù dǎyìn.","문제없어요, 바로 가서 인쇄할게요."
+b096.mp3,29,회화B,还没有，我今天晚上去图书馆复习。,"Hái méiyǒu, wǒ jīntiān wǎnshang qù túshūguǎn fùxí.","아직요, 오늘 저녁에 도서관에 가서 복습하려고요."
+b097.mp3,29,회화B,老师说不太难。别忘记带词典。,Lǎoshī shuō bú tài nán. Bié wàngjì dài cídiǎn.,선생님이 그다지 어렵지 않대요. 사전 가져오는 거 잊지 마요.
+b098.mp3,29,회화B,我们一起练习吧，我可以教你。,"Wǒmen yìqǐ liànxí ba, wǒ kěyǐ jiāo nǐ.","같이 연습해요, 제가 가르쳐 줄게요."
+b099.mp3,29,회화B,好，我一吃完饭就去。一起努力！,"Hǎo, wǒ yì chīwán fàn jiù qù. Yìqǐ nǔlì!","좋아요, 밥 먹자마자 갈게요. 같이 열심히 해요!"
+b100.mp3,30,회화B,好的。你把手机放在哪儿了？,Hǎo de. Nǐ bǎ shǒujī fàng zài nǎr le?,네. 휴대폰은 어디에 뒀어요?
+b101.mp3,30,회화B,桌子上没有手机啊。,Zhuōzi shang méiyǒu shǒujī a.,책상 위에 휴대폰이 없는데요.
+b102.mp3,30,회화B,给你。,Gěi nǐ.,여기요.
+b103.mp3,30,회화B,以后别把手机放在椅子上了。,Yǐhòu bié bǎ shǒujī fàng zài yǐzi shang le.,앞으로는 휴대폰을 의자 위에 두지 마세요.
+b104.mp3,31,회화B,别着急，你再找找。,"Bié zháojí, nǐ zài zhǎozhao.",조급해하지 말고 다시 찾아봐.
+b105.mp3,31,회화B,里面有什么？,Lǐmiàn yǒu shénme?,안에 뭐가 있었는데?
+b106.mp3,31,회화B,那你先报警，再给银行打电话。,"Nà nǐ xiān bàojǐng, zài gěi yínháng dǎ diànhuà.","그럼 먼저 경찰에 신고하고, 그다음에 은행에 전화해."
+b107.mp3,31,회화B,没问题，走吧。,"Méi wèntí, zǒu ba.","문제없어, 가자."
+b108.mp3,32,회화B,个子很高，头发有点儿长。,"Gèzi hěn gāo, tóufa yǒudiǎnr cháng.",키가 크고 머리가 좀 길어.
+b109.mp3,32,회화B,又活泼又幽默。,Yòu huópo yòu yōumò.,활발하고 유머도 있어요.
+b110.mp3,32,회화B,对，我们三年没见了。我还记得他以前很内向。,"Duì, wǒmen sān nián méi jiàn le. Wǒ hái jìde tā yǐqián hěn nèixiàng.","맞아, 우리 3년 동안 못 만났거든. 그 친구 예전에 꽤 내성적이었던 게 기억나."
+b111.mp3,32,회화B,谢谢你陪我来。,Xièxie nǐ péi wǒ lái.,같이 와 줘서 고마워.
+b112.mp3,33,회화B,我想先工作一年，然后去留学。,"Wǒ xiǎng xiān gōngzuò yì nián, ránhòu qù liúxué.","먼저 1년 일하고, 그다음에 유학 가고 싶어."
+b113.mp3,33,회화B,还没决定。如果能申请到奖学金，我就去韩国。,"Hái méi juédìng. Rúguǒ néng shēnqǐng dào jiǎngxuéjīn, wǒ jiù qù Hánguó.",아직 못 정했어. 장학금을 받을 수 있으면 한국에 갈 거야.
+b114.mp3,33,회화B,那你呢？你有什么计划？,Nà nǐ ne? Nǐ yǒu shénme jìhuà?,그럼 너는? 너는 무슨 계획이야?
+b115.mp3,33,회화B,这个目标很不错。,Zhège mùbiāo hěn búcuò.,그 목표 괜찮네.
+b116.mp3,34,회화B,对不起，我手机没电了。你有充电宝吗？,"Duìbuqǐ, wǒ shǒujī méi diàn le. Nǐ yǒu chōngdiànbǎo ma?","미안해요, 휴대폰 배터리가 다 됐어요. 보조배터리 있어요?"
+b117.mp3,34,회화B,谢谢！对了，那个视频你看了吗？,"Xièxie! Duì le, nàge shìpín nǐ kàn le ma?","고마워요! 참, 그 동영상 봤어요?"
+b118.mp3,34,회화B,能把它发给我吗？我这儿信号不好，下载不了。,"Néng bǎ tā fā gěi wǒ ma? Wǒ zhèr xìnhào bù hǎo, xiàzài bu liǎo.",저한테 보내 줄 수 있어요? 여기는 신호가 안 좋아서 다운로드가 안 돼요.
+b119.mp3,35,회화B,好啊！虽然这个星期很忙，但是周六只要不加班就可以。,"Hǎo a! Suīrán zhège xīngqī hěn máng, dànshì zhōuliù zhǐyào bù jiābān jiù kěyǐ.",좋아요! 이번 주는 바쁘지만 토요일에 야근만 안 하면 돼요.
+b120.mp3,35,회화B,我同意。不过我不会包，只会吃。,"Wǒ tóngyì. Búguò wǒ bú huì bāo, zhǐ huì chī.","좋아요. 그런데 저는 빚을 줄 몰라요, 먹을 줄만 알아요."
+b121.mp3,35,회화B,好主意！我带什么去？,Hǎo zhǔyi! Wǒ dài shénme qù?,좋은 생각이에요! 제가 뭘 가져갈까요?
+b122.mp3,35,회화B,行，我再带点儿饮料和啤酒。,"Xíng, wǒ zài dài diǎnr yǐnliào hé píjiǔ.","좋아요, 음료랑 맥주도 좀 가져갈게요."
+b123.mp3,36,회화B,我叫金敏，是韩国人，在首尔的一家公司工作。,"Wǒ jiào Jīn Mǐn, shì Hánguórén, zài Shǒu'ěr de yì jiā gōngsī gōngzuò.","저는 김민이고 한국인이에요, 서울의 한 회사에서 일해요."
+b124.mp3,36,회화B,学了一年多。我每天学十五分钟，周末也练习。,"Xué le yì nián duō. Wǒ měitiān xué shíwǔ fēnzhōng, zhōumò yě liànxí.",1년 조금 넘었어요. 매일 15분씩 공부하고 주말에도 연습해요.
+b125.mp3,36,회화B,四口人，爸爸、妈妈、妹妹和我。周末我们常常一起爬山。,"Sì kǒu rén, bàba, māma, mèimei hé wǒ. Zhōumò wǒmen chángcháng yìqǐ páshān.","네 명이에요, 아빠, 엄마, 여동생과 저요. 주말에는 가족이 자주 같이 등산해요."
+b126.mp3,36,회화B,我打算去北京旅游。只要有空，我就想去长城看看。,"Wǒ dǎsuàn qù Běijīng lǚyóu. Zhǐyào yǒu kòng, wǒ jiù xiǎng qù Chángchéng kànkan.",베이징으로 여행 갈 계획이에요. 시간만 나면 만리장성에 가 보고 싶어요.
