@@ -926,11 +926,18 @@ function buildSteps(w, type, practiceOnly, free) {
   return steps.filter((x) => !x.opt).concat(steps.filter((x) => x.opt));   // 필수 레슨 먼저, 「더 하기」는 뒤에
 }
 
-const frame = (body) => `<section class="panel">
-  <div class="steps">${session.steps.map((s, k) =>
-    `<button type="button" class="dot ${s.done ? 'done' : ''} ${k === session.i ? 'now' : ''}${s.opt ? ' opt' : ''}" data-step="${k}">${s.opt ? '+ ' : ''}${esc(s.title)}</button>`).join('')}<button type="button" class="slow-tg${slowOn() ? ' on' : ''}" data-slow aria-pressed="${slowOn()}" title="천천히 듣기(0.8배)">🐢 0.8×</button></div>
+// 레슨 단계 줄: 오늘 할 필수 레슨은 위 줄(크게), 「더 하기」(선택)는 점선 아래 따로 작은 줄로 나눈다(2026-12-21).
+// 클래스는 xtra (opt 는 문제 보기 버튼 클래스라 겹치면 글자가 커지고, 문제를 풀 때 같이 잠긴다)
+const frame = (body) => {
+  const dot = (s, k, x) => `<button type="button" class="dot ${s.done ? 'done' : ''} ${k === session.i ? 'now' : ''}${x ? ' xtra' : ''}" data-step="${k}">${x ? '+ ' : ''}${esc(s.title)}</button>`;
+  const all = session.steps.map((s, k) => [s, k]), req = all.filter(([s]) => !s.opt), ext = all.filter(([s]) => s.opt);
+  const split = req.length && ext.length;   // 「더 하기」만 하는 세션이면 나누지 않는다
+  return `<section class="panel">
+  <div class="steps">${(split ? req : all).map(([s, k]) => dot(s, k, false)).join('')}<button type="button" class="slow-tg${slowOn() ? ' on' : ''}" data-slow aria-pressed="${slowOn()}" title="천천히 듣기(0.8배)">🐢 0.8×</button></div>
+  ${split ? `<div class="steps-more"><span class="sm-lbl">더 하기 <small>(선택)</small></span>${ext.map(([s, k]) => dot(s, k, true)).join('')}</div>` : ''}
   ${body}
 </section>`;
+};
 
 /* 오늘의 15분: 필수 레슨마다 도장 칸 하나(끝낸 레슨은 도장), 「더 하기」는 아래 한 줄 (안내용. 시작은 아래 버튼 하나로만) */
 const sealHTML = (x, cls = '') => `<span class="seal${cls ? ' ' + cls : ''}" aria-hidden="true">${SEAL_CH[x.kind] || '好'}</span>`;

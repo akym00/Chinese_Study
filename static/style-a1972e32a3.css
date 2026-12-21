@@ -1512,7 +1512,7 @@ body.zh-ink nav button.on{background:transparent;color:#1f1b16;box-shadow:inset 
 body.zh-ink .dot{border-radius:6px}
 body.zh-ink .dot.now{background:#1f1b16;color:#fffdf8}
 body.zh-ink .dot.done{background:#f7e3de;color:#9a2a23}
-body.zh-ink .dot.opt:not(.now):not(.done){background:transparent;border:1px dashed #cfc4b1}
+
 body.zh-ink .card{background:#fffdf8;border:1px solid #e3dacb}
 body.zh-ink .card.big:has(+ .opts){background:#fffdf8;border-color:#e3dacb}
 body.zh-ink .stat{background:#fffdf8;border:1px solid #e3dacb}
@@ -1640,3 +1640,14 @@ body.navbot header nav button[data-view=pre]{--ic:url("data:image/svg+xml,%3Csvg
 .lt-parts div{border:1px solid var(--line,#e3dacb);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column}
 .lt-parts b{font-size:1.2rem}.lt-parts small{color:var(--muted,#5e564a);font-size:.75rem}
 .srs-sent .hanzi{font-size:clamp(1.3rem,6vw,1.9rem);line-height:1.5}
+/* 레슨 단계 줄의 「더 하기」(선택): 필수 레슨 줄 아래 점선으로 나눈 작은 줄 (2026-12-21) */
+.steps:has(+ .steps-more){margin-bottom:8px}
+.steps-more{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 14px;padding-top:8px;border-top:1px dashed var(--line)}
+.steps-more .sm-lbl{font-size:.76rem;font-weight:700;color:var(--muted);margin-right:4px}
+.steps-more .sm-lbl small{font-weight:500}
+.dot.xtra{font-size:.78rem;font-weight:600;padding:3px 10px;background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.dot.xtra.done{background:transparent;border-style:solid;border-color:var(--accent-soft);color:var(--accent)}
+.dot.xtra.now{background:var(--muted);border:1px solid var(--muted);color:#fff}
+body.zh-ink .dot.xtra{border-color:#cfc4b1}
+body.zh-ink .dot.xtra.done{border-color:#e8b9b0;color:#9a2a23;background:transparent}
+body.zh-ink .dot.xtra.now{background:#5e564a;border-color:#5e564a;color:#fffdf8}
