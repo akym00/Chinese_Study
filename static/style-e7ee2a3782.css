@@ -1696,3 +1696,4 @@ body.zh-ink .dot.xtra.now{background:#5e564a;border-color:#5e564a;color:#fffdf8}
 .vc-said{margin:4px 0}
 .vc-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vc-btns button{flex:1;min-width:90px}
+.vc-syl small.vc-tip{margin-top:3px;padding:2px 6px;border-radius:6px;background:#fbf3e3;color:#7a5a12;font-size:.72rem;text-align:center;max-width:9.5em}

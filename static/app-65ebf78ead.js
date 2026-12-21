@@ -1108,7 +1108,7 @@ async function vcShow(it, blob, heard, loading) {
     const tTxt = !syl ? '' : exp[k] === 5 ? '경성' : tOk === null ? '판단 어려움' : tOk === true ? `${exp[k]}성 비슷해요 ✓` : P.ref ? `${tOk === 'near' ? '조금 달라요' : '달라요'}<br>원음: ${P.ref}<br>나: ${P.me}` : P.tone ? `${P.tone}성처럼 들려요` : P.me;
     return `<div class="vc-syl ${tOk === false || pOk === false ? 'bad' : tOk === 'near' ? 'near' : tOk && pOk !== false ? 'good' : ''}">
       <b>${esc(zc[k] || '')}</b><span class="vc-py">${esc(s.py)}</span>${exp && exp[k] !== s.tone && exp[k] !== 5 ? `<small><i>→ ${exp[k]}성으로 읽어요</i></small>` : ''}
-      <small class="${tOk === false || tOk === 'near' ? 'no' : ''}">${tTxt}</small>
+      <small class="${tOk === false || tOk === 'near' ? 'no' : ''}">${tTxt}</small>${exp && exp[k] === 3 ? `<small class="vc-tip">${k < exp.length - 1 ? '반3성: 낮게 깔기만 해요(올리지 않아요)' : '3성: 낮게 깔고 끝에서만 살짝 올려요'}</small>` : ''}
       ${okCh ? `<small class="${pOk ? '' : 'no'}">${pOk ? '발음 ✓' : '발음 ✗'}</small>` : ''}</div>`;
   }).join('');
   // 그래프: 회색 = 내장 녹음, 빨강 = 내 목소리 (평균을 맞춰 모양만 비교)
