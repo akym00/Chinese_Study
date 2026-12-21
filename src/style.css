@@ -1655,3 +1655,8 @@ body.zh-ink .dot.xtra.now{background:#5e564a;border-color:#5e564a;color:#fffdf8}
 .sb-c.on[data-go]{cursor:pointer;transition:transform .12s ease}
 .sb-c.on[data-go]:hover,.sb-c.on[data-go]:focus-visible{transform:scale(1.08);outline:2px solid var(--lv,#b8322a);outline-offset:1px}
 .sb-c.on[data-go]:active{transform:scale(.94)}
+/* 병음 게임: 한 번 이상 놓친 단어는 누르면 병음 힌트(2시 방향, 1초) (2026-12-21) */
+.pg-w.again{cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 2px #ffe27a}
+.pg-w.again::after{content:'?';position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:#ffe27a;color:#5a4300;font-size:.72rem;font-weight:900;line-height:18px;text-align:center}
+.pg-hint{position:absolute;left:0;top:0;z-index:5;padding:3px 10px;border-radius:12px 12px 12px 2px;background:#ffe27a;color:#3b2c00;font-size:1.05rem;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.35);animation:pgHint 1s ease-out forwards}
+@keyframes pgHint{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
