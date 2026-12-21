@@ -3403,6 +3403,7 @@ const activeSubjects = () => (subjAuth ? cleanSubjects(S.subjects) : ['zh']);
 const PAGE_SUBJECT = window.PAGE_SUBJECT || null;
 const SUBJECT_PAGES = window.SUBJECT_PAGES || null;
 const onHub = () => PAGE_SUBJECT === 'hub';   // index.html: 로그인·과목 선택만 하는 시작 페이지 (학습 화면 없음)
+if (!onHub()) document.body.classList.add('navbot');   // 과목 페이지: 메뉴를 화면 맨 아래 아이콘 줄로 (2026-12-21, 모든 과목)
 const onSubjectPage = () => !!(PAGE_SUBJECT && PAGE_SUBJECT !== 'zh' && PAGE_SUBJECT !== 'hub');
 const curSubject = () => { if (PAGE_SUBJECT && PAGE_SUBJECT !== 'hub') return PAGE_SUBJECT; const a = activeSubjects().filter((x) => x !== 'iv' && x !== 'is'); return a.includes(S.subject) ? S.subject : a[0]; };
 function blankView() { ++viewToken; stopRec(); hideTip(); session = null; app.innerHTML = ''; }   // 한국사·일본어: 화면의 나머지는 비워 둔다
