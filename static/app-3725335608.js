@@ -843,6 +843,297 @@ async function hydrateRecs() {
   });
 }
 
+/* ============ 말해 보기: 성조 곡선 + 병음 확인 (2026-12-21, 단어 카드 🎤) ============
+   🎤를 누르고 말하면 녹음(녹음 보관함에도 저장)과 음성 인식을 함께 한다. 말이 끝나면(조용해지면) 스스로 멈춘다.
+   · 성조: 내 녹음과 내장 녹음의 음 높이(F0)를 YIN 으로 재서 반음 단위 곡선으로 겹쳐 그리고, 모양이 얼마나 닮았는지 점수.
+     음절마다 내 곡선의 모양(높고 평평 / 오름 / 낮거나 꺾임 / 내림)을 보고 몇 성처럼 들리는지 판단한다(음절은 소리 난 구간을 글자 수로 똑같이 나눔 → 대략적).
+   · 병음: 음성 인식이 받아 적은 한자를 정답 글자와 맞춰 본다(기기에 음성 인식이 없거나 녹음과 동시에 못 쓰면 성조만).
+   소리·목소리는 휴대폰 밖으로 나가지 않는다(음성 인식은 브라우저 기본 기능). */
+let vcCtx = null, VC = null; const VC_OK = 1.5, VC_NEAR = 2.5;   // 음절 높낮이 평균 차이(반음): 1.5 미만 비슷, 2.5 미만 조금 다름, 그 위 다름   // VC = 지금 듣고 있는 것 { btn, stop() }
+const vcAudioCtx = () => { if (!vcCtx) { const C = window.AudioContext || window.webkitAudioContext; vcCtx = C ? new C() : null; } if (vcCtx && vcCtx.state === 'suspended') vcCtx.resume().catch(() => {}); return vcCtx; };
+const VC_FINAL_RE = /(?:iang|iong|uang|ang|eng|ing|ong|ian|uan|an|en|in|un)(?![aeiouv])|iao|uai|ai|ei|ao|ou|ia|ie|iu|ua|uo|ui|ue|er(?![aeiouv])|a|o|e|i|u|v/y;
+const VC_INIT_RE = /zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]/y;
+// 병음을 음절로 나눈다: [{ py, tone(1~4, 경성 5) }]. 글자 수와 안 맞으면 null
+function pySyllables(py, n) {
+  const out = [];
+  for (const tok of String(py).normalize('NFC').split(/[\s'’\-·]+/).filter(Boolean)) {
+    const chars = [...tok], base = chars.map((c) => c.normalize('NFD')[0].toLowerCase()).join('').replace(/ü/g, 'v');
+    let i = 0;
+    while (i < base.length) {
+      if (!/[a-z]/.test(base[i])) { i++; continue; }
+      if (base[i] === 'r' && out.length && (i === base.length - 1 || !/[aeiouv]/.test(base[i + 1]))) { out[out.length - 1].py += chars[i]; i++; continue; }   // 儿化 r
+      let j = i; VC_INIT_RE.lastIndex = j; const mi = VC_INIT_RE.exec(base); if (mi) j += mi[0].length;
+      VC_FINAL_RE.lastIndex = j; const mf = VC_FINAL_RE.exec(base);
+      const end = mf ? j + mf[0].length : Math.max(j, i + 1);
+      const seg = chars.slice(i, end).join('');
+      const tm = [...seg].map((c) => TONE_GROUPS.reduce((r, g) => (r >= 0 ? r : g.indexOf(c)), -1)).find((k) => k >= 0);
+      out.push({ py: seg, tone: tm >= 0 ? tm + 1 : 5 });
+      i = end;
+    }
+  }
+  return out.length === n ? out : null;
+}
+// 음절이 되는 글자들. 끝의 儿가 앞 음절에 붙어 읽히면(哪儿 nǎr) 뺀다
+function vcChars(it) {
+  const zc = [...it.zh].filter((c) => /[一-鿿]/.test(c));
+  return zc.length > 1 && zc[zc.length - 1] === '儿' && !pySyllables(it.py, zc.length) && pySyllables(it.py, zc.length - 1) ? zc.slice(0, -1) : zc;
+}
+// 말할 때의 성조(변조 반영): 3성+3성 → 앞은 2성, 不·一 + 4성 → 2성, 一 + 1·2·3성 → 4성
+function vcExpectTones(zhChars, syl) {
+  const t = syl.map((s) => s.tone);
+  for (let i = 0; i < t.length - 1; i++) {
+    if (t[i] === 3 && t[i + 1] === 3) t[i] = 2;
+    if (zhChars[i] === '不' && t[i] === 4 && t[i + 1] === 4) t[i] = 2;
+    if (zhChars[i] === '一' && t[i] === 1 && t[i + 1] >= 1 && t[i + 1] <= 4) t[i] = t[i + 1] === 4 ? 2 : 4;
+  }
+  return t;
+}
+// YIN 으로 음 높이 재기: 10ms 마다 Hz(소리 없음·잡음은 0)
+function vcPitch(buf) {
+  const x0 = buf.getChannelData(0), k = Math.max(1, Math.round(buf.sampleRate / 16000)), sr = buf.sampleRate / k, n = Math.floor(x0.length / k);
+  const x = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < k; j++) s += x0[i * k + j]; x[i] = s / k; }
+  {   // 900Hz 저역 통과(2번): 숨소리·잡음을 덜어 3성의 갈라지는 낮은 소리도 잡히게
+    const w0 = (2 * Math.PI * 900) / sr, al = Math.sin(w0) / (2 * 0.707), cw = Math.cos(w0), b0 = (1 - cw) / 2, b1 = 1 - cw, a0 = 1 + al, a1 = -2 * cw, a2 = 1 - al;
+    for (let ps = 0; ps < 2; ps++) { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < n; i++) { const xi = x[i], y = (b0 * xi + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = xi; y2 = y1; y1 = y; x[i] = y; } }
+  }
+  const W = Math.round(sr * 0.025), hop = Math.round(sr * 0.01), tMin = Math.floor(sr / 450), tMax = Math.ceil(sr / 50);
+  const f = [], rms = [], d = new Float32Array(tMax + 2);
+  for (let st = 0; st + W + tMax < n; st += hop) {
+    let e = 0; for (let j = 0; j < W; j++) e += x[st + j] * x[st + j]; rms.push(Math.sqrt(e / W));
+    d[0] = 1; let run = 0, tau = -1;
+    for (let t = 1; t <= tMax; t++) {
+      let s = 0; for (let j = 0; j < W; j++) { const v = x[st + j] - x[st + j + t]; s += v * v; }
+      run += s; d[t] = run ? s * t / run : 1;
+    }
+    for (let t = tMin; t < tMax; t++) if (d[t] < 0.2) { while (t + 1 < tMax && d[t + 1] < d[t]) t++; tau = t; break; }
+    if (tau < 0) { let m = tMin; for (let t = tMin; t < tMax; t++) if (d[t] < d[m]) m = t; if (d[m] < 0.45) tau = m; }   // 문턱을 못 넘어도 뚜렷한 골이면 쓴다
+    if (tau < 0) { f.push(0); continue; }
+    const a = d[tau - 1], b = d[tau], c = d[tau + 1], den = a + c - 2 * b, p = den ? tau + (a - c) / (2 * den) : tau;   // 포물선 보간
+    f.push(sr / p);
+  }
+  const top = Math.max(...rms, 1e-6);
+  const g = f.map((v, i) => (rms[i] < top * 0.05 ? 0 : v));
+  // 옥타브 튐 바로잡기: 바로 앞 소리들의 가운데 값보다 절반쯤이면 두 배, 두 배쯤이면 절반으로
+  const ok = [];
+  for (let i = 0; i < g.length; i++) {
+    if (!g[i]) continue;
+    const ref = ok.slice(-5).sort((a, b) => a - b)[Math.floor(Math.min(5, ok.length) / 2)];
+    if (ref) { if (g[i] < ref * 0.62) g[i] *= 2; else if (g[i] > ref * 1.65) g[i] /= 2; }
+    ok.push(g[i]);
+  }
+  return g;
+}
+// Hz → 반음(그 사람의 가운데 음 = 0). 옥타브 튐·짧은 조각을 정리하고, 소리 난 구간만 남긴다
+function vcContour(hz) {
+  const vs = hz.filter((v) => v > 0).sort((a, b) => a - b);
+  if (vs.length < 5) return null;
+  const med = vs[Math.floor(vs.length / 2)];
+  let st = hz.map((v) => (v > 0 ? 12 * Math.log2(v / med) : NaN)).map((v) => (v > 8 ? v - 12 : v < -9 ? v + 12 : v));
+  st = st.map((v, i) => { if (isNaN(v)) return v; const w = st.slice(Math.max(0, i - 2), i + 3).filter((y) => !isNaN(y)).sort((a, b) => a - b); return w[Math.floor(w.length / 2)]; });
+  for (let i = 0; i < st.length;) {   // 3칸(30ms)보다 짧은 소리 조각은 버린다
+    if (isNaN(st[i])) { i++; continue; }
+    let j = i; while (j < st.length && !isNaN(st[j])) j++;
+    if (j - i < 3) for (let q = i; q < j; q++) st[q] = NaN;
+    i = j;
+  }
+  const a = st.findIndex((v) => !isNaN(v)); let b = st.length - 1; while (b >= 0 && isNaN(st[b])) b--;
+  if (a < 0 || b - a < 4) return null;
+  return st.slice(a, b + 1);
+}
+// 구간을 m 점으로 다시 뽑는다(빈 곳은 앞뒤를 이어서)
+function vcResample(c, m) {
+  const idx = c.map((v, i) => (isNaN(v) ? -1 : i)).filter((i) => i >= 0), out = [];
+  for (let q = 0; q < m; q++) {
+    const p = (q / (m - 1)) * (c.length - 1);
+    let r = idx.findIndex((i) => i >= p); if (r < 0) r = idx.length - 1;
+    const i1 = idx[r], i0 = idx[Math.max(0, r - 1)];
+    out.push(i1 === i0 ? c[i1] : c[i0] + ((c[i1] - c[i0]) * (p - i0)) / (i1 - i0));
+  }
+  return out;
+}
+const vcCenter = (c) => { const m = c.reduce((s, v) => s + v, 0) / c.length; return c.map((v) => v - m); };
+// 원음(a)과 내 곡선(b)을 DTW 로 시간 맞춤: { dist(평균 차이, 반음), path: 원음 칸 i → 맞춰진 내 칸들 }
+// 높이 차이 + 기울기 차이로 맞추고, 시간을 많이 늘이고 줄이는 것은 막는다(폭 10%, 옆걸음 벌점) — 같은 대사 여/남 음성으로 조정(2026-12-21)
+function vcAlign(a, b) {
+  const A = vcCenter(a), B = vcCenter(b), n = A.length, w = Math.max(3, Math.ceil(n * 0.1)), pen = 1;
+  const sl = (C, i) => (C[Math.min(n - 1, i + 2)] - C[Math.max(0, i - 2)]) / 4, dA = A.map((_, i) => sl(A, i)), dB = B.map((_, i) => sl(B, i));
+  const cost = (i, j) => Math.abs(A[i] - B[j]) + 4 * Math.abs(dA[i] - dB[j]);
+  const D = [...Array(n + 1)].map(() => new Float64Array(n + 1).fill(Infinity)); D[0][0] = 0;
+  for (let i = 1; i <= n; i++) for (let j = Math.max(1, i - w); j <= Math.min(n, i + w); j++) D[i][j] = cost(i - 1, j - 1) + Math.min(D[i - 1][j - 1], D[i - 1][j] + pen, D[i][j - 1] + pen);
+  const path = [...Array(n)].map(() => []); let i = n, j = n, sum = 0, steps = 0;
+  while (i > 0 && j > 0) {
+    path[i - 1].push(j - 1); sum += Math.abs(A[i - 1] - B[j - 1]); steps++;
+    const m = Math.min(D[i - 1][j - 1], D[i - 1][j] + pen, D[i][j - 1] + pen);
+    if (m === D[i - 1][j - 1]) { i--; j--; } else if (m === D[i - 1][j] + pen) i--; else j--;
+  }
+  return { dist: sum / steps, path, A, B };
+}
+// 음절 나누기(원음): 소리가 끊긴 곳(자음)을 경계로 쓰고, 모자라면 긴 구간을 반으로. 경계는 0~1 비율
+function vcSegments(c, n) {
+  const L = c.length, gaps = [];
+  for (let i = 0; i < L;) { if (!isNaN(c[i])) { i++; continue; } let j = i; while (j < L && isNaN(c[j])) j++; gaps.push({ mid: (i + j - 1) / 2, len: j - i }); i = j; }
+  const cut = gaps.sort((a, b) => b.len - a.len).slice(0, n - 1).map((g) => g.mid).sort((a, b) => a - b);
+  while (cut.length < n - 1) {
+    const ed = [0, ...cut, L - 1]; let k = 0; for (let q = 1; q < ed.length - 1; q++) if (ed[q + 1] - ed[q] > ed[k + 1] - ed[k]) k = q;
+    cut.push((ed[k] + ed[k + 1]) / 2); cut.sort((a, b) => a - b);
+  }
+  return cut.map((x) => x / (L - 1));
+}
+// 곡선 조각(평균을 뺀 반음)의 움직임을 말로
+function vcMove(seg) {
+  const q = Math.max(1, Math.floor(seg.length / 4)), avg = (l) => l.reduce((s, v) => s + v, 0) / l.length;
+  const s = avg(seg.slice(0, q)), e = avg(seg.slice(-q)), mid = Math.min(...seg.slice(q, seg.length - q).concat([Infinity])), m = avg(seg);
+  if (s - mid >= 1.5 && e - mid >= 1.5) return '내려갔다 올라감';
+  if (e - s >= 1.5) return '올라감';
+  if (e - s <= -1.5) return '내려감';
+  return m > 1 ? '높고 평평' : m < -1 ? '낮고 평평' : '평평';
+}
+// 한 음절 구간의 모양 → 몇 성처럼 들리는지 (0 = 판단 어려움)
+function vcToneOf(seg, lo, hi) {
+  const q = Math.max(1, Math.floor(seg.length / 4)), avg = (l) => l.reduce((s, v) => s + v, 0) / l.length;
+  const s = avg(seg.slice(0, q)), e = avg(seg.slice(-q)), mid = Math.min(...seg.slice(q, seg.length - q).concat([Infinity])), lv = (avg(seg) - lo) / Math.max(4, hi - lo);
+  const dl = e - s;
+  if (s - mid >= 1.5 && e - mid >= 1.5) return 3;   // 내려갔다 올라감
+  if (dl <= -2.5) return lv < 0.3 && dl > -4 ? 3 : 4;
+  if (dl >= 2) return 2;
+  if (Math.abs(dl) < 2) return lv >= 0.45 ? 1 : lv < 0.3 ? 3 : 0;
+  return 0;
+}
+const vcFetchBuf = async (url) => { const ctx = vcAudioCtx(); const r = await fetch(url); if (!r.ok) throw new Error(r.status); return ctx.decodeAudioData(await r.arrayBuffer()); };
+const vcBlobBuf = async (blob) => vcAudioCtx().decodeAudioData(await blob.arrayBuffer());
+async function vcRefBuf(zh) {
+  const id = ZH_IDS[String(zh).trim()]; if (!id) return null;
+  for (const u of ['audio/zh/' + id.charAt(0) + '/' + id + '.mp3', 'audio/zh/' + id + '.mp3']) { try { return await vcFetchBuf(u); } catch (e) { /* 다음 */ } }
+  return null;
+}
+
+// 🎤: 녹음 + 음성 인식을 함께 시작하고, 말이 끝나면 스스로 멈춘다
+async function voiceCheck(btn, it, week) {
+  if (VC) { const same = VC.btn === btn; VC.stop(); if (same) return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) return toast('이 브라우저는 녹음을 지원하지 않아요. 크롬이나 사파리에서 열어 보세요.', 'bad');
+  try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } if (zhAudioEl) zhAudioEl.pause();
+  const ctx = vcAudioCtx();
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { return toast('마이크를 쓸 수 없어요. ' + micAdvice(), 'bad'); }
+  const chunks = [], mr = new MediaRecorder(stream), t0 = Date.now();
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  // 음성 인식(되는 기기만). 녹음과 동시에 마이크를 못 쓰면 조용히 빠진다
+  let heard = null, srDone = false, rec = null;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const srEnd = new Promise((res) => {
+    if (!SR) { srDone = true; return res(); }
+    try {
+      rec = new SR(); rec.lang = 'zh-CN'; rec.interimResults = false; rec.maxAlternatives = 5;
+      rec.onresult = (e) => { heard = [...e.results[0]].map((a) => a.transcript); };
+      rec.onerror = () => {}; rec.onend = () => { srDone = true; res(); };
+      rec.start();
+    } catch (e) { srDone = true; res(); }
+  });
+  // 말소리 감지: 말하기 시작한 뒤 0.7초 조용하면 멈춤, 최대 4초
+  let an = null, src = null; const buf = new Float32Array(1024);
+  if (ctx) { try { src = ctx.createMediaStreamSource(stream); an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an); } catch (e) { an = null; } }
+  let spoke = false, quietMs = 0, floor = 0, nF = 0, loud = 0;
+  const card = btn.closest('.wcard'); card.classList.add('vc-on'); btn.textContent = '⏹'; btn.setAttribute('aria-label', '그만');
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return; stopped = true; clearInterval(tick); VC = null;
+    try { mr.stop(); } catch (e) { /* 무시 */ }
+    try { rec && rec.stop(); } catch (e) { /* 무시 */ }
+  };
+  const tick = setInterval(() => {
+    const ms = Date.now() - t0;
+    if (an) {
+      an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) e += v * v; const r = Math.sqrt(e / buf.length);
+      if (ms < 250) { floor += r; nF++; } else {
+        const th = Math.max(0.012, (floor / Math.max(1, nF)) * 3);
+        if (r > th) { loud++; if (loud >= 2) spoke = true; quietMs = 0; } else { loud = 0; if (spoke) quietMs += 50; }
+        if (spoke && quietMs >= 700) stop();
+      }
+    }
+    if (ms > 4000 || (!spoke && an && ms > 3200)) stop();
+  }, 50);
+  VC = { btn, stop };
+  mr.start();
+  await new Promise((res) => { mr.onstop = res; });
+  stream.getTracks().forEach((t) => t.stop()); try { src && src.disconnect(); } catch (e) { /* 무시 */ }
+  card.classList.remove('vc-on'); btn.textContent = '🎤'; btn.setAttribute('aria-label', '말해 보기');
+  if (!chunks.length) return toast('녹음된 소리가 없어요. 다시 해 보세요.', 'bad');
+  const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+  saveRec({ week, zh: it.zh, created: Date.now(), ms: Date.now() - t0, blob }).catch(() => {});   // 녹음 보관함에도 남긴다
+  vcShow(it, blob, null, true);
+  await Promise.race([srEnd, new Promise((r) => setTimeout(r, 2500))]);
+  if (!srDone) try { rec.abort(); } catch (e) { /* 무시 */ }
+  vcShow(it, blob, SR ? heard || [] : null, false);
+}
+
+// 결과 창(아래에서 올라오는 판)
+async function vcShow(it, blob, heard, loading) {
+  let ov = document.querySelector('.vc-ov');
+  if (!ov) { ov = document.createElement('div'); ov.className = 'vc-ov'; document.body.appendChild(ov); ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('[data-vcx]')) ov.remove(); }); }
+  if (loading) { ov.innerHTML = `<div class="vc-sheet"><div class="vc-head"><b class="vc-zh">${esc(it.zh)}</b></div><p class="muted center">듣고 있어요… 🎧</p></div>`; return; }
+  const zc = vcChars(it), syl = pySyllables(it.py, zc.length), exp = syl ? vcExpectTones(zc, syl) : null;
+  // 성조 곡선
+  let me = null, ref = null;
+  try { me = vcContour(vcPitch(await vcBlobBuf(blob))); } catch (e) { me = null; }
+  try { const rb = await vcRefBuf(it.zh); ref = rb ? vcContour(vcPitch(rb)) : null; } catch (e) { ref = null; }
+  if (!document.body.contains(ov)) return;
+  const M = Math.max(40, Math.min(120, 20 * (syl ? syl.length : 3))), mr = me ? vcResample(me, M) : null, rr = ref ? vcResample(ref, M) : null;
+  const al = mr && rr ? vcAlign(rr, mr) : null;
+  const score = al ? Math.round(100 * Math.exp(-Math.max(0, al.dist - 0.7) / 3)) : null;
+  // 음절별: 원음을 자음 끊김으로 나누고, 시간 맞춤(DTW)으로 대응하는 내 소리 구간과 높낮이를 비교(원음이 없으면 내 곡선 모양으로 몇 성인지 짐작)
+  const bounds = syl ? (ref ? vcSegments(ref, syl.length) : syl.slice(1).map((_, k) => (k + 1) / syl.length)) : [];
+  let per = null;
+  if (mr && syl) {
+    const ed = [0, ...bounds.map((x) => Math.round(x * (M - 1))), M];
+    per = syl.map((_, k) => {
+      const a = ed[k], b = Math.max(ed[k] + 1, ed[k + 1]);
+      if (al) {
+        let sum = 0, cnt = 0; const mine = new Set();
+        for (let i = a; i < b; i++) al.path[i].forEach((j) => { sum += Math.abs(al.A[i] - al.B[j]); cnt++; mine.add(j); });
+        const my = [...mine].sort((x, y) => x - y).map((j) => al.B[j]);
+        const df = sum / Math.max(1, cnt);
+        return { ok: df < VC_OK ? true : df < VC_NEAR ? 'near' : false, me: vcMove(my.length ? my : [0]), ref: vcMove(al.A.slice(a, b)) };
+      }
+      const srt = [...mr].sort((x, y) => x - y), lo = srt[Math.floor(M * 0.1)], hi = srt[Math.floor(M * 0.9)], t = vcToneOf(mr.slice(a, b), lo, hi);
+      return { ok: t ? t === exp[k] : null, tone: t, me: vcMove(vcCenter(mr).slice(a, b)) };
+    });
+  }
+  // 병음(발음): 인식한 글자와 정답 글자 맞춰 보기. 후보 중 가장 많이 맞은 것
+  let said = null, okCh = null;
+  if (heard && heard.length) {
+    const best = heard.map((h) => norm(h)).map((h) => ({ h, n: zc.filter((c) => h.includes(c)).length })).sort((a, b) => b.n - a.n)[0];
+    said = best.h; okCh = zc.map((c) => said.includes(c));
+  }
+  const cells = (syl || [{ py: it.py, tone: 0 }]).map((s, k) => {
+    const P = per && per[k], tOk = !syl || exp[k] === 5 || !P ? null : P.ok, pOk = okCh ? okCh[k] : null;
+    const tTxt = !syl ? '' : exp[k] === 5 ? '경성' : tOk === null ? '판단 어려움' : tOk === true ? `${exp[k]}성 비슷해요 ✓` : P.ref ? `${tOk === 'near' ? '조금 달라요' : '달라요'}<br>원음: ${P.ref}<br>나: ${P.me}` : P.tone ? `${P.tone}성처럼 들려요` : P.me;
+    return `<div class="vc-syl ${tOk === false || pOk === false ? 'bad' : tOk === 'near' ? 'near' : tOk && pOk !== false ? 'good' : ''}">
+      <b>${esc(zc[k] || '')}</b><span class="vc-py">${esc(s.py)}</span>${exp && exp[k] !== s.tone && exp[k] !== 5 ? `<small><i>→ ${exp[k]}성으로 읽어요</i></small>` : ''}
+      <small class="${tOk === false || tOk === 'near' ? 'no' : ''}">${tTxt}</small>
+      ${okCh ? `<small class="${pOk ? '' : 'no'}">${pOk ? '발음 ✓' : '발음 ✗'}</small>` : ''}</div>`;
+  }).join('');
+  // 그래프: 회색 = 내장 녹음, 빨강 = 내 목소리 (평균을 맞춰 모양만 비교)
+  const Wd = 320, Hd = 130, pad = 8, ctr = (c) => { const m = c.reduce((s, v) => s + v, 0) / c.length; return c.map((v) => v - m); };
+  const line = (c, cls) => `<polyline class="${cls}" points="${ctr(c).map((v, q) => `${(pad + (q / (M - 1)) * (Wd - 2 * pad)).toFixed(1)},${(Hd / 2 - Math.max(-8, Math.min(8, v)) * ((Hd / 2 - 10) / 8)).toFixed(1)}`).join(' ')}"/>`;
+  const divs = bounds.map((f) => { const x = (pad + f * (Wd - 2 * pad)).toFixed(1); return `<line class="vc-div" x1="${x}" x2="${x}" y1="4" y2="${Hd - 4}"/>`; }).join('');
+  const graph = mr || rr ? `<svg class="vc-graph" viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="성조 곡선">${divs}${rr ? line(rr, 'vc-ref') : ''}${mr ? line(mr, 'vc-me') : ''}</svg>
+    <div class="vc-key">${rr ? '<span><i class="ref"></i>원음</span>' : ''}<span><i class="me"></i>내 목소리</span>${syl ? `<span class="muted">점선 = 글자 구분(대략)</span>` : ''}</div>` : '';
+  const url = URL.createObjectURL(blob);
+  ov.innerHTML = `<div class="vc-sheet" role="dialog" aria-label="말해 보기 결과">
+    <div class="vc-head"><b class="vc-zh">${esc(it.zh)}</b><span class="vc-pyall">${esc(it.py)}</span><span class="muted">${esc(it.ko)}</span><button type="button" class="vc-x" data-vcx aria-label="닫기">✕</button></div>
+    ${!mr ? '<p class="vc-warn">목소리의 음 높이를 찾지 못했어요. 조용한 곳에서 조금 크게, 또렷하게 말해 보세요.</p>' : ''}
+    ${score !== null ? `<div class="vc-score"><b>${score}</b><span>점 · 성조 곡선 닮은 정도</span></div>` : ''}
+    ${graph}
+    <div class="vc-syls">${cells}</div>
+    <p class="muted small vc-said">${heard === null ? '이 기기에서는 음성 인식을 쓸 수 없어 발음(병음)은 확인하지 못했어요.' : said ? `들린 말: <b>${esc(said)}</b>` : '음성 인식이 말을 알아듣지 못했어요(녹음과 동시에 인식을 못 하는 기기도 있어요).'}</p>
+    <p class="muted small">성조는 원음 곡선과 높낮이를 맞대어 보는 대략적인 판단이에요(점선 = 원음의 글자 경계). 그래프 모양을 원음과 비교해 보세요.</p>
+    <div class="vc-btns"><button type="button" id="vc-ref">🔊 원음</button><button type="button" id="vc-play">▶ 내 녹음</button><button type="button" class="primary" id="vc-again">🎤 다시</button></div>
+  </div>`;
+  const au = new Audio(url);
+  ov.querySelector('#vc-ref').onclick = () => speak(it.zh);
+  ov.querySelector('#vc-play').onclick = () => { try { au.currentTime = 0; au.play(); } catch (e) { /* 무시 */ } };
+  ov.querySelector('#vc-again').onclick = () => { ov.remove(); const b = document.querySelector(`.wcard[data-zh="${CSS.escape(it.zh)}"] [data-vc]`); if (b) b.click(); };
+}
+
 /* ============ 학습 단계 구성 ============ */
 // 복습용: 이전 주차에서 배운 단어를 고른다. 최근 주차 · 약한(낮은 상자) 단어를 먼저, 한 주차에 몰리지 않게 돌려 가며 뽑는다.
 function prevWeekWords(week, n, exclude) {
@@ -1450,12 +1741,13 @@ function stepWords(st, next) {
     save();
   }
   app.innerHTML = frame(`
-    <p class="hint">단어 카드를 터치하면 소리가 나와요. 소리 내어 따라 읽으며 하나씩 눈에 익히세요.</p>
+    <p class="hint">단어 카드를 터치하면 소리가 나와요. 🎤를 누르고 따라 말하면 성조와 발음을 확인해 줘요(녹음도 저장돼요).</p>
     <div class="grid" id="wgrid">${st.items.map((it) => `
       <div class="card wcard${(S.srs[it.zh] || {}).seen === todayStr() ? ' seen' : ''}" data-zh="${esc(it.zh)}" data-say="${esc(it.zh)}">
         <div class="hanzi wfit">${esc(it.zh)}</div>
         <div class="py wfit">${esc(it.py)}</div>
         <div class="wko wfit">${esc(it.ko)}</div>
+        <button type="button" class="wc-mic" data-vc aria-label="말해 보기">🎤</button>
       </div>`).join('')}</div>
     <div class="row"><button id="next" class="primary" disabled>다 봤어요 →</button></div>`);
   // 병음·뜻은 길어도 한 줄을 넘지 않도록 글자 크기를 줄여 맞춘다
@@ -1472,10 +1764,16 @@ function stepWords(st, next) {
   gateBtn.onclick = next; gate();
   // 박스나 🔊를 누르면 연노랑으로: 살펴본 단어로 기록해 다음 복습(복습 퀴즈·복습 카드)에서 우선 나온다
   document.getElementById('wgrid').addEventListener('click', (e) => {   // 발음이 끝나기 전에는 다른 단어를 눌러도 반응하지 않는다(소리·색 모두)
-    if (speakBusy && e.target.closest('.wcard')) { e.stopPropagation(); e.preventDefault(); return; }
+    if (speakBusy && e.target.closest('.wcard') && !e.target.closest('[data-vc]')) { e.stopPropagation(); e.preventDefault(); return; }
   }, true);
   document.getElementById('wgrid').addEventListener('click', (e) => {
     const c = e.target.closest('.wcard'); if (!c) return;
+    const vb = e.target.closest('[data-vc]');
+    if (vb) {   // 🎤 말해 보기: 소리 재생(카드 누름)으로 번지지 않게
+      e.stopPropagation();
+      const it = st.items.find((x) => x.zh === c.dataset.zh); if (it) voiceCheck(vb, it, session.week);
+      c.classList.add('seen'); gate(); return;
+    }
     if (speakBusy || e.target.closest('[data-say]')) c.classList.add('speaking');
     c.classList.add('seen'); gate();
     const w = S.srs[c.dataset.zh];

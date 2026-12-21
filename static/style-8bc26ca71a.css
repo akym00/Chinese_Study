@@ -1660,3 +1660,39 @@ body.zh-ink .dot.xtra.now{background:#5e564a;border-color:#5e564a;color:#fffdf8}
 .pg-w.again::after{content:'?';position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:#ffe27a;color:#5a4300;font-size:.72rem;font-weight:900;line-height:18px;text-align:center}
 .pg-hint{position:absolute;left:0;top:0;z-index:5;padding:3px 10px;border-radius:12px 12px 12px 2px;background:#ffe27a;color:#3b2c00;font-size:1.05rem;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.35);animation:pgHint 1s ease-out forwards}
 @keyframes pgHint{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+/* 말해 보기 🎤 (단어 카드) + 결과 판: 성조 곡선·음절별 판단 (2026-12-21) */
+#wgrid .wcard{position:relative}
+.wc-mic{position:absolute;right:6px;bottom:6px;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:1.05rem;line-height:1;box-shadow:0 1px 0 rgba(0,0,0,.12);cursor:pointer}
+.wcard.vc-on{box-shadow:0 0 0 3px #b8322a inset!important}
+.wcard.vc-on .wc-mic{background:#b8322a;border-color:#b8322a;color:#fff;animation:vcPulse 1s ease-in-out infinite}
+@keyframes vcPulse{0%,100%{box-shadow:0 0 0 0 rgba(184,50,42,.45)}50%{box-shadow:0 0 0 8px rgba(184,50,42,0)}}
+.vc-ov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.vc-sheet{width:100%;max-width:760px;max-height:88vh;overflow:auto;background:var(--panel);color:var(--text);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+.vc-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-right:40px;position:relative}
+.vc-zh{font-size:1.9rem;font-weight:800}
+.vc-pyall{font-size:1.15rem;color:var(--accent);font-weight:700}
+.vc-x{position:absolute;right:-4px;top:-2px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--soft);font-size:1rem}
+.vc-warn{background:#fff4e0;border:1px solid #f0d39a;border-radius:8px;padding:8px 10px;font-size:.9rem}
+.vc-score{display:flex;align-items:baseline;gap:6px;margin:8px 0 2px}
+.vc-score b{font-size:2rem;color:var(--accent)}
+.vc-graph{display:block;width:100%;height:auto;max-height:170px;background:var(--soft);border-radius:10px;margin-top:6px}
+.vc-graph polyline{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.vc-graph .vc-ref{stroke:#9aa1ab}
+.vc-graph .vc-me{stroke:#b8322a}
+.vc-graph .vc-div{stroke:#b9b3a6;stroke-width:1;stroke-dasharray:4 4}
+.vc-key{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;margin:4px 2px 0}
+.vc-key i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.vc-key i.ref{background:#9aa1ab}.vc-key i.me{background:#b8322a}
+.vc-syls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.vc-syl{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:76px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.vc-syl b{font-size:1.5rem;line-height:1.2}
+.vc-syl .vc-py{font-weight:700;color:var(--accent)}
+.vc-syl small{font-size:.76rem;color:var(--muted)}
+.vc-syl small.no{color:#3a5670;font-weight:700}
+.vc-syl small i{font-style:normal;opacity:.8}
+.vc-syl.good{border-color:#8fbf8a;background:#eef7ec}
+.vc-syl.bad{border-color:#9bb0c7;background:#edf2f8}
+.vc-syl.near{border-color:#e3cf8f;background:#fbf6e4}
+.vc-said{margin:4px 0}
+.vc-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.vc-btns button{flex:1;min-width:90px}
