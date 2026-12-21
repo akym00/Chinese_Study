@@ -870,6 +870,7 @@ function pySyllables(py, n) {
       out.push({ py: seg, tone: tm >= 0 ? tm + 1 : 5 });
       i = end;
     }
+    if (out.length && /[,.!?;:，。！？；：…]$/.test(tok)) out[out.length - 1].brk = true;   // 문장부호 뒤에서는 변조가 이어지지 않는다
   }
   return out.length === n ? out : null;
 }
@@ -882,6 +883,7 @@ function vcChars(it) {
 function vcExpectTones(zhChars, syl) {
   const t = syl.map((s) => s.tone);
   for (let i = 0; i < t.length - 1; i++) {
+    if (syl[i].brk) continue;
     if (t[i] === 3 && t[i + 1] === 3) t[i] = 2;
     if (zhChars[i] === '不' && t[i] === 4 && t[i + 1] === 4) t[i] = 2;
     if (zhChars[i] === '一' && t[i] === 1 && t[i + 1] >= 1 && t[i + 1] <= 4) t[i] = t[i + 1] === 4 ? 2 : 4;
@@ -1032,7 +1034,9 @@ async function voiceCheck(btn, it, week) {
   let an = null, src = null; const buf = new Float32Array(1024);
   if (ctx) { try { src = ctx.createMediaStreamSource(stream); an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an); } catch (e) { an = null; } }
   let spoke = false, quietMs = 0, floor = 0, nF = 0, loud = 0;
-  const card = btn.closest('.wcard'); card.classList.add('vc-on'); btn.textContent = '⏹'; btn.setAttribute('aria-label', '그만');
+  const maxMs = Math.min(15000, 4000 + 350 * [...it.zh].filter((c) => /[一-鿿]/.test(c)).length);   // 문장은 글자 수만큼 더 길게(최대 15초)
+  const quietMax = maxMs > 6000 ? 1200 : 700;   // 문장은 쉼표에서 잠깐 쉬어도 끊기지 않게
+  const card = btn.closest('.wcard, .line'); card.classList.add('vc-on'); btn.textContent = '⏹'; btn.setAttribute('aria-label', '그만');
   let stopped = false;
   const stop = () => {
     if (stopped) return; stopped = true; clearInterval(tick); VC = null;
@@ -1046,10 +1050,10 @@ async function voiceCheck(btn, it, week) {
       if (ms < 250) { floor += r; nF++; } else {
         const th = Math.max(0.012, (floor / Math.max(1, nF)) * 3);
         if (r > th) { loud++; if (loud >= 2) spoke = true; quietMs = 0; } else { loud = 0; if (spoke) quietMs += 50; }
-        if (spoke && quietMs >= 700) stop();
+        if (spoke && quietMs >= quietMax) stop();
       }
     }
-    if (ms > 4000 || (!spoke && an && ms > 3200)) stop();
+    if (ms > maxMs || (!spoke && an && ms > 3200)) stop();
   }, 50);
   VC = { btn, stop };
   mr.start();
@@ -1058,15 +1062,15 @@ async function voiceCheck(btn, it, week) {
   card.classList.remove('vc-on'); btn.textContent = '🎤'; btn.setAttribute('aria-label', '말해 보기');
   if (!chunks.length) return toast('녹음된 소리가 없어요. 다시 해 보세요.', 'bad');
   const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
-  saveRec({ week, zh: it.zh, created: Date.now(), ms: Date.now() - t0, blob }).catch(() => {});   // 녹음 보관함에도 남긴다
-  vcShow(it, blob, null, true);
+  saveRec({ week, zh: it.zh, created: Date.now(), ms: Date.now() - t0, blob }).then(refreshRecUI).catch(() => {});   // 녹음 보관함에도 남긴다(문장이면 그 줄 아래 목록에도)
+  vcShow(it, blob, null, true, btn);
   await Promise.race([srEnd, new Promise((r) => setTimeout(r, 2500))]);
   if (!srDone) try { rec.abort(); } catch (e) { /* 무시 */ }
-  vcShow(it, blob, SR ? heard || [] : null, false);
+  vcShow(it, blob, SR ? heard || [] : null, false, btn);
 }
 
 // 결과 창(아래에서 올라오는 판)
-async function vcShow(it, blob, heard, loading) {
+async function vcShow(it, blob, heard, loading, btn) {
   let ov = document.querySelector('.vc-ov');
   if (!ov) { ov = document.createElement('div'); ov.className = 'vc-ov'; document.body.appendChild(ov); ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('[data-vcx]')) ov.remove(); }); }
   if (loading) { ov.innerHTML = `<div class="vc-sheet"><div class="vc-head"><b class="vc-zh">${esc(it.zh)}</b></div><p class="muted center">듣고 있어요… 🎧</p></div>`; return; }
@@ -1076,7 +1080,7 @@ async function vcShow(it, blob, heard, loading) {
   try { me = vcContour(vcPitch(await vcBlobBuf(blob))); } catch (e) { me = null; }
   try { const rb = await vcRefBuf(it.zh); ref = rb ? vcContour(vcPitch(rb)) : null; } catch (e) { ref = null; }
   if (!document.body.contains(ov)) return;
-  const M = Math.max(40, Math.min(120, 20 * (syl ? syl.length : 3))), mr = me ? vcResample(me, M) : null, rr = ref ? vcResample(ref, M) : null;
+  const M = Math.max(40, Math.min(240, 20 * (syl ? syl.length : 3))), mr = me ? vcResample(me, M) : null, rr = ref ? vcResample(ref, M) : null;
   const al = mr && rr ? vcAlign(rr, mr) : null;
   const score = al ? Math.round(100 * Math.exp(-Math.max(0, al.dist - 0.7) / 3)) : null;
   // 음절별: 원음을 자음 끊김으로 나누고, 시간 맞춤(DTW)으로 대응하는 내 소리 구간과 높낮이를 비교(원음이 없으면 내 곡선 모양으로 몇 성인지 짐작)
@@ -1108,7 +1112,7 @@ async function vcShow(it, blob, heard, loading) {
     const tTxt = !syl ? '' : exp[k] === 5 ? '경성' : tOk === null ? '판단 어려움' : tOk === true ? `${exp[k]}성 비슷해요 ✓` : P.ref ? `${tOk === 'near' ? '조금 달라요' : '달라요'}<br>원음: ${P.ref}<br>나: ${P.me}` : P.tone ? `${P.tone}성처럼 들려요` : P.me;
     return `<div class="vc-syl ${tOk === false || pOk === false ? 'bad' : tOk === 'near' ? 'near' : tOk && pOk !== false ? 'good' : ''}">
       <b>${esc(zc[k] || '')}</b><span class="vc-py">${esc(s.py)}</span>${exp && exp[k] !== s.tone && exp[k] !== 5 ? `<small><i>→ ${exp[k]}성으로 읽어요</i></small>` : ''}
-      <small class="${tOk === false || tOk === 'near' ? 'no' : ''}">${tTxt}</small>${exp && exp[k] === 3 ? `<small class="vc-tip">${k < exp.length - 1 ? '반3성: 낮게 깔기만 해요(올리지 않아요)' : '3성: 낮게 깔고 끝에서만 살짝 올려요'}</small>` : ''}
+      <small class="${tOk === false || tOk === 'near' ? 'no' : ''}">${tTxt}</small>${exp && exp[k] === 3 ? `<small class="vc-tip">${k < exp.length - 1 && !syl[k].brk ? '반3성: 낮게 깔기만 해요(올리지 않아요)' : '3성: 낮게 깔고 끝에서만 살짝 올려요'}</small>` : ''}
       ${okCh ? `<small class="${pOk ? '' : 'no'}">${pOk ? '발음 ✓' : '발음 ✗'}</small>` : ''}</div>`;
   }).join('');
   // 그래프: 회색 = 내장 녹음, 빨강 = 내 목소리 (평균을 맞춰 모양만 비교)
@@ -1123,7 +1127,7 @@ async function vcShow(it, blob, heard, loading) {
     ${!mr ? '<p class="vc-warn">목소리의 음 높이를 찾지 못했어요. 조용한 곳에서 조금 크게, 또렷하게 말해 보세요.</p>' : ''}
     ${score !== null ? `<div class="vc-score"><b>${score}</b><span>점 · 성조 곡선 닮은 정도</span></div>` : ''}
     ${graph}
-    <div class="vc-syls">${cells}</div>
+    <div class="vc-syls${syl && syl.length > 4 ? ' many' : ''}">${cells}</div>
     <p class="muted small vc-said">${heard === null ? '이 기기에서는 음성 인식을 쓸 수 없어 발음(병음)은 확인하지 못했어요.' : said ? `들린 말: <b>${esc(said)}</b>` : '음성 인식이 말을 알아듣지 못했어요(녹음과 동시에 인식을 못 하는 기기도 있어요).'}</p>
     <p class="muted small">성조는 원음 곡선과 높낮이를 맞대어 보는 대략적인 판단이에요(점선 = 원음의 글자 경계). 그래프 모양을 원음과 비교해 보세요.</p>
     <div class="vc-btns"><button type="button" id="vc-ref">🔊 원음</button><button type="button" id="vc-play">▶ 내 녹음</button><button type="button" class="primary" id="vc-again">🎤 다시</button></div>
@@ -1131,7 +1135,7 @@ async function vcShow(it, blob, heard, loading) {
   const au = new Audio(url);
   ov.querySelector('#vc-ref').onclick = () => speak(it.zh);
   ov.querySelector('#vc-play').onclick = () => { try { au.currentTime = 0; au.play(); } catch (e) { /* 무시 */ } };
-  ov.querySelector('#vc-again').onclick = () => { ov.remove(); const b = document.querySelector(`.wcard[data-zh="${CSS.escape(it.zh)}"] [data-vc]`); if (b) b.click(); };
+  ov.querySelector('#vc-again').onclick = () => { ov.remove(); if (btn && btn.isConnected) btn.click(); };
 }
 
 /* ============ 학습 단계 구성 ============ */
@@ -1831,7 +1835,7 @@ function pageGate(g, btn, label) {
   document.querySelector('.paged').addEventListener('click', (e) => {
     const chained = chainCall; chainCall = false;
     const l = e.target.closest('.line[data-zh]'); if (!l) return;
-    if (e.target.closest('[data-mic],[data-rec]')) { if (l.dataset.role === 'mic') mark(l); return; }
+    if (e.target.closest('[data-mic],[data-rec],[data-vc]')) { if (l.dataset.role === 'mic') mark(l); return; }
     if (speakBusy && (e.target.closest('[data-say]') || !e.target.closest('button, a, input'))) { e.stopPropagation(); e.preventDefault(); return; }
     let say = e.target.closest('[data-say]');
     if (!say) { if (e.target.closest('button, a, input, .mic-result, .recs')) return; const b = l.querySelector('[data-say]'); if (b) b.click(); return; }
@@ -2009,7 +2013,7 @@ function speakLineHTML(l, week) {
     </div>
     <div class="sx-btns sx-bottom">
       <button type="button" class="sx-b sx-spk" data-say="${esc(l.zh)}" title="듣기" aria-label="듣기">🔊</button>
-      <button type="button" class="sx-b sx-spk" data-mic title="음성 인식으로 확인" aria-label="말하기">🎤</button>
+      <button type="button" class="sx-b sx-spk" data-vc title="말해 보기: 성조·발음 확인(녹음도 저장)" aria-label="말해 보기">🎤</button>
       <button type="button" class="sx-b sx-rec" data-rec title="내 목소리 녹음">⏺ 녹음</button>
     </div>
     <div class="mic-result"></div><div class="recs"></div>
@@ -3706,6 +3710,11 @@ app.addEventListener('click', (e) => {
     return;
   }
 
+  const vcb = e.target.closest('.line [data-vc]');   // 문장 따라 말하기·롤플레이의 🎤 말해 보기
+  if (vcb) {
+    const line = vcb.closest('.line'), tx = (q) => { const el = line.querySelector(q); return el ? el.textContent.trim() : ''; };
+    return voiceCheck(vcb, { zh: line.dataset.zh, py: tx('.sx-py'), ko: tx('.sx-ko') }, +line.dataset.lw || (session && session.week) || 0);
+  }
   const mic = e.target.closest('[data-mic]');
   if (mic) {
     const line = mic.closest('.line');

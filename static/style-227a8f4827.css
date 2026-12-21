@@ -1697,3 +1697,11 @@ body.zh-ink .dot.xtra.now{background:#5e564a;border-color:#5e564a;color:#fffdf8}
 .vc-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vc-btns button{flex:1;min-width:90px}
 .vc-syl small.vc-tip{margin-top:3px;padding:2px 6px;border-radius:6px;background:#fbf3e3;color:#7a5a12;font-size:.72rem;text-align:center;max-width:9.5em}
+/* 문장 말해 보기: 줄 테두리, 글자 칸이 많으면 작게 */
+.line.vc-on .sx{box-shadow:0 0 0 3px #b8322a inset;border-radius:12px}
+.line.vc-on [data-vc]{background:#b8322a;color:#fff;animation:vcPulse 1s ease-in-out infinite}
+.vc-syls.many{gap:6px}
+.vc-syls.many .vc-syl{min-width:0;flex:0 0 calc((100% - 12px)/3);box-sizing:border-box;padding:6px 4px}
+.vc-syls.many .vc-syl small{font-size:.7rem;text-align:center}
+.vc-syls.many .vc-syl small.vc-tip{font-size:.66rem;max-width:none}
+.vc-syls.many .vc-syl b{font-size:1.2rem}
