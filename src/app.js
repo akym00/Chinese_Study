@@ -1485,13 +1485,18 @@ function pageGate(g, btn, label) {
   };
   lines.forEach((l) => { l.classList.toggle('heard', g.heard.has(key(l))); l.dataset.role = role(l); });
   refresh();
-  const chainNext = (l) => {   // A 대사를 눌러 들었으면 바로 이어서 B 대사를 들려준다
-    if (!g.chain || !l.querySelector('.sp') || l.querySelector('.sp').textContent.trim() !== 'A') return;
+  // A 대사를 눌러 들었으면 이 화면의 나머지 대사(B, 3줄이면 다음 A까지)를 차례로 이어서 들려준다(2026-12-21: 예전에는 B 한 줄만)
+  let chainCall = false;   // 지금 누름이 이어 듣기가 낸 것인지(사람이 B 줄만 누르면 그 줄만 읽는다)
+  const chainNext = (l, chained) => {
+    if (!g.chain) return;
+    const sp = l.querySelector('.sp') ? l.querySelector('.sp').textContent.trim() : '';
+    if (!chained && sp !== 'A') return;
     const nx = l.nextElementSibling;
-    if (nx && nx.matches('.line[data-zh]')) { const b = nx.querySelector('button[data-say]'); if (b) setTimeout(() => b.click(), 350); }
+    if (nx && nx.matches('.line[data-zh]')) { const b = nx.querySelector('button[data-say]'); if (b) setTimeout(() => { if (!b.isConnected) return; chainCall = true; b.click(); }, 350); }
   };
   const mark = (l) => { g.heard.add(key(l)); l.classList.remove('speaking'); l.classList.add('heard'); refresh(); };
   document.querySelector('.paged').addEventListener('click', (e) => {
+    const chained = chainCall; chainCall = false;
     const l = e.target.closest('.line[data-zh]'); if (!l) return;
     if (e.target.closest('[data-mic],[data-rec]')) { if (l.dataset.role === 'mic') mark(l); return; }
     if (speakBusy && (e.target.closest('[data-say]') || !e.target.closest('button, a, input'))) { e.stopPropagation(); e.preventDefault(); return; }
@@ -1499,7 +1504,7 @@ function pageGate(g, btn, label) {
     if (!say) { if (e.target.closest('button, a, input, .mic-result, .recs')) return; const b = l.querySelector('[data-say]'); if (b) b.click(); return; }
     l.classList.add('speaking');
     const t0 = Date.now(), wait = setInterval(() => {
-      if ((!speakBusy && Date.now() - t0 > 250) || Date.now() - t0 > 12000) { clearInterval(wait); l.classList.remove('speaking'); if (l.dataset.role === 'say') { mark(l); chainNext(l); } }
+      if ((!speakBusy && Date.now() - t0 > 250) || Date.now() - t0 > 12000) { clearInterval(wait); l.classList.remove('speaking'); if (l.dataset.role === 'say') { mark(l); chainNext(l, chained); } }
     }, 150);
   }, true);
 }
@@ -1714,7 +1719,7 @@ function stepLines(st, next) {
   const role = (zh, sp) => (!mic ? 'say' : st.roleplay ? (sp && sp !== me ? 'say' : 'mic') : sp === 'A' ? 'say' : 'mic');   // 듣기 연습은 전부 🔊, 말하기 연습은 A=🔊·B(또는 화자 표시 없음)=🎤/녹음, 롤플레이는 상대=🔊·나=🎤
   const dlg = st.kind === 'dialogue';
   const rpHint = `<b>나는 ${me}역</b> · 내 대사는 한자를 가렸어요. 뜻을 보고 중국어로 말한 뒤(🎤) 「한자」로 확인하세요. 상대(${me === 'B' ? 'A' : 'B'}) 대사는 🔊로 들어요. <button type="button" class="sx-b rp-swap" data-rpswap>역할 바꾸기 → ${me === 'B' ? 'A' : 'B'}역</button>`;
-  pagedStep(pages, next, { hint: dlg ? '🔊나 문장 박스를 누르면 소리가 나고, A 대사를 들으면 이어서 B 대사가 나와요. 모르는 줄은 \'한글\'·\'한어병음\' 버튼으로 확인하세요.' : st.roleplay ? rpHint : hint, done: '마쳤어요 →', after: mic ? () => {
+  pagedStep(pages, next, { hint: dlg ? '🔊나 문장 박스를 누르면 소리가 나고, A 대사를 들으면 이 화면의 나머지 대사가 이어서 나와요. 모르는 줄은 \'한글\'·\'한어병음\' 버튼으로 확인하세요.' : st.roleplay ? rpHint : hint, done: '마쳤어요 →', after: mic ? () => {
     hydrateRecs(); fitWfx(app);
     const sw = app.querySelector('[data-rpswap]'); if (sw) sw.onclick = () => { st.me = me === 'B' ? 'A' : 'B'; stepLines(st, next); };
   } : dlg ? () => fitWfx(app) : null, cls: dlg ? 'sx-paged' : (pair ? 'two' : (mic ? 'sx-paged' : '')), gate: { heard, role, chain: dlg } });
