@@ -922,6 +922,7 @@ function buildSteps(w, type, practiceOnly, free) {
       { const li = levelIdxOfWeek(w.week), sg = curriculum.stages[li]; if (sg && sg.to === w.week) steps.push({ kind: 'ltest', title: `${LV(li).name} 단계 평가`, min: 10, stage: li, opt: true }); }
       break;
   }
+  steps.forEach((x) => { x.opt0 = !!x.opt; });          // 원래 필수/선택 구분(도장판이 지난 날의 필수 레슨을 알 때 씀)
   if (free) steps.forEach((x) => { x.opt = false; });   // 지난 날 다시 보기·미리 보기는 전부 한다
   return steps.filter((x) => !x.opt).concat(steps.filter((x) => x.opt));   // 필수 레슨 먼저, 「더 하기」는 뒤에
 }
@@ -954,35 +955,64 @@ function courseHTML(plan, todayCount) {
 }
 /* 이번 주 도장판: 1~6일차 × 레슨 3칸 + 쉬는 날. 지난 일차는 모두 도장, 오늘 일차는 끝낸 레슨 수만큼 */
 // 지난 주차를 볼 때(w < 지금 주차)는 오늘 표시 없이 모두 도장. 아래 버튼으로 이전·다음 주차로 넘긴다.
-function stampBoardHTML(w, cursor, plan) {
+// 지난 날의 필수 레슨 목록(도장판용). 복습 카드는 기록이 남지 않아, 단어·문장 날(1~3일차)은 첫 날만 빼고 했다고 본다.
+function dayLessons(data, d, idx) {
+  const type = DAY_TYPES[d]; if (!data || !type) return null;
+  const req = buildSteps(data, type, false, true).filter((x) => !x.opt0);
+  if (idx > 0 && ['words1', 'words2', 'sentences'].includes(type.id)) req.unshift({ kind: 'srs', title: '복습 카드' });
+  return req;
+}
+// 도장판(2026-12-21): 칸마다 그 레슨의 도장 한자(문법 法, 단어 词 …), 도장 칸을 누르면 그 레슨으로 들어간다.
+function stampBoardHTML(w, cursor, plan, data) {
   const cw = weekOf(cursor), req = plan.filter((x) => !x.opt), today = w === cw ? dayOf(cursor) : -1, doneN = req.filter((x) => x.done).length;
+  const lists = [...Array(DAYS_PER_WEEK)].map((_, d) => { const idx = (w - 1) * DAYS_PER_WEEK + d; return idx === cursor ? req : idx < cursor ? dayLessons(data, d, idx) : null; });
   const head = [...Array(DAYS_PER_WEEK)].map((_, d) => `<span class="sb-h${d === today ? ' now' : ''}">${d + 1}일</span>`).join('') + '<span class="sb-h">쉼</span>';
   let cells = '', filled = 0;
   for (let r = 0; r < 3; r++) {
     for (let d = 0; d < DAYS_PER_WEEK; d++) {
       const idx = (w - 1) * DAYS_PER_WEEK + d;
+      const L = lists[d], x = L && L[r];
       let cls = '';
-      if (idx < cursor) cls = 'on';
+      if (idx < cursor) cls = L && r >= L.length ? 'na' : 'on';
       else if (idx === cursor) cls = r >= req.length ? 'na' : r < doneN ? 'on' : r === doneN ? 'now' : '';
       if (cls === 'on') filled++;
-      cells += `<span class="sb-c ${cls}"></span>`;
+      const ch = x ? SEAL_CH[x.kind] || '学' : '学';
+      const tap = cls === 'on' && x ? ` data-go="${w}|${d}|${esc(stepKey(x))}" role="button" tabindex="0" aria-label="${w}주차 ${d + 1}일차 ${esc(x.title)} 다시 하기"` : '';
+      cells += `<span class="sb-c ${cls}"${cls === 'on' ? ` data-ch="${ch}"` : ''}${tap}></span>`;
     }
     cells += '<span class="sb-c rest"></span>';
   }
   return `<div class="t15-head"><b class="t15-title">${w}주차 도장판${w < cw ? ' <small class="muted">· 지난 주차</small>' : ''}</b><span class="muted small">도장 ${filled}개</span></div>
     <div class="stampboard">${head}${cells}</div>
-    <div class="sb-foot"><span>세로 칸 = 하루 · 레슨 하나에 도장 하나</span><span>일요일은 쉬어요</span></div>
+    <div class="sb-foot"><span>세로 칸 = 하루 · 레슨 하나에 도장 하나 · 도장을 누르면 그 레슨을 다시 해요</span><span>일요일은 쉬어요</span></div>
     <div class="sb-nav">${w > 1 ? `<button type="button" data-sbw="${w - 1}">◀ 이전 주차 학습 보기</button>` : ''}${w < cw ? `<button type="button" data-sbw="${w + 1}">${w + 1 === cw ? '이번 주차로 ▶' : '다음 주차 ▶'}</button>` : ''}</div>`;
 }
 // 도장판 상자(홈) 안에서 주차를 바꿔 그린다. 상자의 테두리 색도 그 주차의 학습 단계 색으로.
-function bindStampBoard(box, cursor, plan) {
+function bindStampBoard(box, cursor, plan, data) {
   if (!box) return;
-  box.addEventListener('click', (e) => {
+  const open = (c) => { const [w, d, key] = c.dataset.go.split('|'); openStampLesson(+w, +d, key); };
+  box.addEventListener('click', async (e) => {
+    const c = e.target.closest('[data-go]'); if (c) return open(c);
     const b = e.target.closest('[data-sbw]'); if (!b) return;
-    const n = +b.dataset.sbw, L = LV(levelIdxOfWeek(n));
+    const n = +b.dataset.sbw, L = LV(levelIdxOfWeek(n)), tk = viewToken;
+    const wd = n === weekOf(cursor) ? data : await getJSON(weekPath(n));
+    if (tk !== viewToken) return;
     box.style.setProperty('--lv', L.color); box.style.setProperty('--lvt', L.tint);
-    box.innerHTML = stampBoardHTML(n, cursor, n === weekOf(cursor) ? plan : []);
+    box.innerHTML = stampBoardHTML(n, cursor, n === weekOf(cursor) ? plan : [], wd);
   });
+  box.addEventListener('keydown', (e) => { const c = e.target.closest('[data-go]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(c); } });
+}
+// 도장을 누르면: 그날 학습을 열고 그 레슨으로 바로 간다(지난 날은 진도와 상관없는 다시 보기). 복습 카드는 지금 복습할 카드로.
+async function openStampLesson(w, d, key) {
+  if (key === 'srs') {
+    if (!Object.values(S.srs).some((x) => x.due <= todayStr())) return toast('지금 복습할 카드가 없어요');
+    return startSession(true);
+  }
+  const idx = (w - 1) * DAYS_PER_WEEK + d;
+  await startSession(false, idx === S.cursor ? null : { week: w, day: d });
+  if (!session || session.week !== w || session.practice) return;
+  const j = session.steps.findIndex((x) => stepKey(x) === key);
+  if (j >= 0 && j !== session.i) { session.i = j; renderStep(); }
 }
 
 /* ============ 어느 화면에서나 쓰는 '이전' 버튼 (오른쪽 위 고정, 투명 배경) ============
@@ -1108,8 +1138,8 @@ async function renderHome() {
       ${plan.length ? courseHTML(plan, todayCount) : ''}
       ${action}
     </section>
-    ${data ? `<section class="panel" id="sb-box" style="${lvVars}">${stampBoardHTML(w, c, plan)}</section>` : ''}`;
-  bindStampBoard(document.getElementById('sb-box'), c, plan);
+    ${data ? `<section class="panel" id="sb-box" style="${lvVars}">${stampBoardHTML(w, c, plan, data)}</section>` : ''}`;
+  bindStampBoard(document.getElementById('sb-box'), c, plan, data);
   bamMsgs.forEach((m, k) => setTimeout(() => toast(m, 'good'), 300 + k * 1800));
   const sk = document.getElementById('skip-pre');
   if (sk) sk.onclick = async () => {
