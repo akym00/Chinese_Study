@@ -86,6 +86,13 @@ input.inl{width:96px;padding:4px 6px;border:1px solid var(--line);border-radius:
 .dd div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #f0f1f3;cursor:pointer;font-size:14px}
 .dd div:last-child{border:0}
 .dd div:hover,.dd div.on{background:var(--key2)}
+.dd .nm{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0;border:0;cursor:inherit}
+.dd .nm .muted{font-size:12px}
+.dd .chg{display:flex;align-items:center;gap:6px;flex:none;padding:0;border:0;cursor:inherit}
+.dd .chg .bar{position:relative;width:64px;height:8px;background:#f0f1f3;border-radius:4px;padding:0;border:0;overflow:hidden}
+.dd .chg .bar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#c9ccd2}
+.dd .chg .bar i{position:absolute;top:0;bottom:0}
+.dd .chg .pct{width:52px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
 /* PC: 중국어 앱과 같은 폭(760px) 가운데, 그 바깥은 브라우저 기본색 */
 @media (min-width:761px){body{background:linear-gradient(90deg,transparent calc(50% - 380px),var(--bg) 0 calc(50% + 380px),transparent 0)}header{max-width:760px;margin:0 auto;box-sizing:border-box}main{box-sizing:border-box}nav{left:50%;right:auto;width:760px;transform:translateX(-50%)}}
 </style>
@@ -462,7 +469,7 @@ function vTradeInput(){
   }
   function ddItems(){
     const held = stocksIn(curAcc(), curCat());
-    const q = INMODE === 'sell' ? '' : curName();
+    const q = curName();
     let items = held.filter(h => !q || h.name.includes(q)).map(h => ({ name:h.name, sub:`${won(h.qty)}주 · 평단 ${won(h.cost/h.qty)}` }));
     if (INMODE !== 'sell' && q){
       const heldNames = new Set(held.map(h=>h.name));
@@ -474,9 +481,17 @@ function vTradeInput(){
   }
   function openDD(){
     const items = ddItems(), dd = $('#dd');
-    if (!items.length){ dd.innerHTML = `<div class="muted" style="cursor:default">${INMODE==='sell' ? '이 계좌에 매도할 보유 종목이 없습니다' : '보유 종목 없음 · 종목명을 입력하세요'}</div>`; dd.classList.remove('hide'); return; }
+    if (!items.length){ dd.innerHTML = `<div class="muted" style="cursor:default">${INMODE==='sell' ? (curName() ? '보유 종목 중에 맞는 이름이 없습니다' : '이 계좌에 매도할 보유 종목이 없습니다') : '보유 종목 없음 · 종목명을 입력하세요'}</div>`; dd.classList.remove('hide'); return; }
     HI = Math.min(HI, items.length - 1);
-    dd.innerHTML = items.map((it,i) => `<div data-n="${esc(it.name)}" class="${i===HI?'on':''}"><b>${esc(it.name)}</b><span class="muted">${esc(it.sub)}</span></div>`).join('');
+    // 오른쪽: 오늘 등락률 막대 (가운데 0, 오르면 빨강 오른쪽 · 내리면 파랑 왼쪽). 막대 끝 = 목록 안 가장 큰 등락폭(최소 3%)
+    const chgs = items.map(it => it.isNew ? null : autoQuote(it.name)?.chg).map(c => typeof c === 'number' ? c : null);
+    const scale = Math.max(3, ...chgs.filter(c => c !== null).map(Math.abs));
+    const barHTML = c => {
+      if (c === null) return `<span class="chg"><span class="pct muted">시세 없음</span></span>`;
+      const w = Math.min(50, Math.abs(c) / scale * 50), col = c > 0 ? 'var(--up)' : 'var(--down)';
+      return `<span class="chg"><span class="bar">${c ? `<i style="${c > 0 ? 'left:50%' : 'right:50%'};width:${w}%;background:${col}"></i>` : ''}</span><span class="pct ${sign(c)}">${c > 0 ? '+' : ''}${c.toFixed(2)}%</span></span>`;
+    };
+    dd.innerHTML = items.map((it,i) => `<div data-n="${esc(it.name)}" class="${i===HI?'on':''}"><span class="nm"><b>${esc(it.name)}</b><span class="muted">${esc(it.sub)}</span></span>${barHTML(chgs[i])}</div>`).join('');
     dd.classList.remove('hide');
     dd.querySelectorAll('[data-n]').forEach(d => d.onpointerdown = e => { e.preventDefault(); pick(d.dataset.n); });
   }
@@ -521,8 +536,7 @@ function vTradeInput(){
     $('#wQty').classList.toggle('hide', m==='inc'); $('#wSell').classList.toggle('hide', m!=='sell');
     $('#wPrice').classList.toggle('hide', m==='inc'); $('#wAmt').classList.toggle('row2', m!=='inc');
     const fa = $('#fAmt'); fa.readOnly = m === 'sell'; fa.tabIndex = m === 'sell' ? -1 : 0; fa.style.background = m === 'sell' ? '#f6f7f9' : '';
-    $('#fName').readOnly = m === 'sell';
-    $('#fName').placeholder = m === 'sell' ? '눌러서 보유 종목 선택' : '보유 종목 선택 또는 새 종목 입력';
+    $('#fName').placeholder = m === 'sell' ? '보유 종목 선택 또는 이름으로 찾기' : '보유 종목 선택 또는 새 종목 입력';
     $('#lAmt').textContent = m==='inc' ? '받은 금액 (세후)' : m==='sell' ? '금액 (매입금액 + 손익)' : '금액 (매수 총액)';
     fillAccounts(); refreshRecent(); };
   segs.forEach(b => b.onclick = () => { if (b.dataset.m === 'asset' || b.dataset.m === 'xfer'){ INMODE = b.dataset.m; vInput(); } else setMode(b.dataset.m); });
@@ -542,7 +556,8 @@ function vTradeInput(){
     else if (e.key === 'Escape') $('#dd').classList.add('hide');
     else if (e.key === 'Enter'){ e.preventDefault();
       const on = $('#dd').querySelector('[data-n].on');
-      if (on) pick(on.dataset.n); else if (INMODE !== 'sell' && curName()) pick(curName()); }
+      const all = $('#dd').querySelectorAll('[data-n]');
+      if (on) pick(on.dataset.n); else if (INMODE === 'sell'){ if (all.length === 1) pick(all[0].dataset.n); } else if (curName()) pick(curName()); }
   };
   $('#fQty').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); (INMODE==='sell' ? $('#fProfit') : $('#fAmt')).focus(); } };
   $('#fProfit').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('#fMemo').focus(); } };
