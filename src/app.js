@@ -3625,16 +3625,29 @@ function stepPyGame(st, next) {
     const f = ov.querySelector('#pg-f'), inp = ov.querySelector('#pg-in');
     attachToneHelper(inp, ov.querySelector('#pg-pop'));
     const $s = ov.querySelector('#pg-s'), $b = ov.querySelector('#pg-b'), $d = ov.querySelector('#pg-d');
-    let queue = plan.map((p) => ({ ...p, miss: 0, graded: false })), live = [], score = 0, bam = 0, done = 0, nextAt = 0, last = performance.now(), clock = 0;
+    let queue = plan.map((p) => ({ ...p, miss: 0, graded: false })), live = [], score = 0, bam = 0, used = 0, done = 0, nextAt = 0, last = performance.now(), clock = 0;   // used = 힌트에 쓴 밤부
     const gone = [];   // 끝내 못 맞힌 단어
     const spawn = (w) => {
       const W = f.clientWidth, el = document.createElement('div'); el.className = 'pg-w';
       const kinds = ['straight', 'straight', 'diag', 'wave', 'spin'], path = easy ? 'straight' : kinds[Math.floor(Math.random() * kinds.length)];
       const wid = Math.max(80, String(w.it.zh).length * 34 + 24);
       el.innerHTML = `<b>${esc(w.it.zh)}</b><small>${esc(w.it.ko)}</small>`;
+      if (w.miss) el.classList.add('again');   // 한 번 이상 놓친 단어: 누르면 병음을 1초 보여 준다
       f.appendChild(el);
       const x0 = 8 + Math.random() * Math.max(10, W - wid - 16), fall = easy ? pgEasyFall(N) : PG.FALL * sp.f * (path === 'spin' ? 1.35 : 1);
-      live.push({ w, el, path, x0, wid, t: 0, fall, dir: Math.random() < 0.5 ? -1 : 1, rot: Math.random() * 360 });
+      const o = { w, el, path, x0, wid, t: 0, fall, dir: Math.random() < 0.5 ? -1 : 1, rot: Math.random() * 360 };
+      live.push(o);
+      if (w.miss) el.addEventListener('pointerdown', (e) => { e.preventDefault(); showHint(o); });
+    };
+    // 놓친 단어 힌트(2026-12-21): 단어의 2시 방향에 병음을 1초 띄운다(단어를 따라 움직임). 입력창 자판은 그대로.
+    // 힌트 한 번에 밤부 1개(떠 있는 동안 다시 눌러도 더 쓰지 않음). 밤부가 없으면 안내만.
+    const showHint = (o) => {
+      if (!live.includes(o) || o.hint) return;
+      if (!bamSpend(1, 'pyhint')) { burst(o, '<small>밤부가 없어 힌트를 볼 수 없어요</small>'); return; }
+      used++; $b.textContent = bam - used; burst(o, '<small>힌트 −🎋1</small>');
+      const h = document.createElement('div'); h.className = 'pg-hint'; h.textContent = o.w.it.py; f.appendChild(h);
+      o.hint = h; place(o);
+      o.hintT = setTimeout(() => { h.remove(); if (o.hint === h) o.hint = null; }, 1000);
     };
     const place = (o) => {
       const H = f.clientHeight, W = f.clientWidth, y = -50 + (H + 20) * (o.t / o.fall); let x = o.x0, r = 0;
@@ -3642,18 +3655,19 @@ function stepPyGame(st, next) {
       else if (o.path === 'wave') x = Math.max(4, Math.min(W - o.wid - 4, o.x0 + Math.sin(o.t * 1.1) * Math.min(60, W * 0.16)));
       else if (o.path === 'spin') r = o.rot + o.t * 28;
       o.el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg)`; o.x = x; o.y = y;
+      if (o.hint) o.hint.style.transform = `translate(${Math.min(W - o.hint.offsetWidth - 2, x + o.wid * 0.78)}px,${y - 22}px)`;   // 단어의 오른쪽 위(2시 방향)
     };
     const burst = (o, txt) => {
       const e = document.createElement('div'); e.className = 'pg-pop'; e.style.left = (o.x + o.wid / 2) + 'px'; e.style.top = (o.y + 20) + 'px'; e.innerHTML = txt; f.appendChild(e); setTimeout(() => e.remove(), 1100);
     };
     const finishWord = (o, ok) => {
-      live.splice(live.indexOf(o), 1); if (easy) nextAt = clock + 0.4;   // 쉬운 모드: 사라지면 잠깐 뒤 다음 단어
+      live.splice(live.indexOf(o), 1); if (o.hint) { clearTimeout(o.hintT); o.hint.remove(); o.hint = null; } if (easy) nextAt = clock + 0.4;   // 쉬운 모드: 사라지면 잠깐 뒤 다음 단어
       if (ok) {
         o.el.classList.add('boom'); setTimeout(() => o.el.remove(), 260); pgPopSound();
         let n = pgBam(o.w.it, o.w.recent && !o.w.rep); if (o.w.miss) n = Math.min(1, n);
         const g = pay ? bamDaily('game', n, PG.CAP) : 0;
         const pts = Math.round((50 + 50 * n) * sp.m * PG_PATH[o.path].m * (o.w.miss ? 0.5 : 1));
-        score += pts; bam += g; done++; $s.textContent = score; $b.textContent = bam; $d.textContent = done;
+        score += pts; bam += g; done++; $s.textContent = score; $b.textContent = bam - used; $d.textContent = done;
         burst(o, g ? `🎋×${g}<small>+${pts}</small>` : `<small>오늘 한도 · +${pts}</small>`);
         if (!o.w.graded && !o.w.rep && S.srs[o.w.it.zh]) { o.w.graded = true; grade(o.w.it, o.w.miss === 0); }
       } else {
@@ -3704,7 +3718,7 @@ function stepPyGame(st, next) {
       save();
       const lines = gone.map((w) => `<div class="pg-ms"><span class="hanzi sm">${esc(w.it.zh)}</span> ${esc(w.it.py)} <small>${esc(w.it.ko)}</small></div>`).join('');
       ov.innerHTML = `<div class="pg-intro pg-end"><h2>${quit ? '게임 종료' : '🎉 다 맞혔어요!'}</h2>
-        <div class="pg-res"><div><small>점수</small><b>${score}</b></div><div><small>밤부</small><b>🎋 ${bam}</b></div><div><small>맞힌 단어</small><b>${done - gone.length}/${N}</b></div></div>
+        <div class="pg-res"><div><small>점수</small><b>${score}</b></div><div><small>밤부</small><b>🎋 ${bam - used}</b>${used ? `<small>힌트 −${used}</small>` : ''}</div><div><small>맞힌 단어</small><b>${done - gone.length}/${N}</b></div></div>
         <p class="pg-sm">오늘 게임 밤부 ${pgGameBam()}/${PG.CAP}개${pgGameBam() >= PG.CAP ? ' · 오늘 한도를 다 채웠어요' : ''}</p>
         ${gone.length ? `<h3>다시 보면 좋아요</h3>${lines}` : ''}
         <div class="pg-btns"><button type="button" class="pg-go" id="pg-n">다음 →</button></div></div>`;
