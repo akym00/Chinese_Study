@@ -110,11 +110,27 @@ function profileFields(prof) {
   const yMax = new Date().getFullYear() - 5, opts = ['<option value="">선택 안 함</option>'];
   for (let y = yMax; y >= 1930; y--) opts.push(`<option value="${y}"${+prof.birthYear === y ? ' selected' : ''}>${y}년</option>`);
   return `<label>태어난 해 (선택)<select id="cl-birth">${opts.join('')}</select></label>
-      <label>성별 (선택)<select id="cl-gender"><option value="">선택 안 함</option><option value="m"${prof.gender === 'm' ? ' selected' : ''}>남성</option><option value="f"${prof.gender === 'f' ? ' selected' : ''}>여성</option></select></label>`;
+      <label>성별 (선택)<select id="cl-gender"><option value="">선택 안 함</option><option value="m"${prof.gender === 'm' ? ' selected' : ''}>남성</option><option value="f"${prof.gender === 'f' ? ' selected' : ''}>여성</option></select></label>
+      <label>휴대폰 번호 (선택)<input id="cl-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-1234-5678" value="${esc(prof.phone || '')}"></label>`;
 }
+// 휴대폰 번호: 숫자만 모아 010-1234-5678 꼴로. 비었으면 '', 형식이 틀리면 null
+function phoneFmt(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (!/^01[016789]\d{7,8}$/.test(d)) return null;
+  return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+}
+function phoneWire() {   // 입력하는 동안 하이픈을 자동으로 넣는다
+  const el = document.getElementById('cl-phone'); if (!el) return;
+  el.addEventListener('input', () => {
+    const d = el.value.replace(/\D/g, '').slice(0, 11);
+    el.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : d.length < 11 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  });
+}
+const phoneBad = () => phoneFmt((document.getElementById('cl-phone') || {}).value) === null;
 function readProfileFields() {
   const by = parseInt((document.getElementById('cl-birth') || {}).value, 10), g = (document.getElementById('cl-gender') || {}).value;
-  return { birthYear: by >= 1900 && by <= new Date().getFullYear() ? by : null, gender: g === 'm' || g === 'f' ? g : null };
+  return { birthYear: by >= 1900 && by <= new Date().getFullYear() ? by : null, gender: g === 'm' || g === 'f' ? g : null, phone: phoneFmt((document.getElementById('cl-phone') || {}).value) || '' };
 }
 
 
@@ -215,7 +231,7 @@ async function cloudPush(event) {
     const prof = S.profile || {};
     await CLOUD.db.doc(`private/${u.uid}`).set({
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
-      birthYear: prof.birthYear || 0, gender: prof.gender || null,
+      birthYear: prof.birthYear || 0, gender: prof.gender || null, phone: prof.phone || '',
       bam: bam.bal, bamTotal: bam.total,
       ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {} } } : { state: { bam, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ko: koSummary(),
@@ -304,9 +320,10 @@ async function cloudOnAuth(u) {
       if (sd && Array.isArray(sd.subjects) && sd.subjects.length) { S.subjects = cleanSubjects(sd.subjects); CLOUD.subjDirty = false; }
       else { S.subjects = cleanSubjects(CLOUD.pendingSubjects || (S.subjectsUid === u.uid ? S.subjects : null)); CLOUD.subjDirty = true; }
       CLOUD.pendingSubjects = null; S.subjectsUid = u.uid;
-      if (S.profileUid && S.profileUid !== u.uid && !(sd && (sd.birthYear || sd.gender))) S.profile = null;   // 같은 기기에서 앞 사람의 생년·성별이 새 계정으로 넘어가지 않게
+      if (S.profileUid && S.profileUid !== u.uid && !(sd && (sd.birthYear || sd.gender || sd.phone))) S.profile = null;   // 같은 기기에서 앞 사람의 생년·성별이 새 계정으로 넘어가지 않게
       S.profileUid = u.uid;
-      if (sd && (sd.birthYear || sd.gender) && !(S.profile && (S.profile.birthYear || S.profile.gender))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null };
+      if (sd && (sd.birthYear || sd.gender || sd.phone) && !(S.profile && (S.profile.birthYear || S.profile.gender || S.profile.phone))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null, phone: sd.phone || '' };
+      else if (sd && sd.phone && S.profile && !S.profile.phone) S.profile.phone = sd.phone;   // 다른 기기에서 적은 번호
       save();
       subjAuth = true; updateTitle(); splashProceed();
       if (curriculum && st && Number(st.cursor) > S.cursor && (S.cursor === 0 || await askConfirm(`서버에 더 진행된 기록(${st.cursor}일차 완료)이 있습니다.\n이 기기에 불러올까요?\n(현재 이 기기: ${S.cursor}일차 완료)`))) {
@@ -503,8 +520,9 @@ function googleWire(signup, msg) {
   if (b) b.onclick = async () => {
     if (signup) {   // 가입 화면에서 고른 과목·적은 생년·성별은 구글 가입에도 그대로 쓴다
       if (!anySubjectChecked()) return msg('학습할 과목을 하나 이상 선택해 주세요.', 'bad');
+      if (phoneBad()) return msg('휴대폰 번호를 010-1234-5678 처럼 적어 주세요.', 'bad');
       CLOUD.pendingSubjects = readSubjectFields();
-      const p = readProfileFields(); if (p.birthYear || p.gender) { S.profile = p; S.profileUid = null; if (p.gender && (S.panda || 'random') === 'random') S.panda = 'gender'; save(); }
+      const p = readProfileFields(); if (p.birthYear || p.gender || p.phone) { S.profile = p; S.profileUid = null; if (p.gender && (S.panda || 'random') === 'random') S.panda = 'gender'; save(); }
     }
     if (!CLOUD.auth) { initCloud().catch(() => {}); return msg('서버에 연결하는 중입니다. 잠시 후 다시 눌러 주세요.'); }
     msg('구글 로그인 창을 여는 중…');
@@ -529,7 +547,7 @@ function renderCloudOut(mode = 'in') {
     <p class="hint">이름(닉네임)과 진척률은 가입한 모든 학습자에게 보입니다. 이메일은 관리자에게만 보입니다.</p>
     <form id="cl-form" class="cl-form">
       ${signup ? '<label>이름(닉네임)<input id="cl-name" maxlength="20" autocomplete="nickname" required></label>' : ''}
-      ${signup ? subjectFields() + profileFields(S.profile) + '<p class="hint small">생년과 성별은 선택 입력이며 관리자만 볼 수 있습니다. 성별을 알려 주면 시작 화면 판다를 그에 맞게 보여 드려요.</p>' : ''}
+      ${signup ? subjectFields() + profileFields(S.profile) + '<p class="hint small">생년·성별·휴대폰 번호는 선택 입력이며 관리자만 볼 수 있습니다. 성별을 알려 주면 시작 화면 판다를 그에 맞게 보여 드려요.</p>' : ''}
       <label>이메일<input id="cl-email" type="email" autocomplete="email" required></label>
       <label>비밀번호 (6자 이상)<input id="cl-pw" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" minlength="6" required></label>
       <p class="build-msg" id="cl-msg"></p>
@@ -541,7 +559,7 @@ function renderCloudOut(mode = 'in') {
       <div class="row"><button type="button" id="cl-skip" class="icon">로그인 없이 학습하기</button></div>
     </form></section>`;
   const msg = (t, cls) => { const m = document.getElementById('cl-msg'); m.textContent = t; m.className = 'build-msg ' + (cls || ''); };
-  googleWire(signup, msg);
+  googleWire(signup, msg); phoneWire();
   if (CLOUD.redirectErr) { msg(cloudErrText(CLOUD.redirectErr), 'bad'); CLOUD.redirectErr = null; }
   document.getElementById('cl-switch').onclick = () => renderCloudOut(signup ? 'in' : 'up');
   document.getElementById('cl-skip').onclick = () => { try { sessionStorage.setItem('cn-login-skip', '1'); } catch (e) {} go('home'); };
@@ -560,6 +578,7 @@ function renderCloudOut(mode = 'in') {
         const name = document.getElementById('cl-name').value.trim();
         if (!name) return msg('이름(닉네임)을 적어 주세요.', 'bad');
         if (!anySubjectChecked()) return msg('학습할 과목을 하나 이상 선택해 주세요.', 'bad');
+        if (phoneBad()) return msg('휴대폰 번호를 010-1234-5678 처럼 적어 주세요.', 'bad');
         const subs = readSubjectFields(); CLOUD.pendingSubjects = subs; S.subjects = subs; S.subject = subs[0]; CLOUD.subjDirty = true;
         S.profile = readProfileFields(); S.profileUid = null;   // 새 계정용이므로 앞 계정 표시를 지운다
         if (S.profile.gender && (S.panda || 'random') === 'random') S.panda = 'gender';
@@ -680,6 +699,7 @@ async function renderCloudIn(tk) {
   };
   $$('alarm-h').onchange = (e) => { S.alarmHours = +e.target.value; save(); };
   $$('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx('yes'); };
+  phoneWire();
   $$('ac-form').onsubmit = async (ev) => {
     ev.preventDefault();
     const am = document.getElementById('ac-msg'), say = (t, c) => { am.textContent = t; am.className = 'build-msg ' + (c || ''); };
@@ -687,6 +707,8 @@ async function renderCloudIn(tk) {
     if (!name && u.displayName) return say('이름을 적어 주세요.', 'bad');
     const emEl = document.getElementById('ac-email'), newEm = emEl ? emEl.value.trim() : '', newPw = emEl ? document.getElementById('ac-pw').value : '', cur = emEl ? document.getElementById('ac-cur').value : '';
     const chgEm = !!emEl && newEm && newEm.toLowerCase() !== String(u.email || '').toLowerCase(), chgPw = !!newPw;
+    if (phoneBad()) return say('휴대폰 번호를 010-1234-5678 처럼 적어 주세요.', 'bad');
+    const oldPhone = (S.profile && S.profile.phone) || '';
     if (chgPw && newPw.length < 6) return say('새 비밀번호는 6자 이상으로 해 주세요.', 'bad');
     if ((chgEm || chgPw) && !cur) return say('이메일·비밀번호를 바꾸려면 현재 비밀번호를 적어 주세요.', 'bad');
     say('저장 중…'); const done = [];
@@ -700,6 +722,7 @@ async function renderCloudIn(tk) {
         if (au.verifyBeforeUpdateEmail) { await au.verifyBeforeUpdateEmail(newEm); mailSent = true; } else { await au.updateEmail(newEm); done.push('이메일'); }
       }
       S.profile = readProfileFields(); save();
+      if (S.profile.phone !== oldPhone) done.push('휴대폰 번호');
       if (S.profile.gender && (S.panda || 'random') === 'random') { S.panda = 'gender'; save(); }
       await cloudPush(null);
       say((done.length ? done.join('·') + ' 저장했습니다. ' : '') + (mailSent ? `${newEm} 로 확인 메일을 보냈습니다. 메일의 링크를 누르면 이메일이 바뀝니다.` : (done.length ? '' : '바뀐 내용이 없습니다.')), 'good');
