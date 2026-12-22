@@ -1912,3 +1912,6 @@ body.zh-ink .lessonend #home.primary{background:#3a3631;border-color:#3a3631}
 .ph-cmp button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:2px solid transparent;border-radius:14px;background:none;cursor:pointer;font-size:13px}
 .ph-cmp button.on{border-color:#4d7a3a;background:#f1f7ec;font-weight:700}
 .ph-cmp img{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block}
+/* 내 정보 사진: 모든 과목에서 중국어처럼 둥근 네모(8px), 크기 68→78px(15%) */
+.me-head .me-av{width:78px;height:78px;border-radius:8px}
+.me-head .me-av span{font-size:32px}
