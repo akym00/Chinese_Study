@@ -1870,3 +1870,11 @@ body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /
 .le-x input{width:20px;height:20px;accent-color:#6f9e3a;margin:0;flex:0 0 auto}
 .le-x:has(input:not(:checked)){opacity:.55}
 .le-more .le-xgo{margin-top:10px;width:100%}
+/* 「더 하기」 코너 프레임(2026-12-22): 제목과 같은 카키 바탕 틀에 코너 칸, 제목과 틀 사이는 아주 좁게, 칸 안 왼쪽 여백 2배, 시작 버튼은 입체 */
+.le-more>b{border-radius:8px 8px 4px 4px}
+.le-more .row{margin-top:3px;gap:8px;background:#8b8655;border-radius:4px 4px 10px 10px;padding:10px}
+.le-x{padding:11px 14px 11px 28px;border-color:#8fc153;background:#fffdf7}
+.le-more .le-xgo{margin-top:14px;border:0;border-radius:10px;background:linear-gradient(#3a342c,#1f1b16);color:#fff;
+  box-shadow:0 4px 0 #000,0 6px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18);transform:translateY(0);transition:transform .08s,box-shadow .08s}
+.le-more .le-xgo:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #000,0 2px 4px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+.le-more .le-xgo:disabled{background:#9c958a;box-shadow:0 3px 0 #6f6a61;opacity:1}
