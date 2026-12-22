@@ -1878,3 +1878,9 @@ body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /
   box-shadow:0 4px 0 #000,0 6px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18);transform:translateY(0);transition:transform .08s,box-shadow .08s}
 .le-more .le-xgo:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #000,0 2px 4px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)}
 .le-more .le-xgo:disabled{background:#9c958a;box-shadow:0 3px 0 #6f6a61;opacity:1}
+/* 「더 하기」 2차(2026-12-22): 틀은 바탕 없이 카키 테두리만, 코너 칸은 테두리 없이 살짝 음각, 시작·홈으로 버튼은 조금 옅은 검정 */
+.le-more .row{background:transparent;border:2px solid #8b8655;padding:10px}
+.le-x,body.zh-ink .le-x{border:0;background:#f1ede2;box-shadow:inset 0 2px 4px rgba(60,50,30,.22),inset 0 -1px 0 rgba(255,255,255,.7)}
+.le-more .le-xgo{background:linear-gradient(#4a453e,#35312b);box-shadow:0 4px 0 #1f1c18,0 6px 10px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.16)}
+.le-more .le-xgo:active:not(:disabled){box-shadow:0 1px 0 #1f1c18,0 2px 4px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.16)}
+body.zh-ink .lessonend #home.primary{background:#3a3631;border-color:#3a3631}

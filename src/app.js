@@ -2726,7 +2726,8 @@ function stepTrace(st, next) {
         if (chars.length > 1) {   // 두 글자 이상은 두 글자 기준 크기로 맞추고, 세 글자 이상이면 위아래로 스크롤
           const docTop = area.getBoundingClientRect().top + window.scrollY;
           const room = (window.innerHeight || 700) - Math.min(docTop, 220) - 210 - (Math.min(chars.length, 2) - 1) * 6;
-          cell = Math.max(88, Math.min(cell, Math.floor(room / Math.min(chars.length, 2))));
+          const two = Math.max(88, Math.min(cell, Math.floor(room / Math.min(chars.length, 2))));
+          cell = Math.round((cell + two) / 2);   // 2026-12-22: 한 글자 크기와 두 글자 기준 크기의 중간(조금 크게, 넘치면 스크롤)
         }
         const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
         const cs = getComputedStyle(document.documentElement);
