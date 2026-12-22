@@ -1,0 +1,40 @@
+name: 알림 서버 배포
+
+# functions/ (모임방 대화·초대 알림)가 바뀐 커밋이 main 에 오면 Firebase Cloud Functions 에 배포한다.
+# 비밀값 FIREBASE_SERVICE_ACCOUNT(서비스 계정 JSON)를 쓴다. 필요한 권한은 src/FIREBASE-SETUP.md 끝 「모임방 알림」.
+on:
+  push:
+    branches: [main]
+    paths: ['functions/**', 'firebase.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: functions-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --no-audit --no-fund
+        working-directory: functions
+      - name: 서비스 계정 준비
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          node -e "const j=require(process.env.RUNNER_TEMP+'/sa.json');console.log('project:',j.project_id,' account:',j.client_email)"
+      - name: 배포
+        run: npx --yes firebase-tools@13 deploy --only functions --project cn-study-4e619 --non-interactive --force
+      - name: 비밀 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

@@ -2023,3 +2023,6 @@ body.ch-typing.navbot header nav { display: none; }
 .inv-ask .inv-ic { font-size: 40px; }
 .inv-ask h4 { margin: 4px 0 8px; }
 .inv-btns { justify-content: center; gap: 6px; }
+.bi-chat .det-head { align-items: center; }
+.ch-bell { margin-left: auto; border: 0; background: transparent !important; font-size: 22px; padding: 4px 8px; box-shadow: none !important; }
+.ch-push { margin: 0 0 8px; }

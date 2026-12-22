@@ -339,7 +339,8 @@ async function cloudOnAuth(u) {
       CLOUD.pendingSubjects = null; S.subjectsUid = u.uid;
       if (S.profileUid && S.profileUid !== u.uid && !(sd && (sd.birthYear || sd.gender || sd.phone))) S.profile = null;   // 같은 기기에서 앞 사람의 생년·성별이 새 계정으로 넘어가지 않게
       S.profileUid = u.uid;
-      if (sd && typeof sd.photo === 'string') S.photo = sd.photo ? { uid: u.uid, data: sd.photo, thumb: sd.photoThumb || '' } : null;   // 프로필 사진(직접 올린 것): 서버 값이 기준
+      if (sd && sd.chatMute && typeof sd.chatMute === 'object') S.chatMute = { ...sd.chatMute };   // 모임방별 알림 끄기
+    if (sd && typeof sd.photo === 'string') S.photo = sd.photo ? { uid: u.uid, data: sd.photo, thumb: sd.photoThumb || '' } : null;   // 프로필 사진(직접 올린 것): 서버 값이 기준
       else if (S.photo && S.photo.uid !== u.uid) S.photo = null;
       if (sd && (sd.birthYear || sd.gender || sd.phone) && !(S.profile && (S.profile.birthYear || S.profile.gender || S.profile.phone))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null, phone: sd.phone || '' };
       if (sd && typeof sd.phone === 'string' && !CLOUD.phoneDirty) { S.profile = S.profile || { birthYear: null, gender: null }; S.profile.phone = sd.phone; }   // 서버 번호가 기준(다른 기기·관리자가 고친 번호)
