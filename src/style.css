@@ -1815,3 +1815,44 @@ body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /
 .st-res{flex-wrap:wrap;justify-content:center}
 .rm-n.skip{opacity:.6;border-style:dashed}
 .day.skip .dn::after{content:" ↷";color:var(--muted)}
+
+/* 중국어 중급 레슨(zh-mid.js) */
+.md-idiom .md-note{font-size:var(--t-hint,.875rem);color:var(--muted);margin:10px 0 4px;line-height:1.55}
+.md-dict{padding:16px}
+.md-dict .sp{display:inline-block;margin-bottom:6px;color:var(--muted)}
+.md-line{font-size:var(--t-sub,1.25rem);line-height:2.1;word-break:break-all}
+.md-blank{font:inherit;font-size:var(--t-opt,1.125rem);width:auto;min-width:3.2em;padding:2px 6px;margin:0 2px;border:0;border-bottom:2px solid var(--accent,#b8322a);background:transparent;text-align:center;border-radius:0}
+.md-blank.right{border-color:#2e7d32;color:#2e7d32}
+.md-blank.wrong{border-color:#3a5670;background:#e8eef3}
+.md-blank.shown{color:var(--muted)}
+.md-ko{margin-top:8px;font-size:var(--t-body,1rem)}
+.md-msg{margin-top:8px;font-size:var(--t-hint,.875rem);min-height:1.2em}
+.md-good{color:var(--accent,#b8322a);font-weight:700}
+.md-pat{font-size:var(--t-hint,.875rem);color:var(--muted);margin-bottom:8px}
+.md-read h3{margin:0 0 10px;font-size:var(--t-sub,1.25rem)}
+.md-rs{padding:8px 0;border-bottom:1px dashed var(--line)}
+.md-rs.on{background:var(--lvt,#fbf3e6)}
+.md-rz{font-size:var(--t-opt,1.125rem);line-height:1.9}
+.rw{border-bottom:2px solid var(--accent,#b8322a);cursor:pointer}
+.rw.on{background:#f6dcd6}
+.md-wtip{margin:6px 0;padding:8px 10px;border-radius:8px;background:#1f1b16;color:#fff;font-size:var(--t-body,1rem)}
+.md-wtip .icon{color:#fff}
+.md-qz{font-size:var(--t-sub,1.25rem)}
+.md-sum{font-size:var(--t-opt,1.125rem);line-height:2}
+.md-gap{display:inline-block;min-width:2.6em;padding:0 6px;border-bottom:2px solid var(--line);text-align:center;color:var(--muted)}
+.md-gap.now{border-color:var(--accent,#b8322a);color:var(--accent,#b8322a);font-weight:700}
+.md-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.md-chip{flex:0 0 auto;min-width:5em}
+.md-talk .md-tq,.md-model .md-mz{font-size:var(--t-sub,1.25rem);line-height:1.7}
+.md-tko{font-size:var(--t-body,1rem);margin:4px 0 8px}
+.md-must{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.md-mk,.md-mw{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:var(--t-hint,.875rem)}
+.md-mw.ok{border-color:var(--accent,#b8322a);color:var(--accent,#b8322a);font-weight:700}
+.md-mw.ok::before{content:"✓"}
+.md-tline .row{align-items:center}
+.md-clock{font-variant-numeric:tabular-nums;color:var(--muted)}
+.md-model{margin-top:10px}
+.md-txt{width:100%;box-sizing:border-box;font:inherit;font-size:var(--t-opt,1.125rem);line-height:1.7;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff)}
+.md-idwrap{display:flex;flex-direction:column;gap:12px;width:100%}
+.md-idwrap .card{width:100%;box-sizing:border-box;margin:0}
+.md-wtip .icon{display:inline;padding:0 4px;min-height:0;min-width:0;background:none;border:0;box-shadow:none;font-size:1rem}

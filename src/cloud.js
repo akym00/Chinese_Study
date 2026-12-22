@@ -240,7 +240,7 @@ async function cloudPush(event) {
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       ...(CLOUD.phoneDirty ? { phone: prof.phone || '' } : {}),   // 휴대폰 번호는 사용자가 바꾼 때만(관리자가 고친 번호를 덮지 않게)
       bam: bam.bal, bamTotal: bam.total,
-      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, skip: S.skip || null, startAsked: !!S.startAsked, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {} } } : { state: { bam, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
+      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, skip: S.skip || null, startAsked: !!S.startAsked, zhw: S.zhw || {}, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {} } } : { state: { bam, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ...(otherOn() ? { ko: koSummary(), tp: tpSummary() } : {}),
       ...(typeof biSummary === 'function' && S.bi ? { bi: biSummary() } : {}),
       ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
@@ -319,6 +319,7 @@ async function cloudOnAuth(u) {
       B().uid = u.uid;
       if (st && (st.pre || st.preSkip) && preMerge(st.pre, st.preSkip)) { save(); changed = true; }
       if (st && st.startAsked && !S.startAsked) { S.startAsked = true; save(); }
+      if (st && st.zhw && typeof st.zhw === 'object') { S.zhw = S.zhw || {}; Object.entries(st.zhw).forEach(([k, v]) => { if (v && (!S.zhw[k] || (v.at || '') > (S.zhw[k].at || ''))) S.zhw[k] = v; }); save(); }   // 중급 작문
       if (st && st.koq && otherOn() && koMerge(st.koq)) { save(); changed = true; }
       if (st && st.kodays && otherOn() && koMergeDays(st.kodays)) { save(); changed = true; }
       if (st && st.koread && otherOn() && koMergeRead(st.koread)) { save(); changed = true; }

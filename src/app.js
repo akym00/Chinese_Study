@@ -17,6 +17,17 @@ const DAY_TYPES = [
   { id: 'review', label: '복습 퀴즈 + 확장 코너' },
   { id: 'check', label: '주간 점검 · 문장 만들기' },
 ];
+// 중급(37주차~, 2026-12-22): 초급과 다른 한 주 구성 — 긴 대화 듣기·받아쓰기, 짧은 글 읽기, 패턴 바꿔 말하기, 60초 말하기·작문
+const MID_FROM = 37;
+const MID_DAY_TYPES = [
+  { id: 'mw1', label: '단어 ①' },
+  { id: 'mw2', label: '단어 ② + 성어' },
+  { id: 'mlisten', label: '대화 듣기 + 받아쓰기' },
+  { id: 'mgrammar', label: '문법 + 바꿔 말하기' },
+  { id: 'mread', label: '짧은 글 읽기' },
+  { id: 'mout', label: '말하기 · 작문 점검' },
+];
+const dayTypesOf = (w) => (w >= MID_FROM ? MID_DAY_TYPES : DAY_TYPES);
 
 const app = document.getElementById('app');
 const cache = {};
@@ -1154,17 +1165,17 @@ function prevWeekWords(week, n, exclude) {
 // 레슨마다 도장 1개. 복습 카드는 필수 레슨일 때 하루 SRS_DAILY_MAX 장까지(「복습 카드 더 하기」는 제한 없음).
 const SRS_DAILY_MAX = 10;
 const stepKey = (x) => x.key || x.kind;   // 진도 저장용 이름(같은 kind 가 두 번 나오면 key 로 구분)
-const SEAL_CH = { srs: '复', words: '词', quiz: '考', sentences: '句', speak: '说', grammar: '法', dialogue: '听', cread: '读', csay: '说', cquiz: '考', build: '造', hsk: '试', trace: '写', typepy: '拼', tone: '声', ltest: '级', long: '听' };
+const SEAL_CH = { srs: '复', words: '词', quiz: '考', sentences: '句', speak: '说', grammar: '法', dialogue: '听', cread: '读', csay: '说', cquiz: '考', build: '造', hsk: '试', trace: '写', typepy: '拼', tone: '声', ltest: '级', long: '听', idiom: '成', dict: '记', pattern: '换', read: '读', talk: '讲', write: '作' };
 function buildSteps(w, type, practiceOnly, free) {
   const steps = [];
   if (!free) {
     // 오늘 공부할 단어는 복습 카드에서 뺀다(어제 단어 단계만 하고 일차를 마치지 못해 오늘 다시 같은 단어를 배우는 경우)
     const vv = w && w.vocab ? w.vocab : [], hf = Math.ceil(vv.length / 2);
-    const todayZh = new Set(type && type.id === 'words1' ? vv.slice(0, hf).map((x) => x.zh) : type && type.id === 'words2' ? vv.slice(hf).map((x) => x.zh) : []);
+    const todayZh = new Set(type && /^(words1|mw1)$/.test(type.id) ? vv.slice(0, hf).map((x) => x.zh) : type && /^(words2|mw2)$/.test(type.id) ? vv.slice(hf).map((x) => x.zh) : []);
     const due = dueCards().filter((c) => !todayZh.has(c.zh));
     if (practiceOnly) { if (due.length) steps.push({ kind: 'srs', title: '복습 카드', min: 5, cards: due }); return steps; }
     // 단어·문장 날(1~3일차)은 복습 카드가 첫 레슨, 문법·복습·점검 날(4~6일차)은 「더 하기」
-    const late = type && ['grammar', 'review', 'check'].includes(type.id);
+    const late = type && ['grammar', 'review', 'check', 'mlisten', 'mread', 'mout'].includes(type.id);
     if (due.length) { const cards = due.slice(0, SRS_DAILY_MAX); steps.push({ kind: 'srs', title: '복습 카드', min: Math.max(2, Math.ceil(cards.length / 3)), cards, opt: late }); }
   }
   if (practiceOnly) return steps;
@@ -1217,6 +1228,8 @@ function buildSteps(w, type, practiceOnly, free) {
       // 학습 단계의 마지막 주차(12·36주…): 그 단계 전체를 보는 단계 평가 20문제(「더 하기」, 언제든 다시)
       { const li = levelIdxOfWeek(w.week), sg = curriculum.stages[li]; if (sg && sg.to === w.week) steps.push({ kind: 'ltest', title: `${LV(li).name} 단계 평가`, min: 10, stage: li, opt: true }); }
       break;
+    default:
+      if (typeof midSteps === 'function') midSteps(steps, w, type, a, b);   // 중급 한 주 구성(zh-mid.js)
   }
   steps.forEach((x) => { x.opt0 = !!x.opt; });          // 원래 필수/선택 구분(도장판이 지난 날의 필수 레슨을 알 때 씀)
   if (free) steps.forEach((x) => { x.opt = false; });   // 지난 날 다시 보기·미리 보기는 전부 한다
@@ -1253,9 +1266,9 @@ function courseHTML(plan, todayCount) {
 // 지난 주차를 볼 때(w < 지금 주차)는 오늘 표시 없이 모두 도장. 아래 버튼으로 이전·다음 주차로 넘긴다.
 // 지난 날의 필수 레슨 목록(도장판용). 복습 카드는 기록이 남지 않아, 단어·문장 날(1~3일차)은 첫 날만 빼고 했다고 본다.
 function dayLessons(data, d, idx) {
-  const type = DAY_TYPES[d]; if (!data || !type) return null;
+  const type = dayTypesOf(data ? data.week : 1)[d]; if (!data || !type) return null;
   const req = buildSteps(data, type, false, true).filter((x) => !x.opt0);
-  if (idx > 0 && ['words1', 'words2', 'sentences'].includes(type.id)) req.unshift({ kind: 'srs', title: '복습 카드' });
+  if (idx > 0 && ['words1', 'words2', 'sentences', 'mw1', 'mw2', 'mgrammar'].includes(type.id)) req.unshift({ kind: 'srs', title: '복습 카드' });
   return req;
 }
 // 도장판(2026-12-21): 칸마다 그 레슨의 도장 한자(문법 法, 단어 词 …), 도장 칸을 누르면 그 레슨으로 들어간다.
@@ -1405,7 +1418,7 @@ async function renderHome() {
     return;
   }
 
-  const w = weekOf(c), type = DAY_TYPES[dayOf(c)];
+  const w = weekOf(c), type = dayTypesOf(w)[dayOf(c)];
   const data = await getJSON(weekPath(w));
   if (tk !== viewToken) return;
   const todayCount = Number(S.completed[todayStr()]) || 0;
@@ -1543,6 +1556,12 @@ function dayPreview(id, w) {
     case 'grammar': return (w.grammar || []).map((g) => g.title).join(' · ');
     case 'review': return w.corner && w.corner.title ? `확장 코너 · ${w.corner.title}` : '이 주 단어 복습 퀴즈';
     case 'check': return '이 주 문장을 직접 만들어 보기';
+    case 'mw1': return zh(v.slice(0, half));
+    case 'mw2': return zh(v.slice(half)) + ((w.idioms || []).length ? ' · ' + w.idioms.map((x) => x.zh).join(' ') : '');
+    case 'mlisten': return '대본 없이 듣기 → 문제 → 받아쓰기';
+    case 'mgrammar': return (w.grammar || []).map((g) => g.title.split(':')[0]).join(' · ');
+    case 'mread': return w.reading ? `「${w.reading.title}」 읽기 · 이해 문제 · 요약` : '';
+    case 'mout': return '60초 말하기 · 작문';
   }
   return '';
 }
@@ -1560,7 +1579,7 @@ async function renderWeek(n) {
   }
   const stage = stageOf(n);
   const doneToday = !!S.completed[todayStr()];
-  const days = DAY_TYPES.map((t, d) => {
+  const days = dayTypesOf(n).map((t, d) => {
     const idx = (n - 1) * DAYS_PER_WEEK + d;
     const state = idx < S.cursor ? (idx < skipN() ? 'done skip' : 'done') : idx === S.cursor ? 'now' : 'todo';
     const label = state === 'done skip' ? '건너뜀 · 학습하기' : state === 'done' ? '다시 학습' : state === 'now' ? (S.progress && S.progress.cursor === S.cursor ? '이어서 학습' : doneToday ? '다음 일차 학습' : '오늘 학습 시작') : '미리 보기';
@@ -1620,12 +1639,12 @@ async function startSession(practice, target) {
   const w = weekOf(c);
   const data = await getJSON(weekPath(w));
   if (!data || tk !== viewToken) return;
-  const type = DAY_TYPES[dayOf(c)];
+  const type = dayTypesOf(w)[dayOf(c)];
   const free = !practice && c !== S.cursor; // 현재 진도가 아닌 날: 진도에 반영하지 않음
   const steps = buildSteps(data, type, practice, free);
   if (!steps.length) return renderHome();
   // 문장 만들기(7일차)는 '이 주차까지 배운 단어'가 필요하다
-  const lex = !practice && type.id === 'check' ? await cumulativeLex(w) : null;
+  const lex = !practice && (type.id === 'check' || type.id === 'mout') ? await cumulativeLex(w) : null;
   if (tk !== viewToken) return;
   session = { steps, i: 0, type, practice, free, week: w, checkScore: null, lex, bam0: B().total };
   // 오늘 진도 학습: 이전에 완료한 단계 복원
@@ -1690,6 +1709,7 @@ function renderStep() {
     grammar: stepGrammar, speak: stepLines, dialogue: stepLines, quiz: stepQuiz, build: stepBuildGame,
     trace: stepTrace, typepy: stepPyGame, hsk: stepHsk, tone: stepTone, ltest: stepLevelTest, long: stepLong,
     cread: stepCornerRead, csay: stepCornerSay, cquiz: stepQuiz,
+    ...(typeof MID_STEPS === 'object' ? MID_STEPS : {}),
   };
   handlers[st.kind](st, next);
   window.scrollTo(0, 0);
@@ -3116,8 +3136,8 @@ async function warnIncomplete(target) {
   const c = S.cursor, cw = weekOf(c), cd = dayOf(c);
   const data = await getJSON(weekPath(cw));
   const prog = S.progress && S.progress.cursor === c ? S.progress.done : [];
-  const left = data ? buildSteps(data, DAY_TYPES[cd], false, false).filter((x) => !x.opt && !prog.includes(stepKey(x))).map((x) => x.title) : [];
-  const msg = `⚠️ ${cw}주차 ${cd + 1}일차(${DAY_TYPES[cd].label})를 아직 마치지 않았어요.\n` +
+  const left = data ? buildSteps(data, dayTypesOf(cw)[cd], false, false).filter((x) => !x.opt && !prog.includes(stepKey(x))).map((x) => x.title) : [];
+  const msg = `⚠️ ${cw}주차 ${cd + 1}일차(${dayTypesOf(cw)[cd].label})를 아직 마치지 않았어요.\n` +
     (left.length ? `남은 단계: ${left.join(' · ')}\n` : '') +
     `\n각 일차의 모든 단계를 완료해야 다음 일차로 넘어갈 수 있고 진척률에 반영됩니다.\n\n[확인] 지금 일차를 이어서 학습\n[취소] 선택한 일차를 미리 보기만 하기(진척률 미반영)`;
   return (await askConfirm(msg)) ? startSession(false) : startSession(false, target);
