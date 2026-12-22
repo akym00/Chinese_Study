@@ -190,15 +190,17 @@ const SUBJ_ADAPTER = {
     cols: () => '<th>#</th><th>이름</th><th>급수</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
     row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.lvl ? esc(tpLvFull(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
   },
-  bi: {   // 매일 성경: 아직 순위·방은 없고(Firebase 규칙에 subjrank/bi 가 없다) 내 기록만 서버에 저장한다
-    live: false, levelScope: false,
+  bi: {   // 매일 성경: 전체 순위는 없고(Firebase 규칙에 subjrank/bi 가 없다) 모임방(rooms, subject 'bi')만 있다
+    live: true, levelScope: false, roomsOnly: true,
     summary: () => (typeof biSummary === 'function' ? biSummary() : {}),
     hero: (sm) => `<div class="stats-row ko-one">${statBox((sm.pct ?? 0) + '%', '진척률')}${statBox(sm.days ?? 0, '읽은 일차')}${statBox(sm.chapters ?? 0, '읽은 장')}${statBox(sm.streak ?? 0, '연속 읽은 날')}</div>`,
     note: '말씀을 읽고 「읽기 확인」을 누를 때마다 서버에 자동 저장됩니다.',
-    sorts: [['name', '이름 순']],
-    sortVal: () => 0, tie: () => 0,
-    cols: () => '<th>#</th><th>이름</th>',
-    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td>`,
+    sorts: [['days', '읽은 일차 순'], ['streak', '연속 읽은 날 순']],
+    sortVal: (r, k) => (k === 'streak' ? (r.streak || 0) : (r.days || 0)),
+    tie: (r) => r.days || 0,
+    cols: () => '<th>#</th><th>이름</th><th>진척</th><th>읽음</th><th>연속</th><th>최근</th>',
+    row: (r, i) => { const u = r.updated && r.updated.toDate ? r.updated.toDate() : null;
+      return `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${Math.round(r.pct || 0)}%</td><td>${r.days ?? 0}일</td><td>${r.streak ?? 0}일</td><td>${u ? `${u.getMonth() + 1}/${u.getDate()}` : '-'}</td>`; },
   },
   ja: {
     live: false, levelScope: false,   // 준비 중: 일본어 담당자(Paul)가 summary/hero/sorts/cols/row 를 채우면 서버 저장·순위·방이 함께 켜진다
@@ -225,7 +227,7 @@ async function cloudPush(event) {
     const sm = zhOn ? cloudSummary() : null;
     if (zhOn && subs.includes('zh') && !S.rankHide) await CLOUD.db.doc(`public/${u.uid}`).set({ name, ...sm, updated: ts });
     for (const sj of subs) {   // 중국어 말고 다른 과목은 과목별 순위 문서에 따로 올린다
-      if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && !S.rankHide && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, ...adapterOf(sj).summary(), updated: ts });
+      if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && sj !== 'bi' && !S.rankHide && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, ...adapterOf(sj).summary(), updated: ts });
     }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
@@ -624,7 +626,7 @@ async function renderCloudIn(tk) {
   const myName = u.displayName || u.email, sjn = subjName(sj);
   const isPw = ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password') === 'password';
   if (!AD.sorts.some((x) => x[0] === CLOUD.sort)) CLOUD.sort = AD.sorts[0][0];
-  const part = sj === 'bi' ? 'me' : sj === 'ko' || sj === 'tp' || sj === 'zh' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 성경: 순위·방이 아직 없어 '내 정보'만   // 중국어·한국사·TOPIK은 '내 정보'와 '나눔방'을 나눈다
+  const part = sj === 'ko' || sj === 'tp' || sj === 'zh' || sj === 'bi' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 성경: '모임방' 탭(방만, 전체 순위 없음)   // 중국어·한국사·TOPIK은 '내 정보'와 '나눔방'을 나눈다
   const $$ = (id) => document.getElementById(id) || {};
   const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
   const secHero = `<section class="panel">
@@ -657,20 +659,20 @@ async function renderCloudIn(tk) {
       : `<p class="hint small">이 계정은 구글로 로그인합니다. 이메일·비밀번호는 구글 계정에서 관리합니다.</p>`}
       ${profileFields(S.profile)}
       <div class="row"><button type="submit">계정 정보 저장</button></div><p class="build-msg" id="ac-msg"></p></form></details></section>`;
-  const secRank = `<section class="panel"><h2>순위 <small class="muted">· ${esc(sjn)}</small></h2>
+  const secRank = `<section class="panel"><h2>${AD.roomsOnly ? '모임방 현황' : '순위'} <small class="muted">· ${esc(sjn)}</small></h2>
     <div class="chips" id="rk-scope"></div>
     <div class="chips" id="rk-sort">${AD.sorts.map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('')}</div>
     <div id="rk-me" class="rk-me"></div>
     <div id="cl-board"><p class="muted">불러오는 중…</p></div>
   </section>`;
-  const secRoom = `<section class="panel" id="rm-panel"><h2>방 <small class="muted">· ${esc(sjn)}</small></h2>
-    <p class="hint">${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.</p>
+  const secRoom = `<section class="panel" id="rm-panel"><h2>${AD.roomsOnly ? '모임방' : '방'} <small class="muted">· ${esc(sjn)}</small></h2>
+    <p class="hint">${AD.roomsOnly ? '함께 읽을 사람들과 모임방을 만들어 보세요. 방에 들어간 사람끼리만 서로의 읽은 일차·진척률·연속 읽은 날을 볼 수 있어요. 방을 만들면 나오는 코드 6자리를 알려 주면 돼요.' : `${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.`}</p>
     <div class="cl-inline"><input id="rm-name" maxlength="20" placeholder="새 방 이름"><button id="rm-new" class="primary">방 만들기</button></div>
     <div class="cl-inline"><input id="rm-code" maxlength="6" placeholder="방 코드 6자리" autocapitalize="characters"><button id="rm-join">들어가기</button></div>
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  app.innerHTML = part === 'share' ? secRank + secRoom : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
+  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoom + secRank : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
   $$('cl-out').onclick = async () => {
     if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
     await CLOUD.auth.signOut(); renderCloud();
@@ -796,8 +798,8 @@ function drawRooms(tk) {
 function drawScope(tk) {
   const box = document.getElementById('rk-scope'); if (!box) return;
   const sj = curSubject(), AD = adapterOf(sj), L = AD.levelScope ? LV(levelOfCursor(S.cursor)) : null;
-  const items = [['all', '🌏 전체'], ...(L ? [['level', `${L.icon} ${L.name} 레벨`]] : []), ...myRooms(sj).map((k) => ['room:' + k, '🏠 ' + CLOUD.rooms[k]])];
-  if (!items.some((x) => x[0] === CLOUD.scope)) CLOUD.scope = 'all';
+  const items = [...(AD.roomsOnly ? [] : [['all', '🌏 전체']]), ...(L ? [['level', `${L.icon} ${L.name} 레벨`]] : []), ...myRooms(sj).map((k) => ['room:' + k, '🏠 ' + CLOUD.rooms[k]])];
+  if (!items.some((x) => x[0] === CLOUD.scope)) CLOUD.scope = items.length ? items[0][0] : 'all';
   box.innerHTML = items.map(([k, t]) => `<button data-sc="${esc(k)}" class="${k === CLOUD.scope ? 'on' : ''}">${esc(t)}</button>`).join('');
   box.querySelectorAll('button').forEach((b) => { b.onclick = () => { CLOUD.scope = b.dataset.sc; drawScope(tk); loadBoard(tk); }; });
   document.querySelectorAll('#rk-sort button').forEach((b) => b.classList.toggle('on', b.dataset.s === CLOUD.sort));
@@ -809,6 +811,7 @@ async function loadBoard(tk) {
   try {
     CLOUD.cache = CLOUD.cache || {};
     const isRoom = scope.startsWith('room:');
+    if (AD.roomsOnly && !isRoom) { box.innerHTML = '<p class="muted">모임방을 만들거나 코드로 들어가면 여기에 서로의 읽기 현황이 보여요.</p>'; const me = document.getElementById('rk-me'); if (me) me.textContent = ''; return; }
     const key = isRoom ? scope : 'all';
     if (!CLOUD.cache[key]) {
       const snap = await CLOUD.db.collection(isRoom ? `rooms/${scope.slice(5)}/members` : rankCol(sj)).get();

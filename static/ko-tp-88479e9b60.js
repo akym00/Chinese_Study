@@ -2433,7 +2433,7 @@ function koNav() {
   const nav = document.querySelector('nav'); if (!nav) return;
   if (koNavOrig === null) koNavOrig = nav.innerHTML;
   const sj = curSubject(), want = sj === 'ko' || sj === 'tp' || sj === 'bi' ? sj : '';
-  nav.classList.toggle('ko6', want !== 'tp' && want !== 'bi');   // 버튼이 6개(중국어·한국사)면 간격을 좁힌다
+  nav.classList.toggle('ko6', want !== 'tp');   // 버튼이 6개(중국어·한국사·성경)면 간격을 좁힌다
   if (want === koNavOn) return;
   koNavOn = want;
   nav.innerHTML = want === 'bi' ? BI_NAV.map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : want ? KO_NAV.filter(([v]) => v !== 'analysis' || want === 'ko').map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('') : koNavOrig;
@@ -4177,7 +4177,7 @@ const BI_PLAN = [[1,1,1,4,4,106,5716],[1,5,1,9,5,129,5359],[1,10,1,14,5,126,5549
    데이터: bi-data.js(BI_BOOKS·BI_ABBR·BI_SECTIONS·BI_PLAN), 일차 본문은 bible/dNNN.json 을 열 때 받는다.
    기록: S.bi = { done: { 일차: 'YYYY-MM-DD' }, fs: 글자 크기 단계 }  →  서버 private/{uid}.state.biread, events(kind: bi) */
 const BI_DAYS = 312;
-const BI_NAV = [['home', '홈'], ['roadmap', '읽기표'], ['birec', '기록'], ['analysis', '분석'], ['cloud', '내 정보']];
+const BI_NAV = [['home', '홈'], ['roadmap', '읽기표'], ['birec', '기록'], ['analysis', '분석'], ['share', '모임방'], ['cloud', '내 정보']];
 const BI_CPM = 350;   // 눈으로 읽는 속도(1분에 글자 수) — 읽는 시간 어림용
 const biS = () => (S.bi = S.bi || { done: {} }, S.bi.done = S.bi.done || {}, S.bi);
 const biIsDone = (n) => !!biS().done[n];
