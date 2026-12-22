@@ -165,7 +165,7 @@ const SUBJ_ADAPTER = {
     tie: (r) => r.own ?? ((r.cursor || 0) - (r.skip || 0)),
     cols: (detail) => `<th>#</th><th>이름</th><th>레벨</th><th>진척률</th><th>완료</th><th>성적</th><th>연속</th>${detail ? '<th>주간 점검</th>' : ''}<th>최근 학습</th>`,
     row: (r, i, detail) => { const Lr = LV(r.lv); const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, sc]) => `${w}주 ${sc}`).join(', ') || '-';
-      return `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td title="${Lr.name}">${Lr.icon} ${Lr.name}</td><td>${r.pct ?? 0}%</td><td>${r.own ?? ((r.cursor || 0) - (r.skip || 0))}일차${r.skip ? `<small class="muted" title="건너뛴 일차"> +↷${r.skip}</small>` : ''}</td><td>${r.score == null ? '-' : r.score}</td><td>${r.streak ?? 0}일</td>${detail ? `<td>${esc(ck)}</td>` : ''}<td>${esc(r.last || '-')}</td>`; },
+      return `<td>${i + 1}</td><td class="rk-nm">${rkAv(r)}${esc(r.name || '-')}</td><td title="${Lr.name}">${Lr.icon} ${Lr.name}</td><td>${r.pct ?? 0}%</td><td>${r.own ?? ((r.cursor || 0) - (r.skip || 0))}일차${r.skip ? `<small class="muted" title="건너뛴 일차"> +↷${r.skip}</small>` : ''}</td><td>${r.score == null ? '-' : r.score}</td><td>${r.streak ?? 0}일</td>${detail ? `<td>${esc(ck)}</td>` : ''}<td>${esc(r.last || '-')}</td>`; },
   },
   ko: {
     live: true, levelScope: false,
@@ -177,7 +177,7 @@ const SUBJ_ADAPTER = {
     sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.correct || 0)),
     tie: (r) => r.correct || 0,
     cols: () => '<th>#</th><th>이름</th><th>급수</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
-    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.lvl ? esc(koLvFull(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
+    row: (r, i) => `<td>${i + 1}</td><td class="rk-nm">${rkAv(r)}${esc(r.name || '-')}</td><td>${r.lvl ? esc(koLvFull(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
   },
   tp: {
     live: true, levelScope: false,
@@ -189,7 +189,7 @@ const SUBJ_ADAPTER = {
     sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.correct || 0)),
     tie: (r) => r.correct || 0,
     cols: () => '<th>#</th><th>이름</th><th>급수</th><th>푼 문제</th><th>정답</th><th>정답률</th><th>해설</th>',
-    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${r.lvl ? esc(tpLvFull(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
+    row: (r, i) => `<td>${i + 1}</td><td class="rk-nm">${rkAv(r)}${esc(r.name || '-')}</td><td>${r.lvl ? esc(tpLvFull(r.lvl)) : '-'}</td><td>${r.solved ?? 0}</td><td>${r.correct ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.explained ?? 0}</td>`,
   },
   bi: {   // 매일 성경: 전체 순위는 없고(Firebase 규칙에 subjrank/bi 가 없다) 모임방(rooms, subject 'bi')만 있다
     live: true, levelScope: false, roomsOnly: true,
@@ -201,7 +201,7 @@ const SUBJ_ADAPTER = {
     tie: (r) => r.days || 0,
     cols: () => '<th>#</th><th>이름</th><th>진척</th><th>읽음</th><th>연속</th><th>최근</th>',
     row: (r, i) => { const u = r.updated && r.updated.toDate ? r.updated.toDate() : null;
-      return `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td>${Math.round(r.pct || 0)}%</td><td>${r.days ?? 0}일</td><td>${r.streak ?? 0}일</td><td>${u ? `${u.getMonth() + 1}/${u.getDate()}` : '-'}</td>`; },
+      return `<td>${i + 1}</td><td class="rk-nm">${rkAv(r)}${esc(r.name || '-')}</td><td>${Math.round(r.pct || 0)}%</td><td>${r.days ?? 0}일</td><td>${r.streak ?? 0}일</td><td>${u ? `${u.getMonth() + 1}/${u.getDate()}` : '-'}</td>`; },
   },
   ja: {
     live: false, levelScope: false,   // 준비 중: 일본어 담당자(Paul)가 summary/hero/sorts/cols/row 를 채우면 서버 저장·순위·방이 함께 켜진다
@@ -211,7 +211,7 @@ const SUBJ_ADAPTER = {
     sorts: [['name', '이름 순']],
     sortVal: () => 0, tie: () => 0,
     cols: () => '<th>#</th><th>이름</th>',
-    row: (r, i) => `<td>${i + 1}</td><td>${esc(r.name || '-')}</td>`,
+    row: (r, i) => `<td>${i + 1}</td><td class="rk-nm">${rkAv(r)}${esc(r.name || '-')}</td>`,
   },
 };
 const adapterOf = (sj) => SUBJ_ADAPTER[sj] || SUBJ_ADAPTER.zh;
@@ -229,9 +229,9 @@ async function cloudPush(event) {
     const name = u.displayName || (u.email || '').split('@')[0];
     const subs = activeSubjects(), zhOn = canSummarize('zh');
     const sm = zhOn ? cloudSummary() : null;
-    if (zhOn && subs.includes('zh') && !S.rankHide) await CLOUD.db.doc(`public/${u.uid}`).set({ name, ...sm, updated: ts });
+    if (zhOn && subs.includes('zh') && !S.rankHide) await CLOUD.db.doc(`public/${u.uid}`).set({ name, av: avatarPub(u), ...sm, updated: ts });
     for (const sj of subs) {   // 중국어 말고 다른 과목은 과목별 순위 문서에 따로 올린다
-      if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && sj !== 'bi' && !S.rankHide && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, ...adapterOf(sj).summary(), updated: ts });
+      if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && sj !== 'bi' && !S.rankHide && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), updated: ts });
     }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
@@ -250,7 +250,7 @@ async function cloudPush(event) {
     CLOUD.subjDirty = false; CLOUD.phoneDirty = false;
     for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 그 방 과목의 내 현황 갱신
       const sj = roomSubj(code); if (!canSummarize(sj)) continue;
-      try { await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name, ...adapterOf(sj).summary(), ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts }); } catch (e) { /* 방이 없어졌거나 권한 없음 */ }
+      try { await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts }); } catch (e) { /* 방이 없어졌거나 권한 없음 */ }
     }
     if (event) await CLOUD.db.collection(`private/${u.uid}/events`).add({ ...event, at: Date.now(), ts, subj: curSubject(), ...(zhOn ? { cursor: S.cursor } : {}) });
     CLOUD.err = null;
@@ -336,7 +336,7 @@ async function cloudOnAuth(u) {
       CLOUD.pendingSubjects = null; S.subjectsUid = u.uid;
       if (S.profileUid && S.profileUid !== u.uid && !(sd && (sd.birthYear || sd.gender || sd.phone))) S.profile = null;   // 같은 기기에서 앞 사람의 생년·성별이 새 계정으로 넘어가지 않게
       S.profileUid = u.uid;
-      if (sd && typeof sd.photo === 'string') S.photo = sd.photo ? { uid: u.uid, data: sd.photo } : null;   // 프로필 사진(직접 올린 것): 서버 값이 기준
+      if (sd && typeof sd.photo === 'string') S.photo = sd.photo ? { uid: u.uid, data: sd.photo, thumb: sd.photoThumb || '' } : null;   // 프로필 사진(직접 올린 것): 서버 값이 기준
       else if (S.photo && S.photo.uid !== u.uid) S.photo = null;
       if (sd && (sd.birthYear || sd.gender || sd.phone) && !(S.profile && (S.profile.birthYear || S.profile.gender || S.profile.phone))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null, phone: sd.phone || '' };
       if (sd && typeof sd.phone === 'string' && !CLOUD.phoneDirty) { S.profile = S.profile || { birthYear: null, gender: null }; S.profile.phone = sd.phone; }   // 서버 번호가 기준(다른 기기·관리자가 고친 번호)
@@ -655,9 +655,18 @@ async function photoShrink(file, size = 160) {
     return c.toDataURL('image/jpeg', 0.82);
   } finally { URL.revokeObjectURL(url); }
 }
-async function photoSave(u, data) {
-  S.photo = data ? { uid: u.uid, data } : null; save();
-  await CLOUD.db.doc(`private/${u.uid}`).set({ photo: data || '', photoAt: Date.now() }, { merge: true });
+async function photoSave(u, data, thumb) {
+  S.photo = data ? { uid: u.uid, data, thumb: thumb || '' } : null; save();
+  await CLOUD.db.doc(`private/${u.uid}`).set({ photo: data || '', photoThumb: thumb || '', photoAt: Date.now() }, { merge: true });
+  await cloudPush(null);   // 나눔방·모임방 순위표의 얼굴도 바로 바꿈
+}
+const myAvatarSrc = (u) => myPhoto(u) || googlePhoto(u);
+// 남에게 보이는 작은 얼굴: 올린 사진의 48px 판 → 구글 사진(작은 크기) → 없음(이름 첫 글자)
+const avatarPub = (u) => (myPhoto(u) ? (S.photo.thumb || '') : (u.photoURL ? u.photoURL.replace(/=s\d+-c$/, '=s64-c') : ''));
+function rkAv(r) {
+  const ini = esc(Array.from(String(r.name || '?').trim())[0] || '?');
+  const ok = typeof r.av === 'string' && /^(data:image\/jpeg;base64,|https:\/\/)/.test(r.av);
+  return `<span class="rk-av"><i>${ini}</i>${ok ? `<img src="${esc(r.av)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
 }
 function photoWire(u) {
   const f = document.getElementById('me-ph-file'), msg = (t) => { const m = document.getElementById('me-ph-msg'); if (m) m.textContent = t; };
@@ -669,9 +678,9 @@ function photoWire(u) {
   f.onchange = async () => {
     const file = f.files && f.files[0]; f.value = ''; if (!file) return;
     msg('줄이는 중…');
-    let data; try { data = await photoShrink(file); } catch (e) { msg('이 사진은 열 수 없어요. 다른 사진(JPG·PNG)을 골라 주세요.'); return; }
+    let data, thumb; try { data = await photoShrink(file); thumb = await photoShrink(file, 48); } catch (e) { msg('이 사진은 열 수 없어요. 다른 사진(JPG·PNG)을 골라 주세요.'); return; }
     msg('저장 중…');
-    try { await photoSave(u, data); toast('프로필 사진을 바꿨어요', 'good'); renderCloud(); }
+    try { await photoSave(u, data, thumb); toast('프로필 사진을 바꿨어요', 'good'); renderCloud(); }
     catch (e) { msg(cloudErrText(e)); }
   };
   const del = document.getElementById('me-ph-del');
@@ -691,6 +700,7 @@ async function renderCloudIn(tk) {
   const secHero = `<section class="panel">
     <div class="me-head">${avatarHTML(u)}<div class="me-hd"><h2>${esc(myName)}님 <small class="muted">· ${esc(sjn)}</small></h2>
       <div class="me-ph"><button type="button" id="me-ph">${myPhoto(u) ? '사진 바꾸기' : '사진 올리기'}</button>${myPhoto(u) ? '<button type="button" id="me-ph-del">지우기</button>' : ''}<span class="muted" id="me-ph-msg">${myPhoto(u) ? '' : (u.photoURL ? '구글 계정 사진' : '')}</span></div>
+      <p class="muted small me-ph-note">사진은 나눔방·모임방 순위표의 이름 옆에도 작게 보여요${S.rankHide ? ' (전체 순위표는 공개하지 않기로 해서 방에서만)' : ''}.</p>
       <input type="file" id="me-ph-file" accept="image/*" hidden></div></div>
     ${AD.hero(sm)}
     <p class="hint" id="cl-status">${esc(AD.note)}</p>
