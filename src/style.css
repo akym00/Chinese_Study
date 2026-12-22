@@ -1915,3 +1915,45 @@ body.zh-ink .lessonend #home.primary{background:#3a3631;border-color:#3a3631}
 /* 내 정보 사진: 모든 과목에서 중국어처럼 둥근 네모(8px), 크기 68→78px(15%) */
 .me-head .me-av{width:78px;height:78px;border-radius:8px}
 .me-head .me-av span{font-size:32px}
+
+/* 매일 성경: 오늘의 묵상 · 그때 세계는 (2026-12-22) */
+.bi-end .bi-med { text-align: left; background: #f7f1e6; border: 1px solid #e6d9c2; border-radius: 14px; padding: 14px 14px 10px; margin: 10px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.bi-med h4 { margin: 0; font-size: 15px; color: #6b4a1f; }
+.bi-med-v { all: unset; cursor: pointer; display: block; background: #fff; border-left: 4px solid #c9a36a; border-radius: 8px; padding: 10px 12px; line-height: 1.6; }
+.bi-med-v span { display: block; font-size: 1.02rem; }
+.bi-med-v cite { display: block; font-style: normal; font-size: 13px; color: #8a6a3c; margin-top: 4px; text-align: right; }
+.bi-med p { margin: 0; display: flex; gap: 8px; line-height: 1.55; }
+.bi-med p b { flex: none; }
+.bi-med-p span { color: #4a3a26; font-style: italic; }
+.bi-med-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bi-med-ft button { font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid #c9a36a; background: #fff; color: #6b4a1f; }
+#bi-text p.bi-flash { background: #fff2c6; transition: background .4s; }
+.bi-era-teaser, .bi-eraline { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #eef3f8; border: 1px solid #d3dfeb; border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+.bi-era-teaser > span { font-size: 26px; }
+.bi-era-teaser div { flex: 1; display: flex; flex-direction: column; }
+.bi-era-teaser small { color: #4d6a86; font-size: 12px; }
+.bi-era-teaser i, .bi-eraline i { font-style: normal; color: #7a8ea3; font-size: 20px; }
+.bi-eraline { flex-wrap: wrap; row-gap: 2px; margin: 12px 0; }
+.bi-eraline span { font-size: 12px; color: #4d6a86; width: 100%; }
+.bi-eraline b { font-size: 15px; }
+.bi-eraline small { color: #7a8ea3; font-size: 12px; flex: 1; }
+.bi-wkmed { margin: 8px 0; }
+.bi-wkmed small { display: block; color: #6b4a1f; margin-bottom: 4px; }
+.bi-wkmed div { display: flex; flex-wrap: wrap; gap: 6px; }
+.bi-wkmed button { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid #e0cfb1; background: #fff; }
+.bi-era h4 { margin: 16px 0 6px; font-size: 15px; }
+.bi-era ul { margin: 0; padding-left: 20px; line-height: 1.65; }
+.bi-era p { line-height: 1.65; }
+.bi-era-hd { display: flex; align-items: center; gap: 12px; background: #eef3f8; border-radius: 14px; padding: 12px 14px; }
+.bi-era-hd > span { font-size: 34px; }
+.bi-era-hd div { display: flex; flex-direction: column; }
+.bi-era-hd b { font-size: 18px; }
+.bi-era-hd small { color: #5b7087; }
+.bi-eq { background: #f7f1e6; border-radius: 12px; padding: 4px 12px 10px; margin-top: 14px; }
+.bi-eq-c { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bi-eq-c button { padding: 8px; border-radius: 10px; border: 1px solid #e0cfb1; background: #fff; font-size: 15px; }
+.bi-eq-c button.ok { background: #e3f3e0; border-color: #7bb36f; }
+.bi-eq-c button.no { background: #f8e1df; border-color: #d98b83; }
+.bi-eq .good { color: #2e7d32; }
+.bi-era-nav { justify-content: space-between; gap: 8px; margin-top: 12px; }
+.bi-era-nav button { font-size: 13px; padding: 6px 10px; border-radius: 10px; }

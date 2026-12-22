@@ -204,6 +204,7 @@ function renderBiHome() {
     const wk = biWeek(Math.max(1, cur - 1)), wkDays = []; for (let n = (wk - 1) * 6 + 1; n <= wk * 6; n++) wkDays.push(n);
     today = `<div class="bi-today rest"><b>🕊️ 오늘은 쉼의 날</b><p>이번 주(${wk}주차)에 읽은 말씀을 돌아보세요.</p>
       <div class="bi-wk">${wkDays.map((n) => `<button type="button" class="bi-wkd${biIsDone(n) ? ' ok' : ''}" data-bi="open:${n}"><b>${biDayOfWeek(n)}</b><small>${esc(biRefShort(n))}</small></button>`).join('')}</div>
+      ${typeof biWeekMedHTML === 'function' ? biWeekMedHTML(wkDays) : ''}
       <button type="button" class="bi-sub" data-bi="open:${cur}">미리 읽기: ${cur}일차 ${esc(biRef(cur))}</button></div>`;
   } else {
     today = `<div class="bi-today"><small>${sunday ? '밀린 말씀 · ' : ''}${cur}일차 · ${biWeek(cur)}주차 ${biDayOfWeek(cur)}일</small><b>${esc(biRef(cur))}</b>
@@ -216,6 +217,7 @@ function renderBiHome() {
     <div class="bi-hero"><div class="bi-ringwrap"><span class="bi-ringav" id="bi-ringav"></span>${biRing(sm.pct)}<div class="bi-ringtx"><strong>${sm.pct}%</strong><small>${sm.days} / ${BI_DAYS}일</small></div></div>
       <div class="bi-herotx"><small>1년 1독 · 개역한글</small><b>${sm.days ? `${Math.min(biWeek(cur), 52)}주차` : '시작해 볼까요?'}</b><p class="muted small">${esc(paceTxt)}</p></div></div>
     ${today}
+    ${typeof biEraLineHTML === 'function' && cur <= BI_DAYS ? biEraLineHTML() : ''}
     <div class="stats-row bi-stats"><div class="stat"><b>${sm.streak}</b>연속 읽은 날</div><div class="stat"><b>${sm.chapters}</b>읽은 장 <small>/ 1,189</small></div><div class="stat"><b>${sm.books}</b>다 읽은 책 <small>/ 66</small></div></div>
     <div class="bi-testa"><div><span>구약</span><i><em style="width:${sm.ot}%"></em></i><b>${sm.ot}%</b></div><div><span>신약</span><i><em style="width:${sm.nt}%"></em></i><b>${sm.nt}%</b></div></div>
     <p class="muted small bi-note">주 6일 읽고 일요일은 쉬어요. 하루 분량은 글자 수로 고르게 나눴어요(평균 약 16분). 본문: 개역한글(1961).</p>
@@ -288,7 +290,7 @@ async function renderBiDay(n, back, focus) {
   const body = D.parts.map((p) => `<h3>${esc(BI_BOOKS[p.b - 1])} ${p.c}장</h3>${p.v.map((t, i) => `<p data-b="${p.b}" data-c="${p.c}" data-v="${i + 1}"><sup>${i + 1}</sup>${biVerseHTML(t, biHLFor(n, p.b, p.c, i + 1, t.length))}</p>`).join('')}`).join('');
   document.getElementById('bi-text').innerHTML = `${body}
     <div class="bi-end" id="bi-end">${done
-      ? `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요${biSecs()[n] ? ` · ${biFmt(biSecs()[n])}` : ''}</p><button type="button" class="bi-go" data-bi="next:${n}">${n < BI_DAYS ? `다음 말씀 (${n + 1}일차)` : '홈으로'}</button>`
+      ? biEndDoneHTML(n, D)
       : `<button type="button" class="bi-go" id="bi-ok" data-bi="ok:${n}" disabled>끝까지 읽으면 눌러요</button><p class="muted small">읽기 확인을 눌러야 오늘 말씀을 마칠 수 있어요.</p>`}</div>`;
   const ok = document.getElementById('bi-ok');
   if (ok) {   // 본문 맨 아래까지 내려와야 버튼이 켜진다
@@ -318,6 +320,11 @@ async function renderBiDay(n, back, focus) {
 }
 let biDayN = 0;
 let biDayBack = 'home';
+// 읽기를 마친 본문 맨 아래: 마친 날 · 오늘의 묵상 · 새 시대 안내 · 다음 말씀
+function biEndDoneHTML(n, D) {
+  const done = biS().done[n];
+  return `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요${biSecs()[n] ? ` · ${biFmt(biSecs()[n])}` : ''}</p>${typeof biMedHTML === 'function' ? biMedHTML(n, D) + biEraTeaserHTML(n) : ''}<button type="button" class="bi-go" data-bi="next:${n}">${n < BI_DAYS ? `다음 말씀 (${n + 1}일차)` : '홈으로'}</button>`;
+}
 function biConfirm(n) {
   const s = biS(); if (s.done[n]) return;
   s.done[n] = biToday();
@@ -328,6 +335,8 @@ function biConfirm(n) {
   const sm = biSummary();
   const msg = sm.days >= BI_DAYS ? '1년 1독을 마쳤어요! 🎉' : biDayOfWeek(n) === 6 ? `${biWeek(n)}주차를 마쳤어요. 내일은 쉼의 날이에요 🕊️` : `${n}일차를 마쳤어요 · 연속 ${sm.streak}일`;
   if (typeof toast === 'function') toast(msg);
+  const end = document.getElementById('bi-end');
+  if (end && biDayN === n && biDayData) { end.innerHTML = biEndDoneHTML(n, biDayData); end.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   go('home');
 }
 

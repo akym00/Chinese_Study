@@ -16,7 +16,7 @@ out = args[0] if args else os.path.join(base, "chinese-study.html")
 read = lambda name: open(os.path.join(base, name), encoding="utf-8").read().replace("\r\n", "\n")
 html, css, js = read("index.html"), read("style.css"), read("zh-ids.js") + "\n" + read("app.js") + "\n" + read("zh-start.js") + "\n" + read("zh-mid.js") + "\n" + read("ko-push.js")
 config_js, cloud_js = read("config.js"), read("cloud.js")
-ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js") + "\n" + read("bi-data.js") + "\n" + read("bi.js")
+ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js") + "\n" + read("bi-data.js") + "\n" + read("bi.js") + "\n" + read("bi-extra.js")
 
 rels = ["data/curriculum.json"] + [
     "data/" + os.path.basename(p) for p in sorted(glob.glob(os.path.join(base, "data", "week-*.json")))
@@ -76,7 +76,7 @@ core_data_js = data_js   # 학습 데이터 + 문제 은행 (그림 제외)
 data_js += img_js
 
 link = '<link rel="stylesheet" href="style.css">'
-script = '<script src="config.js"></script>\n  <script src="zh-ids.js"></script>\n  <script src="app.js"></script>\n  <script src="zh-start.js"></script>\n  <script src="zh-mid.js"></script>\n  <script src="ko-push.js"></script>\n  <script src="ko-data.js"></script>\n  <script src="ko-study.js"></script>\n  <script src="ko.js"></script>\n  <script src="ko-analysis.js"></script>\n  <script src="tp-data.js"></script>\n  <script src="tp-study.js"></script>\n  <script src="tp.js"></script>\n  <script src="bi-data.js"></script>\n  <script src="bi.js"></script>\n  <script src="cloud.js"></script>'
+script = '<script src="config.js"></script>\n  <script src="zh-ids.js"></script>\n  <script src="app.js"></script>\n  <script src="zh-start.js"></script>\n  <script src="zh-mid.js"></script>\n  <script src="ko-push.js"></script>\n  <script src="ko-data.js"></script>\n  <script src="ko-study.js"></script>\n  <script src="ko.js"></script>\n  <script src="ko-analysis.js"></script>\n  <script src="tp-data.js"></script>\n  <script src="tp-study.js"></script>\n  <script src="tp.js"></script>\n  <script src="bi-data.js"></script>\n  <script src="bi.js"></script>\n  <script src="bi-extra.js"></script>\n  <script src="cloud.js"></script>'
 assert link in html and script in html, "index.html 형식이 바뀌었습니다"
 PAGES_JS = "window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', bi: 'bible.html', iv: 'invest.html', is: 'issue.html' };"
 outdir = os.path.dirname(os.path.abspath(out))
