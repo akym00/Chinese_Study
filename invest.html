@@ -132,7 +132,7 @@ const firebaseConfig = window.__FB_CONFIG || {
 };
 
 const FB_VER = '10.12.2';
-const APP_VER = '2026-12-10m';
+const APP_VER = '2026-12-22a';
 // 엑셀 시작 때 한꺼번에 넣은 기초 잔고 매수의 마지막 날짜 (자금 흐름에서 뺄 수 있음)
 const OPENING_END = '2023-10-31';
 // 학습 앱(시작 화면) 주소. invest.html과 같은 폴더에 있으면 'index.html' 그대로 둡니다.
@@ -156,8 +156,8 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add
 
 /* ===================== 데이터 저장소 =====================
    컬렉션: trades(매수·매도), profits(실현손익·배당), holdings(보유 잔고), prices(현재가), meta(설정) */
-const COLS = ['trades','profits','holdings','prices','moves'];
-const S = { trades:[], profits:[], holdings:[], prices:[], moves:[], meta:{ alias:{} } };
+const COLS = ['trades','profits','holdings','prices','moves','snaps'];
+const S = { trades:[], profits:[], holdings:[], prices:[], moves:[], snaps:[], meta:{ alias:{} } };
 let DB;   // { mode, put(col,obj), del(col,id), bulkPut(col,arr), bulkDel(col,ids), saveMeta() }
 
 const LS_KEY = 'invest-v1';
@@ -355,6 +355,9 @@ function go(t){ TAB = t; document.querySelectorAll('#nav button').forEach(b=>b.c
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.t));
 
 /* ---------- 홈 ---------- */
+const HM_TABS = [['cat','구분별'],['use','용도별'],['inv','투자자별'],['recent','최근 입력'],['chg','자산 변동']];
+let HM = (() => { try { const v = localStorage.getItem('invest-hm'); return HM_TABS.some(t => t[0] === v) ? v : 'cat'; } catch(e) { return 'cat'; } })();
+const useOf = h => h.cat === '현금' ? '현금' : accTypeOf(h.account);
 function vHome(){
   if (!S.holdings.length && !S.trades.length && !S.profits.length){
     app.innerHTML = `<div class="card"><h2>👋 시작하기</h2><div class="hint">아직 내 투자 기록이 없습니다.<br>· 엑셀로 관리하던 기록이 있으면 <b>설정 → 엑셀 CSV 가져오기</b><br>· 처음이면 <b>입력</b> 탭에서 HTS 체결 내역을 보고 매수부터 기록하세요.<br>기록은 로그인한 본인에게만 보입니다.</div><button class="btn full" onclick="go('set')">CSV 가져오러 가기</button></div>`;
@@ -381,10 +384,148 @@ function vHome(){
     <div class="stat"><div class="muted">${y}년 매매 실현손익</div><div class="v ${sign(yTrade)}">${short(yTrade)}</div></div>
     <div class="stat"><div class="muted">${y}년 배당·기타</div><div class="v ${sign(yDiv)}">${short(yDiv)}</div></div>
   </div>
-  <div class="card"><h2>구분별 자산</h2>${barTable(byCat, {fmt:short})}</div>
-  <div class="card"><h2>용도별 자산<small>예수금 등 현금은 '현금'</small></h2>${barTable(group(S.holdings, h=>h.cat==='현금' ? '현금' : accTypeOf(h.account), valueOf), {fmt:short})}</div>
-  <div class="card"><h2>투자자별 자산</h2>${barTable(byInv, {fmt:short})}</div>
-  <div class="card"><h2>최근 입력 <small><a href="#" onclick="go('log');return false">전체 보기</a></small></h2><div class="list">${recent.map(itemHTML).join('') || '<p class="muted">아직 없음</p>'}</div></div>`;
+  <div class="seg" id="hmSeg">${HM_TABS.map(([k,v])=>`<button data-h="${k}" class="${HM===k?'on':''}">${v}</button>`).join('')}</div>
+  <div id="hmBody"></div>`;
+  const body = () => {
+    const B = $('#hmBody');
+    if (HM === 'cat') B.innerHTML = `<div class="card"><h2>구분별 자산</h2>${barTable(byCat, {fmt:short})}</div>`;
+    else if (HM === 'use') B.innerHTML = `<div class="card"><h2>용도별 자산<small>예수금 등 현금은 '현금'</small></h2>${barTable(group(S.holdings, useOf, valueOf), {fmt:short})}</div>`;
+    else if (HM === 'inv') B.innerHTML = `<div class="card"><h2>투자자별 자산</h2>${barTable(byInv, {fmt:short})}</div>`;
+    else if (HM === 'recent') B.innerHTML = `<div class="card"><h2>최근 입력 <small><a href="#" onclick="go('log');return false">전체 보기</a></small></h2><div class="list">${recent.map(itemHTML).join('') || '<p class="muted">아직 없음</p>'}</div></div>`;
+    else vChange(B);
+  };
+  app.querySelectorAll('#hmSeg button').forEach(b => b.onclick = () => { HM = b.dataset.h; try { localStorage.setItem('invest-hm', HM); } catch(e) {} app.querySelectorAll('#hmSeg button').forEach(x => x.classList.toggle('on', x === b)); body(); });
+  body();
+}
+/* ---------- 홈: 자산 변동 (전기 대비 당기) ----------
+   과거 잔고는 저장해 두지 않으므로, 지금 보유 잔고에서 기준일 뒤의 입력 기록(앱에서 입력한 매수·매도, 배당, 자산·이체)을
+   거꾸로 되돌려 기준일의 잔고를 다시 계산한다. 주식 등의 과거 시세는 snaps(달마다 그달 마지막으로 본 날의 시세)가 있으면 쓰고,
+   없으면 매입금액(장부가)으로 본다. */
+let CF = { base:'m', from:'', to:'', by:'cat' };
+const CH_BASES = [['m','전월말'],['q','전분기말'],['h','전반기말'],['y','전년말'],['c','기간 지정']];
+function baseDate(b){
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth();          // m: 0~11
+  const end = (yy, mm) => ymd(new Date(yy, mm + 1, 0));                    // mm월(0~11)의 말일
+  if (b === 'm') return end(y, m - 1);
+  if (b === 'q') return end(y, Math.floor(m / 3) * 3 - 1);
+  if (b === 'h') return end(y, m < 6 ? -1 : 5);
+  return `${y - 1}-12-31`;
+}
+/* 스냅샷: 하루 한 번, 그달 문서(id=YYYY-MM)에 시세를 덮어씀 → 달마다 '그달 마지막으로 앱을 연 날'의 시세가 남음 */
+async function saveSnap(){
+  if (!QUOTES || !DB) return;
+  const d = today(), id = d.slice(0, 7), cur = S.snaps.find(x => x.id === id);
+  if (cur && cur.date === d) return;
+  const p = {};
+  S.holdings.filter(isStockLike).forEach(h => { const q = priceOf(h.name); if (q) p[h.name] = q.price; });
+  if (!Object.keys(p).length) return;
+  try { await DB.put('snaps', { id, date:d, p }); } catch(e) {}
+}
+const snapAt = d => [...S.snaps].filter(x => x.date <= d).sort((a,b) => b.date.localeCompare(a.date))[0] || null;
+/* 기준일 d(그날 장 마감 뒤)의 보유 잔고를 되살림. 함께 그 사이 기록의 영향(원인별)을 모음 */
+function rollback(d){
+  const H = S.holdings.map(h => ({ ...h }));
+  const C = { in:0, out:0, trade:0, inc:0, reval:0, add:0, drop:0, unk:0, xfer:0, n:0 };
+  const byId = id => H.find(h => h.id === id);
+  const stock = (acc, name, t) => { let h = H.find(x => x.account === acc && x.name === name);
+    if (!h){ h = { id:'r'+uid(), account:acc, investor:t.investor, cat:t.cat || '주식', name, qty:0, cost:0 }; H.push(h); } return h; };
+  const cash = (acc, inv) => { let h = H.find(x => x.account === acc && x.name === CASH_NAME) || H.find(x => x.account === acc && x.cat === '현금');
+    if (!h){ h = { id:'r'+uid(), account:acc, investor:inv, cat:'현금', name:CASH_NAME, qty:1, cost:0 }; H.push(h); } return h; };
+  const side = (sd, inv) => byId(sd.hid) || (H.push({ id:sd.hid, account:sd.account, investor:sd.investor || inv, cat:'현금', name:CASH_NAME, qty:1, cost:0 }), H[H.length - 1]);
+  const ev = [
+    ...S.trades.filter(t => !t.legacy && t.date > d).map(x => ({ k:'t', x })),
+    ...S.profits.filter(p => p.cash && !p.legacy && p.date > d).map(x => ({ k:'p', x })),
+    ...S.moves.filter(m => m.date > d).map(x => ({ k:'m', x })),
+  ].sort((a,b) => b.x.date.localeCompare(a.x.date) || (b.x.ts||0) - (a.x.ts||0));   // 최근 것부터 되돌림
+  for (const { k, x } of ev){
+    C.n++;
+    if (k === 't'){
+      const h = stock(x.account, x.name, x), buy = x.type === 'buy';
+      h.qty = round6(h.qty + (buy ? -x.qty : x.qty)); h.cost = Math.round(h.cost + (buy ? -x.amount : (x.buyAmount||0)));
+      if (x.cash){ const c = cash(x.account, x.investor); c.cost = Math.round(c.cost + (buy ? x.amount : -x.amount)); if (!buy) C.trade += x.amount - (x.buyAmount||0); }
+      else C.unk += buy ? x.amount : -(x.buyAmount||0);
+    } else if (k === 'p'){
+      const c = cash(x.account, x.investor); c.cost = Math.round(c.cost - x.profit); C.inc += x.profit;
+    } else if (x.type === 'val'){
+      const h = byId(x.hid);
+      if (x.before === null){ if (h) H.splice(H.indexOf(h), 1); C.add += x.after || 0; }
+      else { const o = h || (H.push({ id:x.hid, account:x.account, investor:x.investor, cat:x.cat, name:x.name, qty:1, cost:0 }), H[H.length - 1]);
+        o.cost = x.before; if (x.after === null) C.drop -= x.before; else C.reval += x.after - x.before; }
+    } else {
+      if (x.from) { const h = side(x.from, x.investor); h.cost = Math.round(h.cost + x.amount); }
+      if (x.to) { const h = side(x.to, x.investor); h.cost = Math.round(h.cost - x.amount); }
+      if (x.type === 'in') C.in += x.amount; else if (x.type === 'out') C.out -= x.amount; else C.xfer++;
+    }
+  }
+  return { H: H.filter(h => !(['주식','가상화폐','펀드'].includes(h.cat) && h.qty <= 0 && Math.abs(h.cost) < 1)), C };
+}
+/* 그 시점 잔고의 금액: 오늘이면 지금 시세, 지난날이면 그 무렵 스냅샷 시세(없으면 매입금액) */
+function valuate(H, d){
+  const now = d >= today(), sn = now ? null : snapAt(d), fresh = sn && (new Date(d) - new Date(sn.date)) / 864e5 <= 31;
+  let mkt = 0, book = 0, miss = 0;
+  const V = H.map(h => {
+    let v = h.cost;
+    if (['주식','가상화폐','펀드'].includes(h.cat) && h.qty > 0){
+      book += h.cost;
+      const p = now ? priceOf(h.name)?.price : fresh ? sn.p[h.name] : null;
+      if (p) { v = h.qty * p; mkt += v - h.cost; } else miss++;
+    }
+    return { ...h, _v:v };
+  });
+  return { V, tot:V.reduce((s,h) => s + h._v, 0), gain:mkt, miss, snap: now ? null : fresh ? sn.date : null };
+}
+function vChange(B){
+  const d0 = CF.base === 'c' ? (CF.from || baseDate('m')) : baseDate(CF.base);
+  const d1 = CF.base === 'c' && CF.to && CF.to < today() ? CF.to : today();
+  B.innerHTML = `<div class="card" style="padding:10px 12px">
+    <div class="seg" id="cbSeg" style="margin-bottom:8px;background:#f1f3f6">${CH_BASES.map(([k,v]) => `<button data-b="${k}" class="${CF.base===k?'on':''}">${v}</button>`).join('')}</div>
+    ${CF.base === 'c' ? `<div class="filters" style="margin:0"><input type="date" id="cFrom" value="${d0}" style="flex:1"> ~ <input type="date" id="cTo" value="${d1}" max="${today()}" style="flex:1"></div>
+    <p class="muted" style="margin:6px 0 0">앞 날짜(전기 기준일) 장 마감 뒤 ~ 뒤 날짜(당기 기준일) 장 마감 뒤</p>` : `<div class="muted">전기 <b>${d0}</b> 말 → 당기 <b>오늘(${d1})</b></div>`}</div>
+    <div id="cBody"></div>`;
+  B.querySelectorAll('#cbSeg button').forEach(b => b.onclick = () => { CF.base = b.dataset.b; if (CF.base === 'c' && !CF.from) CF.from = baseDate('m'); vChange(B); });
+  if (CF.base === 'c'){ $('#cFrom').onchange = e => { CF.from = e.target.value; vChange(B); }; $('#cTo').onchange = e => { CF.to = e.target.value; vChange(B); }; }
+  if (d0 >= d1) { $('#cBody').innerHTML = '<div class="card"><p class="muted">전기 기준일이 당기 기준일보다 앞이어야 합니다.</p></div>'; return; }
+  const R0 = rollback(d0), R1 = d1 >= today() ? { H:S.holdings, C:null } : rollback(d1);
+  const P = valuate(R0.H, d0), N = valuate(R1.H, d1);
+  // 기간 안의 기록 영향 = (전기까지 되돌린 것) − (당기까지 되돌린 것)
+  const C = {}; Object.keys(R0.C).forEach(k => C[k] = R0.C[k] - (R1.C ? R1.C[k] : 0));
+  const diff = N.tot - P.tot;
+  const gainChg = N.gain - P.gain;
+  const rows = [
+    ['외부에서 입금', C.in, '자산·이체 입력의 「외부에서 입금」'],
+    ['외부로 출금', C.out, '자산·이체 입력의 「외부로 출금」'],
+    ['매매 실현손익', C.trade, '매도 금액 − 그 주식의 매입금액'],
+    ['배당·이자 등', C.inc, '배당 입력 (예수금에 들어온 것)'],
+    ['시세 평가 변동', gainChg, P.snap || d0 >= today() ? '주식·펀드·가상화폐의 평가손익 변화' : '전기 시세 기록이 없어 매입가로 봄 → 그때까지 쌓인 평가손익도 여기에 들어감'],
+    ['자산 재평가', C.reval, '보험·부동산 등 「평가 갱신」으로 바꾼 금액'],
+    ['신규 등록', C.add, '처음 등록한 자산 (새로 산 것인지, 기존 것을 이제 등록한 것인지는 알 수 없음)'],
+    ['처분·삭제', C.drop, '자산 입력에서 0으로 처분한 것'],
+    ['미확인 증감', C.unk + (diff - (C.in + C.out + C.trade + C.inc + gainChg + C.reval + C.add + C.drop + C.unk)), '예수금 연동 없이 입력된 매수·매도 등, 돈이 어디서 오고 갔는지 기록으로 알 수 없는 몫'],
+  ];
+  const keyOf = { cat:h => h.cat, use:useOf, inv:h => h.investor };
+  const g0 = {}, g1 = {};
+  P.V.forEach(h => { const k = keyOf[CF.by](h) ?? '(없음)'; g0[k] = (g0[k]||0) + h._v; });
+  N.V.forEach(h => { const k = keyOf[CF.by](h) ?? '(없음)'; g1[k] = (g1[k]||0) + h._v; });
+  const gk = [...new Set([...Object.keys(g0), ...Object.keys(g1)])].sort((a,b) => Math.abs((g1[b]||0)-(g0[b]||0)) - Math.abs((g1[a]||0)-(g0[a]||0)));
+  const note = [];
+  if (!P.snap && P.V.some(h => ['주식','가상화폐','펀드'].includes(h.cat) && h.qty > 0)) note.push(`전기(${d0}) 주식 등은 그때 시세 기록이 없어 <b>매입금액</b>으로 계산했습니다. 이 화면을 연 날부터 달마다 시세를 남기므로, 다음 달부터는 전월말 비교가 정확해집니다.`);
+  else if (P.snap) note.push(`전기 주식 시세는 ${P.snap}에 남긴 기록을 썼습니다.`);
+  note.push('전기 잔고는 지금 잔고에서 그 뒤의 입력 기록을 되돌려 계산합니다. 보유 화면에서 수량·금액을 직접 고친 것은 기록이 없어 반영되지 않습니다.');
+  $('#cBody').innerHTML = `
+  <div class="card"><h2>자산 증감<small>${d0} → ${d1 >= today() ? '오늘' : d1}</small></h2>
+    <div class="grid2"><div class="stat"><div class="muted">전기 ${d0}</div><div class="v">${short(P.tot)}</div></div>
+    <div class="stat"><div class="muted">당기 ${d1 >= today() ? '오늘' : d1}</div><div class="v">${short(N.tot)}</div></div></div>
+    <div class="hero ${sign(diff)}" style="margin-top:10px">${diff > 0 ? '+' : ''}${won(diff)}원 <small style="font-size:14px">${P.tot ? pct(diff / Math.abs(P.tot)) : ''}</small></div>
+    <div class="muted">기간 중 입력 기록 ${C.n}건${C.xfer ? ` · 내 계좌 간 이체 ${C.xfer}건(합계에는 영향 없음)` : ''}</div></div>
+  <div class="card"><h2>무엇 때문에 변했나<small>원인별</small></h2>${barTable(rows.filter(r => Math.round(r[1])).map(r => [r[0], r[1]]), { fmt:short, labelW:96 })}
+    <div class="list" style="margin-top:8px">${rows.filter(r => Math.round(r[1]) || r[0] === '미확인 증감').map(r => `<div class="muted" style="font-size:12px;margin:2px 0"><b>${r[0]}</b> ${short(r[1])} · ${r[2]}</div>`).join('')}</div></div>
+  <div class="card"><h2>어디가 변했나</h2>
+    <div class="seg" id="cbBy" style="background:#f1f3f6"><button data-y="cat">구분별</button><button data-y="use">용도별</button><button data-y="inv">투자자별</button></div>
+    <div class="scroll"><table><tr><th></th><th>전기</th><th>당기</th><th>증감</th></tr>
+    ${gk.map(k => { const a = g0[k]||0, b = g1[k]||0; return `<tr><td>${esc(k)}</td><td>${short(a)}</td><td>${short(b)}</td><td class="${sign(b-a)}">${b-a>0?'+':''}${short(b-a)}</td></tr>`; }).join('')}
+    <tr style="font-weight:700;background:#f8fafc"><td>합계</td><td>${short(P.tot)}</td><td>${short(N.tot)}</td><td class="${sign(diff)}">${diff>0?'+':''}${short(diff)}</td></tr></table></div></div>
+  <div class="card"><p class="muted" style="margin:0;font-size:12px">${note.map(x => '· ' + x).join('<br>')}</p></div>`;
+  B.querySelectorAll('#cbBy button').forEach(b => { b.classList.toggle('on', b.dataset.y === CF.by); b.onclick = () => { CF.by = b.dataset.y; vChange(B); }; });
 }
 function group(arr, kf, vf){ const m = {}; arr.forEach(x=>{ const k = kf(x) ?? '(없음)'; m[k] = (m[k]||0) + vf(x); }); return Object.entries(m).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])); }
 
@@ -1301,7 +1442,7 @@ $('#homeLink').href = HOME_URL;
   $('#modeTag').textContent = DB.mode === 'firebase' ? '☁️ 동기화' : '💾 이 기기';
   go('home');
   // 시세는 따로 받아 오고, 바뀌면 입력 중이 아닌 화면만 다시 그림. 10분마다 새 시세 확인.
-  const refreshQ = async () => { if (await loadQuotes() && ['home','hold','set'].includes(TAB)) VIEWS[TAB](); };
+  const refreshQ = async () => { const ch = await loadQuotes(); saveSnap(); if (ch && ['home','hold','set'].includes(TAB)) VIEWS[TAB](); };
   refreshQ(); setInterval(refreshQ, 600000);
 })();
 </script>
