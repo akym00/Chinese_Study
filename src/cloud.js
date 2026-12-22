@@ -217,7 +217,10 @@ const SUBJ_ADAPTER = {
 const adapterOf = (sj) => SUBJ_ADAPTER[sj] || SUBJ_ADAPTER.zh;
 const roomSubj = (code) => (CLOUD.roomSubj && CLOUD.roomSubj[code]) || 'zh';   // 예전에 만든 방(subject 없음)은 중국어 방
 // 내가 이 기기에서 올릴 수 있는 과목 요약인가 (중국어는 학습 데이터가 있는 페이지에서만)
-const canSummarize = (sj) => adapterOf(sj).live && (sj !== 'zh' || !!curriculum);
+// 중국어 페이지(zh.html)에는 한국사·TOPIK·성경 코드(ko-tp 묶음)를 싣지 않는다(2026-12-22, 여는 속도).
+// 그 페이지에서는 그 과목 기록을 서버와 합치지도, 서버에 올리지도 않는다 → 서버 값은 그대로 두고, 그 과목 페이지에서 합친다.
+const otherOn = () => typeof koSummary === 'function';
+const canSummarize = (sj) => adapterOf(sj).live && (sj === 'zh' ? !!curriculum : otherOn());
 
 async function cloudPush(event) {
   const u = CLOUD.user; if (!u || !CLOUD.db) return;
@@ -232,19 +235,18 @@ async function cloudPush(event) {
     }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
-    await CLOUD.db.doc(`private/${u.uid}`).set({
+    await CLOUD.db.doc(`private/${u.uid}`).set(otherStrip({
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       ...(CLOUD.phoneDirty ? { phone: prof.phone || '' } : {}),   // 휴대폰 번호는 사용자가 바꾼 때만(관리자가 고친 번호를 덮지 않게)
       bam: bam.bal, bamTotal: bam.total,
       ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, skip: S.skip || null, startAsked: !!S.startAsked, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {} } } : { state: { bam, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
-      ko: koSummary(),
-      tp: tpSummary(),
+      ...(otherOn() ? { ko: koSummary(), tp: tpSummary() } : {}),
       ...(typeof biSummary === 'function' && S.bi ? { bi: biSummary() } : {}),
       ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
       ...opsSnapshot(),
       updated: ts,
-    }, { merge: true });
+    }), { merge: true });
     CLOUD.subjDirty = false; CLOUD.phoneDirty = false;
     for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 그 방 과목의 내 현황 갱신
       const sj = roomSubj(code); if (!canSummarize(sj)) continue;
@@ -253,6 +255,12 @@ async function cloudPush(event) {
     if (event) await CLOUD.db.collection(`private/${u.uid}/events`).add({ ...event, at: Date.now(), ts, subj: curSubject(), ...(zhOn ? { cursor: S.cursor } : {}) });
     CLOUD.err = null;
   } catch (e) { CLOUD.err = e; }
+}
+// ko-tp 묶음이 없는 페이지: 한국사·TOPIK·성경 기록은 올리지 않는다(merge 저장이라 서버 값이 그대로 남는다)
+function otherStrip(doc) {
+  if (otherOn() || !doc.state) return doc;
+  ['koq', 'kodays', 'koread', 'tpq', 'tpread', 'tplang', 'biread', 'bisecs', 'binotes', 'bipos'].forEach((k) => { delete doc.state[k]; });
+  return doc;
 }
 // 학습 한 번이 끝날 때 app.js의 finish()가 호출한다
 function cloudSync(event) { if (CLOUD.user) cloudPush(event); }
@@ -311,16 +319,16 @@ async function cloudOnAuth(u) {
       B().uid = u.uid;
       if (st && (st.pre || st.preSkip) && preMerge(st.pre, st.preSkip)) { save(); changed = true; }
       if (st && st.startAsked && !S.startAsked) { S.startAsked = true; save(); }
-      if (st && st.koq && koMerge(st.koq)) { save(); changed = true; }
-      if (st && st.kodays && koMergeDays(st.kodays)) { save(); changed = true; }
-      if (st && st.koread && koMergeRead(st.koread)) { save(); changed = true; }
-      if (st && st.tpq && tpMerge(st.tpq)) { save(); changed = true; }
-      if (st && st.tpread && tpMergeRead(st.tpread)) { save(); changed = true; }
+      if (st && st.koq && otherOn() && koMerge(st.koq)) { save(); changed = true; }
+      if (st && st.kodays && otherOn() && koMergeDays(st.kodays)) { save(); changed = true; }
+      if (st && st.koread && otherOn() && koMergeRead(st.koread)) { save(); changed = true; }
+      if (st && st.tpq && otherOn() && tpMerge(st.tpq)) { save(); changed = true; }
+      if (st && st.tpread && otherOn() && tpMergeRead(st.tpread)) { save(); changed = true; }
       if (st && st.bipos && typeof biMergePos === 'function' && biMergePos(st.bipos)) { save(); changed = true; }   // 읽다 멈춘 곳
       if (st && st.binotes && typeof biMergeNotes === 'function' && biMergeNotes(st.binotes)) { save(); changed = true; }   // 인상 구절 메모
       if (st && st.bisecs && typeof biMergeSecs === 'function' && biMergeSecs(st.bisecs)) { save(); changed = true; }
       if (st && st.biread && typeof biMerge === 'function' && biMerge(st.biread)) { save(); changed = true; }   // 다른 기기에서 읽은 성경 일차
-      if (st && st.tplang && !(S.tp && S.tp.lang)) { S.tp = S.tp || { q: {} }; S.tp.lang = st.tplang; save(); changed = true; }   // PC·휴대폰에서 푼 한국사 기록(급수 포함)을 합친다
+      if (st && st.tplang && otherOn() && !(S.tp && S.tp.lang)) { S.tp = S.tp || { q: {} }; S.tp.lang = st.tplang; save(); changed = true; }   // PC·휴대폰에서 푼 한국사 기록(급수 포함)을 합친다
       // 학습할 과목: 서버 값이 있으면 그대로, 없으면 방금 가입 때 고른 것 → 이 계정으로 저장해 둔 것 → 중국어만
       if (sd && Array.isArray(sd.subjects) && sd.subjects.length) { S.subjects = cleanSubjects(sd.subjects); CLOUD.subjDirty = false; }
       else { S.subjects = cleanSubjects(CLOUD.pendingSubjects || (S.subjectsUid === u.uid ? S.subjects : null)); CLOUD.subjDirty = true; }

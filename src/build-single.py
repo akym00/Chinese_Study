@@ -14,9 +14,9 @@ out = args[0] if args else os.path.join(base, "chinese-study.html")
 
 # 줄바꿈을 \n 으로 맞춘다(Windows 에서 CRLF 로 받아도 Chat(리눅스)과 같은 결과·같은 파일 지문이 나오게)
 read = lambda name: open(os.path.join(base, name), encoding="utf-8").read().replace("\r\n", "\n")
-html, css, js = read("index.html"), read("style.css"), read("zh-ids.js") + "\n" + read("app.js") + "\n" + read("zh-start.js")
+html, css, js = read("index.html"), read("style.css"), read("zh-ids.js") + "\n" + read("app.js") + "\n" + read("zh-start.js") + "\n" + read("ko-push.js")
 config_js, cloud_js = read("config.js"), read("cloud.js")
-ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-push.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js") + "\n" + read("bi-data.js") + "\n" + read("bi.js")
+ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js") + "\n" + read("bi-data.js") + "\n" + read("bi.js")
 
 rels = ["data/curriculum.json"] + [
     "data/" + os.path.basename(p) for p in sorted(glob.glob(os.path.join(base, "data", "week-*.json")))
@@ -76,7 +76,7 @@ core_data_js = data_js   # 학습 데이터 + 문제 은행 (그림 제외)
 data_js += img_js
 
 link = '<link rel="stylesheet" href="style.css">'
-script = '<script src="config.js"></script>\n  <script src="zh-ids.js"></script>\n  <script src="app.js"></script>\n  <script src="zh-start.js"></script>\n  <script src="ko-data.js"></script>\n  <script src="ko-study.js"></script>\n  <script src="ko.js"></script>\n  <script src="ko-push.js"></script>\n  <script src="ko-analysis.js"></script>\n  <script src="tp-data.js"></script>\n  <script src="tp-study.js"></script>\n  <script src="tp.js"></script>\n  <script src="bi-data.js"></script>\n  <script src="bi.js"></script>\n  <script src="cloud.js"></script>'
+script = '<script src="config.js"></script>\n  <script src="zh-ids.js"></script>\n  <script src="app.js"></script>\n  <script src="zh-start.js"></script>\n  <script src="ko-push.js"></script>\n  <script src="ko-data.js"></script>\n  <script src="ko-study.js"></script>\n  <script src="ko.js"></script>\n  <script src="ko-analysis.js"></script>\n  <script src="tp-data.js"></script>\n  <script src="tp-study.js"></script>\n  <script src="tp.js"></script>\n  <script src="bi-data.js"></script>\n  <script src="bi.js"></script>\n  <script src="cloud.js"></script>'
 assert link in html and script in html, "index.html 형식이 바뀌었습니다"
 PAGES_JS = "window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', bi: 'bible.html', iv: 'invest.html', is: 'issue.html' };"
 outdir = os.path.dirname(os.path.abspath(out))
@@ -113,16 +113,16 @@ if HOSTED:
 else:
     html_base = html.replace(link, f"<style>\n{css}\n</style>")
 
-def page(subj, data, img=False):
+def page(subj, data, img=False, other=True):
     pre = f"<script>\n{PAGES_JS}\nwindow.PAGE_SUBJECT = '{subj}';\n</script>\n" if HOSTED else ""
     if HOSTED:   # 실행 순서는 한 파일일 때와 같다: 설정 → (데이터·그림) → 앱 → 한국사·TOPIK → 클라우드
         body = (f"<script>\n{config_js}\n</script>\n{pre}"
                 + ((tag("data") + tag("img")) if data else (tag("img") if img else ""))
-                + tag("app") + tag("ko") + tag("cloud").rstrip("\n"))
+                + tag("app") + (tag("ko") if other else "") + tag("cloud").rstrip("\n"))   # 중국어 페이지는 ko-tp 묶음 없음
         return html_base.replace(script, body)
     body = f"<script>\n{config_js}\n</script>\n{pre}" + (f"<script>\n{data_js}</script>\n" if data else (f"<script>\n{img_js}</script>\n" if img else "")) + f"<script>\n{js}\n</script>\n<script>\n{ko_js}\n</script>\n<script>\n{cloud_js}\n</script>"
     return html_base.replace(script, body)
-html = page("zh", True)   # 단일 파일(HOSTED 아님)은 중국어 학습 + 시작 화면이 한 파일
+html = page("zh", True, other=not HOSTED)   # 단일 파일(HOSTED 아님)은 중국어 학습 + 시작 화면이 한 파일
 if HOSTED:   # 한국사·일본어 페이지에는 중국어 학습 데이터를 싣지 않는다
     outdir = os.path.dirname(os.path.abspath(out))
     for sj, ttl in (("ko", "韓國史 거기섯!"), ("ja", "일본어 마스터"), ("tp", "한국어 TOPIK"), ("bi", "매일 성경")):

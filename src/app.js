@@ -221,6 +221,7 @@ const COSTUMES = [
   { id: 'spring', name: '초봄 판다', icon: '🌱', price: 0, desc: '기본 옷 · 연두빛 봄 언덕' },
   { id: 'dec', name: '12월 한정판', icon: '🎄', price: 80, limited: { month: 12 }, desc: '남자 판다 빨간 넥타이 · 여자 판다 빨간 모자' },
 ];
+function bamSpend(n, key) { const b = B(); if (b.bal < n) return false; b.bal -= n; key = key || 'kex'; b.spent[key] = (b.spent[key] || 0) + n; b.rev++; save(); return true; }   // 밤부 쓰기(모든 과목 공통)
 function B() {
   const b = S.bam = Object.assign({ rev: 0, bal: 0, total: 0, rest: 0, rested: {}, daily: {}, paid: {}, owned: {}, wear: null, gain: {}, spent: {} }, S.bam || {});
   b.owned.spring = 1; b.gain = b.gain || {}; b.spent = b.spent || {};
