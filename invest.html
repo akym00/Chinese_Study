@@ -28,6 +28,10 @@ nav button.on{color:var(--key);font-weight:700}
 .muted{color:var(--sub);font-size:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--key2);border-radius:10px;padding:10px}
+/* 홈 맨 위 요약(순자산·주식 4칸)을 한 프레임으로 묶어 아래 메뉴와 구분 */
+.hsum{background:#dde5ef;border-radius:14px;padding:10px;margin-bottom:16px}
+.hsum .card{margin-bottom:10px;box-shadow:none}
+.hsum .stat{background:#fff}
 .stat .v{font-size:17px;font-weight:700;margin-top:2px}
 .up{color:var(--up)} .down{color:var(--down)}
 .seg{display:flex;background:var(--key2);border-radius:10px;padding:3px;margin-bottom:12px}
@@ -376,14 +380,14 @@ function vHome(){
   const recent = [...S.trades.map(t=>({...t,_k:'t'})), ...S.profits.filter(p=>p.kind!=='매매').map(p=>({...p,_k:'p'}))]
      .sort((a,b)=> (b.date||'').localeCompare(a.date||'') || (b.ts||0)-(a.ts||0)).slice(0,6);
   app.innerHTML = `
-  <div class="card"><div class="muted">순자산 (부채 포함, 평가 기준)</div><div class="hero">${won(tot)}원</div>
+  <div class="hsum"><div class="card"><div class="muted">순자산 (부채 포함, 평가 기준)</div><div class="hero">${won(tot)}원</div>
     <div class="muted">${short(tot)}원 · 보유 항목 ${S.holdings.length}개${QUOTES ? ` · 시세 ${quoteTime()} 기준` : ''}</div></div>
-  <div class="grid2" style="margin-bottom:12px">
+  <div class="grid2">
     <div class="stat"><div class="muted">주식 매입금액</div><div class="v">${short(sCost)}</div></div>
     <div class="stat"><div class="muted">주식 평가손익 ${priced<stocks.length?`<span class="pill">현재가 ${priced}/${stocks.length}</span>`:''}</div><div class="v ${sign(sVal-sCost)}">${short(sVal-sCost)} <small>${pct(sCost?(sVal-sCost)/sCost:0)}</small></div></div>
     <div class="stat"><div class="muted">${y}년 매매 실현손익</div><div class="v ${sign(yTrade)}">${short(yTrade)}</div></div>
     <div class="stat"><div class="muted">${y}년 배당·기타</div><div class="v ${sign(yDiv)}">${short(yDiv)}</div></div>
-  </div>
+  </div></div>
   <div class="seg" id="hmSeg">${HM_TABS.map(([k,v])=>`<button data-h="${k}" class="${HM===k?'on':''}">${v}</button>`).join('')}</div>
   <div id="hmBody"></div>`;
   const body = () => {
