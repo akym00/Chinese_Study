@@ -2201,3 +2201,191 @@ s426.mp3,37,읽기,这个周末过得很开心，我的心情特别好。,"Zhèg
 s427.mp3,37,말하기질문,你上个周末是怎么过的？,Nǐ shàng ge zhōumò shì zěnme guò de?,지난 주말은 어떻게 보냈어요?
 s428.mp3,37,모범답안,上个周末我本来想去爬山，结果下雨了。我先睡了个懒觉，然后打扫了房间。晚上和朋友去饭馆吃饭，心情很好。,"Shàng ge zhōumò wǒ běnlái xiǎng qù pá shān, jiéguǒ xià yǔ le. Wǒ xiān shuì le ge lǎnjiào, ránhòu dǎsǎo le fángjiān. Wǎnshang hé péngyou qù fànguǎn chī fàn, xīnqíng hěn hǎo.","지난 주말에 원래 등산을 가려고 했는데 비가 왔어요. 먼저 늦잠을 자고, 그다음에 방을 청소했어요. 저녁에는 친구와 식당에 가서 밥을 먹었는데 기분이 좋았어요."
 s429.mp3,37,모범답안,上个星期六我先去了博物馆，然后在饭馆吃了饭。那个展览很值得看。我的心情特别好。,"Shàng ge xīngqīliù wǒ xiān qù le bówùguǎn, ránhòu zài fànguǎn chī le fàn. Nàge zhǎnlǎn hěn zhídé kàn. Wǒ de xīnqíng tèbié hǎo.","지난 토요일에 나는 먼저 박물관에 가고, 그다음에 식당에서 밥을 먹었다. 그 전시는 볼 만했다. 기분이 특히 좋았다."
+w729.mp3,38,단어,健身房,jiànshēnfáng,헬스장
+w730.mp3,38,단어,减肥,jiǎn féi,"다이어트하다, 살을 빼다"
+w731.mp3,38,단어,坚持,jiānchí,"꾸준히 하다, 계속 버티다"
+w732.mp3,38,단어,锻炼,duànliàn,"운동하다, 단련하다"
+w733.mp3,38,단어,体重,tǐzhòng,몸무게
+w734.mp3,38,단어,公斤,gōngjīn,킬로그램(kg)
+w735.mp3,38,단어,教练,jiàoliàn,"코치, 트레이너"
+w736.mp3,38,단어,效果,xiàoguǒ,효과
+w737.mp3,38,단어,出汗,chū hàn,땀이 나다
+w738.mp3,38,단어,为了,wèile,~하기 위해
+w739.mp3,38,단어,每周,měi zhōu,매주
+w740.mp3,38,단어,腿,tuǐ,다리
+w741.mp3,38,단어,蔬菜,shūcài,채소
+w742.mp3,38,단어,早睡早起,zǎo shuì zǎo qǐ,일찍 자고 일찍 일어나다
+w743.mp3,38,단어,提高,tígāo,"높이다, 향상시키다"
+w744.mp3,38,단어,放心,fàng xīn,"안심하다, 마음 놓다"
+s430.mp3,38,문장,为了身体健康，我每周锻炼三次。,"Wèile shēntǐ jiànkāng, wǒ měi zhōu duànliàn sān cì.",건강을 위해 매주 세 번 운동해요.
+s431.mp3,38,문장,我最近胖了两公斤。,Wǒ zuìjìn pàng le liǎng gōngjīn.,요즘 2킬로 쪘어요.
+s432.mp3,38,문장,我在健身房请了一个教练。,Wǒ zài jiànshēnfáng qǐng le yí ge jiàoliàn.,헬스장에서 트레이너를 한 명 두었어요.
+s433.mp3,38,문장,我也很喜欢看足球。,Wǒ yě hěn xǐhuan kàn zúqiú.,나도 축구 보는 걸 아주 좋아해요.
+s434.mp3,38,문장,跑了一个小时，出了很多汗，腿也有点儿疼。,"Pǎo le yí ge xiǎoshí, chū le hěn duō hàn, tuǐ yě yǒudiǎnr téng.",한 시간 달렸더니 땀이 많이 나고 다리도 좀 아파요.
+s435.mp3,38,문장,多吃蔬菜，少喝饮料。,"Duō chī shūcài, shǎo hē yǐnliào.","채소는 많이 먹고, 음료는 적게 마셔요."
+s436.mp3,38,문장,早睡早起对身体好。,Zǎo shuì zǎo qǐ duì shēntǐ hǎo.,일찍 자고 일찍 일어나는 건 몸에 좋아요.
+s437.mp3,38,문장,只要坚持，就会有效果。,"Zhǐyào jiānchí, jiù huì yǒu xiàoguǒ.",꾸준히 하기만 하면 효과가 있을 거예요.
+s438.mp3,38,문장,锻炼以后，我跑步的成绩提高了很多。,"Duànliàn yǐhòu, wǒ pǎo bù de chéngjì tígāo le hěn duō.",운동한 뒤로 달리기 기록이 많이 좋아졌어요.
+s439.mp3,38,문장,你放心，我会注意身体的。,"Nǐ fàng xīn, wǒ huì zhùyì shēntǐ de.","안심해, 몸조심할게."
+g340.mp3,38,문법,为了健康，我每天早上跑步。,"Wèile jiànkāng, wǒ měitiān zǎoshang pǎo bù.",건강을 위해 매일 아침 달리기를 해요.
+g341.mp3,38,문법,为了减肥，她不吃晚饭了。,"Wèile jiǎn féi, tā bù chī wǎnfàn le.",살을 빼려고 그녀는 저녁을 안 먹기로 했어요.
+g342.mp3,38,문법,为了学好汉语，我每天练习十五分钟。,"Wèile xuéhǎo Hànyǔ, wǒ měitiān liànxí shíwǔ fēnzhōng.",중국어를 잘하려고 매일 15분씩 연습해요.
+g343.mp3,38,문법,我锻炼了三个月了。,Wǒ duànliàn le sān ge yuè le.,운동한 지 석 달 됐어요.
+g344.mp3,38,문법,我学了一年汉语了。,Wǒ xué le yì nián Hànyǔ le.,중국어를 배운 지 1년 됐어요.
+g345.mp3,38,문법,他每周去健身房，已经坚持了半年了。,"Tā měi zhōu qù jiànshēnfáng, yǐjīng jiānchí le bàn nián le.","그는 매주 헬스장에 가는데, 벌써 반년째 꾸준히 하고 있어요."
+g346.mp3,38,문법,我的身体越来越好了。,Wǒ de shēntǐ yuè lái yuè hǎo le.,몸이 점점 좋아졌어요.
+g347.mp3,38,문법,来健身房的人越来越多了。,Lái jiànshēnfáng de rén yuè lái yuè duō le.,헬스장에 오는 사람이 점점 많아졌어요.
+g348.mp3,38,문법,我越来越喜欢运动了。,Wǒ yuè lái yuè xǐhuan yùndòng le.,운동이 점점 더 좋아졌어요.
+d355.mp3,38,대화,你最近瘦了！你是怎么减肥的？,Nǐ zuìjìn shòu le! Nǐ shì zěnme jiǎn féi de?,너 요즘 살 빠졌다! 어떻게 뺐어?
+b197.mp3,38,대화B,我每周去三次健身房，还请了一个教练。,"Wǒ měi zhōu qù sān cì jiànshēnfáng, hái qǐng le yí ge jiàoliàn.","일주일에 세 번 헬스장에 가고, 트레이너도 한 명 두었어."
+d356.mp3,38,대화,效果怎么样？你锻炼了多长时间了？,Xiàoguǒ zěnmeyàng? Nǐ duànliàn le duō cháng shíjiān le?,효과는 어때? 운동한 지 얼마나 됐어?
+b198.mp3,38,대화B,我锻炼了三个月了，体重少了五公斤。,"Wǒ duànliàn le sān ge yuè le, tǐzhòng shǎo le wǔ gōngjīn.",석 달 됐어. 몸무게가 5킬로 줄었어.
+d357.mp3,38,대화,真不错！我也想锻炼，可是每次都坚持不了。,"Zhēn búcuò! Wǒ yě xiǎng duànliàn, kěshì měi cì dōu jiānchí bu liǎo.","정말 좋다! 나도 운동하고 싶은데, 매번 꾸준히 못 해."
+b199.mp3,38,대화B,为了健康，你可以先从散步开始。,"Wèile jiànkāng, nǐ kěyǐ xiān cóng sàn bù kāishǐ.",건강을 위해서 먼저 산책부터 시작해 봐.
+d358.mp3,38,대화,好，那我早睡早起，每天晚饭后去公园散步。,"Hǎo, nà wǒ zǎo shuì zǎo qǐ, měitiān wǎnfàn hòu qù gōngyuán sàn bù.","좋아, 그럼 일찍 자고 일찍 일어나고, 매일 저녁 먹고 공원에 산책 갈게."
+b200.mp3,38,대화B,放心吧，只要坚持，你的身体会越来越好。,"Fàng xīn ba, zhǐyào jiānchí, nǐ de shēntǐ huì yuè lái yuè hǎo.","걱정 마, 꾸준히 하기만 하면 몸이 점점 좋아질 거야."
+s440.mp3,38,바꿔말하기,为了减肥，我每天走一个小时。,"Wèile jiǎn féi, wǒ měitiān zǒu yí ge xiǎoshí.",살을 빼려고 매일 한 시간씩 걸어요.
+s441.mp3,38,바꿔말하기,为了学好汉语，我每天听中文歌。,"Wèile xuéhǎo Hànyǔ, wǒ měitiān tīng Zhōngwén gē.",중국어를 잘하려고 매일 중국 노래를 들어요.
+s442.mp3,38,바꿔말하기,我学汉语学了一年了。,Wǒ xué Hànyǔ xué le yì nián le.,중국어를 배운 지 1년 됐어요.
+s443.mp3,38,바꿔말하기,我在这家公司工作了三年了。,Wǒ zài zhè jiā gōngsī gōngzuò le sān nián le.,이 회사에서 일한 지 3년 됐어요.
+s444.mp3,38,바꿔말하기,我们认识了十年了。,Wǒmen rènshi le shí nián le.,우리는 알고 지낸 지 10년 됐어요.
+s445.mp3,38,읽기,我以前不爱运动，最近胖了三公斤。,"Wǒ yǐqián bú ài yùndòng, zuìjìn pàng le sān gōngjīn.","나는 예전에 운동을 안 좋아했는데, 요즘 3킬로가 쪘다."
+s446.mp3,38,읽기,为了减肥，我每周去两次健身房。,"Wèile jiǎn féi, wǒ měi zhōu qù liǎng cì jiànshēnfáng.",살을 빼려고 매주 두 번 헬스장에 간다.
+s447.mp3,38,읽기,第一次锻炼以后，我的腿疼了两天。,"Dì yī cì duànliàn yǐhòu, wǒ de tuǐ téng le liǎng tiān.",처음 운동한 뒤에는 다리가 이틀 동안 아팠다.
+s448.mp3,38,읽기,教练说，多吃蔬菜，早睡早起，效果会更好。,"Jiàoliàn shuō, duō chī shūcài, zǎo shuì zǎo qǐ, xiàoguǒ huì gèng hǎo.",트레이너는 채소를 많이 먹고 일찍 자고 일찍 일어나면 효과가 더 좋을 거라고 했다.
+s449.mp3,38,읽기,我已经坚持了一个月了，体重少了两公斤。,"Wǒ yǐjīng jiānchí le yí ge yuè le, tǐzhòng shǎo le liǎng gōngjīn.","벌써 한 달째 꾸준히 하고 있고, 몸무게가 2킬로 줄었다."
+s450.mp3,38,읽기,现在我越来越喜欢运动了。,Xiànzài wǒ yuè lái yuè xǐhuan yùndòng le.,이제 운동이 점점 더 좋아졌다.
+s451.mp3,38,말하기질문,你每周怎么锻炼身体？,Nǐ měi zhōu zěnme duànliàn shēntǐ?,매주 어떻게 운동해요?
+s452.mp3,38,모범답안,为了身体健康，我每周去两次健身房。我已经坚持了半年了。我也早睡早起，现在身体越来越好了。,"Wèile shēntǐ jiànkāng, wǒ měi zhōu qù liǎng cì jiànshēnfáng. Wǒ yǐjīng jiānchí le bàn nián le. Wǒ yě zǎo shuì zǎo qǐ, xiànzài shēntǐ yuè lái yuè hǎo le.","건강을 위해 매주 두 번 헬스장에 가요. 벌써 반년째 꾸준히 하고 있어요. 일찍 자고 일찍 일어나기도 해서, 지금은 몸이 점점 좋아지고 있어요."
+s453.mp3,38,모범답안,为了健康，我每天晚饭后去公园散步。我已经坚持了两个月了。我的心情也越来越好了。,"Wèile jiànkāng, wǒ měitiān wǎnfàn hòu qù gōngyuán sàn bù. Wǒ yǐjīng jiānchí le liǎng ge yuè le. Wǒ de xīnqíng yě yuè lái yuè hǎo le.",건강을 위해 매일 저녁을 먹고 공원에 산책을 가요. 벌써 두 달째 꾸준히 하고 있어요. 기분도 점점 좋아졌어요.
+w745.mp3,39,단어,导游,dǎoyóu,가이드
+w746.mp3,39,단어,差点儿,chàdiǎnr,"하마터면, 거의 ~할 뻔하다"
+w747.mp3,39,단어,原来,yuánlái,"알고 보니, 원래"
+w748.mp3,39,단어,景点,jǐngdiǎn,"관광지, 명소"
+w749.mp3,39,단어,当地,dāngdì,"현지, 그 지역"
+w750.mp3,39,단어,特色,tèsè,"특색, 특색 있는"
+w751.mp3,39,단어,难忘,nánwàng,잊을 수 없다
+w752.mp3,39,단어,机票,jīpiào,비행기표
+w753.mp3,39,단어,航班,hángbān,항공편
+w754.mp3,39,단어,晚点,wǎn diǎn,(차·비행기가) 연착하다
+w755.mp3,39,단어,赶上,gǎnshang,"(시간에) 맞춰 타다, 따라잡다"
+w756.mp3,39,단어,错过,cuòguò,놓치다
+w757.mp3,39,단어,热情,rèqíng,"친절하다, 다정하다"
+w758.mp3,39,단어,纪念品,jìniànpǐn,기념품
+w759.mp3,39,단어,行程,xíngchéng,여행 일정
+w760.mp3,39,단어,游客,yóukè,관광객
+w761.mp3,39,단어,海鲜,hǎixiān,해산물
+w762.mp3,39,단어,美食,měishí,맛있는 음식
+w763.mp3,39,단어,风俗,fēngsú,풍습
+w764.mp3,39,단어,一路平安,yílù píng'ān,가는 길 내내 평안하기를
+s454.mp3,39,문장,我差点儿错过了航班。,Wǒ chàdiǎnr cuòguò le hángbān.,하마터면 비행기를 놓칠 뻔했어요.
+s455.mp3,39,문장,原来你也去过西安！,Yuánlái nǐ yě qù guo Xī'ān!,알고 보니 너도 시안에 가 봤구나!
+s456.mp3,39,문장,机票是在网上买的。,Jīpiào shì zài wǎng shang mǎi de.,비행기표는 인터넷에서 샀어요.
+s457.mp3,39,문장,这个景点每天都有很多游客。,Zhège jǐngdiǎn měitiān dōu yǒu hěn duō yóukè.,이 관광지는 매일 관광객이 많아요.
+s458.mp3,39,문장,导游给我们安排了三天的行程。,Dǎoyóu gěi wǒmen ānpái le sān tiān de xíngchéng.,가이드가 우리에게 3일 일정을 짜 주었어요.
+s459.mp3,39,문장,当地人对我们很热情。,Dāngdì rén duì wǒmen hěn rèqíng.,현지 사람들이 우리에게 아주 친절했어요.
+s460.mp3,39,문장,我在海边吃了很多海鲜。,Wǒ zài hǎibiān chī le hěn duō hǎixiān.,바닷가에서 해산물을 많이 먹었어요.
+s461.mp3,39,문장,去别的国家旅行，要注意当地的风俗。,"Qù bié de guójiā lǚxíng, yào zhùyì dāngdì de fēngsú.",다른 나라로 여행 가면 현지 풍습에 주의해야 해요.
+s462.mp3,39,문장,一路平安！到了给我打电话。,Yílù píng'ān! Dào le gěi wǒ dǎ diànhuà.,조심히 잘 가! 도착하면 전화해.
+s463.mp3,39,문장,我给朋友买了一些纪念品。,Wǒ gěi péngyou mǎi le yìxiē jìniànpǐn.,친구에게 줄 기념품을 좀 샀어요.
+g349.mp3,39,문법,我差点儿迟到了。,Wǒ chàdiǎnr chídào le.,하마터면 늦을 뻔했어요.
+g350.mp3,39,문법,他差点儿把护照丢了。,Tā chàdiǎnr bǎ hùzhào diū le.,그는 하마터면 여권을 잃어버릴 뻔했어요.
+g351.mp3,39,문법,我差点儿没赶上飞机。,Wǒ chàdiǎnr méi gǎnshang fēijī.,하마터면 비행기를 못 탈 뻔했어요.
+g352.mp3,39,문법,原来是你！,Yuánlái shì nǐ!,알고 보니 너였구나!
+g353.mp3,39,문법,我以为他是中国人，原来他是韩国人。,"Wǒ yǐwéi tā shì Zhōngguó rén, yuánlái tā shì Hánguó rén.","중국 사람인 줄 알았는데, 알고 보니 한국 사람이었어요."
+g354.mp3,39,문법,饭馆怎么没开门？原来今天休息。,Fànguǎn zěnme méi kāi mén? Yuánlái jīntiān xiūxi.,식당이 왜 문을 안 열었지? 알고 보니 오늘 쉬는 날이네요.
+g355.mp3,39,문법,我们玩得很开心。,Wǒmen wán de hěn kāixīn.,우리는 아주 즐겁게 놀았어요.
+g356.mp3,39,문법,昨天晚上你睡得好吗？,Zuótiān wǎnshang nǐ shuì de hǎo ma?,어젯밤 잘 잤어요?
+d359.mp3,39,대화,听说你去西安旅行了？玩得怎么样？,Tīngshuō nǐ qù Xī'ān lǚxíng le? Wán de zěnmeyàng?,시안에 여행 갔다며? 재미있었어?
+b201.mp3,39,대화B,玩得很开心！可是第一天差点儿没赶上飞机。,Wán de hěn kāixīn! Kěshì dì yī tiān chàdiǎnr méi gǎnshang fēijī.,아주 즐거웠어! 그런데 첫날 하마터면 비행기를 못 탈 뻔했어.
+d360.mp3,39,대화,怎么了？路上堵车了吗？,Zěnme le? Lùshang dǔ chē le ma?,왜? 길이 막혔어?
+b202.mp3,39,대화B,对，堵了一个多小时。我到机场的时候，已经快登机了。,"Duì, dǔ le yí ge duō xiǎoshí. Wǒ dào jīchǎng de shíhou, yǐjīng kuài dēng jī le.","응, 한 시간 넘게 막혔어. 공항에 도착했을 때 벌써 탑승할 때가 다 됐었어."
+d361.mp3,39,대화,那你是怎么赶上的？,Nà nǐ shì zěnme gǎnshang de?,그럼 어떻게 탔어?
+b203.mp3,39,대화B,原来航班晚点了，晚了半个小时。,"Yuánlái hángbān wǎn diǎn le, wǎn le bàn ge xiǎoshí.",알고 보니 비행기가 30분 연착됐더라고.
+d362.mp3,39,대화,太好了！西安有什么特色美食？,Tài hǎo le! Xī'ān yǒu shénme tèsè měishí?,다행이다! 시안엔 어떤 특색 있는 음식이 있어?
+b204.mp3,39,대화B,当地的面条特别好吃。导游带我们去了一家很有名的饭馆。,Dāngdì de miàntiáo tèbié hǎochī. Dǎoyóu dài wǒmen qù le yì jiā hěn yǒumíng de fànguǎn.,현지 국수가 특히 맛있어. 가이드가 아주 유명한 식당에 데려갔어.
+d363.mp3,39,대화,真不错！你买纪念品了吗？,Zhēn búcuò! Nǐ mǎi jìniànpǐn le ma?,정말 좋다! 기념품은 샀어?
+b205.mp3,39,대화B,买了，这个是给你的。这次旅行真让人难忘！,"Mǎi le, zhège shì gěi nǐ de. Zhè cì lǚxíng zhēn ràng rén nánwàng!","샀지, 이건 네 거야. 이번 여행은 정말 잊지 못할 거야!"
+s464.mp3,39,바꿔말하기,我差点儿忘了带护照。,Wǒ chàdiǎnr wàng le dài hùzhào.,하마터면 여권 챙기는 걸 잊을 뻔했어요.
+s465.mp3,39,바꿔말하기,我差点儿坐错车。,Wǒ chàdiǎnr zuò cuò chē.,하마터면 차를 잘못 탈 뻔했어요.
+s466.mp3,39,바꿔말하기,他差点儿没赶上公交车。,Tā chàdiǎnr méi gǎnshang gōngjiāochē.,그는 하마터면 버스를 놓칠 뻔했어요.
+s467.mp3,39,바꿔말하기,原来你在这儿！,Yuánlái nǐ zài zhèr!,여기 있었구나!
+s468.mp3,39,바꿔말하기,原来他是导游。,Yuánlái tā shì dǎoyóu.,알고 보니 그 사람이 가이드였어요.
+s469.mp3,39,읽기,上个月，我和朋友去西安旅行了三天。,"Shàng ge yuè, wǒ hé péngyou qù Xī'ān lǚxíng le sān tiān.",지난달에 나는 친구와 시안에 3일 동안 여행을 갔다.
+s470.mp3,39,읽기,机票是一个月以前买的，很便宜。,"Jīpiào shì yí ge yuè yǐqián mǎi de, hěn piányi.",비행기표는 한 달 전에 사서 아주 쌌다.
+s471.mp3,39,읽기,出发那天路上堵车，我差点儿错过了航班。,"Chūfā nà tiān lùshang dǔ chē, wǒ chàdiǎnr cuòguò le hángbān.",출발하는 날 길이 막혀서 하마터면 비행기를 놓칠 뻔했다.
+s472.mp3,39,읽기,到了西安，导游带我们去了很多有名的景点。,"Dào le Xī'ān, dǎoyóu dài wǒmen qù le hěn duō yǒumíng de jǐngdiǎn.",시안에 도착하자 가이드가 유명한 관광지에 많이 데려갔다.
+s473.mp3,39,읽기,当地人都很热情，还教我们怎么吃当地的面条。,"Dāngdì rén dōu hěn rèqíng, hái jiāo wǒmen zěnme chī dāngdì de miàntiáo.","현지 사람들은 모두 친절했고, 현지 국수 먹는 법도 가르쳐 주었다."
+s474.mp3,39,읽기,导游说，到了别的地方，要入乡随俗。,"Dǎoyóu shuō, dào le bié de dìfang, yào rù xiāng suí sú.",가이드는 다른 곳에 가면 그곳 풍습을 따라야 한다고 했다.
+s475.mp3,39,읽기,这次旅行虽然有点儿累，但是让人很难忘。,"Zhè cì lǚxíng suīrán yǒudiǎnr lèi, dànshì ràng rén hěn nánwàng.",이번 여행은 조금 피곤했지만 잊을 수 없는 여행이었다.
+w765.mp3,39,성어,入乡随俗,rù xiāng suí sú,그 고장에 가면 그곳 풍습을 따른다
+s476.mp3,39,성어예문,去别的国家旅行，最好入乡随俗。,"Qù bié de guójiā lǚxíng, zuìhǎo rù xiāng suí sú.",다른 나라로 여행 가면 그곳 풍습을 따르는 게 좋아요.
+s477.mp3,39,말하기질문,你最难忘的一次旅行是什么？,Nǐ zuì nánwàng de yí cì lǚxíng shì shénme?,가장 잊을 수 없는 여행은 어떤 여행이에요?
+s478.mp3,39,모범답안,我最难忘的一次旅行是去西安。我是跟家人一起去的。出发那天我差点儿没赶上飞机，原来航班晚点了。当地的面条特别好吃，我们玩得很开心。,"Wǒ zuì nánwàng de yí cì lǚxíng shì qù Xī'ān. Wǒ shì gēn jiārén yìqǐ qù de. Chūfā nà tiān wǒ chàdiǎnr méi gǎnshang fēijī, yuánlái hángbān wǎn diǎn le. Dāngdì de miàntiáo tèbié hǎochī, wǒmen wán de hěn kāixīn.","가장 잊을 수 없는 여행은 시안 여행이에요. 가족과 함께 갔어요. 출발하는 날 하마터면 비행기를 못 탈 뻔했는데, 알고 보니 비행기가 연착됐어요. 현지 국수가 특히 맛있었고, 아주 즐겁게 놀았어요."
+s479.mp3,39,모범답안,听说你去西安了，玩得怎么样？我上个月去了海边。出发的时候我差点儿错过了航班。当地的海鲜特别好吃！,"Tīngshuō nǐ qù Xī'ān le, wán de zěnmeyàng? Wǒ shàng ge yuè qù le hǎibiān. Chūfā de shíhou wǒ chàdiǎnr cuòguò le hángbān. Dāngdì de hǎixiān tèbié hǎochī!","시안에 갔다며, 재미있었어? 나는 지난달에 바닷가에 갔어. 출발할 때 하마터면 비행기를 놓칠 뻔했어. 현지 해산물이 정말 맛있더라!"
+w766.mp3,40,단어,最好,zuìhǎo,~하는 게 가장 좋다
+w767.mp3,40,단어,不管,bùguǎn,~에 상관없이
+w768.mp3,40,단어,只有,zhǐyǒu,"~해야만, 오직"
+w769.mp3,40,단어,解决,jiějué,해결하다
+w770.mp3,40,단어,办法,bànfǎ,방법
+w771.mp3,40,단어,经验,jīngyàn,"경험, 노하우"
+w772.mp3,40,단어,能力,nénglì,능력
+w773.mp3,40,단어,负责,fùzé,"책임지다, 맡다"
+w774.mp3,40,단어,选择,xuǎnzé,"고르다, 선택"
+w775.mp3,40,단어,方向,fāngxiàng,방향
+w776.mp3,40,단어,理想,lǐxiǎng,"꿈, 이상"
+w777.mp3,40,단어,面试,miànshì,"면접, 면접을 보다"
+w778.mp3,40,단어,简历,jiǎnlì,이력서
+w779.mp3,40,단어,放弃,fàngqì,포기하다
+w780.mp3,40,단어,鼓励,gǔlì,"격려하다, 격려"
+w781.mp3,40,단어,支持,zhīchí,"지지하다, 응원하다"
+w782.mp3,40,단어,相信,xiāngxìn,믿다
+w783.mp3,40,단어,成功,chénggōng,성공하다
+w784.mp3,40,단어,失败,shībài,실패하다
+w785.mp3,40,단어,换工作,huàn gōngzuò,"이직하다, 직장을 옮기다"
+s480.mp3,40,문장,你最好早点儿去面试。,Nǐ zuìhǎo zǎo diǎnr qù miànshì.,면접에는 좀 일찍 가는 게 좋아요.
+s481.mp3,40,문장,不管多忙，我都每天学汉语。,"Bùguǎn duō máng, wǒ dōu měitiān xué Hànyǔ.",아무리 바빠도 매일 중국어를 공부해요.
+s482.mp3,40,문장,只有多练习，才能说得好。,"Zhǐyǒu duō liànxí, cái néng shuō de hǎo.",많이 연습해야만 말을 잘할 수 있어요.
+s483.mp3,40,문장,这个办法很好，问题解决了。,"Zhège bànfǎ hěn hǎo, wèntí jiějué le.",이 방법이 좋아서 문제가 해결됐어요.
+s484.mp3,40,문장,他有很多工作经验。,Tā yǒu hěn duō gōngzuò jīngyàn.,그는 일한 경험이 많아요.
+s485.mp3,40,문장,我负责给客人发邮件。,Wǒ fùzé gěi kèrén fā yóujiàn.,저는 손님에게 메일 보내는 일을 맡고 있어요.
+s486.mp3,40,문장,我想提高汉语能力。,Wǒ xiǎng tígāo Hànyǔ nénglì.,중국어 실력을 높이고 싶어요.
+s487.mp3,40,문장,我相信你一定能成功。,Wǒ xiāngxìn nǐ yídìng néng chénggōng.,너는 꼭 성공할 수 있다고 믿어.
+s488.mp3,40,문장,失败了也没关系，再来一次。,"Shībài le yě méi guānxi, zài lái yí cì.","실패해도 괜찮아, 한 번 더 하자."
+s489.mp3,40,문장,你想好以后的方向了吗？,Nǐ xiǎng hǎo yǐhòu de fāngxiàng le ma?,앞으로의 방향은 정했어요?
+g357.mp3,40,문법,你最好先休息一下。,Nǐ zuìhǎo xiān xiūxi yíxià.,먼저 좀 쉬는 게 좋겠어요.
+g358.mp3,40,문법,明天会下雨，你最好早点儿出发。,"Míngtiān huì xià yǔ, nǐ zuìhǎo zǎo diǎnr chūfā.",내일 비가 올 거니까 좀 일찍 출발하는 게 좋아요.
+g359.mp3,40,문법,面试的时候，最好不要迟到。,"Miànshì de shíhou, zuìhǎo bú yào chídào.",면접 때는 늦지 않는 게 좋아요.
+g360.mp3,40,문법,不管天气怎么样，他都去跑步。,"Bùguǎn tiānqì zěnmeyàng, tā dōu qù pǎo bù.",날씨가 어떻든 그는 달리기를 하러 가요.
+g361.mp3,40,문법,不管你做什么，我都支持你。,"Bùguǎn nǐ zuò shénme, wǒ dōu zhīchí nǐ.",네가 뭘 하든 나는 너를 응원해.
+g362.mp3,40,문법,不管多累，她都坚持锻炼。,"Bùguǎn duō lèi, tā dōu jiānchí duànliàn.",아무리 피곤해도 그녀는 꾸준히 운동해요.
+g363.mp3,40,문법,只有多听多说，才能学好汉语。,"Zhǐyǒu duō tīng duō shuō, cái néng xuéhǎo Hànyǔ.",많이 듣고 많이 말해야만 중국어를 잘 배울 수 있어요.
+g364.mp3,40,문법,只有坚持，才会有效果。,"Zhǐyǒu jiānchí, cái huì yǒu xiàoguǒ.",꾸준히 해야만 효과가 있어요.
+g365.mp3,40,문법,只要有空，我就去。,"Zhǐyào yǒu kòng, wǒ jiù qù.",시간만 있으면 갈게요.
+d364.mp3,40,대화,我最近想换工作，可是不知道怎么选择。,"Wǒ zuìjìn xiǎng huàn gōngzuò, kěshì bù zhīdào zěnme xuǎnzé.","요즘 이직하고 싶은데, 어떻게 골라야 할지 모르겠어."
+b206.mp3,40,대화B,你的理想是什么？你想做什么样的工作？,Nǐ de lǐxiǎng shì shénme? Nǐ xiǎng zuò shénme yàng de gōngzuò?,네 꿈은 뭐야? 어떤 일을 하고 싶어?
+d365.mp3,40,대화,我想做跟中国有关系的工作，可是我的经验不够。,"Wǒ xiǎng zuò gēn Zhōngguó yǒu guānxi de gōngzuò, kěshì wǒ de jīngyàn bú gòu.","중국과 관련된 일을 하고 싶은데, 경험이 부족해."
+b207.mp3,40,대화B,别担心。你最好先把简历写好，多参加几次面试。,"Bié dānxīn. Nǐ zuìhǎo xiān bǎ jiǎnlì xiě hǎo, duō cānjiā jǐ cì miànshì.","걱정 마. 먼저 이력서를 잘 써 두고, 면접을 여러 번 보는 게 좋아."
+d366.mp3,40,대화,我上个月参加了一次面试，结果失败了。,"Wǒ shàng ge yuè cānjiā le yí cì miànshì, jiéguǒ shībài le.","지난달에 면접을 한 번 봤는데, 결국 떨어졌어."
+b208.mp3,40,대화B,第一次面试都很紧张。熟能生巧，面试多了就好了。,"Dì yī cì miànshì dōu hěn jǐnzhāng. Shú néng shēng qiǎo, miànshì duō le jiù hǎo le.","첫 면접은 다 긴장해. 하다 보면 늘어, 면접을 많이 보면 괜찮아질 거야."
+d367.mp3,40,대화,你说得对。只有不放弃，才能成功。,"Nǐ shuō de duì. Zhǐyǒu bú fàngqì, cái néng chénggōng.",네 말이 맞아. 포기하지 않아야만 성공할 수 있지.
+b209.mp3,40,대화B,对！不管结果怎么样，我都支持你。,"Duì! Bùguǎn jiéguǒ zěnmeyàng, wǒ dōu zhīchí nǐ.",맞아! 결과가 어떻든 나는 너를 응원해.
+d368.mp3,40,대화,谢谢你的鼓励！有问题的时候，我能问你吗？,"Xièxie nǐ de gǔlì! Yǒu wèntí de shíhou, wǒ néng wèn nǐ ma?",격려해 줘서 고마워! 문제가 생기면 너한테 물어봐도 돼?
+b210.mp3,40,대화B,当然可以，我们一起想办法解决。,"Dāngrán kěyǐ, wǒmen yìqǐ xiǎng bànfǎ jiějué.","당연하지, 같이 방법을 찾아서 해결하자."
+s490.mp3,40,바꿔말하기,你最好先问问老师。,Nǐ zuìhǎo xiān wènwen lǎoshī.,먼저 선생님께 물어보는 게 좋아요.
+s491.mp3,40,바꿔말하기,你最好多喝点儿水。,Nǐ zuìhǎo duō hē diǎnr shuǐ.,물을 좀 많이 마시는 게 좋아요.
+s492.mp3,40,바꿔말하기,不管多忙，他都给妈妈打电话。,"Bùguǎn duō máng, tā dōu gěi māma dǎ diànhuà.",아무리 바빠도 그는 엄마에게 전화해요.
+s493.mp3,40,바꿔말하기,不管去哪儿，我都带着护照。,"Bùguǎn qù nǎr, wǒ dōu dài zhe hùzhào.",어디에 가든 여권을 챙겨 다녀요.
+s494.mp3,40,바꿔말하기,只有早点儿出发，才能赶上飞机。,"Zhǐyǒu zǎo diǎnr chūfā, cái néng gǎnshang fēijī.",일찍 출발해야만 비행기를 탈 수 있어요.
+s495.mp3,40,읽기,我在这家公司工作了四年了，最近想换工作。,"Wǒ zài zhè jiā gōngsī gōngzuò le sì nián le, zuìjìn xiǎng huàn gōngzuò.","이 회사에서 일한 지 4년이 됐는데, 요즘 이직하고 싶다."
+s496.mp3,40,읽기,我的理想是做跟中国有关系的工作。,Wǒ de lǐxiǎng shì zuò gēn Zhōngguó yǒu guānxi de gōngzuò.,내 꿈은 중국과 관련된 일을 하는 것이다.
+s497.mp3,40,읽기,可是我的经验不够，上个月的面试失败了。,"Kěshì wǒ de jīngyàn bú gòu, shàng ge yuè de miànshì shībài le.",하지만 경험이 부족해서 지난달 면접에서 떨어졌다.
+s498.mp3,40,읽기,王明鼓励我说：「熟能生巧，不要放弃。」,"Wáng Míng gǔlì wǒ shuō: “Shú néng shēng qiǎo, bú yào fàngqì.”","왕밍은 「하다 보면 늘어, 포기하지 마」 하고 나를 격려해 주었다."
+s499.mp3,40,읽기,他还说，我最好先提高汉语能力。,"Tā hái shuō, wǒ zuìhǎo xiān tígāo Hànyǔ nénglì.",그는 내가 먼저 중국어 실력을 높이는 게 좋겠다고도 했다.
+s500.mp3,40,읽기,所以我决定每天多学一个小时汉语。,Suǒyǐ wǒ juédìng měitiān duō xué yí ge xiǎoshí Hànyǔ.,그래서 나는 매일 중국어를 한 시간 더 공부하기로 했다.
+s501.mp3,40,읽기,不管结果怎么样，我都不会放弃。,"Bùguǎn jiéguǒ zěnmeyàng, wǒ dōu bú huì fàngqì.",결과가 어떻든 나는 포기하지 않을 것이다.
+w786.mp3,40,성어,熟能生巧,shú néng shēng qiǎo,익숙해지면 요령이 생긴다
+s502.mp3,40,성어예문,别着急，熟能生巧，多练习就好了。,"Bié zháojí, shú néng shēng qiǎo, duō liànxí jiù hǎo le.","조급해하지 마, 하다 보면 늘어. 많이 연습하면 돼."
+s503.mp3,40,말하기질문,如果朋友想换工作，你会给他什么建议？,"Rúguǒ péngyou xiǎng huàn gōngzuò, nǐ huì gěi tā shénme jiànyì?","친구가 이직하고 싶어 하면, 어떤 조언을 해 줄 거예요?"
+s504.mp3,40,모범답안,我觉得你最好先想好以后的方向。只有准备好简历，多参加面试，才能找到好工作。不管结果怎么样，我都支持你。,"Wǒ juéde nǐ zuìhǎo xiān xiǎng hǎo yǐhòu de fāngxiàng. Zhǐyǒu zhǔnbèi hǎo jiǎnlì, duō cānjiā miànshì, cái néng zhǎodào hǎo gōngzuò. Bùguǎn jiéguǒ zěnmeyàng, wǒ dōu zhīchí nǐ.",먼저 앞으로의 방향을 잘 정하는 게 좋겠어. 이력서를 잘 준비하고 면접을 많이 봐야만 좋은 일자리를 찾을 수 있어. 결과가 어떻든 나는 너를 응원해.
+s505.mp3,40,모범답안,别担心，失败一次没关系。你最好先休息几天，然后再准备面试。不管结果怎么样，我都相信你！,"Bié dānxīn, shībài yí cì méi guānxi. Nǐ zuìhǎo xiān xiūxi jǐ tiān, ránhòu zài zhǔnbèi miànshì. Bùguǎn jiéguǒ zěnmeyàng, wǒ dōu xiāngxìn nǐ!","걱정 마, 한 번 떨어진 건 괜찮아. 먼저 며칠 쉬고, 그다음에 다시 면접을 준비하는 게 좋겠어. 결과가 어떻든 나는 너를 믿어!"
