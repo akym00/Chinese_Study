@@ -361,9 +361,11 @@ async function cloudOnAuth(u) {
     if (S.subjectsUid !== u.uid) { S.subjects = cleanSubjects(CLOUD.pendingSubjects); CLOUD.pendingSubjects = null; S.subjectsUid = u.uid; save(); }   // 서버를 못 읽었고 다른 계정의 과목이 남아 있는 경우
     subjAuth = true; updateTitle(); splashProceed();
     await cloudLoadRooms();
+    if (typeof chatWatch === 'function') chatWatch();
     await cloudPush({ kind: 'login' });
   } else {
     CLOUD.rooms = {};
+    if (typeof chatReset === 'function') chatReset();
     if (CLOUD.splash) document.querySelectorAll('.modal-ov[data-splash] [data-ok]').forEach((b) => b.click());   // 저장된 로그인이 없다고 확인되면 팝업에서 '계정 없이'로 진행
   }
   if (SUBJECT_PAGES && PAGE_SUBJECT && !session && !document.querySelector('.welcome')) {   // 과목 페이지 지키기: 이 과목이 없는 계정·로그아웃 상태는 알맞은 페이지로
@@ -934,7 +936,8 @@ function drawRooms(tk) {
   const box = document.getElementById('rm-list'); if (!box) return;
   const ks = myRooms(curSubject());
   box.innerHTML = ks.length ? ks.map((k) => `<div class="room-row"><b>${esc(CLOUD.rooms[k])}</b><span class="room-code">${k}</span>
-    <button class="icon" data-copy="${k}">코드 복사</button><button class="icon" data-leave="${k}">나가기</button></div>`).join('') : '<p class="muted">아직 들어간 방이 없습니다.</p>';
+    ${roomSubj(k) === 'bi' && typeof chatBtnHTML === 'function' ? chatBtnHTML(k) : ''}<button class="icon" data-copy="${k}">코드 복사</button><button class="icon" data-leave="${k}">나가기</button></div>`).join('') : '<p class="muted">아직 들어간 방이 없습니다.</p>';
+  if (typeof chatWatch === 'function') chatWatch();
   box.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('코드를 복사했습니다', 'good'); } catch (e) { toast('코드: ' + b.dataset.copy); } }; });
   box.querySelectorAll('[data-leave]').forEach((b) => {
     b.onclick = async () => {

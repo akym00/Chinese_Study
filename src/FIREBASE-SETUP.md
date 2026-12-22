@@ -81,6 +81,17 @@ service cloud.firestore {
         allow read: if signedIn() && exists(/databases/$(database)/documents/rooms/$(code)/members/$(request.auth.uid));
         allow create, update, delete: if signedIn() && request.auth.uid == uid;
       }
+      // 모임방 대화(2026-12-22): 방 멤버만 읽고 쓰기, 내 글만 지우기, 글자 수 500자까지
+      match /msgs/{id} {
+        allow read: if signedIn() && exists(/databases/$(database)/documents/rooms/$(code)/members/$(request.auth.uid));
+        allow create: if signedIn() && exists(/databases/$(database)/documents/rooms/$(code)/members/$(request.auth.uid))
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.at == request.time;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
     }
   }
 }
@@ -115,3 +126,7 @@ service cloud.firestore {
 3. 보안 규칙은 바꿀 것이 없다. 토큰은 사용자가 자기 `private/{uid}` 의 `pushKo` 배열에 넣고, 보내기는 서비스 계정(규칙을 거치지 않음)이 한다.
 4. 보내기: `src/ko-data.js` 가 바뀐 커밋이 main 에 올라오면 `.github/workflows/ko-push.yml` 이 새 문제 수를 세어 자동으로 보낸다. 손으로 보내려면 GitHub → Actions → 「한국사 새 문제 알림」 → Run workflow(문구 입력, 「시험만」을 켜면 받을 기기 수만 확인).
 5. 공부 알림(중국어·한국사·성경): `.github/workflows/study-remind.yml` 이 매일 한국 시간 낮 12시·저녁 8시·아침 7시 무렵 같은 비밀값(`FIREBASE_SERVICE_ACCOUNT`)으로 보낸다. 사용자는 과목마다 「알림 받기」를 켠다(`pushZh`·`pushKo`·`pushBi`).
+
+## 모임방 대화 (2026-12-22)
+
+위 5번 규칙의 `match /rooms/{code} { ... }` 안, `match /members/{uid} { ... }` 바로 아래에 `match /msgs/{id} { ... }` 덩어리를 넣고 **게시**한다(다른 줄은 그대로). 규칙을 넣기 전에는 대화 화면에 「보안 규칙에 모임방 대화를 추가해야 해요」가 뜬다.

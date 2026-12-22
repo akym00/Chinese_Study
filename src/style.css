@@ -1957,3 +1957,35 @@ body.zh-ink .lessonend #home.primary{background:#3a3631;border-color:#3a3631}
 .bi-eq .good { color: #2e7d32; }
 .bi-era-nav { justify-content: space-between; gap: 8px; margin-top: 12px; }
 .bi-era-nav button { font-size: 13px; padding: 6px 10px; border-radius: 10px; }
+
+/* 모임방 대화 (2026-12-22) */
+header nav button { position: relative; }
+.nav-badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #e5483b; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; pointer-events: none; }
+.nav-badge[hidden] { display: none; }
+.ch-open { position: relative; }
+.ch-open em { font-style: normal; margin-left: 4px; display: inline-block; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #e5483b; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; }
+.ch-open em[hidden] { display: none; }
+.bi-chat { padding-bottom: 10px; }
+.ch-list { overflow-y: auto; background: #b9cfe0; border-radius: 12px; padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; -webkit-overflow-scrolling: touch; min-height: 160px; }
+.ch-empty { margin: auto; text-align: center; color: #44586b !important; padding: 20px; }
+.ch-day { text-align: center; margin: 10px 0 6px; }
+.ch-day span { background: rgba(0,0,0,.18); color: #fff; font-size: 12px; padding: 3px 12px; border-radius: 999px; }
+.ch-row { display: flex; align-items: flex-start; gap: 6px; }
+.ch-row.head { margin-top: 6px; }
+.ch-row.me { justify-content: flex-end; }
+.ch-av { flex: none; width: 36px; height: 36px; border-radius: 13px; overflow: hidden; position: relative; background: #8fa9c0; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.ch-av.sp { visibility: hidden; height: 0; }
+.ch-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ch-av i { font-style: normal; }
+.ch-col { display: flex; flex-direction: column; gap: 3px; max-width: 76%; min-width: 0; }
+.ch-row.me .ch-col { align-items: flex-end; }
+.ch-nm { color: #33475b; font-size: 12px; }
+.ch-line { display: flex; align-items: flex-end; gap: 4px; }
+.ch-row.me .ch-line { flex-direction: row-reverse; }
+.ch-bub { background: #fff; color: #222; border-radius: 4px 14px 14px 14px; padding: 7px 10px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+.ch-row.me .ch-bub { background: #fee500; border-radius: 14px 4px 14px 14px; cursor: pointer; }
+.ch-line time { flex: none; font-size: 10px; color: #4b5d6e; white-space: nowrap; }
+.ch-form { display: flex; gap: 6px; align-items: flex-end; margin-top: 8px; }
+.ch-form textarea { flex: 1; resize: none; min-height: 42px; max-height: 110px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; font-size: 16px; line-height: 1.35; box-sizing: border-box; }
+.ch-form button { flex: none; height: 42px; padding: 0 14px; border-radius: 12px; }
+body.ch-typing.navbot header nav { display: none; }
