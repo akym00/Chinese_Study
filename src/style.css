@@ -1861,3 +1861,7 @@ body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /
 .le-more>b{display:inline-block;font-size:var(--t-opt,1.125rem);background:#8b8655;color:#fff;border:0;border-radius:8px;padding:5px 14px}
 .le-more .row{margin-top:12px;gap:6px}
 .le-more .row button,body.zh-ink .le-more .row button{border:1.5px solid #8fc153}
+/* 제목과 코너 버튼을 같은 넓이로: 가장 넓은 버튼에 맞춘 한 열 */
+.le-more{display:grid;justify-content:center}
+.le-more>b{display:block;text-align:center;box-sizing:border-box}
+.le-more .row{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
