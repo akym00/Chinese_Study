@@ -1438,7 +1438,9 @@ async function renderHome() {
       ${plan.length ? courseHTML(plan, todayCount) : ''}
       ${action}
     </section>
-    ${data ? `<section class="panel" id="sb-box" style="${lvVars}">${stampBoardHTML(w, c, plan, data)}</section>` : ''}`;
+    ${data ? `<section class="panel" id="sb-box" style="${lvVars}">${stampBoardHTML(w, c, plan, data)}</section>` : ''}
+    ${(() => { const ph = typeof pushHomeHtml === 'function' ? pushHomeHtml('zh', 'zh-push') : ''; return ph ? `<section class="panel">${ph}</section>` : ''; })()}`;
+  if (typeof pushWire === 'function') { pushWire(app); pushRefresh('zh'); }
   bindStampBoard(document.getElementById('sb-box'), c, plan, data);
   bamMsgs.forEach((m, k) => setTimeout(() => toast(m, 'good'), 300 + k * 1800));
   const sk = document.getElementById('skip-pre');

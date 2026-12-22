@@ -1783,3 +1783,11 @@ body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /
 .kh-push span{flex:1}
 .kh-push button{border:1px solid #8f9a6a;border-radius:9px;background:#f4f1df;color:#4b5730;padding:6px 12px;font-size:.88rem;font-weight:700;cursor:pointer}
 .kh-push-note{margin:12px 0 0;font-size:.82rem;color:#7a7a58;line-height:1.5}
+
+/* 과목 공용 알림 받기 줄(ko-push.js pushHtml) */
+.zh-push,.bi-push,.me-push{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--text)}
+.zh-push span,.bi-push span,.me-push span{flex:1;line-height:1.4}
+.zh-push button,.bi-push button,.me-push button{flex:none;padding:7px 14px;font-size:.9rem}
+.bi-push{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.me-push{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.push-note{font-size:.85rem;color:var(--muted);line-height:1.5;margin:10px 0 0}

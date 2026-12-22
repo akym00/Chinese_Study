@@ -211,7 +211,9 @@ function renderBiHome() {
     <div class="stats-row bi-stats"><div class="stat"><b>${sm.streak}</b>연속 읽은 날</div><div class="stat"><b>${sm.chapters}</b>읽은 장 <small>/ 1,189</small></div><div class="stat"><b>${sm.books}</b>다 읽은 책 <small>/ 66</small></div></div>
     <div class="bi-testa"><div><span>구약</span><i><em style="width:${sm.ot}%"></em></i><b>${sm.ot}%</b></div><div><span>신약</span><i><em style="width:${sm.nt}%"></em></i><b>${sm.nt}%</b></div></div>
     <p class="muted small bi-note">주 6일 읽고 일요일은 쉬어요. 하루 분량은 글자 수로 고르게 나눴어요(평균 약 16분). 본문: 개역한글(1961).</p>
+    ${typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'bi-push') : ''}
   </section>`;
+  if (typeof pushWire === 'function') { pushWire(app); pushRefresh('bi'); }
   window.scrollTo(0, 0);
 }
 

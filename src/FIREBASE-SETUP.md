@@ -114,3 +114,4 @@ service cloud.firestore {
 2. **서비스 계정 키(비밀값)**: 프로젝트 설정 → 「서비스 계정」 탭 → 「새 비공개 키 생성」 → JSON 파일이 내려받아진다. GitHub 저장소 → Settings → Secrets and variables → Actions → 「New repository secret」, 이름 `FIREBASE_SERVICE_ACCOUNT`, 값에 JSON 파일 내용 전체를 붙여 넣는다. 이 파일·내용은 저장소나 채팅에 올리지 않는다. 내려받은 파일은 붙여 넣은 뒤 지운다.
 3. 보안 규칙은 바꿀 것이 없다. 토큰은 사용자가 자기 `private/{uid}` 의 `pushKo` 배열에 넣고, 보내기는 서비스 계정(규칙을 거치지 않음)이 한다.
 4. 보내기: `src/ko-data.js` 가 바뀐 커밋이 main 에 올라오면 `.github/workflows/ko-push.yml` 이 새 문제 수를 세어 자동으로 보낸다. 손으로 보내려면 GitHub → Actions → 「한국사 새 문제 알림」 → Run workflow(문구 입력, 「시험만」을 켜면 받을 기기 수만 확인).
+5. 공부 알림(중국어·한국사·성경): `.github/workflows/study-remind.yml` 이 매일 한국 시간 낮 12시·저녁 8시·아침 7시 무렵 같은 비밀값(`FIREBASE_SERVICE_ACCOUNT`)으로 보낸다. 사용자는 과목마다 「알림 받기」를 켠다(`pushZh`·`pushKo`·`pushBi`).
