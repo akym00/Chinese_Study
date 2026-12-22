@@ -164,7 +164,7 @@ function renderKoHome() {
   ++viewToken; stopRec(); hideTip(); session = null;
   document.documentElement.style.setProperty('--kh-top', Math.round(app.getBoundingClientRect().top + window.scrollY + 12) + 'px');
   const sm = koSummary(), my = koMyLevel(), lv = koLv(my), rate = sm.tried ? Math.round((sm.first / sm.tried) * 100) : null;
-  app.innerHTML = `<section class="kh"><div class="kh-sp"></div>
+  app.innerHTML = `<section class="kh">${koNewBannerHtml()}<div class="kh-sp"></div>
     <div class="kh-grade"><b>${my}급 - ${esc(lv.nick)}·${esc(lv.rank)}</b></div>
     <div class="kh-crest">${KO_CREST}</div>
     <div class="kh-stats">
@@ -172,8 +172,10 @@ function renderKoHome() {
       <div class="kh-row"><div class="kh-box"><span>회원 수</span><strong id="kh-mem">-</strong></div><div class="kh-box"><span>전체 평균 정답률</span><strong id="kh-avg">-</strong></div></div>
       <div class="kh-row"><div class="kh-box"><span>내가 푼 문제 수</span><strong>${sm.tried}</strong></div><div class="kh-box"><span>내 정답률</span><strong>${sm.correct}(${rate == null ? '-' : rate + '%'})</strong></div></div>
       <button type="button" class="kh-go" id="kh-go">문제 풀기</button>
+      ${koPushHtml()}
     </div><div class="kh-sp"></div></section>`;
   document.getElementById('kh-go').onclick = koEntryPopup;
+  koNewBannerWire(); koPushWire(); koPushRefresh();
   koHomeStats();
   window.scrollTo(0, 0);
   /* 3가지 풀이 방식 팝업은 '문제 풀기'를 눌렀을 때 뜬다 */

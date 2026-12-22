@@ -107,3 +107,10 @@ service cloud.firestore {
 - 중국어 순위는 예전 그대로 `public/{uid}`, 한국사·일본어 순위는 `subjrank/ko|ja/members/{uid}` 입니다. 위 규칙을 **다시 게시**해야 한국사 순위가 저장됩니다.
 - 방은 한 과목에 속합니다(`rooms/{코드}.subject`). 이 기능 이전에 만든 방은 과목 표시가 없으면 자동으로 중국어 방으로 봅니다.
 - 올릴 파일: index.html, ko.html, ja.html, admin.html, sw.js (+ 기존 manifest·아이콘·images·questions).
+
+## 한국사 새 문제 푸시 알림 (2026-12-22)
+
+1. **웹 푸시 공개 키**: Firebase 콘솔 → ⚙ 프로젝트 설정 → 「클라우드 메시징」 탭 → 맨 아래 「웹 구성 · 웹 푸시 인증서」 → 「키 쌍 생성」. 나온 긴 문자열(공개 키)을 `src/config.js` 의 `vapidKey` 에 넣고 다시 빌드한다. 공개돼도 되는 값이다. 비어 있으면 앱에 「알림 받기」 버튼이 보이지 않는다.
+2. **서비스 계정 키(비밀값)**: 프로젝트 설정 → 「서비스 계정」 탭 → 「새 비공개 키 생성」 → JSON 파일이 내려받아진다. GitHub 저장소 → Settings → Secrets and variables → Actions → 「New repository secret」, 이름 `FIREBASE_SERVICE_ACCOUNT`, 값에 JSON 파일 내용 전체를 붙여 넣는다. 이 파일·내용은 저장소나 채팅에 올리지 않는다. 내려받은 파일은 붙여 넣은 뒤 지운다.
+3. 보안 규칙은 바꿀 것이 없다. 토큰은 사용자가 자기 `private/{uid}` 의 `pushKo` 배열에 넣고, 보내기는 서비스 계정(규칙을 거치지 않음)이 한다.
+4. 보내기: `src/ko-data.js` 가 바뀐 커밋이 main 에 올라오면 `.github/workflows/ko-push.yml` 이 새 문제 수를 세어 자동으로 보낸다. 손으로 보내려면 GitHub → Actions → 「한국사 새 문제 알림」 → Run workflow(문구 입력, 「시험만」을 켜면 받을 기기 수만 확인).

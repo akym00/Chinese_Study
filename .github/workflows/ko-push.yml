@@ -1,0 +1,47 @@
+name: 한국사 새 문제 알림
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/ko-data.js']    # 문제 파일이 바뀐 커밋이 main 에 올라오면
+  workflow_dispatch:             # Actions 화면에서 [Run workflow]로 문구를 직접 보낼 때
+    inputs:
+      message:
+        description: '보낼 문구 (예: 새 문제 10개가 추가됐어요)'
+        required: true
+      dry:
+        description: '시험만(보내지 않고 받을 기기 수만 확인)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ko-push
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: 알림 보내기
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          BEFORE: ${{ github.event.before }}
+          MESSAGE: ${{ github.event.inputs.message }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "$DRY" = "true" ]; then node scripts/send_ko_push.js --dry --message "$MESSAGE"; else node scripts/send_ko_push.js --message "$MESSAGE"; fi
+          else
+            node scripts/send_ko_push.js "$BEFORE"
+          fi
