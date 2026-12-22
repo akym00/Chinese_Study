@@ -13,5 +13,5 @@ window.CN_CONFIG = {
   },
   // 웹 푸시 공개 키(Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서 「키 쌍」). 공개돼도 되는 값.
   // 비워 두면 한국사 「새 문제 알림 받기」 버튼이 보이지 않는다.
-  vapidKey: "",
+  vapidKey: "BN-25r_lQWvQCerMokoktQduE2bq-NXxnxTmH8CwZuHbAcul4EGLZbcnoAsnZJTjEV06BnvSpGg3J93rwN4rmAY",
 };
