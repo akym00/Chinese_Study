@@ -1749,10 +1749,12 @@ function stepWords(st, next) {
         <button type="button" class="wc-mic" data-vc aria-label="말해 보기">🎤</button>
       </div>`).join('')}</div>
     <div class="row"><button id="next" class="primary" disabled>다 봤어요 →</button></div>`);
-  // 병음·뜻은 길어도 한 줄을 넘지 않도록 글자 크기를 줄여 맞춘다
+  // 병음·뜻이 한 줄을 넘으면 기본 크기의 80%까지만 줄이고, 그래도 길면 두 줄로 넘긴다(공간이 남아도 키우지 않는다)
   const fitAll = () => document.querySelectorAll('#wgrid .wfit').forEach((el) => {
-    el.style.fontSize = ''; let fs = parseFloat(getComputedStyle(el).fontSize);
-    while (el.scrollWidth > el.clientWidth + 1 && fs > 11) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    el.style.fontSize = ''; el.style.whiteSpace = '';
+    const base = parseFloat(getComputedStyle(el).fontSize); let fs = base;
+    while (el.scrollWidth > el.clientWidth + 1 && fs > base * 0.8) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
   });
   fitAll(); setTimeout(fitAll, 150); window.addEventListener('resize', fitAll, { once: true });
   const gateBtn = document.getElementById('next');
@@ -2228,7 +2230,11 @@ function fitOptLines(box) {
     bs.forEach((b) => {
       const cs = getComputedStyle(b), room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const need = b.scrollWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (room > 0 && need > room) b.style.setProperty('font-size', Math.max(10, parseFloat(cs.fontSize) * room / need - 0.5) + 'px', 'important');
+      if (room > 0 && need > room) {   // 기본 크기의 80%까지만 줄이고, 그래도 길면 두 줄로
+        const base = parseFloat(cs.fontSize), fs = base * room / need - 0.5;
+        b.style.setProperty('font-size', Math.max(base * 0.8, fs) + 'px', 'important');
+        if (fs < base * 0.8) b.style.whiteSpace = 'normal';
+      }
     });
   };
   run();

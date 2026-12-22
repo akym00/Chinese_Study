@@ -1740,3 +1740,35 @@ body.zh-ink .dot.xtra.now{background:#5e564a;border-color:#5e564a;color:#fffdf8}
 .prerow .icon{grid-area:b;width:40px;height:40px;border-radius:50%!important;padding:0;background:var(--soft,#f3eee4);border:0}
 .pre-q .card.big:has(+ .opts){background:var(--panel,#fff);border:1px solid var(--line);box-shadow:none}
 .pre-q .card.big:has(+ .opts) .ko.big{font-size:1.35rem;line-height:1.5}
+
+/* ===== 글자 크기 규칙(중국어 레슨, 2026-12-22) =====
+   같은 역할은 어느 레슨에서나 같은 크기. 공간이 남는다고 키우지 않고, 한 줄에 안 들어갈 때만 줄인다(fitAll·fitOptLines·fitWfx).
+   --t-hero  한 글자·한 낱말을 크게 보여 주는 한자(단어 카드·퀴즈 제시어·복습 카드) 44px
+   --t-sub   그 아래 병음·뜻, 문제로 내는 한글 뜻, 문장·대사(한자/한글), 레슨 소제목 20px
+   --t-opt   고르는 보기(한글·한자 모두), 낱말 조각, HSK 지문 18px
+   --t-body  설명·목록의 병음과 뜻·펼친 병음, 버튼 16px
+   --t-hint  안내문·쪽수·성조 이름 14px */
+body.zh-ink{--t-hero:2.75rem;--t-sub:1.25rem;--t-opt:1.125rem;--t-body:1rem;--t-hint:.875rem}
+body.zh-ink #wgrid .wcard .hanzi,body.zh-ink .card.big:has(+ .opts) .hanzi,body.zh-ink .srs-card .hanzi{font-size:var(--t-hero);line-height:1.25}
+body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko,body.zh-ink .srs-card .py,body.zh-ink .srs-card #ans > div:last-child,body.zh-ink .tr-py,body.zh-ink .tr-pyrow .tr-py,body.zh-ink .tr-ko{font-size:var(--t-sub);line-height:1.4}
+body.zh-ink .card.big:has(+ .opts) .ko.big,body.zh-ink .pre-q .card.big:has(+ .opts) .ko.big{font-size:var(--t-sub);line-height:1.5;font-weight:600}
+body.zh-ink .sx-ko,body.zh-ink .sx-out .sx-zh,body.zh-ink .paged .rv-base.ko.big,body.zh-ink .rv-base.ko.big{font-size:var(--t-sub)}
+body.zh-ink .sx-out .sx-py{font-size:var(--t-body)}
+body.zh-ink .opt,body.zh-ink .opt.long,body.zh-ink .opt.zh,body.zh-ink .opt.zh.long{font-size:var(--t-opt);line-height:1.4}
+body.zh-ink .hsk-opts .opt,body.zh-ink .hsk-opts .opt.zh,body.zh-ink .hsk-opts .opt.long,body.zh-ink .hsk-opts .opt.zh.long{font-size:var(--t-opt)!important}
+body.zh-ink .hsk-q .hanzi,body.zh-ink .hsk-q .hanzi.sm{font-size:var(--t-sub)!important}
+body.zh-ink .card.big:has(+ .opts) .hanzi.hsk-pass{font-size:var(--t-opt)!important;line-height:1.75}
+body.zh-ink .hsk-q .ko,body.zh-ink .hsk-q .hsk-ask,body.zh-ink .hsk-q .py{font-size:var(--t-body)}
+body.zh-ink .hsk-words span{font-size:var(--t-opt)}
+body.zh-ink .tone-opts .tn{font-size:var(--t-hint)}
+body.zh-ink #app .line .hanzi.sm{font-size:var(--t-sub)}
+body.zh-ink #app .line .py,body.zh-ink #app .line .ko{font-size:var(--t-body)}
+body.zh-ink .paged .grammar h3,body.zh-ink .grammar h3{font-size:var(--t-sub)}
+body.zh-ink .cgroup{font-size:var(--t-body)}
+body.zh-ink #app .row button,body.zh-ink .sx-b,body.zh-ink .sx-b.sx-rec{font-size:var(--t-body)}
+body.zh-ink #app .pg-count,body.zh-ink #app .hint{font-size:var(--t-hint)}
+body.zh-ink #app .line .rv-base.ko.big,body.zh-ink .gr-ex .sx-ko.sx-hz,body.zh-ink .dgl .sx-ko.dg-box,body.zh-ink .srs-sent .hanzi{font-size:var(--t-sub)}
+body.zh-ink .qz-ko .opt{font-size:var(--t-opt)!important}
+body.zh-ink #app .chip{font-size:var(--t-opt)}
+body.zh-ink .sx-b.sx-spk{font-size:1.25rem}
+body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /* 오른쪽 아래 🎤와 겹치지 않게(가운데 맞춤 유지) */
