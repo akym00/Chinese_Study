@@ -1186,6 +1186,8 @@ function buildSteps(w, type, practiceOnly, free) {
   const half = Math.ceil(v.length / 2);
   const a = v.slice(0, half), b = v.slice(half);
 
+  // 중급 맛보기(31~36주, 2026-12-22): 주차 파일의 taste{preview, dictation, reading, talk}를 「더 하기」로 — 37주 중급 레슨을 미리 가볍게
+  const tst = w.taste;
   switch (type.id) {
     case 'words1':
     case 'words2': {
@@ -1195,6 +1197,7 @@ function buildSteps(w, type, practiceOnly, free) {
                  { kind: 'tone', title: '성조 듣기', min: 4, items: it, opt: true },
                  { kind: 'trace', title: '한자 쓰기', min: 6, items: it, opt: true },
                  { kind: 'typepy', title: '병음 쓰기', min: 6, items: it, opt: true });
+      if (type.id === 'words2' && tst && tst.preview) steps.push({ kind: 'words', key: 'tpre', title: '맛보기: 미리 보는 중급 단어', min: 3, items: tst.preview.items, opt: true });
       break;
     }
     case 'sentences':
@@ -1206,6 +1209,7 @@ function buildSteps(w, type, practiceOnly, free) {
       steps.push({ kind: 'grammar', title: '문법 포인트', min: 5, items: w.grammar },
                  { kind: 'dialogue', title: '대화문 듣기', min: 5, lines: w.dialogue, pages: w.dialoguePages },
                  { kind: 'speak', title: '대화 롤플레이', min: 5, lines: w.dialogue, pages: w.dialoguePages, roleplay: true });
+      if (tst && tst.dictation) steps.push({ kind: 'dict', key: 'tdict', title: '맛보기: 받아쓰기', min: 3, items: tst.dictation, lines: w.dialogue, opt: true });
       break;
     case 'review': {
       const cit = w.corner ? w.corner.groups.flatMap((g) => g.items) : [];
@@ -1220,6 +1224,7 @@ function buildSteps(w, type, practiceOnly, free) {
       }
       // 25주차~: 대본 없이 듣는 긴 대화(10줄)와 이해 문제 2개(「더 하기」)
       if (w.long) steps.push({ kind: 'long', title: '긴 대화 듣기', min: 5, long: w.long, opt: true });
+      if (tst && tst.reading) steps.push({ kind: 'read', key: 'tread', title: '맛보기: 짧은 글 읽기', min: 5, data: tst.reading, vocab: v, opt: true });
       break;
     }
     case 'check':
@@ -1229,6 +1234,7 @@ function buildSteps(w, type, practiceOnly, free) {
       if (hskBank(levelIdxOfWeek(w.week))) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: w.week >= 6 ? 6 : 3, data: w });
       // 학습 단계의 마지막 주차(12·36주…): 그 단계 전체를 보는 단계 평가 20문제(「더 하기」, 언제든 다시)
       { const li = levelIdxOfWeek(w.week), sg = curriculum.stages[li]; if (sg && sg.to === w.week) steps.push({ kind: 'ltest', title: `${LV(li).name} 단계 평가`, min: 10, stage: li, opt: true }); }
+      if (tst && tst.talk) steps.push({ kind: 'talk', key: 'ttalk', title: `맛보기: ${tst.talk.sec || 30}초 말하기`, min: 3, data: tst.talk, opt: true });
       break;
     default:
       if (typeof midSteps === 'function') midSteps(steps, w, type, a, b);   // 중급 한 주 구성(zh-mid.js)
