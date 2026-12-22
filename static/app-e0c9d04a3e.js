@@ -1754,10 +1754,12 @@ function stepWords(st, next) {
         <button type="button" class="wc-mic" data-vc aria-label="말해 보기">🎤</button>
       </div>`).join('')}</div>
     <div class="row"><button id="next" class="primary" disabled>다 봤어요 →</button></div>`);
-  // 병음·뜻은 길어도 한 줄을 넘지 않도록 글자 크기를 줄여 맞춘다
+  // 병음·뜻이 한 줄을 넘으면 기본 크기의 80%까지만 줄이고, 그래도 길면 두 줄로 넘긴다(공간이 남아도 키우지 않는다)
   const fitAll = () => document.querySelectorAll('#wgrid .wfit').forEach((el) => {
-    el.style.fontSize = ''; let fs = parseFloat(getComputedStyle(el).fontSize);
-    while (el.scrollWidth > el.clientWidth + 1 && fs > 11) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    el.style.fontSize = ''; el.style.whiteSpace = '';
+    const base = parseFloat(getComputedStyle(el).fontSize); let fs = base;
+    while (el.scrollWidth > el.clientWidth + 1 && fs > base * 0.8) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
   });
   fitAll(); setTimeout(fitAll, 150); window.addEventListener('resize', fitAll, { once: true });
   const gateBtn = document.getElementById('next');
@@ -2233,7 +2235,11 @@ function fitOptLines(box) {
     bs.forEach((b) => {
       const cs = getComputedStyle(b), room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const need = b.scrollWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (room > 0 && need > room) b.style.setProperty('font-size', Math.max(10, parseFloat(cs.fontSize) * room / need - 0.5) + 'px', 'important');
+      if (room > 0 && need > room) {   // 기본 크기의 80%까지만 줄이고, 그래도 길면 두 줄로
+        const base = parseFloat(cs.fontSize), fs = base * room / need - 0.5;
+        b.style.setProperty('font-size', Math.max(base * 0.8, fs) + 'px', 'important');
+        if (fs < base * 0.8) b.style.whiteSpace = 'normal';
+      }
     });
   };
   run();
@@ -3415,7 +3421,7 @@ async function renderRecordings() {
 const toneSvg = (lv) => {   // 5단계 음높이(5가 가장 높음) 궤적 그림
   const y = (n) => 44 - (n - 1) * 10;
   const pts = lv.map((n, k) => `${8 + k * (64 / (lv.length - 1))},${y(n)}`).join(' ');
-  return `<svg class="tonesvg" viewBox="0 0 80 50" aria-hidden="true"><line x1="4" y1="4" x2="4" y2="46" stroke="#bbb"/><polyline points="${pts}" fill="none" stroke="#1f9d47" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="tonesvg" viewBox="0 0 80 50" aria-hidden="true"><line x1="4" y1="46" x2="76" y2="46" stroke="currentColor" stroke-opacity=".18"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 };
 const preTable = (rows) => `<table class="pretable">${rows.map((r, k) => `<tr>${r.map((c) => k ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</table>`;
 
@@ -3533,23 +3539,26 @@ function renderPre() {
   stopRec(); hideTip(); session = null; ++viewToken;
   S.pre = S.pre || {};
   if (S.preSkip && preDoneCount()) { S.preSkip = false; save(); }
-  const n = preDoneCount(), tot = PRE_LESSONS.length + 1;
-  const rows = PRE_LESSONS.map((l) => {
-    const d = S.pre[l.id];
-    return `<button class="prelesson${d ? ' done' : ''}" data-pre="${l.id}"><span class="pn">${l.id}</span><span class="pt"><b>${esc(l.title)}</b><small>약 ${l.min}분${d ? ` · 최고 ${d.best}점` : ''}</small></span><span class="pc">${d ? '✓' : '→'}</span></button>`;
+  const items = [...PRE_LESSONS, { id: 7, title: '종합 점검', min: 5, final: true }];
+  const n = preDoneCount(), tot = items.length, mins = items.reduce((t, l) => t + l.min, 0);
+  const next = items.find((l) => !S.pre[l.id]);
+  const rows = items.map((l) => {
+    const d = S.pre[l.id], isNext = next && next.id === l.id;
+    const meta = l.final ? '1~6과에서 10문제' : `설명 ${l.pages.length} · 따라 하기 · 퀴즈 ${l.quiz.length}`;
+    return `<li><button class="pre-it${d ? ' done' : ''}${isNext ? ' next' : ''}" data-pre="${l.id}">
+      <span class="pre-dot">${d ? '✓' : l.id}</span>
+      <span class="pre-tx"><b>${esc(l.title)}</b><small>${l.min}분 · ${meta}</small></span>
+      <span class="pre-sc">${d ? `${d.best}점` : isNext ? '다음' : ''}</span></button></li>`;
   }).join('');
-  const fin = S.pre[7];
-  app.innerHTML = `<section class="panel">
-    <h2>🌱 사전학습 (0주차) <small class="muted">한어병음 · 4성</small></h2>
-    <p>중국어 소리를 처음 접하거나 병음·성조가 낯선 분을 위한 <b>기초 과정</b>입니다. <b>진도와 진척률에는 포함되지 않으며</b>, 언제든 다시 볼 수 있습니다.</p>
-    <p class="hint">완전 초급자라면 1주차 전에 꼭 거쳐 가세요. 병음과 4성을 이미 안다면 건너뛰어도 됩니다.</p>
-    <div class="prog-head"><b>사전학습 진행</b><span class="prog-pct">${n} / ${tot}</span></div>
-    <div class="prelist">${rows}
-      <button class="prelesson${fin ? ' done' : ''}" data-pre="7"><span class="pn">7</span><span class="pt"><b>종합 점검</b><small>1~6과에서 10문제${fin ? ` · 최고 ${fin.best}점` : ''}</small></span><span class="pc">${fin ? '✓' : '→'}</span></button>
-    </div>
-    <div class="row"><button id="pre-home" class="primary">홈으로</button></div>
+  app.innerHTML = `<section class="panel pre-wrap">
+    <div class="pre-eyebrow">0주차 · 준비 과정</div>
+    <h2 class="pre-h">발음 기초<span>병음 · 성조</span></h2>
+    <p class="pre-lead">중국어 소리를 처음 배우는 분을 위한 짧은 과 ${tot}개, 모두 합쳐 약 ${mins}분이에요. 진도·진척률과는 따로라서 언제든 다시 볼 수 있어요.</p>
+    <div class="pre-prog"><div class="pre-bar"><i style="width:${Math.round((n / tot) * 100)}%"></i></div><span>${n} / ${tot}</span></div>
+    ${next ? `<button class="primary pre-go" data-pre="${next.id}">${n ? '이어서' : '시작'} · ${next.final ? '' : next.id + '과 '}${esc(next.title)}</button>` : '<p class="pre-allok">모든 과를 마쳤어요. 헷갈릴 때마다 다시 펼쳐 보세요.</p>'}
+    <ol class="pre-list">${rows}</ol>
+    <p class="pre-foot">병음과 4성을 이미 안다면 건너뛰고 1주차부터 시작해도 돼요.</p>
   </section>`;
-  document.getElementById('pre-home').onclick = () => go('home');
 }
 
 function renderPreLesson(id) {
@@ -3566,7 +3575,12 @@ function renderPreLesson(id) {
   if (L.drill) steps.push({ t: 'drill' });
   steps.push({ t: 'quiz' });
   let k = 0;
-  const head = (extra = '') => `<div class="pre-top"><button id="pre-list" class="linkbtn">← 사전학습 목록</button><b>${id}. ${esc(L.title)}</b></div>${extra}`;
+  const nPage = L.pages.length;
+  const stage = (j) => (steps[j].t === 'page' ? `설명 ${j + 1} / ${nPage}` : steps[j].t === 'drill' ? '소리 따라 하기' : '퀴즈');
+  const head = (j, label) => `<div class="pre-top"><button id="pre-list" class="pre-back" aria-label="사전학습 목록">←</button>
+      <div class="pre-ttl"><small>${id === 7 ? '마무리' : id + '과'}</small><b>${esc(L.title)}</b></div></div>
+    <div class="pre-steps" aria-hidden="true">${steps.map((_, x) => `<i class="${x < j ? 'done' : x === j ? 'on' : ''}"></i>`).join('')}</div>
+    <p class="pre-stage">${label || stage(j)}</p>`;
   const bind = () => { document.getElementById('pre-list').onclick = () => renderPre(); };
 
   const show = () => {
@@ -3576,9 +3590,9 @@ function renderPreLesson(id) {
     const last = k === steps.length - 2;
     const body = s.t === 'page'
       ? `<div class="prepage">${s.h}</div>`
-      : `<div class="prepage"><h3>소리 따라 하기</h3><p class="hint">🔊를 눌러 듣고 소리 내어 따라 해 보세요. (녹음 탭에서 녹음해 비교해도 좋아요)</p>
+      : `<div class="prepage"><p class="pre-note">🔊를 눌러 듣고 소리 내어 따라 해 보세요. 녹음 탭에서 녹음해 비교해도 좋아요.</p>
          <div class="predrill">${L.drill.map((d) => `<div class="prerow"><span class="hanzi sm">${esc(d.zh)}</span><span class="py">${esc(d.py)}</span><span class="ko">${esc(d.ko)}</span><button class="icon" data-say="${esc(d.zh)}" aria-label="듣기">🔊</button></div>`).join('')}</div></div>`;
-    app.innerHTML = `<section class="panel">${head(`<div class="pg-count">${k + 1} / ${steps.length}</div>`)}${body}
+    app.innerHTML = `<section class="panel pre-wrap">${head(k)}${body}
       <div class="row pg-nav"><button id="pg-prev" ${k ? '' : 'disabled'}>← 이전</button><button id="pg-next" class="primary">${last ? '퀴즈 풀기 →' : '다음 →'}</button></div></section>`;
     bind();
     document.getElementById('pg-prev').onclick = () => { k--; show(); };
@@ -3596,8 +3610,8 @@ function renderPreLesson(id) {
       if (i >= qs.length) return result();
       const q = qs[i];
       const long = q.opts.some((o) => o.t.length > 9);
-      app.innerHTML = `<section class="panel">${head(`<p class="hint">퀴즈 ${i + 1} / ${qs.length}</p>`)}
-        <div class="qframe"><div class="card big">${q.say ? `<div class="ko big">${esc(q.p)}</div><button class="icon" data-say="${esc(q.say)}" aria-label="듣기">🔊</button>` : `<div class="ko big">${esc(q.p)}</div>`}</div>
+      app.innerHTML = `<section class="panel pre-wrap">${head(steps.length - 1, `퀴즈 ${i + 1} / ${qs.length}`)}
+        <div class="qframe pre-q"><div class="card big">${q.say ? `<div class="ko big">${esc(q.p)}</div><button class="icon" data-say="${esc(q.say)}" aria-label="듣기">🔊</button>` : `<div class="ko big">${esc(q.p)}</div>`}</div>
         <div class="opts">${q.opts.map((o, j) => `<button class="opt${long ? ' long' : ''}" data-j="${j}">${esc(o.t)}</button>`).join('')}</div></div></section>`;
       bind();
       fitFrame(document.querySelector('.qframe'));
