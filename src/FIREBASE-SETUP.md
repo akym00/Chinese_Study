@@ -55,8 +55,8 @@ service cloud.firestore {
     match /private/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if signedIn() && request.auth.uid == uid;
-      // 관리자는 과목·기본값 정리와 이용 중단/재개(status)에 필요한 항목만 고칠 수 있고, 사용자 제거(보관 후 삭제)를 할 수 있음
-      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subjects', 'bam', 'bamTotal', 'birthYear', 'status']);
+      // 관리자는 과목·기본값 정리, 이용 중단/재개(status), 휴대폰 번호(phone) 고치기에 필요한 항목만 고칠 수 있고, 사용자 제거(보관 후 삭제)를 할 수 있음
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subjects', 'bam', 'bamTotal', 'birthYear', 'status', 'phone']);
       allow delete: if isAdmin();
       match /events/{id} {
         allow read: if signedIn() && (request.auth.uid == uid || isAdmin());

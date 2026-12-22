@@ -14,7 +14,7 @@ main{max-width:1100px;margin:0 auto}
 h1{font-size:1.2rem;margin:.2rem 0 1rem;color:var(--key)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
 input,button{font:inherit;padding:.55rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-button{cursor:pointer}button.p{background:var(--key);color:#fff;border-color:var(--key)}
+button{cursor:pointer}.ph-ed{padding:0 6px;font-size:.8rem;line-height:1.4}button.p{background:var(--key);color:#fff;border-color:var(--key)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row input{flex:1 1 12rem;min-width:0}
 .mut{color:var(--mut)}.bad{color:var(--bad)}
@@ -149,6 +149,23 @@ async function fetchRemoved() {
   try { const snap = await db.collection('removed').orderBy('removedAt', 'desc').limit(300).get(); removedRows = []; snap.forEach((d) => removedRows.push({ id: d.id, ...d.data() })); myReads += Math.max(1, snap.size); }
   catch (e) { document.getElementById('tb').innerHTML = `<p class="bad">${esc(errText(e))}</p>`; }
 }
+// 휴대폰 번호 고치기(관리자): 010-1234-5678 꼴로 저장, 비우면 지운다. 사용자 앱은 다음에 열 때 이 번호를 받아 간다
+function phoneFmt(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (!/^01[016789]\d{7,8}$/.test(d)) return null;
+  return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+}
+async function setPhone(id) {
+  const r = rows.find((x) => x.id === id); if (!r) return;
+  const v = prompt(`${r.name || r.email || id}님의 휴대폰 번호 (비우면 지움)`, r.phone || '');
+  if (v === null) return;
+  const ph = phoneFmt(v);
+  if (ph === null) return alert('휴대폰 번호를 010-1234-5678 처럼 적어 주세요.');
+  if (ph === (r.phone || '')) return;
+  try { await db.collection('private').doc(id).update({ phone: ph }); r.phone = ph; draw(); }
+  catch (e) { alert(errText(e) + '\n\n(Firestore 규칙에서 관리자가 phone 을 고칠 수 있어야 합니다. FIREBASE-SETUP.md 참고)'); }
+}
 async function setStatus(id, status) {
   const r = rows.find((x) => x.id === id); if (!r) return;
   const nm = r.name || r.email || id;
@@ -192,8 +209,9 @@ function draw() {
   const list = rows.filter((r) => (view === 'suspended') === isSusp(r) && (!q || `${r.name || ''} ${r.email || ''}`.toLowerCase().includes(q)));
   document.getElementById('tb').innerHTML = `<p class="mut">${view === 'suspended' ? '이용이 중단된 사용자 ' : ''}${list.length}명 (최대 300명 표시)</p>` + (list.length ? `<table><thead><tr><th>이름</th><th>이메일</th><th>가입</th><th>과목</th><th>진척</th><th>출생·성별</th><th>밤부</th><th>학습일</th><th>주간 점검</th><th></th></tr></thead><tbody>
     ${list.map((r) => { const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, s]) => `${w}주 ${s}`).join(', ') || '-';
-      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}${r.phone ? `<br><small>${esc(r.phone)}</small>` : ''}</td><td>${r.provider === 'google.com' ? '구글' : (!r.provider || r.provider === 'password') ? '이메일' : esc(r.provider)}</td><td>${subjText(r.subjects)}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button> <button data-st="${esc(r.id)}:${isSusp(r) ? 'active' : 'suspended'}">${isSusp(r) ? '재개' : '중단'}</button> <button class="bad" data-rm="${esc(r.id)}">제거</button></td></tr>`; }).join('')}</tbody></table>` : '');
+      return `<tr><td>${esc(r.name || '-')}</td><td>${esc(r.email || '-')}<br><small>${r.phone ? esc(r.phone) : '<span class="mut">번호 없음</span>'}</small> <button class="ph-ed" data-ph="${esc(r.id)}" title="휴대폰 번호 고치기">✎</button></td><td>${r.provider === 'google.com' ? '구글' : (!r.provider || r.provider === 'password') ? '이메일' : esc(r.provider)}</td><td>${subjText(r.subjects)}</td><td>${r.pct ?? 0}% (${r.cursor ?? 0}일차)</td><td>${r.birthYear ? r.birthYear + '년생' : '-'} · ${GENDER[r.gender] || '-'}</td><td>${r.bam ?? 0} (누적 ${r.bamTotal ?? 0})</td><td>${r.studyDays ?? 0}일</td><td>${esc(ck)}</td><td><button data-id="${esc(r.id)}" data-nm="${esc(r.name || r.email || '')}">이력</button> <button data-st="${esc(r.id)}:${isSusp(r) ? 'active' : 'suspended'}">${isSusp(r) ? '재개' : '중단'}</button> <button class="bad" data-rm="${esc(r.id)}">제거</button></td></tr>`; }).join('')}</tbody></table>` : '');
   document.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => events(b.dataset.id, b.dataset.nm); });
+  document.querySelectorAll('[data-ph]').forEach((b) => { b.onclick = () => setPhone(b.dataset.ph); });
   document.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { const [id, st] = b.dataset.st.split(':'); setStatus(id, st); }; });
   document.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => removeUser(b.dataset.rm); });
 }

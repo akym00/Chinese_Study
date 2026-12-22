@@ -231,7 +231,8 @@ async function cloudPush(event) {
     const prof = S.profile || {};
     await CLOUD.db.doc(`private/${u.uid}`).set({
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
-      birthYear: prof.birthYear || 0, gender: prof.gender || null, phone: prof.phone || '',
+      birthYear: prof.birthYear || 0, gender: prof.gender || null,
+      ...(CLOUD.phoneDirty ? { phone: prof.phone || '' } : {}),   // 휴대폰 번호는 사용자가 바꾼 때만(관리자가 고친 번호를 덮지 않게)
       bam: bam.bal, bamTotal: bam.total,
       ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {} } } : { state: { bam, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ko: koSummary(),
@@ -241,7 +242,7 @@ async function cloudPush(event) {
       ...opsSnapshot(),
       updated: ts,
     }, { merge: true });
-    CLOUD.subjDirty = false;
+    CLOUD.subjDirty = false; CLOUD.phoneDirty = false;
     for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 그 방 과목의 내 현황 갱신
       const sj = roomSubj(code); if (!canSummarize(sj)) continue;
       try { await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name, ...adapterOf(sj).summary(), ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts }); } catch (e) { /* 방이 없어졌거나 권한 없음 */ }
@@ -323,7 +324,8 @@ async function cloudOnAuth(u) {
       if (S.profileUid && S.profileUid !== u.uid && !(sd && (sd.birthYear || sd.gender || sd.phone))) S.profile = null;   // 같은 기기에서 앞 사람의 생년·성별이 새 계정으로 넘어가지 않게
       S.profileUid = u.uid;
       if (sd && (sd.birthYear || sd.gender || sd.phone) && !(S.profile && (S.profile.birthYear || S.profile.gender || S.profile.phone))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null, phone: sd.phone || '' };
-      else if (sd && sd.phone && S.profile && !S.profile.phone) S.profile.phone = sd.phone;   // 다른 기기에서 적은 번호
+      if (sd && typeof sd.phone === 'string' && !CLOUD.phoneDirty) { S.profile = S.profile || { birthYear: null, gender: null }; S.profile.phone = sd.phone; }   // 서버 번호가 기준(다른 기기·관리자가 고친 번호)
+      else if (S.profile && S.profile.phone && !(sd && typeof sd.phone === 'string')) CLOUD.phoneDirty = true;   // 서버에 아직 없는 번호(예전 버전에서 적은 것)는 올린다
       save();
       subjAuth = true; updateTitle(); splashProceed();
       if (curriculum && st && Number(st.cursor) > S.cursor && (S.cursor === 0 || await askConfirm(`서버에 더 진행된 기록(${st.cursor}일차 완료)이 있습니다.\n이 기기에 불러올까요?\n(현재 이 기기: ${S.cursor}일차 완료)`))) {
@@ -522,7 +524,7 @@ function googleWire(signup, msg) {
       if (!anySubjectChecked()) return msg('학습할 과목을 하나 이상 선택해 주세요.', 'bad');
       if (phoneBad()) return msg('휴대폰 번호를 010-1234-5678 처럼 적어 주세요.', 'bad');
       CLOUD.pendingSubjects = readSubjectFields();
-      const p = readProfileFields(); if (p.birthYear || p.gender || p.phone) { S.profile = p; S.profileUid = null; if (p.gender && (S.panda || 'random') === 'random') S.panda = 'gender'; save(); }
+      const p = readProfileFields(); if (p.phone) CLOUD.phoneDirty = true; if (p.birthYear || p.gender || p.phone) { S.profile = p; S.profileUid = null; if (p.gender && (S.panda || 'random') === 'random') S.panda = 'gender'; save(); }
     }
     if (!CLOUD.auth) { initCloud().catch(() => {}); return msg('서버에 연결하는 중입니다. 잠시 후 다시 눌러 주세요.'); }
     msg('구글 로그인 창을 여는 중…');
@@ -581,6 +583,7 @@ function renderCloudOut(mode = 'in') {
         if (phoneBad()) return msg('휴대폰 번호를 010-1234-5678 처럼 적어 주세요.', 'bad');
         const subs = readSubjectFields(); CLOUD.pendingSubjects = subs; S.subjects = subs; S.subject = subs[0]; CLOUD.subjDirty = true;
         S.profile = readProfileFields(); S.profileUid = null;   // 새 계정용이므로 앞 계정 표시를 지운다
+        if (S.profile.phone) CLOUD.phoneDirty = true;
         if (S.profile.gender && (S.panda || 'random') === 'random') S.panda = 'gender';
         save();
         const cred = await CLOUD.auth.createUserWithEmailAndPassword(em, pw);
@@ -722,7 +725,7 @@ async function renderCloudIn(tk) {
         if (au.verifyBeforeUpdateEmail) { await au.verifyBeforeUpdateEmail(newEm); mailSent = true; } else { await au.updateEmail(newEm); done.push('이메일'); }
       }
       S.profile = readProfileFields(); save();
-      if (S.profile.phone !== oldPhone) done.push('휴대폰 번호');
+      if (S.profile.phone !== oldPhone) { done.push('휴대폰 번호'); CLOUD.phoneDirty = true; }
       if (S.profile.gender && (S.panda || 'random') === 'random') { S.panda = 'gender'; save(); }
       await cloudPush(null);
       say((done.length ? done.join('·') + ' 저장했습니다. ' : '') + (mailSent ? `${newEm} 로 확인 메일을 보냈습니다. 메일의 링크를 누르면 이메일이 바뀝니다.` : (done.length ? '' : '바뀐 내용이 없습니다.')), 'good');
