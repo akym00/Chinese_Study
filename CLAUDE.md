@@ -39,6 +39,7 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 ## 스크립트
 
 - `scripts/tts_batch.py` — 위 녹음 일괄 생성.
+  - 클라우드(Claude Code 웹) 세션에서는 `python3 scripts/tts_cloud.py scripts/tts_batch.py <목록> [음성]` — 프록시·인증서 묶음(`/root/.ccr/ca-bundle.crt`)을 쓰도록 감싼 것(truststore 는 끔). 클라우드 환경 「Chinese_Study」(개인)가 `speech.platform.bing.com` 을 허용한다.
 - `scripts/move_audio.bat` — 녹음 하위 폴더 정리(한 번 쓰고 끝남).
 - `scripts/fetch_prices.py` + `.github/workflows/prices.yml` — 평일 장중 30분마다 주가를 받아 `prices.json` 을 커밋(GitHub Actions).
 - `scripts/fetch_pigprice.py` + `.github/workflows/pig-price.yml` — 돈가 수집(GitHub Actions, 하루 2번).
@@ -144,7 +145,7 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 - 중급 구현(2026-12-22, `src/zh-mid.js`, app 묶음): 37주차부터 `MID_DAY_TYPES`(`dayTypesOf(w)`), `buildSteps` 의 default 가 `midSteps` 를 부른다.
   1일 단어①+퀴즈 · 2일 단어②+성어(`idiom`) · 3일 대본 없이 듣기(`long`, 대화 12줄+`listen.qs`)+받아쓰기(`dict`) · 4일 문법+바꿔 말하기(`pattern`) · 5일 짧은 글 읽기(`read`: 새 단어 눌러 뜻·이해 문제·빈칸 요약)+복습 퀴즈 · 6일 60초 말하기(`talk`, 녹음·모범 답안·필수 표현 스스로 체크)+작문(`write`, HSK 4 문제 은행이 없을 동안 필수, `S.zhw[주차]` → 서버 `state.zhw`).
   주차 파일 새 항목: `idioms`·`listen`·`dictation`(line 은 0부터)·`patterns`·`reading`·`talk`·`write`·`roleplay`·`recycle`. 새 단어는 1~36주 단어·코너에 없는 것, `recycle` 은 대화·글에 실제로 쓴다.
-  음원은 새 종류 글자 없이 기존 규칙(단어·성어 w, 문장·읽기·바꿔 말하기·모범 답안·성어 예문 s, 문법 g, 대화 A d, 대화 B b=`ZH_B`)을 쓴다. 37주차 = w685–w710, s379–s405, g323–g331, d345–d350, b187–b192(목록 `scripts/tts-week37.txt`, `tts-week37-b.txt`, 아직 파일 없음 → 기기 TTS).
+  음원은 새 종류 글자 없이 기존 규칙(단어·성어 w, 문장·읽기·바꿔 말하기·모범 답안·성어 예문 s, 문법 g, 대화 A d, 대화 B b=`ZH_B`)을 쓴다. 37주차 = w685–w710, s379–s405, g323–g331, d345–d350, b187–b192(목록 `scripts/tts-week37.txt`, `tts-week37-b.txt`, 2026-12-22 클라우드에서 만들어 올림).
   다음: 휴대폰에서 37주차를 써 보고 분량·화면 조정 → 38~48주 4주씩 → HSK 4 문제 은행(`questions/hsk4.json`), 48주차 단계 시험.
 - 대화 B역 남성 음성은 4단계에서 쓰기로 정해 적용했다. 초급 문장 수정은 3단계에서 했다.
 - 차이홍은 성인 과정 세부(주당 시간·단원·문법 순서)를 공개하지 않아 공개 자료·블로그·차이랑 성인 과정으로 비교했다.
