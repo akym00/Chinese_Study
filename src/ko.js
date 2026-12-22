@@ -12,7 +12,6 @@ const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; r
 const koPeek = (id) => ((S.ko && S.ko.q && S.ko.q[id]) || null);
 const koState = (id) => { const r = koPeek(id); return !r || !r.tries ? 'new' : r.ok ? 'ok' : 'bad'; };
 function koSummary() { const q = (S.ko && S.ko.q) || {}, v = Object.values(q); return { solved: v.reduce((a, x) => a + (x.tries || 0), 0), tried: v.filter((x) => x.tries > 0).length, first: v.filter((x) => x.tries > 0 && (x.firstOk === undefined ? x.ok && x.tries === 1 : x.firstOk)).length, correct: v.filter((x) => x.ok).length, unlocked: Object.keys(q).filter((k) => q[k].unlocked), level: koMyLevel() }; }
-function bamSpend(n, key) { const b = B(); if (b.bal < n) return false; b.bal -= n; key = key || 'kex'; b.spent[key] = (b.spent[key] || 0) + n; b.rev++; save(); return true; }
 const koSync = (ev) => { if (typeof cloudSync === 'function') cloudSync(ev); };
 
 // ---- 상단 메뉴: 한국사·한국어(TOPIK)일 때만 바꾼다 (중국어·일본어로 돌아가면 원래대로) ----
