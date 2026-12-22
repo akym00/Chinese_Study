@@ -2737,6 +2737,10 @@ function stepTrace(st, next) {
           <p class="build-msg" id="hw-msg"></p>
           <div class="row hw-btns"><button id="hw-anim">▶ 획순 보기</button><button id="hw-redo">✍ 처음부터 쓰기</button><button id="hw-hint">윤곽 숨기기</button></div>`;
         const msg = document.getElementById('hw-msg');
+        if (chars.length > 1) {   // 2026-12-22: 두 글자 이상이면 첫 글자 칸 위 테두리가 화면 맨 위에서 조금 떨어지게 올려 두 글자가 한 화면에 보이게
+          const box = area.querySelector('.hw-box');
+          requestAnimationFrame(() => { if (alive() && box) window.scrollTo({ top: Math.max(0, box.getBoundingClientRect().top + window.scrollY - 12), behavior: 'smooth' }); });
+        }
         let outline = true, mistakes = 0, token = 0, finished = false;
         const setMsg = (t, cls) => { msg.textContent = t; msg.className = 'build-msg ' + (cls || ''); };
         const writers = chars.map((ch, k) => HW.create(document.getElementById('hw-' + k), ch, {
