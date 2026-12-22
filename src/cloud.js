@@ -644,7 +644,7 @@ async function renderCloudIn(tk) {
     <p class="muted">체크하면 모든 과목의 전체 순위표에서 내 기록이 사라지고, 앞으로도 올라가지 않아요. 친구 방(초대 코드로 들어간 방)에는 영향이 없어요.</p></section>
   <section class="panel"><h2>학습 알림</h2>
     <label class="subj-field"><span>학습이 없을 때 과목을 열면 알려 줘요 (일요일·공휴일 제외)</span>
-    <select id="alarm-h"><option value="24"${alarmHours() === 24 ? ' selected' : ''}>24시간</option><option value="48"${alarmHours() === 48 ? ' selected' : ''}>48시간</option><option value="0"${alarmHours() === 0 ? ' selected' : ''}>끄기</option></select></label></section>`;
+    <select id="alarm-h"><option value="24"${alarmHours() === 24 ? ' selected' : ''}>24시간</option><option value="48"${alarmHours() === 48 ? ' selected' : ''}>48시간</option><option value="0"${alarmHours() === 0 ? ' selected' : ''}>끄기</option></select></label>${typeof pushMeHtml === 'function' ? pushMeHtml(sj) : ''}</section>`;
   const secSubj = `<section class="panel subj-panel"><form id="sj-form" class="cl-form">
     <div class="subj-head"><h3>학습할 과목</h3><button type="submit">저장</button></div>${subjectFields(activeSubjects())}
     <p class="build-msg" id="sj-msg"></p></form></section>`;
@@ -701,6 +701,7 @@ async function renderCloudIn(tk) {
     } catch (err) { /* 오프라인이면 다음 동기화 때 반영 */ }
   };
   $$('alarm-h').onchange = (e) => { S.alarmHours = +e.target.value; save(); };
+  if (typeof pushWire === 'function') pushWire(app);
   $$('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx('yes'); };
   phoneWire();
   $$('ac-form').onsubmit = async (ev) => {

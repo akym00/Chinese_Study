@@ -1,0 +1,51 @@
+name: 공부 알림
+
+on:
+  schedule:
+    # 시간은 UTC(한국 시간 = UTC + 9). GitHub 예약 실행은 정각에 몰려 늦어지기 쉬워 2분 앞에 둔다.
+    - cron: '58 2 * * *'     # 한국 11:58 → 낮 12시 알림(noon)
+    - cron: '58 10 * * *'    # 한국 19:58 → 저녁 8시 알림(eve)
+    - cron: '58 21 * * *'    # 한국 06:58 → 아침 7시 알림(morning, 성경)
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: '어느 알림'
+        type: choice
+        options: [noon, eve, morning]
+        default: eve
+      dry:
+        description: '시험만(보내지 않고 대상만 확인)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: study-remind
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: 알림 보내기
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SCHED: ${{ github.event.schedule }}
+          SLOT_IN: ${{ github.event.inputs.slot }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: |
+          case "$SCHED" in
+            '58 2 * * *') SLOT=noon ;;
+            '58 10 * * *') SLOT=eve ;;
+            '58 21 * * *') SLOT=morning ;;
+            *) SLOT="$SLOT_IN" ;;
+          esac
+          if [ "$DRY" = "true" ]; then node scripts/send_reminders.js "$SLOT" --dry; else node scripts/send_reminders.js "$SLOT"; fi
