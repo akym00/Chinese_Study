@@ -27,7 +27,9 @@ const MID_DAY_TYPES = [
   { id: 'mread', label: '짧은 글 읽기' },
   { id: 'mout', label: '말하기 · 작문 점검' },
 ];
-const dayTypesOf = (w) => (w >= MID_FROM ? MID_DAY_TYPES : DAY_TYPES);
+const MID_IDIOM_FROM = 39;   // 중급 입문 37~38주는 성어 없음
+const MID_DAY_TYPES_INTRO = MID_DAY_TYPES.map((t) => (t.id === 'mw2' ? { ...t, label: '단어 ② + 퀴즈' } : t));
+const dayTypesOf = (w) => (w >= MID_IDIOM_FROM ? MID_DAY_TYPES : w >= MID_FROM ? MID_DAY_TYPES_INTRO : DAY_TYPES);
 
 const app = document.getElementById('app');
 const cache = {};
@@ -2399,7 +2401,7 @@ function stepLong(st, next) {
   let script = false, played = false;
   const listen = () => {
     app.innerHTML = frame(`
-      <p class="hint">대본 없이 대화를 끝까지 들어 보세요. 다 듣고 나면 문제 ${qs.length}개를 풉니다. 어려우면 🐢 0.8× 로 천천히 들을 수 있어요.</p>
+      <p class="hint">대본 없이 대화를 끝까지 들어 보세요. 다 듣고 나면 문제 ${qs.length}개를 풉니다. 어려우면 🐢 0.8× 로 천천히 들을 수 있어요.${L.easy ? ' 처음엔 「대본 보기」를 켜고 들어도 괜찮아요.' : ''}</p>
       <div class="card big long-card"><b class="long-title">「${esc(L.title)}」</b><span class="muted small">대화 ${L.lines.length}줄</span>
         <div class="long-lines${script ? ' open' : ''}">${L.lines.map((l, k) => `<div class="ll ${l.sp === 'B' ? 'll-b' : 'll-a'}" data-k="${k}"><b class="sp">${esc(l.sp)}</b>${script
           ? `<div><div class="hanzi sm">${esc(l.zh)}</div><div class="py">${esc(l.py)}</div><div class="ko">${esc(l.ko)}</div></div>` : '<i class="ll-bar"></i>'}</div>`).join('')}</div></div>

@@ -5,7 +5,8 @@
      patterns{title,items[{zh,py,ko}]} · reading{title,lines[],qs[],summary{text(___),answers[],extra[]}}
      talk{q,qpy,qko,must[],model} · write{prompt,min,max,must[{label,all[]}],model} · roleplay(상황 설명) · recycle(다시 쓰는 지난 단어)
    하루(15분 안팎 필수 + 「더 하기」):
-     1 단어 ① · 2 단어 ② + 성어 · 3 대본 없이 대화 듣기 → 받아쓰기 · 4 문법 + 패턴 바꿔 말하기 · 5 짧은 글 읽기 + 복습 퀴즈 · 6 60초 말하기 (+ 작문) */
+     1 단어 ① · 2 단어 ② + 성어 · 3 대본 없이 대화 듣기 → 받아쓰기 · 4 문법 + 패턴 바꿔 말하기 · 5 짧은 글 읽기 + 복습 퀴즈 · 6 60초 말하기 (+ 작문)
+   중급 입문(37~40주, 2026-12-22): 분량을 줄여 초급에서 넘어오게 한다 — talk.sec(30·45초), listen.easy(대본 보기 안내), 성어 없는 주는 2일차 미니 퀴즈 필수. */
 function midSteps(steps, w, type, a, b) {
   const v = w.vocab;
   switch (type.id) {
@@ -18,13 +19,14 @@ function midSteps(steps, w, type, a, b) {
       break;
     case 'mw2':
       steps.push({ kind: 'words', title: '오늘의 단어', min: 5, items: b });
-      if ((w.idioms || []).length) steps.push({ kind: 'idiom', title: '성어', min: 4, items: w.idioms });
-      steps.push({ kind: 'quiz', title: '미니 퀴즈', min: 5, items: b, pool: v, opt: true },
-                 { kind: 'trace', title: '한자 쓰기', min: 6, items: b, opt: true },
+      { const idm = (w.idioms || []).length;   // 성어가 없는 주(중급 입문 37~38주)는 미니 퀴즈가 필수
+        if (idm) steps.push({ kind: 'idiom', title: '성어', min: 4, items: w.idioms });
+        steps.push({ kind: 'quiz', title: '미니 퀴즈', min: 5, items: b, pool: v, opt: !!idm }); }
+      steps.push({ kind: 'trace', title: '한자 쓰기', min: 6, items: b, opt: true },
                  { kind: 'typepy', title: '병음 쓰기', min: 6, items: b, opt: true });
       break;
     case 'mlisten':
-      if (w.listen) steps.push({ kind: 'long', key: 'mlong', title: '대본 없이 듣기', min: 6, long: { title: w.listen.title, lines: w.dialogue, qs: w.listen.qs } });
+      if (w.listen) steps.push({ kind: 'long', key: 'mlong', title: '대본 없이 듣기', min: 6, long: { title: w.listen.title, lines: w.dialogue, qs: w.listen.qs, easy: !!w.listen.easy } });
       if ((w.dictation || []).length) steps.push({ kind: 'dict', title: '받아쓰기', min: 5, items: w.dictation, lines: w.dialogue });
       steps.push({ kind: 'dialogue', title: '대본 보며 듣기', min: 5, lines: w.dialogue, pages: w.dialoguePages, opt: true },
                  { kind: 'speak', title: '대화 롤플레이', min: 5, lines: w.dialogue, pages: w.dialoguePages, roleplay: true, opt: true });
@@ -42,7 +44,7 @@ function midSteps(steps, w, type, a, b) {
       break;
     }
     case 'mout':
-      if (w.talk) steps.push({ kind: 'talk', title: '60초 말하기', min: 6, data: w.talk });
+      if (w.talk) steps.push({ kind: 'talk', title: `${w.talk.sec || 60}초 말하기`, min: w.talk.sec && w.talk.sec < 60 ? 4 : 6, data: w.talk });
       { const hb = !!hskBank(levelIdxOfWeek(w.week));   // HSK 4 문제 은행이 아직 없으면 작문을 필수로
         if (hb) steps.push({ kind: 'hsk', title: 'HSK 모의 문제', min: 6, data: w });
         if (w.write) steps.push({ kind: 'write', title: '작문', min: 6, data: w.write, opt: hb }); }
@@ -221,14 +223,14 @@ function stepRead(st, next) {
 
 /* ---------- 60초 말하기: 질문 → 녹음(녹음 보관함에도 저장) → 모범 답안 → 필수 표현 스스로 표시 ---------- */
 function stepTalk(st, next) {
-  const T = st.data; let timer = null, shown = false;
+  const T = st.data, sec = T.sec || 60, sent = sec < 45 ? '2~3문장' : sec < 60 ? '3~4문장' : '4~5문장'; let timer = null, shown = false;
   const draw = () => {
-    app.innerHTML = frame(`<p class="hint">질문에 60초 동안 대답해 보세요. 아래 표현을 넣어 4~5문장으로 이어 말하면 좋아요. 판정은 하지 않아요.</p>
+    app.innerHTML = frame(`<p class="hint">질문에 ${sec}초 동안 대답해 보세요. 아래 표현을 넣어 ${sent}으로 이어 말하면 좋아요. 판정은 하지 않아요.</p>
       <div class="card md-talk"><div class="sx-hz md-tq" data-say="${esc(T.q)}">${esc(T.q)} <button type="button" class="icon" data-say="${esc(T.q)}" aria-label="듣기">🔊</button></div>
         <div class="muted small">${esc(T.qpy || '')}</div><div class="md-tko">${esc(T.qko || '')}</div>
         <div class="md-must">${T.must.map((m, k) => `<label class="md-mk"><input type="checkbox" data-m="${k}"> ${esc(m)}</label>`).join('')}</div>
         <div class="line md-tline" data-zh="${esc(T.q)}" data-lw="${session.week}">
-          <div class="row"><button type="button" class="sx-b sx-rec md-recb" data-rec>⏺ 녹음</button><span class="md-clock">60초</span></div>
+          <div class="row"><button type="button" class="sx-b sx-rec md-recb" data-rec>⏺ 녹음</button><span class="md-clock">${sec}초</span></div>
           <div class="mic-result"></div><div class="recs"></div></div></div>
       <div class="card md-model"${shown ? '' : ' hidden'}><b>모범 답안</b>
         <div class="sx-hz md-mz">${esc(T.model.zh)}</div><div class="muted small">${esc(T.model.py)}</div><div class="md-tko">${esc(T.model.ko)}</div>
@@ -239,9 +241,9 @@ function stepTalk(st, next) {
     const rb = app.querySelector('.md-recb'), clock = app.querySelector('.md-clock');
     rb.addEventListener('click', () => setTimeout(() => {
       clearInterval(timer);
-      if (!rb.classList.contains('recording')) { clock.textContent = '60초'; return; }
+      if (!rb.classList.contains('recording')) { clock.textContent = `${sec}초`; return; }
       const t0 = Date.now();
-      timer = setInterval(() => { if (!document.body.contains(clock) || !rb.classList.contains('recording')) { clearInterval(timer); clock.textContent = '60초'; return; } clock.textContent = `${Math.max(0, 60 - Math.floor((Date.now() - t0) / 1000))}초`; }, 250);
+      timer = setInterval(() => { if (!document.body.contains(clock) || !rb.classList.contains('recording')) { clearInterval(timer); clock.textContent = `${sec}초`; return; } clock.textContent = `${Math.max(0, sec - Math.floor((Date.now() - t0) / 1000))}초`; }, 250);
     }, 400));
     const mp = document.getElementById('md-mplay'); if (mp) mp.onclick = () => speak(T.model.zh);
     const sh = document.getElementById('md-show'); if (sh) sh.onclick = () => { shown = true; stopRec(); draw(); };

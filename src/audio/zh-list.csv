@@ -2069,77 +2069,135 @@ d343.mp3,36,긴대화,下次去中国，我也想跟你一起去。,"Xià cì q�
 b185.mp3,36,긴대화B,好啊！只要你有时间，我们就一起去上海。,"Hǎo a! Zhǐyào nǐ yǒu shíjiān, wǒmen jiù yìqǐ qù Shànghǎi.",좋아요! 시간만 있으면 같이 상하이 가요.
 d344.mp3,36,긴대화,一言为定！我得先把汉语学好。,Yì yán wéi dìng! Wǒ děi xiān bǎ Hànyǔ xué hǎo.,약속해요! 먼저 중국어부터 잘 배워야겠어요.
 b186.mp3,36,긴대화B,每天十五分钟，你一定没问题！,"Měitiān shíwǔ fēnzhōng, nǐ yídìng méi wèntí!",매일 15분이면 분명 문제없어요!
-w685.mp3,37,단어,好久不见,hǎojiǔ bú jiàn,오랜만이다
-w686.mp3,37,단어,变化,biànhuà,"변화, 변하다"
-w687.mp3,37,단어,一直,yìzhí,"줄곧, 계속"
-w688.mp3,37,단어,刚,gāng,"막, 방금"
-w689.mp3,37,단어,辞职,cízhí,회사를 그만두다
-w690.mp3,37,단어,适应,shìyìng,적응하다
-w691.mp3,37,단어,压力,yālì,"스트레스, 압박"
-w692.mp3,37,단어,消息,xiāoxi,소식
-w693.mp3,37,단어,偶尔,ǒu'ěr,가끔
-w694.mp3,37,단어,顺利,shùnlì,순조롭다
-w695.mp3,37,단어,羡慕,xiànmù,부러워하다
-w696.mp3,37,단어,经历,jīnglì,"경험, 겪다"
-w697.mp3,37,단어,机会,jīhuì,기회
-w698.mp3,37,단어,老同学,lǎo tóngxué,옛 동창
-w699.mp3,37,단어,精神,jīngshen,"생기 있다, 활기차다"
-w700.mp3,37,단어,保持,bǎochí,유지하다
-w701.mp3,37,단어,当时,dāngshí,"그때, 당시"
-w702.mp3,37,단어,后来,hòulái,"나중에, 그 뒤"
-w703.mp3,37,단어,回国,huí guó,귀국하다
-w704.mp3,37,단어,生活,shēnghuó,"생활, 살다"
-w705.mp3,37,단어,遇到,yùdào,"우연히 만나다, 마주치다"
-w706.mp3,37,단어,故事,gùshi,이야기
-w707.mp3,37,단어,发现,fāxiàn,"깨닫다, 발견하다"
-w708.mp3,37,단어,突然,tūrán,"갑자기, 문득"
-w709.mp3,37,성어,光阴似箭,guāngyīn sì jiàn,세월이 화살처럼 빠르다
-s379.mp3,37,성어예문,光阴似箭，我们毕业已经五年了。,"Guāngyīn sì jiàn, wǒmen bìyè yǐjīng wǔ nián le.","세월이 쏜살같아, 우리가 졸업한 지 벌써 5년이야."
-w710.mp3,37,성어,一言为定,yì yán wéi dìng,그렇게 하기로 약속하자
-s380.mp3,37,성어예문,下周五见，一言为定！,"Xià zhōuwǔ jiàn, yì yán wéi dìng!","다음 주 금요일에 보자, 약속이야!"
-s381.mp3,37,문장,好久不见，你一点儿都没变。,"Hǎojiǔ bú jiàn, nǐ yìdiǎnr dōu méi biàn.","오랜만이야, 너 하나도 안 변했다."
-s382.mp3,37,문장,你是什么时候回国的？,Nǐ shì shénme shíhou huí guó de?,언제 귀국했어?
-s383.mp3,37,문장,我是上个月刚回来的。,Wǒ shì shàng ge yuè gāng huílai de.,지난달에 막 돌아왔어.
-s384.mp3,37,문장,毕业以后，我一直在上海工作。,"Bìyè yǐhòu, wǒ yìzhí zài Shànghǎi gōngzuò.",졸업하고 계속 상하이에서 일했어.
-s385.mp3,37,문장,刚开始压力很大，后来慢慢适应了。,"Gāng kāishǐ yālì hěn dà, hòulái mànmàn shìyìng le.","처음엔 스트레스가 컸는데, 나중에 천천히 적응했어."
-s386.mp3,37,문장,听到你回国的消息，我很高兴。,"Tīngdào nǐ huí guó de xiāoxi, wǒ hěn gāoxìng.",네가 귀국했다는 소식을 듣고 정말 기뻤어.
-s387.mp3,37,문장,我偶尔加班，不太忙。,"Wǒ ǒu'ěr jiā bān, bú tài máng.","가끔 야근하는데, 그렇게 바쁘진 않아."
-s388.mp3,37,문장,在上海工作是一个很好的经历。,Zài Shànghǎi gōngzuò shì yí ge hěn hǎo de jīnglì.,상하이에서 일한 건 아주 좋은 경험이었어.
-s389.mp3,37,문장,这几年你的生活有什么变化？,Zhè jǐ nián nǐ de shēnghuó yǒu shénme biànhuà?,요 몇 년 동안 생활에 무슨 변화가 있었어?
-s390.mp3,37,문장,我们加个微信吧，保持联系。,"Wǒmen jiā ge Wēixìn ba, bǎochí liánxì.","우리 위챗 추가하자, 연락하고 지내자."
-g323.mp3,37,문법,你是怎么来的？,Nǐ shì zěnme lái de?,어떻게 왔어?
-g324.mp3,37,문법,我是坐飞机来的。,Wǒ shì zuò fēijī lái de.,비행기 타고 왔어.
-g325.mp3,37,문법,我是跟朋友一起去的。,Wǒ shì gēn péngyou yìqǐ qù de.,친구랑 같이 갔어.
-g326.mp3,37,문법,我一下班就回家。,Wǒ yí xià bān jiù huí jiā.,퇴근하자마자 집에 가.
-g327.mp3,37,문법,他一喝酒就脸红。,Tā yì hē jiǔ jiù liǎn hóng.,그는 술만 마시면 얼굴이 빨개져.
-g328.mp3,37,문법,我一到上海就给你打电话。,Wǒ yí dào Shànghǎi jiù gěi nǐ dǎ diànhuà.,상하이에 도착하자마자 전화할게.
-g329.mp3,37,문법,我一直在上海工作。,Wǒ yìzhí zài Shànghǎi gōngzuò.,나는 줄곧 상하이에서 일했어.
-g330.mp3,37,문법,我已经工作五年了。,Wǒ yǐjīng gōngzuò wǔ nián le.,벌써 일한 지 5년 됐어.
-g331.mp3,37,문법,我刚回来，还不太习惯。,"Wǒ gāng huílai, hái bú tài xíguàn.",막 돌아와서 아직 좀 익숙하지 않아.
-d345.mp3,37,대화,王明？真的是你吗？好久不见！,Wáng Míng? Zhēn de shì nǐ ma? Hǎojiǔ bú jiàn!,왕밍? 정말 너야? 오랜만이야!
-b187.mp3,37,대화B,金敏！好久不见！你一点儿都没变。,Jīn Mǐn! Hǎojiǔ bú jiàn! Nǐ yìdiǎnr dōu méi biàn.,김민! 오랜만이야! 너 하나도 안 변했다.
-d346.mp3,37,대화,你也还是老样子。你是什么时候回国的？,Nǐ yě háishi lǎo yàngzi. Nǐ shì shénme shíhou huí guó de?,너도 그대로네. 언제 귀국했어?
-b188.mp3,37,대화B,我是上个月刚回来的。毕业以后我一直在上海工作。,Wǒ shì shàng ge yuè gāng huílai de. Bìyè yǐhòu wǒ yìzhí zài Shànghǎi gōngzuò.,지난달에 막 돌아왔어. 졸업하고 계속 상하이에서 일했거든.
-d347.mp3,37,대화,是吗？当时你不是说要去留学吗？,Shì ma? Dāngshí nǐ bú shì shuō yào qù liúxué ma?,그래? 그때 유학 간다고 하지 않았어?
-b189.mp3,37,대화B,后来公司给了我一个机会，我就去上海了。最近我辞职了，想回首尔生活。,"Hòulái gōngsī gěi le wǒ yí ge jīhuì, wǒ jiù qù Shànghǎi le. Zuìjìn wǒ cízhí le, xiǎng huí Shǒu'ěr shēnghuó.",나중에 회사에서 기회를 줘서 상하이로 갔어. 최근에 그만두고 서울에서 살려고.
-d348.mp3,37,대화,辞职了？在上海压力大吗？,Cízhí le? Zài Shànghǎi yālì dà ma?,그만뒀어? 상하이에서 스트레스 많았어?
-b190.mp3,37,대화B,刚开始不太适应，经常加班。后来习惯了，工作也很顺利。,"Gāng kāishǐ bú tài shìyìng, jīngcháng jiā bān. Hòulái xíguàn le, gōngzuò yě hěn shùnlì.",처음엔 적응이 잘 안 됐고 야근도 자주 했어. 나중엔 익숙해지고 일도 순조로웠어.
-d349.mp3,37,대화,真羡慕你！我还在那家公司，每天一下班就回家。,"Zhēn xiànmù nǐ! Wǒ hái zài nà jiā gōngsī, měitiān yí xià bān jiù huí jiā.",정말 부럽다! 난 아직 그 회사야. 매일 퇴근하자마자 집에 가.
-b191.mp3,37,대화B,那也挺好的。对了，我们加个微信吧，保持联系。,"Nà yě tǐng hǎo de. Duì le, wǒmen jiā ge Wēixìn ba, bǎochí liánxì.","그것도 좋지. 참, 우리 위챗 추가하자. 연락하고 지내자."
-d350.mp3,37,대화,好啊。改天和老同学们一起吃个饭吧？,Hǎo a. Gǎitiān hé lǎo tóngxuémen yìqǐ chī ge fàn ba?,좋아. 언제 동창들이랑 같이 밥 먹을까?
-b192.mp3,37,대화B,好，一言为定！,"Hǎo, yì yán wéi dìng!","좋아, 약속한 거다!"
-s391.mp3,37,바꿔말하기,我是坐地铁来的。,Wǒ shì zuò dìtiě lái de.,지하철 타고 왔어요.
-s392.mp3,37,바꿔말하기,你是跟谁去的？,Nǐ shì gēn shéi qù de?,누구랑 갔어요?
-s393.mp3,37,바꿔말하기,我是去年毕业的。,Wǒ shì qùnián bìyè de.,작년에 졸업했어요.
-s394.mp3,37,바꿔말하기,你是在哪儿买的？,Nǐ shì zài nǎr mǎi de?,어디서 샀어요?
-s395.mp3,37,읽기,今天下班的时候，我在地铁站遇到了大学同学王明。,"Jīntiān xià bān de shíhou, wǒ zài dìtiězhàn yùdào le dàxué tóngxué Wáng Míng.",오늘 퇴근할 때 지하철역에서 대학 동창 왕밍을 우연히 만났다.
-s396.mp3,37,읽기,我们已经五年没见面了。,Wǒmen yǐjīng wǔ nián méi jiàn miàn le.,우리는 벌써 5년 동안 못 만났다.
-s397.mp3,37,읽기,他一点儿都没变，还是那么精神。,"Tā yìdiǎnr dōu méi biàn, háishi nàme jīngshen.","그는 하나도 안 변했고, 여전히 생기가 넘쳤다."
-s398.mp3,37,읽기,王明毕业以后一直在上海工作，最近刚辞职回国。,"Wáng Míng bìyè yǐhòu yìzhí zài Shànghǎi gōngzuò, zuìjìn gāng cízhí huí guó.","왕밍은 졸업 후 줄곧 상하이에서 일했고, 최근 막 그만두고 귀국했다."
-s399.mp3,37,읽기,他说刚到上海的时候压力很大，经常加班，后来慢慢适应了。,"Tā shuō gāng dào Shànghǎi de shíhou yālì hěn dà, jīngcháng jiā bān, hòulái mànmàn shìyìng le.","그는 상하이에 막 갔을 때 스트레스가 크고 야근도 잦았지만, 나중에 천천히 적응했다고 했다."
-s400.mp3,37,읽기,听了他的故事，我突然发现自己这几年的生活没有什么变化。,"Tīng le tā de gùshi, wǒ tūrán fāxiàn zìjǐ zhè jǐ nián de shēnghuó méiyǒu shénme biànhuà.","그의 이야기를 듣고, 나는 문득 내 요 몇 년의 생활에 별 변화가 없다는 걸 깨달았다."
-s401.mp3,37,읽기,我有点儿羡慕他，但是也觉得现在的生活不错。,"Wǒ yǒudiǎnr xiànmù tā, dànshì yě juéde xiànzài de shēnghuó búcuò.","그가 조금 부러웠지만, 지금 생활도 괜찮다고 느꼈다."
-s402.mp3,37,읽기,我们约好下个星期和老同学们一起吃饭。,Wǒmen yuē hǎo xià ge xīngqī hé lǎo tóngxuémen yìqǐ chī fàn.,우리는 다음 주에 동창들과 같이 밥을 먹기로 약속했다.
-s403.mp3,37,말하기질문,你最近怎么样？和以前比，有什么变化？,"Nǐ zuìjìn zěnmeyàng? Hé yǐqián bǐ, yǒu shénme biànhuà?",요즘 어때요? 예전과 비교하면 어떤 변화가 있나요?
-s404.mp3,37,모범답안,我最近挺忙的。我是去年换的工作，现在已经工作一年了。刚开始压力很大，经常加班，后来慢慢适应了。我一直想学好汉语，所以每天一下班就学十五分钟。,"Wǒ zuìjìn tǐng máng de. Wǒ shì qùnián huàn de gōngzuò, xiànzài yǐjīng gōngzuò yì nián le. Gāng kāishǐ yālì hěn dà, jīngcháng jiā bān, hòulái mànmàn shìyìng le. Wǒ yìzhí xiǎng xuéhǎo Hànyǔ, suǒyǐ měitiān yí xià bān jiù xué shíwǔ fēnzhōng.","요즘 꽤 바빠요. 작년에 직장을 옮겼는데, 벌써 일한 지 1년이 됐어요. 처음엔 스트레스가 컸고 야근도 잦았지만, 나중에 천천히 적응했어요. 중국어를 잘하고 싶어서 매일 퇴근하자마자 15분씩 공부해요."
-s405.mp3,37,모범답안,王明，好久不见！最近怎么样？我是上个星期才知道你回国的。我一直想跟你见面聊聊。下个星期五晚上你有空吗？我一下班就去找你。,"Wáng Míng, hǎojiǔ bú jiàn! Zuìjìn zěnmeyàng? Wǒ shì shàng ge xīngqī cái zhīdào nǐ huí guó de. Wǒ yìzhí xiǎng gēn nǐ jiàn miàn liáoliao. Xià ge xīngqīwǔ wǎnshang nǐ yǒu kòng ma? Wǒ yí xià bān jiù qù zhǎo nǐ.","왕밍, 오랜만이야! 요즘 어때? 네가 귀국한 걸 지난주에야 알았어. 계속 만나서 얘기하고 싶었어. 다음 주 금요일 저녁에 시간 있어? 퇴근하자마자 너 찾아갈게."
+w685.mp3,41,단어,好久不见,hǎojiǔ bú jiàn,오랜만이다
+w686.mp3,41,단어,变化,biànhuà,"변화, 변하다"
+w687.mp3,41,단어,一直,yìzhí,"줄곧, 계속"
+w688.mp3,41,단어,刚,gāng,"막, 방금"
+w689.mp3,41,단어,辞职,cízhí,회사를 그만두다
+w690.mp3,41,단어,适应,shìyìng,적응하다
+w691.mp3,41,단어,压力,yālì,"스트레스, 압박"
+w692.mp3,41,단어,消息,xiāoxi,소식
+w693.mp3,41,단어,偶尔,ǒu'ěr,가끔
+w694.mp3,41,단어,顺利,shùnlì,순조롭다
+w695.mp3,41,단어,羡慕,xiànmù,부러워하다
+w696.mp3,41,단어,经历,jīnglì,"경험, 겪다"
+w697.mp3,41,단어,机会,jīhuì,기회
+w698.mp3,41,단어,老同学,lǎo tóngxué,옛 동창
+w699.mp3,41,단어,精神,jīngshen,"생기 있다, 활기차다"
+w700.mp3,41,단어,保持,bǎochí,유지하다
+w701.mp3,41,단어,当时,dāngshí,"그때, 당시"
+w702.mp3,41,단어,后来,hòulái,"나중에, 그 뒤"
+w703.mp3,41,단어,回国,huí guó,귀국하다
+w704.mp3,41,단어,生活,shēnghuó,"생활, 살다"
+w705.mp3,41,단어,遇到,yùdào,"우연히 만나다, 마주치다"
+w706.mp3,41,단어,故事,gùshi,이야기
+w707.mp3,41,단어,发现,fāxiàn,"깨닫다, 발견하다"
+w708.mp3,41,단어,突然,tūrán,"갑자기, 문득"
+w709.mp3,41,성어,光阴似箭,guāngyīn sì jiàn,세월이 화살처럼 빠르다
+s379.mp3,41,성어예문,光阴似箭，我们毕业已经五年了。,"Guāngyīn sì jiàn, wǒmen bìyè yǐjīng wǔ nián le.","세월이 쏜살같아, 우리가 졸업한 지 벌써 5년이야."
+w710.mp3,41,성어,一言为定,yì yán wéi dìng,그렇게 하기로 약속하자
+s380.mp3,41,성어예문,下周五见，一言为定！,"Xià zhōuwǔ jiàn, yì yán wéi dìng!","다음 주 금요일에 보자, 약속이야!"
+s381.mp3,41,문장,好久不见，你一点儿都没变。,"Hǎojiǔ bú jiàn, nǐ yìdiǎnr dōu méi biàn.","오랜만이야, 너 하나도 안 변했다."
+s382.mp3,41,문장,你是什么时候回国的？,Nǐ shì shénme shíhou huí guó de?,언제 귀국했어?
+s383.mp3,41,문장,我是上个月刚回来的。,Wǒ shì shàng ge yuè gāng huílai de.,지난달에 막 돌아왔어.
+s384.mp3,41,문장,毕业以后，我一直在上海工作。,"Bìyè yǐhòu, wǒ yìzhí zài Shànghǎi gōngzuò.",졸업하고 계속 상하이에서 일했어.
+s385.mp3,41,문장,刚开始压力很大，后来慢慢适应了。,"Gāng kāishǐ yālì hěn dà, hòulái mànmàn shìyìng le.","처음엔 스트레스가 컸는데, 나중에 천천히 적응했어."
+s386.mp3,41,문장,听到你回国的消息，我很高兴。,"Tīngdào nǐ huí guó de xiāoxi, wǒ hěn gāoxìng.",네가 귀국했다는 소식을 듣고 정말 기뻤어.
+s387.mp3,41,문장,我偶尔加班，不太忙。,"Wǒ ǒu'ěr jiā bān, bú tài máng.","가끔 야근하는데, 그렇게 바쁘진 않아."
+s388.mp3,41,문장,在上海工作是一个很好的经历。,Zài Shànghǎi gōngzuò shì yí ge hěn hǎo de jīnglì.,상하이에서 일한 건 아주 좋은 경험이었어.
+s389.mp3,41,문장,这几年你的生活有什么变化？,Zhè jǐ nián nǐ de shēnghuó yǒu shénme biànhuà?,요 몇 년 동안 생활에 무슨 변화가 있었어?
+s390.mp3,41,문장,我们加个微信吧，保持联系。,"Wǒmen jiā ge Wēixìn ba, bǎochí liánxì.","우리 위챗 추가하자, 연락하고 지내자."
+g323.mp3,41,문법,你是怎么来的？,Nǐ shì zěnme lái de?,어떻게 왔어?
+g324.mp3,41,문법,我是坐飞机来的。,Wǒ shì zuò fēijī lái de.,비행기 타고 왔어.
+g325.mp3,41,문법,我是跟朋友一起去的。,Wǒ shì gēn péngyou yìqǐ qù de.,친구랑 같이 갔어.
+g326.mp3,41,문법,我一下班就回家。,Wǒ yí xià bān jiù huí jiā.,퇴근하자마자 집에 가.
+g327.mp3,41,문법,他一喝酒就脸红。,Tā yì hē jiǔ jiù liǎn hóng.,그는 술만 마시면 얼굴이 빨개져.
+g328.mp3,41,문법,我一到上海就给你打电话。,Wǒ yí dào Shànghǎi jiù gěi nǐ dǎ diànhuà.,상하이에 도착하자마자 전화할게.
+g329.mp3,41,문법,我一直在上海工作。,Wǒ yìzhí zài Shànghǎi gōngzuò.,나는 줄곧 상하이에서 일했어.
+g330.mp3,41,문법,我已经工作五年了。,Wǒ yǐjīng gōngzuò wǔ nián le.,벌써 일한 지 5년 됐어.
+g331.mp3,41,문법,我刚回来，还不太习惯。,"Wǒ gāng huílai, hái bú tài xíguàn.",막 돌아와서 아직 좀 익숙하지 않아.
+d345.mp3,41,대화,王明？真的是你吗？好久不见！,Wáng Míng? Zhēn de shì nǐ ma? Hǎojiǔ bú jiàn!,왕밍? 정말 너야? 오랜만이야!
+b187.mp3,41,대화B,金敏！好久不见！你一点儿都没变。,Jīn Mǐn! Hǎojiǔ bú jiàn! Nǐ yìdiǎnr dōu méi biàn.,김민! 오랜만이야! 너 하나도 안 변했다.
+d346.mp3,41,대화,你也还是老样子。你是什么时候回国的？,Nǐ yě háishi lǎo yàngzi. Nǐ shì shénme shíhou huí guó de?,너도 그대로네. 언제 귀국했어?
+b188.mp3,41,대화B,我是上个月刚回来的。毕业以后我一直在上海工作。,Wǒ shì shàng ge yuè gāng huílai de. Bìyè yǐhòu wǒ yìzhí zài Shànghǎi gōngzuò.,지난달에 막 돌아왔어. 졸업하고 계속 상하이에서 일했거든.
+d347.mp3,41,대화,是吗？当时你不是说要去留学吗？,Shì ma? Dāngshí nǐ bú shì shuō yào qù liúxué ma?,그래? 그때 유학 간다고 하지 않았어?
+b189.mp3,41,대화B,后来公司给了我一个机会，我就去上海了。最近我辞职了，想回首尔生活。,"Hòulái gōngsī gěi le wǒ yí ge jīhuì, wǒ jiù qù Shànghǎi le. Zuìjìn wǒ cízhí le, xiǎng huí Shǒu'ěr shēnghuó.",나중에 회사에서 기회를 줘서 상하이로 갔어. 최근에 그만두고 서울에서 살려고.
+d348.mp3,41,대화,辞职了？在上海压力大吗？,Cízhí le? Zài Shànghǎi yālì dà ma?,그만뒀어? 상하이에서 스트레스 많았어?
+b190.mp3,41,대화B,刚开始不太适应，经常加班。后来习惯了，工作也很顺利。,"Gāng kāishǐ bú tài shìyìng, jīngcháng jiā bān. Hòulái xíguàn le, gōngzuò yě hěn shùnlì.",처음엔 적응이 잘 안 됐고 야근도 자주 했어. 나중엔 익숙해지고 일도 순조로웠어.
+d349.mp3,41,대화,真羡慕你！我还在那家公司，每天一下班就回家。,"Zhēn xiànmù nǐ! Wǒ hái zài nà jiā gōngsī, měitiān yí xià bān jiù huí jiā.",정말 부럽다! 난 아직 그 회사야. 매일 퇴근하자마자 집에 가.
+b191.mp3,41,대화B,那也挺好的。对了，我们加个微信吧，保持联系。,"Nà yě tǐng hǎo de. Duì le, wǒmen jiā ge Wēixìn ba, bǎochí liánxì.","그것도 좋지. 참, 우리 위챗 추가하자. 연락하고 지내자."
+d350.mp3,41,대화,好啊。改天和老同学们一起吃个饭吧？,Hǎo a. Gǎitiān hé lǎo tóngxuémen yìqǐ chī ge fàn ba?,좋아. 언제 동창들이랑 같이 밥 먹을까?
+b192.mp3,41,대화B,好，一言为定！,"Hǎo, yì yán wéi dìng!","좋아, 약속한 거다!"
+s391.mp3,41,바꿔말하기,我是坐地铁来的。,Wǒ shì zuò dìtiě lái de.,지하철 타고 왔어요.
+s392.mp3,41,바꿔말하기,你是跟谁去的？,Nǐ shì gēn shéi qù de?,누구랑 갔어요?
+s393.mp3,41,바꿔말하기,我是去年毕业的。,Wǒ shì qùnián bìyè de.,작년에 졸업했어요.
+s394.mp3,41,바꿔말하기,你是在哪儿买的？,Nǐ shì zài nǎr mǎi de?,어디서 샀어요?
+s395.mp3,41,읽기,今天下班的时候，我在地铁站遇到了大学同学王明。,"Jīntiān xià bān de shíhou, wǒ zài dìtiězhàn yùdào le dàxué tóngxué Wáng Míng.",오늘 퇴근할 때 지하철역에서 대학 동창 왕밍을 우연히 만났다.
+s396.mp3,41,읽기,我们已经五年没见面了。,Wǒmen yǐjīng wǔ nián méi jiàn miàn le.,우리는 벌써 5년 동안 못 만났다.
+s397.mp3,41,읽기,他一点儿都没变，还是那么精神。,"Tā yìdiǎnr dōu méi biàn, háishi nàme jīngshen.","그는 하나도 안 변했고, 여전히 생기가 넘쳤다."
+s398.mp3,41,읽기,王明毕业以后一直在上海工作，最近刚辞职回国。,"Wáng Míng bìyè yǐhòu yìzhí zài Shànghǎi gōngzuò, zuìjìn gāng cízhí huí guó.","왕밍은 졸업 후 줄곧 상하이에서 일했고, 최근 막 그만두고 귀국했다."
+s399.mp3,41,읽기,他说刚到上海的时候压力很大，经常加班，后来慢慢适应了。,"Tā shuō gāng dào Shànghǎi de shíhou yālì hěn dà, jīngcháng jiā bān, hòulái mànmàn shìyìng le.","그는 상하이에 막 갔을 때 스트레스가 크고 야근도 잦았지만, 나중에 천천히 적응했다고 했다."
+s400.mp3,41,읽기,听了他的故事，我突然发现自己这几年的生活没有什么变化。,"Tīng le tā de gùshi, wǒ tūrán fāxiàn zìjǐ zhè jǐ nián de shēnghuó méiyǒu shénme biànhuà.","그의 이야기를 듣고, 나는 문득 내 요 몇 년의 생활에 별 변화가 없다는 걸 깨달았다."
+s401.mp3,41,읽기,我有点儿羡慕他，但是也觉得现在的生活不错。,"Wǒ yǒudiǎnr xiànmù tā, dànshì yě juéde xiànzài de shēnghuó búcuò.","그가 조금 부러웠지만, 지금 생활도 괜찮다고 느꼈다."
+s402.mp3,41,읽기,我们约好下个星期和老同学们一起吃饭。,Wǒmen yuē hǎo xià ge xīngqī hé lǎo tóngxuémen yìqǐ chī fàn.,우리는 다음 주에 동창들과 같이 밥을 먹기로 약속했다.
+s403.mp3,41,말하기질문,你最近怎么样？和以前比，有什么变化？,"Nǐ zuìjìn zěnmeyàng? Hé yǐqián bǐ, yǒu shénme biànhuà?",요즘 어때요? 예전과 비교하면 어떤 변화가 있나요?
+s404.mp3,41,모범답안,我最近挺忙的。我是去年换的工作，现在已经工作一年了。刚开始压力很大，经常加班，后来慢慢适应了。我一直想学好汉语，所以每天一下班就学十五分钟。,"Wǒ zuìjìn tǐng máng de. Wǒ shì qùnián huàn de gōngzuò, xiànzài yǐjīng gōngzuò yì nián le. Gāng kāishǐ yālì hěn dà, jīngcháng jiā bān, hòulái mànmàn shìyìng le. Wǒ yìzhí xiǎng xuéhǎo Hànyǔ, suǒyǐ měitiān yí xià bān jiù xué shíwǔ fēnzhōng.","요즘 꽤 바빠요. 작년에 직장을 옮겼는데, 벌써 일한 지 1년이 됐어요. 처음엔 스트레스가 컸고 야근도 잦았지만, 나중에 천천히 적응했어요. 중국어를 잘하고 싶어서 매일 퇴근하자마자 15분씩 공부해요."
+s405.mp3,41,모범답안,王明，好久不见！最近怎么样？我是上个星期才知道你回国的。我一直想跟你见面聊聊。下个星期五晚上你有空吗？我一下班就去找你。,"Wáng Míng, hǎojiǔ bú jiàn! Zuìjìn zěnmeyàng? Wǒ shì shàng ge xīngqī cái zhīdào nǐ huí guó de. Wǒ yìzhí xiǎng gēn nǐ jiàn miàn liáoliao. Xià ge xīngqīwǔ wǎnshang nǐ yǒu kòng ma? Wǒ yí xià bān jiù qù zhǎo nǐ.","왕밍, 오랜만이야! 요즘 어때? 네가 귀국한 걸 지난주에야 알았어. 계속 만나서 얘기하고 싶었어. 다음 주 금요일 저녁에 시간 있어? 퇴근하자마자 너 찾아갈게."
+w711.mp3,37,단어,博物馆,bówùguǎn,박물관
+w712.mp3,37,단어,展览,zhǎnlǎn,"전시, 전시회"
+w713.mp3,37,단어,门票,ménpiào,입장권
+w714.mp3,37,단어,野餐,yěcān,"소풍(가서 먹다), 피크닉"
+w715.mp3,37,단어,海边,hǎibiān,바닷가
+w716.mp3,37,단어,风景,fēngjǐng,"경치, 풍경"
+w717.mp3,37,단어,睡懒觉,shuì lǎnjiào,늦잠을 자다
+w718.mp3,37,단어,热闹,rènao,"북적이다, 떠들썩하다"
+w719.mp3,37,단어,饭馆,fànguǎn,식당
+w720.mp3,37,단어,公交车,gōngjiāochē,버스
+w721.mp3,37,단어,骑,qí,(자전거·말 등을) 타다
+w722.mp3,37,단어,商场,shāngchǎng,"쇼핑몰, 백화점"
+w723.mp3,37,단어,放松,fàngsōng,"긴장을 풀다, 편하게 쉬다"
+w724.mp3,37,단어,心情,xīnqíng,"기분, 마음"
+w725.mp3,37,단어,本来,běnlái,"원래, 본래"
+w726.mp3,37,단어,结果,jiéguǒ,"결국, 결과"
+w727.mp3,37,단어,无聊,wúliáo,"심심하다, 지루하다"
+w728.mp3,37,단어,值得,zhídé,"~할 만하다, ~할 가치가 있다"
+s406.mp3,37,문장,周末过得怎么样？,Zhōumò guò de zěnmeyàng?,주말 어떻게 보냈어요?
+s407.mp3,37,문장,我是坐公交车去博物馆的。,Wǒ shì zuò gōngjiāochē qù bówùguǎn de.,버스를 타고 박물관에 갔어요.
+s408.mp3,37,문장,这个展览很值得看。,Zhège zhǎnlǎn hěn zhídé kàn.,이 전시는 볼 만해요.
+s409.mp3,37,문장,门票多少钱一张？,Ménpiào duōshao qián yì zhāng?,입장권은 한 장에 얼마예요?
+s410.mp3,37,문장,我本来想去海边，结果下雨了。,"Wǒ běnlái xiǎng qù hǎibiān, jiéguǒ xià yǔ le.",원래 바닷가에 가려고 했는데 결국 비가 왔어요.
+s411.mp3,37,문장,星期天我睡了个懒觉。,Xīngqītiān wǒ shuì le ge lǎnjiào.,일요일에 늦잠을 잤어요.
+s412.mp3,37,문장,那儿的风景特别漂亮。,Nàr de fēngjǐng tèbié piàoliang.,거기 경치가 특히 아름다워요.
+s413.mp3,37,문장,周末商场里人很多，很热闹。,"Zhōumò shāngchǎng li rén hěn duō, hěn rènao.",주말에 쇼핑몰에 사람이 많아서 아주 북적여요.
+s414.mp3,37,문장,在公园骑自行车，心情很好。,"Zài gōngyuán qí zìxíngchē, xīnqíng hěn hǎo.",공원에서 자전거를 타니 기분이 좋아요.
+s415.mp3,37,문장,你知道附近哪家饭馆好吃吗？,Nǐ zhīdào fùjìn nǎ jiā fànguǎn hǎochī ma?,근처에 어느 식당이 맛있는지 알아요?
+g332.mp3,37,문법,我是星期六下午去的。,Wǒ shì xīngqīliù xiàwǔ qù de.,토요일 오후에 갔어요.
+g333.mp3,37,문법,我们是骑自行车去的。,Wǒmen shì qí zìxíngchē qù de.,우리는 자전거를 타고 갔어요.
+g334.mp3,37,문법,我本来想早点儿起床，结果睡了个懒觉。,"Wǒ běnlái xiǎng zǎo diǎnr qǐ chuáng, jiéguǒ shuì le ge lǎnjiào.",원래 좀 일찍 일어나려고 했는데 결국 늦잠을 잤어요.
+g335.mp3,37,문법,本来我们想坐出租车，结果走路去了。,"Běnlái wǒmen xiǎng zuò chūzūchē, jiéguǒ zǒu lù qù le.",원래 택시를 타려고 했는데 결국 걸어갔어요.
+g336.mp3,37,문법,他本来不想去，结果玩得很开心。,"Tā běnlái bù xiǎng qù, jiéguǒ wán de hěn kāixīn.",그는 원래 가기 싫어했는데 결국 아주 즐겁게 놀았어요.
+g337.mp3,37,문법,我先去博物馆，然后去饭馆吃饭。,"Wǒ xiān qù bówùguǎn, ránhòu qù fànguǎn chī fàn.","먼저 박물관에 가고, 그다음에 식당에 가서 밥을 먹어요."
+g338.mp3,37,문법,我们先排队买门票，然后进去看展览。,"Wǒmen xiān pái duì mǎi ménpiào, ránhòu jìnqu kàn zhǎnlǎn.","우리는 먼저 줄을 서서 입장권을 사고, 그다음에 들어가서 전시를 봐요."
+g339.mp3,37,문법,周末我先打扫房间，然后洗衣服。,"Zhōumò wǒ xiān dǎsǎo fángjiān, ránhòu xǐ yīfu.","주말에 먼저 방을 청소하고, 그다음에 빨래를 해요."
+d351.mp3,37,대화,周末过得怎么样？你去哪儿了？,Zhōumò guò de zěnmeyàng? Nǐ qù nǎr le?,주말 어떻게 보냈어? 어디 갔었어?
+b193.mp3,37,대화B,我去博物馆看了一个展览，很有意思。,"Wǒ qù bówùguǎn kàn le yí ge zhǎnlǎn, hěn yǒu yìsi.","박물관에 가서 전시를 하나 봤는데, 아주 재미있었어."
+d352.mp3,37,대화,你是跟谁去的？门票贵不贵？,Nǐ shì gēn shéi qù de? Ménpiào guì bu guì?,누구랑 갔어? 입장권은 비싸?
+b194.mp3,37,대화B,我是跟朋友一起去的。门票不贵，可是排队的人很多。,"Wǒ shì gēn péngyou yìqǐ qù de. Ménpiào bú guì, kěshì pái duì de rén hěn duō.",친구랑 같이 갔어. 입장권은 안 비싼데 줄 선 사람이 많았어.
+d353.mp3,37,대화,我本来想去海边野餐，结果下雨了。,"Wǒ běnlái xiǎng qù hǎibiān yěcān, jiéguǒ xià yǔ le.","난 원래 바닷가로 소풍 가려고 했는데, 결국 비가 왔어."
+b195.mp3,37,대화B,下雨了？那你在家做什么了？,Xià yǔ le? Nà nǐ zài jiā zuò shénme le?,비가 왔어? 그럼 집에서 뭐 했어?
+d354.mp3,37,대화,我先睡了个懒觉，然后打扫了房间。有点儿无聊，但是很放松。,"Wǒ xiān shuì le ge lǎnjiào, ránhòu dǎsǎo le fángjiān. Yǒudiǎnr wúliáo, dànshì hěn fàngsōng.","먼저 늦잠을 자고, 그다음에 방 청소를 했어. 좀 심심했지만 푹 쉬었어."
+b196.mp3,37,대화B,下个周末我们一起去吧！那个展览很值得看。,Xià ge zhōumò wǒmen yìqǐ qù ba! Nàge zhǎnlǎn hěn zhídé kàn.,다음 주말에 우리 같이 가자! 그 전시 볼 만해.
+s416.mp3,37,바꿔말하기,我本来想去爬山，结果太累了。,"Wǒ běnlái xiǎng qù pá shān, jiéguǒ tài lèi le.",원래 등산을 가려고 했는데 결국 너무 피곤했어요.
+s417.mp3,37,바꿔말하기,我本来想在家休息，结果朋友来了。,"Wǒ běnlái xiǎng zài jiā xiūxi, jiéguǒ péngyou lái le.",원래 집에서 쉬려고 했는데 결국 친구가 왔어요.
+s418.mp3,37,바꿔말하기,我先吃早饭，然后去公园。,"Wǒ xiān chī zǎofàn, ránhòu qù gōngyuán.","먼저 아침을 먹고, 그다음에 공원에 가요."
+s419.mp3,37,바꿔말하기,我们先看电影，然后去逛街。,"Wǒmen xiān kàn diànyǐng, ránhòu qù guàng jiē.","우리는 먼저 영화를 보고, 그다음에 쇼핑하러 가요."
+s420.mp3,37,바꿔말하기,我是坐地铁去的，很方便。,"Wǒ shì zuò dìtiě qù de, hěn fāngbiàn.","지하철을 타고 갔는데, 아주 편했어요."
+s421.mp3,37,읽기,上个星期六，我和朋友去了博物馆。,"Shàng ge xīngqīliù, wǒ hé péngyou qù le bówùguǎn.",지난 토요일에 나는 친구와 박물관에 갔다.
+s422.mp3,37,읽기,我们是坐公交车去的。,Wǒmen shì zuò gōngjiāochē qù de.,우리는 버스를 타고 갔다.
+s423.mp3,37,읽기,排队的人很多，很热闹。,"Pái duì de rén hěn duō, hěn rènao.",줄 선 사람이 많아서 아주 북적였다.
+s424.mp3,37,읽기,我们先看了展览，然后在附近的饭馆吃了饭。,"Wǒmen xiān kàn le zhǎnlǎn, ránhòu zài fùjìn de fànguǎn chī le fàn.","우리는 먼저 전시를 보고, 그다음에 근처 식당에서 밥을 먹었다."
+s425.mp3,37,읽기,晚上我们去公园骑自行车，那儿的风景很漂亮。,"Wǎnshang wǒmen qù gōngyuán qí zìxíngchē, nàr de fēngjǐng hěn piàoliang.","저녁에는 공원에 가서 자전거를 탔는데, 거기 경치가 아름다웠다."
+s426.mp3,37,읽기,这个周末过得很开心，我的心情特别好。,"Zhège zhōumò guò de hěn kāixīn, wǒ de xīnqíng tèbié hǎo.","이번 주말은 아주 즐거웠고, 기분이 특히 좋았다."
+s427.mp3,37,말하기질문,你上个周末是怎么过的？,Nǐ shàng ge zhōumò shì zěnme guò de?,지난 주말은 어떻게 보냈어요?
+s428.mp3,37,모범답안,上个周末我本来想去爬山，结果下雨了。我先睡了个懒觉，然后打扫了房间。晚上和朋友去饭馆吃饭，心情很好。,"Shàng ge zhōumò wǒ běnlái xiǎng qù pá shān, jiéguǒ xià yǔ le. Wǒ xiān shuì le ge lǎnjiào, ránhòu dǎsǎo le fángjiān. Wǎnshang hé péngyou qù fànguǎn chī fàn, xīnqíng hěn hǎo.","지난 주말에 원래 등산을 가려고 했는데 비가 왔어요. 먼저 늦잠을 자고, 그다음에 방을 청소했어요. 저녁에는 친구와 식당에 가서 밥을 먹었는데 기분이 좋았어요."
+s429.mp3,37,모범답안,上个星期六我先去了博物馆，然后在饭馆吃了饭。那个展览很值得看。我的心情特别好。,"Shàng ge xīngqīliù wǒ xiān qù le bówùguǎn, ránhòu zài fànguǎn chī le fàn. Nàge zhǎnlǎn hěn zhídé kàn. Wǒ de xīnqíng tèbié hǎo.","지난 토요일에 나는 먼저 박물관에 가고, 그다음에 식당에서 밥을 먹었다. 그 전시는 볼 만했다. 기분이 특히 좋았다."
