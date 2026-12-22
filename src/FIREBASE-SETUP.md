@@ -67,6 +67,19 @@ service cloud.firestore {
         allow read, write: if signedIn() && request.auth.uid == uid;
       }
     }
+    // 모임방 초대(2026-12-23): 같은 과목 사용자 목록(이름·사진만, 본인만 쓰기)과 받은 초대(받는 사람만 읽고 지우기, 보내는 사람은 그 방 멤버여야 함)
+    match /dir/{subj}/members/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /invites/{uid}/items/{code} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.resource.data.from == request.auth.uid
+        && exists(/databases/$(database)/documents/rooms/$(code)/members/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'room', 'subject', 'at'])
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 40
+        && request.resource.data.room is string && request.resource.data.room.size() <= 40;
+    }
     // 제거한 사용자의 보관 기록: 관리자만 읽고 쓰기
     match /removed/{uid} {
       allow read, write: if isAdmin();
@@ -130,3 +143,7 @@ service cloud.firestore {
 ## 모임방 대화 (2026-12-22)
 
 위 5번 규칙의 `match /rooms/{code} { ... }` 안, `match /members/{uid} { ... }` 바로 아래에 `match /msgs/{id} { ... }` 덩어리를 넣고 **게시**한다(다른 줄은 그대로). 규칙을 넣기 전에는 대화 화면에 「보안 규칙에 모임방 대화를 추가해야 해요」가 뜬다.
+
+## 모임방 초대 (2026-12-23)
+
+위 5번 규칙에서 `match /removed/{uid}` 바로 위에 `match /dir/...` 와 `match /invites/...` 두 덩어리를 넣고 **게시**한다. 넣기 전에는 「초대」 목록이 비어 있고 초대 보내기가 실패한다.

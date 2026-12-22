@@ -233,6 +233,9 @@ async function cloudPush(event) {
     for (const sj of subs) {   // 중국어 말고 다른 과목은 과목별 순위 문서에 따로 올린다
       if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && sj !== 'bi' && !S.rankHide && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), updated: ts });
     }
+    if (subs.includes('bi') && otherOn()) {   // 모임방 초대 목록(같은 과목 사용자끼리 이름·사진만)
+      try { if (S.inviteHide) await CLOUD.db.doc(`dir/bi/members/${u.uid}`).delete(); else await CLOUD.db.doc(`dir/bi/members/${u.uid}`).set({ name, av: avatarPub(u), updated: ts }); } catch (e) { /* 규칙이 아직 없으면 건너뜀 */ }
+    }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
     await CLOUD.db.doc(`private/${u.uid}`).set(otherStrip({
@@ -362,10 +365,12 @@ async function cloudOnAuth(u) {
     subjAuth = true; updateTitle(); splashProceed();
     await cloudLoadRooms();
     if (typeof chatWatch === 'function') chatWatch();
+    if (typeof inviteWatch === 'function') inviteWatch();
     await cloudPush({ kind: 'login' });
   } else {
     CLOUD.rooms = {};
     if (typeof chatReset === 'function') chatReset();
+    if (typeof inviteWatch === 'function') inviteWatch();
     if (CLOUD.splash) document.querySelectorAll('.modal-ov[data-splash] [data-ok]').forEach((b) => b.click());   // 저장된 로그인이 없다고 확인되면 팝업에서 '계정 없이'로 진행
   }
   if (SUBJECT_PAGES && PAGE_SUBJECT && !session && !document.querySelector('.welcome')) {   // 과목 페이지 지키기: 이 과목이 없는 계정·로그아웃 상태는 알맞은 페이지로
@@ -797,6 +802,9 @@ async function renderCloudIn(tk) {
   const secSound = `<section class="panel"><h2>소리</h2>
     <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (정답 야호 · 오답 우우)</span></label>
     ${soundHelpHTML()}</section>
+  ${sj === 'bi' ? `<section class="panel"><h2>모임방 초대</h2>
+    <label class="subj-field"><span><input type="checkbox" id="inv-hide"${S.inviteHide ? ' checked' : ''}> 다른 사용자의 「초대」 목록에 내 이름을 보이지 않기</span></label>
+    <p class="muted">체크하면 초대를 받을 수 없어요. 코드로는 여전히 모임방에 들어갈 수 있어요.</p></section>` : ''}
   <section class="panel"><h2>순위표 공개</h2>
     <label class="subj-field"><span><input type="checkbox" id="rank-hide"${S.rankHide ? ' checked' : ''}> 나눔방의 전체 성적 순위표에 내 이름과 성적을 공개하지 않기</span></label>
     <p class="muted">체크하면 모든 과목의 전체 순위표에서 내 기록이 사라지고, 앞으로도 올라가지 않아요. 친구 방(초대 코드로 들어간 방)에는 영향이 없어요.</p></section>
@@ -821,14 +829,16 @@ async function renderCloudIn(tk) {
     <div id="rk-me" class="rk-me"></div>
     <div id="cl-board"><p class="muted">불러오는 중…</p></div>
   </section>`;
-  const secRoom = `<section class="panel" id="rm-panel"><h2>${AD.roomsOnly ? '모임방' : '방'} <small class="muted">· ${esc(sjn)}</small></h2>
-    <p class="hint">${AD.roomsOnly ? '함께 읽을 사람들과 모임방을 만들어 보세요. 방에 들어간 사람끼리만 서로의 읽은 일차·진척률·연속 읽은 날을 볼 수 있어요. 방을 만들면 나오는 코드 6자리를 알려 주면 돼요.' : `${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.`}</p>
+  const secRoomsBi = `<section class="panel rmf-wrap"><h2>모임방 현황 <small class="muted">· ${esc(sjn)}</small></h2>
+    <div id="rmf-pick" class="rmf-pick"></div><div id="rmf-frame"></div></section>`;
+  const secRoom = `<section class="panel${AD.roomsOnly ? ' rmf-add' : ''}" id="rm-panel"><h2>${AD.roomsOnly ? '새 모임방' : '방'} <small class="muted">· ${esc(sjn)}</small></h2>
+    <p class="hint">${AD.roomsOnly ? '함께 읽을 사람들과 모임방을 만들거나, 받은 코드 6자리로 들어가요. 방 안에서 「초대」로 사람을 부를 수도 있어요.' : `${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.`}</p>
     <div class="cl-inline"><input id="rm-name" maxlength="20" placeholder="새 방 이름"><button id="rm-new" class="primary">방 만들기</button></div>
     <div class="cl-inline"><input id="rm-code" maxlength="6" placeholder="방 코드 6자리" autocapitalize="characters"><button id="rm-join">들어가기</button></div>
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoom + secRank : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + (sj === 'zh' && typeof startPanelHtml === 'function' ? startPanelHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
+  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoomsBi + secRoom : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + (sj === 'zh' && typeof startPanelHtml === 'function' ? startPanelHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
   $$('cl-out').onclick = async () => {
     if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
     await CLOUD.auth.signOut(); renderCloud();
@@ -850,6 +860,7 @@ async function renderCloudIn(tk) {
     st.textContent = CLOUD.err ? cloudErrText(CLOUD.err) : '저장했습니다.';
     CLOUD.cache = {}; loadBoard(tk);
   };
+  if (document.getElementById('inv-hide')) $$('inv-hide').onchange = async (e) => { S.inviteHide = e.target.checked; save(); await cloudPush(null); toast(S.inviteHide ? '초대 목록에서 내 이름을 뺐어요' : '초대 목록에 다시 보여요', 'good'); };
   $$('rank-hide').onchange = async (e) => {
     S.rankHide = e.target.checked; save();
     try {
@@ -933,6 +944,7 @@ async function renderCloudIn(tk) {
 }
 
 function drawRooms(tk) {
+  if (document.getElementById('rmf-pick')) return drawRoomFrame(tk);
   const box = document.getElementById('rm-list'); if (!box) return;
   const ks = myRooms(curSubject());
   box.innerHTML = ks.length ? ks.map((k) => `<div class="room-row"><b>${esc(CLOUD.rooms[k])}</b><span class="room-code">${k}</span>
@@ -954,8 +966,48 @@ function drawRooms(tk) {
   });
 }
 
+// 모임방(매일 성경): 고르기 상자 → 고른 방의 프레임(코드·대화·초대·나가기 + 사람별 현황)
+function drawRoomFrame(tk) {
+  const pick = document.getElementById('rmf-pick'), fr = document.getElementById('rmf-frame'); if (!pick || !fr) return;
+  const sj = curSubject(), AD = adapterOf(sj), ks = myRooms(sj);
+  if (typeof chatWatch === 'function') chatWatch();
+  if (!ks.length) {
+    pick.innerHTML = ''; fr.innerHTML = '<p class="muted rmf-none">아직 들어간 모임방이 없어요. 아래에서 새로 만들거나 코드로 들어가 보세요.</p>';
+    return;
+  }
+  if (!ks.some((k) => CLOUD.scope === 'room:' + k)) CLOUD.scope = 'room:' + ks[0];
+  const k = CLOUD.scope.slice(5);
+  pick.innerHTML = `<label class="rmf-sel"><span>🏠</span><select id="rmf-sel" aria-label="모임방 고르기">${ks.map((x) => `<option value="${x}"${x === k ? ' selected' : ''}>${esc(CLOUD.rooms[x])}</option>`).join('')}</select><small>${ks.length}개</small></label>`;
+  fr.innerHTML = `<div class="rmf">
+    <div class="rmf-hd"><b>${esc(CLOUD.rooms[k])}</b><small id="rmf-cnt"></small></div>
+    <div class="rmf-btns">
+      <button type="button" class="rmf-b code" data-rmf="code" title="코드 복사"><i>🔑</i><span>${k}</span></button>
+      <button type="button" class="rmf-b chat ch-open" data-bix="chat:${k}"><i>💬</i><span>대화</span><em hidden></em></button>
+      <button type="button" class="rmf-b inv" data-rmf="invite"><i>➕</i><span>초대</span></button>
+      <button type="button" class="rmf-b exit" data-rmf="leave"><i>🚪</i><span>나가기</span></button>
+    </div>
+    <div class="chips" id="rk-sort">${AD.sorts.map(([s, t]) => `<button data-s="${s}">${t}</button>`).join('')}</div>
+    <div id="rk-me" class="rk-me"></div>
+    <div id="cl-board"><p class="muted">불러오는 중…</p></div></div>`;
+  if (typeof chatBadges === 'function') chatBadges();
+  document.querySelectorAll('#rk-sort button').forEach((b) => { b.classList.toggle('on', b.dataset.s === CLOUD.sort); b.onclick = () => { CLOUD.sort = b.dataset.s; document.querySelectorAll('#rk-sort button').forEach((x) => x.classList.toggle('on', x === b)); loadBoard(tk); }; });
+  document.getElementById('rmf-sel').onchange = (e) => { CLOUD.scope = 'room:' + e.target.value; drawRoomFrame(tk); loadBoard(tk); };
+  fr.querySelector('[data-rmf="code"]').onclick = async () => { try { await navigator.clipboard.writeText(k); toast(`코드 ${k} 를 복사했어요`, 'good'); } catch (e) { toast('코드: ' + k); } };
+  fr.querySelector('[data-rmf="invite"]').onclick = () => { if (typeof roomInvitePick === 'function') roomInvitePick(k, sj); };
+  fr.querySelector('[data-rmf="leave"]').onclick = async () => {
+    if (!(await askConfirm(`'${CLOUD.rooms[k]}' 모임방에서 나갈까요?\n나가면 이 방의 현황과 대화에서 빠져요.`))) return;
+    try {
+      await CLOUD.db.doc(`rooms/${k}/members/${CLOUD.user.uid}`).delete();
+      await CLOUD.db.doc(`private/${CLOUD.user.uid}/rooms/${k}`).delete();
+      delete CLOUD.rooms[k]; CLOUD.cache = {}; CLOUD.scope = 'all';
+      drawRoomFrame(tk); loadBoard(tk);
+    } catch (e) { toast(cloudErrText(e), 'bad'); }
+  };
+}
+
 function drawScope(tk) {
-  const box = document.getElementById('rk-scope'); if (!box) return;
+  const box = document.getElementById('rk-scope');
+  if (!box) { document.querySelectorAll('#rk-sort button').forEach((b) => b.classList.toggle('on', b.dataset.s === CLOUD.sort)); return; }
   const sj = curSubject(), AD = adapterOf(sj), L = AD.levelScope ? LV(levelOfCursor(S.cursor)) : null;
   const items = [...(AD.roomsOnly ? [] : [['all', '🌏 전체']]), ...(L ? [['level', `${L.icon} ${L.name} 레벨`]] : []), ...myRooms(sj).map((k) => ['room:' + k, '🏠 ' + CLOUD.rooms[k]])];
   if (!items.some((x) => x[0] === CLOUD.scope)) CLOUD.scope = items.length ? items[0][0] : 'all';
@@ -986,6 +1038,7 @@ async function loadBoard(tk) {
     const mine = rows.findIndex((r) => CLOUD.user && r.id === CLOUD.user.uid);
     const me = document.getElementById('rk-me');
     const label = (AD.sorts.find((x) => x[0] === sort) || AD.sorts[0])[1].replace(/ 순$/, '');
+    const rc = document.getElementById('rmf-cnt'); if (rc && isRoom) rc.textContent = `${rows.length}명`;
     if (me) me.textContent = mine >= 0 ? `내 ${label} 순위: ${rows.length}명 중 ${mine + 1}위` : `${rows.length}명`;
     box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${AD.cols(isRoom)}</tr></thead><tbody>
       ${rows.map((r, i) => `<tr class="${CLOUD.user && r.id === CLOUD.user.uid ? 'me' : ''}">${AD.row(r, i, isRoom)}</tr>`).join('')}

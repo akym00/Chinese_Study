@@ -321,7 +321,7 @@ let koCell = null, koCtx = 'home';   // koCtx: 문제 목록이 어느 화면인
 function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
   CLOUD.wantShare = true;
   go('cloud');
-  let n = 0; const t = setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
+  let n = 0; const t = curSubject() === 'bi' ? 0 : setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
 }
 

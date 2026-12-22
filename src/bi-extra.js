@@ -423,3 +423,93 @@ app.addEventListener('click', async (e) => {
 });
 // 다른 화면으로 가면 대화 듣기를 끊는다(안 읽은 수 지켜보기는 계속)
 document.addEventListener('click', (e) => { const b = e.target.closest('nav button[data-view]'); if (b && CHAT.open) chatStop(); }, true);
+
+/* ============ 모임방 초대 (2026-12-23) ============
+ * 「초대」 → 같은 과목 사용자 목록(dir/bi/members, 이름·사진) → 누르면 invites/{그 사람}/items/{방 코드} = {from, fromName, room, subject, at}.
+ * 받은 사람은 앱(매일 성경)을 열어 두면 바로 초대 창이 뜨고, 수락하면 코드 입력 없이 그 방에 들어간다. 거절하면 초대를 지운다.
+ * 앱이 꺼져 있을 때의 휴대폰 알림은 대화 알림과 함께 2단계. */
+async function roomInvitePick(code, sj) {
+  if (!CLOUD.user || !CLOUD.db) return;
+  const room = (CLOUD.rooms && CLOUD.rooms[code]) || code;
+  const inRoom = new Set(((CLOUD.cache && CLOUD.cache['room:' + code]) || []).map((r) => r.id));
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal inv-pick" role="dialog" aria-modal="true"><h4>➕ 「${esc(room)}」에 초대하기</h4>
+    <input type="search" class="inv-q" placeholder="이름으로 찾기" autocomplete="off">
+    <div class="inv-list"><p class="muted">사용자 목록을 불러오는 중…</p></div>
+    <p class="muted small">매일 성경을 쓰는 사람 가운데 초대 받기를 켠 사람만 보여요. 누르면 초대가 가고, 상대가 수락하면 이 방에 들어와요.</p>
+    <div class="row"><button type="button" data-x>닫기</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.querySelector('[data-x]').onclick = close;
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  const box = ov.querySelector('.inv-list'), q = ov.querySelector('.inv-q');
+  let users = [];
+  try {
+    const snap = await CLOUD.db.collection(`dir/${sj}/members`).get();
+    snap.forEach((d) => { if (d.id !== CLOUD.user.uid) users.push({ id: d.id, ...d.data() }); });
+    users.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
+  } catch (e) { box.innerHTML = `<p class="build-msg bad">${esc(/permission/i.test(String(e && (e.code || e.message))) ? '초대 목록을 열 수 없어요. 관리자가 Firebase 보안 규칙에 「모임방 초대」를 추가해야 해요.' : cloudErrText(e))}</p>`; return; }
+  const sent = new Set();
+  const draw = () => {
+    const t = q.value.trim().toLowerCase(), xs = users.filter((u) => !t || String(u.name || '').toLowerCase().includes(t));
+    box.innerHTML = xs.length ? xs.map((u) => {
+      const st = inRoom.has(u.id) ? '참여 중' : sent.has(u.id) ? '초대함' : '';
+      return `<button type="button" class="inv-u" data-u="${esc(u.id)}"${st ? ' disabled' : ''}>${chatAv(u)}<b>${esc(u.name || '-')}</b>${st ? `<small>${st}</small>` : '<i>초대</i>'}</button>`;
+    }).join('') : `<p class="muted">${users.length ? '찾는 이름이 없어요.' : '아직 초대할 수 있는 사용자가 없어요.'}</p>`;
+    box.querySelectorAll('.inv-u:not([disabled])').forEach((b) => {
+      b.onclick = async () => {
+        const u = users.find((x) => x.id === b.dataset.u); if (!u) return;
+        if (!(await askConfirm(`${u.name || '이 사용자'}님을 「${room}」에 초대할까요?`))) return;
+        b.disabled = true;
+        try {
+          const me = CLOUD.user;
+          await CLOUD.db.doc(`invites/${u.id}/items/${code}`).set({ from: me.uid, fromName: (me.displayName || (me.email || '').split('@')[0]).slice(0, 40), room: String(room).slice(0, 40), subject: sj, at: firebase.firestore.FieldValue.serverTimestamp() });
+          sent.add(u.id); toast(`${u.name || ''}님에게 초대를 보냈어요`, 'good'); draw();
+        } catch (e) { b.disabled = false; toast(/permission/i.test(String(e && (e.code || e.message))) ? '이미 초대했거나(상대가 아직 답하지 않음) 보낼 수 없어요.' : cloudErrText(e), 'bad'); }
+      };
+    });
+  };
+  q.addEventListener('input', draw);
+  draw();
+}
+
+const INV = { unsub: null, uid: null, shown: new Set(), queue: [], open: false };
+function inviteWatch() {
+  const u = typeof CLOUD !== 'undefined' && CLOUD.user;
+  if (INV.unsub && (!u || INV.uid !== u.uid)) { INV.unsub(); INV.unsub = null; INV.uid = null; INV.queue = []; }
+  if (!u || !CLOUD.db || INV.unsub || curSubject() !== 'bi') return;
+  INV.uid = u.uid;
+  INV.unsub = CLOUD.db.collection(`invites/${u.uid}/items`).onSnapshot((snap) => {
+    snap.forEach((d) => { const x = d.data() || {}; if ((x.subject || 'bi') !== 'bi' || INV.shown.has(d.id)) return; INV.shown.add(d.id); INV.queue.push({ code: d.id, ...x }); });
+    inviteNext();
+  }, () => { /* 규칙이 아직 없음 */ });
+}
+function inviteNext() {
+  if (INV.open || !INV.queue.length) return;
+  const iv = INV.queue.shift(), code = iv.code;
+  const del = () => CLOUD.db.doc(`invites/${INV.uid}/items/${code}`).delete().catch(() => {});
+  if (CLOUD.rooms && CLOUD.rooms[code]) { del(); return inviteNext(); }   // 이미 들어간 방
+  INV.open = true;
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal inv-ask" role="dialog" aria-modal="true"><div class="inv-ic">📨</div><h4>모임방 초대</h4>
+    <p><b></b>님이 <b></b> 모임방에 초대했어요.</p><p class="muted small">수락하면 코드 입력 없이 바로 들어가요.</p>
+    <div class="row inv-btns"><button type="button" data-no>거절</button><button type="button" data-later>나중에</button><button type="button" class="primary" data-ok>수락</button></div></div>`;
+  const bs = ov.querySelectorAll('p b'); bs[0].textContent = iv.fromName || '누군가'; bs[1].textContent = `「${iv.room || code}」`;
+  const done = () => { ov.remove(); INV.open = false; setTimeout(inviteNext, 300); };
+  ov.querySelector('[data-no]').onclick = () => { del(); done(); };
+  ov.querySelector('[data-later]').onclick = () => done();   // 다음에 앱을 열면 다시 뜬다
+  ov.querySelector('[data-ok]').onclick = async () => {
+    const ok = ov.querySelector('[data-ok]'); ok.disabled = true; ok.textContent = '들어가는 중…';
+    try {
+      const snap = await CLOUD.db.doc(`rooms/${code}`).get();
+      if (!snap.exists) { del(); toast('없어진 모임방이에요', 'bad'); return done(); }
+      const name = snap.data().name || iv.room || code;
+      await cloudJoinRoom(code, name, 'bi');
+      await del();
+      CLOUD.scope = 'room:' + code; CLOUD.cache = {};
+      toast(`「${name}」 모임방에 들어왔어요`, 'good');
+      done(); go('share');
+    } catch (e) { ok.disabled = false; ok.textContent = '수락'; toast(cloudErrText(e), 'bad'); }
+  };
+  document.body.appendChild(ov);
+}
