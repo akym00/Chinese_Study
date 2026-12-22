@@ -342,6 +342,7 @@ async function cloudOnAuth(u) {
       if (sd && typeof sd.phone === 'string' && !CLOUD.phoneDirty) { S.profile = S.profile || { birthYear: null, gender: null }; S.profile.phone = sd.phone; }   // 서버 번호가 기준(다른 기기·관리자가 고친 번호)
       else if (S.profile && S.profile.phone && !(sd && typeof sd.phone === 'string')) CLOUD.phoneDirty = true;   // 서버에 아직 없는 번호(예전 버전에서 적은 것)는 올린다
       save();
+      if (typeof biAvFill === 'function') biAvFill();   // 성경 홈을 먼저 그렸으면 사진만 채움
       subjAuth = true; updateTitle(); splashProceed();
       if (curriculum && st && Number(st.cursor) > S.cursor && (S.cursor === 0 || await askConfirm(`서버에 더 진행된 기록(${st.cursor}일차 완료)이 있습니다.\n이 기기에 불러올까요?\n(현재 이 기기: ${S.cursor}일차 완료)`))) {
         S.cursor = Number(st.cursor);

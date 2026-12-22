@@ -4220,11 +4220,13 @@ function biRing(pct) {
   const r = 52, c = 2 * Math.PI * r, off = c * (1 - Math.min(100, pct) / 100);
   return `<svg class="bi-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}" class="bg"/><circle cx="60" cy="60" r="${r}" class="fg" style="stroke-dasharray:${c.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}"/></svg>`;
 }
-// 홈 첫 상자 맨 왼쪽의 내 얼굴: 올린 사진 → 구글 사진 → 이름 첫 글자 (로그인 안 했으면 없음)
-function biAvatar() {
-  const u = typeof CLOUD !== 'undefined' && CLOUD.user; if (!u || typeof myAvatarSrc !== 'function') return '';
-  const src = myAvatarSrc(u), ini = esc(Array.from((u.displayName || u.email || '?').trim())[0] || '?');
-  return `<span class="bi-av"><i>${ini}</i>${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+// 홈 진척 고리 안에 내 얼굴을 옅게(올린 사진 → 구글 사진, 없으면 비워 둠). 로그인 확인이 늦게 끝나도 그때 채운다(cloudOnAuth 가 부름)
+function biAvFill() {
+  const el = document.getElementById('bi-ringav'); if (!el) return;
+  const u = typeof CLOUD !== 'undefined' && CLOUD.user, src = u && typeof myAvatarSrc === 'function' ? myAvatarSrc(u) : '';
+  if ((el.dataset.src || '') === src) return;
+  el.dataset.src = src;
+  el.innerHTML = src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
 }
 function renderBiHome() {
   ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
@@ -4246,7 +4248,7 @@ function renderBiHome() {
   }
   const paceTxt = !pace ? '첫 말씀을 읽으면 오늘이 시작일이 돼요' : pace.diff === 0 ? `계획대로 가고 있어요 (시작 ${pace.start})` : pace.diff > 0 ? `계획보다 ${pace.diff}일 앞서 있어요` : `계획보다 ${-pace.diff}일 늦어요 — 일요일에 따라잡을 수 있어요`;
   app.innerHTML = `<section class="bi-home">
-    <div class="bi-hero">${biAvatar()}<div class="bi-ringwrap">${biRing(sm.pct)}<div class="bi-ringtx"><strong>${sm.pct}%</strong><small>${sm.days} / ${BI_DAYS}일</small></div></div>
+    <div class="bi-hero"><div class="bi-ringwrap"><span class="bi-ringav" id="bi-ringav"></span>${biRing(sm.pct)}<div class="bi-ringtx"><strong>${sm.pct}%</strong><small>${sm.days} / ${BI_DAYS}일</small></div></div>
       <div class="bi-herotx"><small>1년 1독 · 개역한글</small><b>${sm.days ? `${Math.min(biWeek(cur), 52)}주차` : '시작해 볼까요?'}</b><p class="muted small">${esc(paceTxt)}</p></div></div>
     ${today}
     <div class="stats-row bi-stats"><div class="stat"><b>${sm.streak}</b>연속 읽은 날</div><div class="stat"><b>${sm.chapters}</b>읽은 장 <small>/ 1,189</small></div><div class="stat"><b>${sm.books}</b>다 읽은 책 <small>/ 66</small></div></div>
@@ -4255,6 +4257,7 @@ function renderBiHome() {
     ${typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'bi-push') : ''}
   </section>`;
   if (typeof pushWire === 'function') { pushWire(app); pushRefresh('bi'); }
+  biAvFill();
   window.scrollTo(0, 0);
 }
 
