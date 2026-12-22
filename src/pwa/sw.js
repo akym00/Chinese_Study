@@ -129,3 +129,25 @@ self.addEventListener('fetch', (e) => {
   if (CACHEABLE_HOSTS.includes(url.hostname)) return e.respondWith(cacheFirst(req));
   // 그 밖(Firebase 로그인/데이터 통신 등)은 건드리지 않음
 });
+
+// 푸시 알림(한국사 새 문제 등, Firebase Cloud Messaging). 보내는 쪽은 data: {title, body, url} 만 보낸다.
+// 아이폰은 푸시를 받으면 반드시 알림을 띄워야 하므로 내용이 없어도 기본 문구로 띄운다.
+self.addEventListener('push', (e) => {
+  let j = {};
+  try { j = e.data ? e.data.json() : {}; } catch (err) { j = { data: { body: e.data && e.data.text() } }; }
+  const d = { ...(j.notification || {}), ...(j.data || {}) };
+  const title = d.title || '每天15分钟';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || '새 소식이 있어요.', icon: abs('icon-192.png'), badge: abs('icon-192.png'),
+    tag: d.tag || 'cn-study', data: { url: d.url || 'ko.html' },
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const target = abs((e.notification.data && e.notification.data.url) || 'ko.html');
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) { if (pageKey(w.url) === pageKey(target) && 'focus' in w) return w.focus(); }
+    return self.clients.openWindow(target);
+  })());
+});

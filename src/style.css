@@ -1772,3 +1772,14 @@ body.zh-ink .qz-ko .opt{font-size:var(--t-opt)!important}
 body.zh-ink #app .chip{font-size:var(--t-opt)}
 body.zh-ink .sx-b.sx-spk{font-size:1.25rem}
 body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /* 오른쪽 아래 🎤와 겹치지 않게(가운데 맞춤 유지) */
+
+/* 한국사 새 문제 배너·알림 받기(ko-push.js) */
+.kh-new{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:10px 10px 10px 14px;background:#fff8d6;border:1px solid #d9c46a;border-radius:12px;color:#4d4520;font-size:.95rem}
+.kh-new span{flex:1}
+.kh-new b{color:#a3401f}
+.kh-new-go{border:0;border-radius:9px;background:#5d6b3e;color:#f4f1df;padding:7px 12px;font-weight:700;font-size:.9rem;cursor:pointer}
+.kh-new-x{border:0;background:none;color:#7a7a58;font-size:1rem;padding:4px 6px;cursor:pointer}
+.kh-push{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.88rem;color:#5d6b3e}
+.kh-push span{flex:1}
+.kh-push button{border:1px solid #8f9a6a;border-radius:9px;background:#f4f1df;color:#4b5730;padding:6px 12px;font-size:.88rem;font-weight:700;cursor:pointer}
+.kh-push-note{margin:12px 0 0;font-size:.82rem;color:#7a7a58;line-height:1.5}
