@@ -336,6 +336,8 @@ async function cloudOnAuth(u) {
       CLOUD.pendingSubjects = null; S.subjectsUid = u.uid;
       if (S.profileUid && S.profileUid !== u.uid && !(sd && (sd.birthYear || sd.gender || sd.phone))) S.profile = null;   // 같은 기기에서 앞 사람의 생년·성별이 새 계정으로 넘어가지 않게
       S.profileUid = u.uid;
+      if (sd && typeof sd.photo === 'string') S.photo = sd.photo ? { uid: u.uid, data: sd.photo } : null;   // 프로필 사진(직접 올린 것): 서버 값이 기준
+      else if (S.photo && S.photo.uid !== u.uid) S.photo = null;
       if (sd && (sd.birthYear || sd.gender || sd.phone) && !(S.profile && (S.profile.birthYear || S.profile.gender || S.profile.phone))) S.profile = { birthYear: sd.birthYear || null, gender: sd.gender || null, phone: sd.phone || '' };
       if (sd && typeof sd.phone === 'string' && !CLOUD.phoneDirty) { S.profile = S.profile || { birthYear: null, gender: null }; S.profile.phone = sd.phone; }   // 서버 번호가 기준(다른 기기·관리자가 고친 번호)
       else if (S.profile && S.profile.phone && !(sd && typeof sd.phone === 'string')) CLOUD.phoneDirty = true;   // 서버에 아직 없는 번호(예전 버전에서 적은 것)는 올린다
@@ -633,6 +635,51 @@ async function cloudJoinRoom(code, name, sj) {
 }
 const myRooms = (sj) => Object.keys(CLOUD.rooms || {}).filter((k) => roomSubj(k) === sj);
 
+/* ---- 프로필 사진: 직접 올린 사진 → 없으면 구글 계정 사진 → 없으면 이름 첫 글자. 내 정보에만 보인다 ----
+ * 올린 사진은 정사각형 160px JPEG(약 5~10KB)로 줄여 private/{uid}.photo 에 넣는다(본인·관리자만 읽기 가능, 별도 저장소 불필요). */
+const myPhoto = (u) => (S.photo && S.photo.uid === u.uid && S.photo.data) || '';
+const googlePhoto = (u) => (u.photoURL ? u.photoURL.replace(/=s\d+-c$/, '=s192-c') : '');
+function avatarHTML(u) {
+  const src = myPhoto(u) || googlePhoto(u), nm = (u.displayName || u.email || '?').trim();
+  const ini = esc(Array.from(nm)[0] || '?');
+  return `<button type="button" class="me-av" id="me-av" aria-label="프로필 사진 바꾸기" data-ini="${ini}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : `<span>${ini}</span>`}</button>`;
+}
+async function photoShrink(file, size = 160) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('img')); i.src = url; });
+    const w = img.naturalWidth, h = img.naturalHeight, m = Math.min(w, h);
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+    g.drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, size, size);   // 가운데를 정사각형으로 잘라 줄임
+    return c.toDataURL('image/jpeg', 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function photoSave(u, data) {
+  S.photo = data ? { uid: u.uid, data } : null; save();
+  await CLOUD.db.doc(`private/${u.uid}`).set({ photo: data || '', photoAt: Date.now() }, { merge: true });
+}
+function photoWire(u) {
+  const f = document.getElementById('me-ph-file'), msg = (t) => { const m = document.getElementById('me-ph-msg'); if (m) m.textContent = t; };
+  if (!f) return;
+  const av = document.getElementById('me-av'), im = av.querySelector('img');
+  if (im) im.onerror = () => { av.innerHTML = `<span>${av.dataset.ini}</span>`; };   // 구글 사진을 못 불러오면 이름 첫 글자
+  const pick = () => f.click();
+  av.onclick = pick; document.getElementById('me-ph').onclick = pick;
+  f.onchange = async () => {
+    const file = f.files && f.files[0]; f.value = ''; if (!file) return;
+    msg('줄이는 중…');
+    let data; try { data = await photoShrink(file); } catch (e) { msg('이 사진은 열 수 없어요. 다른 사진(JPG·PNG)을 골라 주세요.'); return; }
+    msg('저장 중…');
+    try { await photoSave(u, data); toast('프로필 사진을 바꿨어요', 'good'); renderCloud(); }
+    catch (e) { msg(cloudErrText(e)); }
+  };
+  const del = document.getElementById('me-ph-del');
+  if (del) del.onclick = async () => {
+    if (!(await askConfirm(u.photoURL ? '올린 사진을 지우고 구글 계정 사진으로 되돌릴까요?' : '프로필 사진을 지울까요?', { ok: '지우기', no: '취소' }))) return;
+    try { await photoSave(u, ''); renderCloud(); } catch (e) { msg(cloudErrText(e)); }
+  };
+}
 async function renderCloudIn(tk) {
   const u = CLOUD.user, sj = curSubject(), AD = adapterOf(sj), sm = AD.summary();
   const myName = u.displayName || u.email, sjn = subjName(sj);
@@ -642,7 +689,9 @@ async function renderCloudIn(tk) {
   const $$ = (id) => document.getElementById(id) || {};
   const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
   const secHero = `<section class="panel">
-    <h2>${esc(myName)}님 <small class="muted">· ${esc(sjn)}</small></h2>
+    <div class="me-head">${avatarHTML(u)}<div class="me-hd"><h2>${esc(myName)}님 <small class="muted">· ${esc(sjn)}</small></h2>
+      <div class="me-ph"><button type="button" id="me-ph">${myPhoto(u) ? '사진 바꾸기' : '사진 올리기'}</button>${myPhoto(u) ? '<button type="button" id="me-ph-del">지우기</button>' : ''}<span class="muted" id="me-ph-msg">${myPhoto(u) ? '' : (u.photoURL ? '구글 계정 사진' : '')}</span></div>
+      <input type="file" id="me-ph-file" accept="image/*" hidden></div></div>
     ${AD.hero(sm)}
     <p class="hint" id="cl-status">${esc(AD.note)}</p>
     <div class="row"><button id="cl-sync">지금 저장</button><button id="cl-out">로그아웃</button></div>
@@ -719,6 +768,7 @@ async function renderCloudIn(tk) {
   if (typeof startPanelWire === 'function') startPanelWire();
   $$('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx('yes'); };
   phoneWire();
+  photoWire(u);
   $$('ac-form').onsubmit = async (ev) => {
     ev.preventDefault();
     const am = document.getElementById('ac-msg'), say = (t, c) => { am.textContent = t; am.className = 'build-msg ' + (c || ''); };

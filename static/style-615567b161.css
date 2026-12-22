@@ -1884,3 +1884,13 @@ body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /
 .le-more .le-xgo{background:linear-gradient(#4a453e,#35312b);box-shadow:0 4px 0 #1f1c18,0 6px 10px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.16)}
 .le-more .le-xgo:active:not(:disabled){box-shadow:0 1px 0 #1f1c18,0 2px 4px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.16)}
 body.zh-ink .lessonend #home.primary{background:#3a3631;border-color:#3a3631}
+
+/* 내 정보: 프로필 사진(직접 올린 사진 → 구글 사진 → 이름 첫 글자) */
+.me-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.me-hd{min-width:0;flex:1}
+.me-hd h2{margin:0 0 6px}
+.me-av{flex:none;width:68px;height:68px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.12);overflow:hidden;background:#e7efe2;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.me-av img{width:100%;height:100%;object-fit:cover;display:block}
+.me-av span{font-size:28px;font-weight:700;color:#4d7a3a}
+.me-ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.me-ph button{padding:4px 10px;font-size:13px;min-height:0}
