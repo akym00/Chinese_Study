@@ -1705,3 +1705,6 @@ body.zh-ink .dot.xtra.now{background:#5e564a;border-color:#5e564a;color:#fffdf8}
 .vc-syls.many .vc-syl small{font-size:.7rem;text-align:center}
 .vc-syls.many .vc-syl small.vc-tip{font-size:.66rem;max-width:none}
 .vc-syls.many .vc-syl b{font-size:1.2rem}
+/* 오늘의 단어: 한자를 양각(도드라진 글자)으로, 누르면 음각처럼 눌려 들어간다 */
+#wgrid .wcard .hanzi{text-shadow:-1px -1px 0 rgba(255,255,255,.95),1px 1px 0 rgba(58,68,30,.45),2px 3px 0 rgba(58,68,30,.22),3px 5px 6px rgba(58,68,30,.28);transition:text-shadow .08s ease,transform .08s ease}
+#wgrid .wcard:active .hanzi{transform:translateY(1px);text-shadow:1px 1px 0 rgba(255,255,255,.85),-1px -1px 0 rgba(58,68,30,.4)}
