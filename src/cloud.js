@@ -645,16 +645,95 @@ function avatarHTML(u) {
   const ini = esc(Array.from(nm)[0] || '?');
   return `<button type="button" class="me-av" id="me-av" aria-label="프로필 사진 바꾸기" data-ini="${ini}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : `<span>${ini}</span>`}</button>`;
 }
-async function photoShrink(file, size = 160) {
+// 고른 사진 파일 → 가운데 정사각형 캔버스(size px)
+async function photoSquare(file, size) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('img')); i.src = url; });
     const w = img.naturalWidth, h = img.naturalHeight, m = Math.min(w, h);
     const c = document.createElement('canvas'); c.width = c.height = size;
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+    g.imageSmoothingQuality = 'high';
     g.drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, size, size);   // 가운데를 정사각형으로 잘라 줄임
-    return c.toDataURL('image/jpeg', 0.82);
+    return c;
   } finally { URL.revokeObjectURL(url); }
+}
+function photoResize(src, size) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, size, size);
+  return c.toDataURL('image/jpeg', 0.82);
+}
+async function photoShrink(file, size = 160) { return photoResize(await photoSquare(file, size), size); }
+/* 「애니메이션 수채화풍」: 휴대폰 안에서만 바꾼다(밖으로 보내지 않음).
+ * 1) 쿠와하라 필터(4칸 중 가장 고른 칸의 평균)로 붓 자국처럼 면을 단순하게 → 2) 색을 부드러운 단계로 나누고 채도·밝기를 살짝 올림, 따뜻한 톤
+ * 3) 밝기 경계(소벨)에 갈색 윤곽선 → 4) 종이 결 같은 잔잔한 무늬 */
+function photoToon(src) {
+  const W = src.width, H = src.height, g0 = src.getContext('2d'), im = g0.getImageData(0, 0, W, H), d = im.data, N = W * H;
+  const R = 3, S = W + 1;
+  const iR = new Float64Array(S * (H + 1)), iG = new Float64Array(S * (H + 1)), iB = new Float64Array(S * (H + 1)), iL = new Float64Array(S * (H + 1)), iL2 = new Float64Array(S * (H + 1));
+  for (let y = 0; y < H; y++) {
+    let sr = 0, sg = 0, sb = 0, sl = 0, sl2 = 0;
+    for (let x = 0; x < W; x++) {
+      const k = (y * W + x) * 4, r = d[k], gg = d[k + 1], b = d[k + 2], l = 0.299 * r + 0.587 * gg + 0.114 * b;
+      sr += r; sg += gg; sb += b; sl += l; sl2 += l * l;
+      const o = (y + 1) * S + x + 1, u = y * S + x + 1;
+      iR[o] = iR[u] + sr; iG[o] = iG[u] + sg; iB[o] = iB[u] + sb; iL[o] = iL[u] + sl; iL2[o] = iL2[u] + sl2;
+    }
+  }
+  const box = (A, x0, y0, x1, y1) => A[(y1 + 1) * S + x1 + 1] - A[y0 * S + x1 + 1] - A[(y1 + 1) * S + x0] + A[y0 * S + x0];
+  const out = new Float32Array(N * 3), lum = new Float32Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let best = Infinity, br = 0, bg = 0, bb = 0;
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const x0 = Math.max(0, Math.min(x, x + dx * R)), x1 = Math.min(W - 1, Math.max(x, x + dx * R));
+      const y0 = Math.max(0, Math.min(y, y + dy * R)), y1 = Math.min(H - 1, Math.max(y, y + dy * R));
+      const n = (x1 - x0 + 1) * (y1 - y0 + 1), m = box(iL, x0, y0, x1, y1) / n, v = box(iL2, x0, y0, x1, y1) / n - m * m;
+      if (v < best) { best = v; br = box(iR, x0, y0, x1, y1) / n; bg = box(iG, x0, y0, x1, y1) / n; bb = box(iB, x0, y0, x1, y1) / n; }
+    }
+    const i = y * W + x; out[i * 3] = br; out[i * 3 + 1] = bg; out[i * 3 + 2] = bb; lum[i] = 0.299 * br + 0.587 * bg + 0.114 * bb;
+  }
+  { const t = new Float32Array(out), tl = new Float32Array(lum);   // 3×3 평균으로 칸 경계를 부드럽게
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let a = 0, b2 = 0, c2 = 0, l2 = 0, n = 0;
+      for (let yy = Math.max(0, y - 1); yy <= Math.min(H - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(W - 1, x + 1); xx++) { const j = yy * W + xx; a += t[j * 3]; b2 += t[j * 3 + 1]; c2 += t[j * 3 + 2]; l2 += tl[j]; n++; }
+      const i = y * W + x; out[i * 3] = a / n; out[i * 3 + 1] = b2 / n; out[i * 3 + 2] = c2 / n; lum[i] = l2 / n;
+    } }
+  const LV = 6, soft = (v) => { const q = Math.round(v / 255 * (LV - 1)) / (LV - 1) * 255; const f = v / 255 * (LV - 1) % 1, w = Math.min(1, Math.abs(f - 0.5) * 2.2); return v * (1 - 0.5 * w) + q * 0.5 * w; };   // 밝기 단계(경계는 부드럽게)
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, k = i * 4;
+    let r = out[i * 3], gg = out[i * 3 + 1], b = out[i * 3 + 2];
+    const l = lum[i];
+    r = l + (r - l) * 1.18; gg = l + (gg - l) * 1.18; b = l + (b - l) * 1.18;   // 채도 조금 올림
+    r = 255 * Math.pow(Math.max(0, r) / 255, 0.88); gg = 255 * Math.pow(Math.max(0, gg) / 255, 0.88); b = 255 * Math.pow(Math.max(0, b) / 255, 0.9);   // 밝고 따뜻하게
+    { const l0 = 0.299 * r + 0.587 * gg + 0.114 * b, l1 = soft(l0), f = l0 > 1 ? l1 / l0 : 1; r = r * f + 6; gg = gg * f + 2; b = b * f - 6; }   // 색은 그대로, 밝기만 단계로
+    // 윤곽선(소벨)
+    const L = (xx, yy) => lum[Math.min(H - 1, Math.max(0, yy)) * W + Math.min(W - 1, Math.max(0, xx))];
+    const gx = -L(x - 1, y - 1) - 2 * L(x - 1, y) - L(x - 1, y + 1) + L(x + 1, y - 1) + 2 * L(x + 1, y) + L(x + 1, y + 1);
+    const gy = -L(x - 1, y - 1) - 2 * L(x, y - 1) - L(x + 1, y - 1) + L(x - 1, y + 1) + 2 * L(x, y + 1) + L(x + 1, y + 1);
+    const e = Math.min(1, Math.max(0, (Math.hypot(gx, gy) - 45) / 90)) * 0.65;
+    r = r * (1 - e) + 62 * e; gg = gg * (1 - e) + 46 * e; b = b * (1 - e) + 40 * e;
+    const n = rnd() * 7;   // 종이 결
+    d[k] = Math.max(0, Math.min(255, r + n)); d[k + 1] = Math.max(0, Math.min(255, gg + n)); d[k + 2] = Math.max(0, Math.min(255, b + n));
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(im, 0, 0);
+  return c;
+}
+// 원본·수채화풍 미리 보기 → 'toon' | 'orig' | null
+function photoChoose(orig, toon) {
+  return new Promise((resolve) => {
+    const ov = document.createElement('div'); ov.className = 'modal-ov';
+    ov.innerHTML = `<div class="modal ph-choose" role="dialog" aria-modal="true"><p class="modal-msg">어떤 사진으로 할까요?</p>
+      <div class="ph-cmp"><button type="button" data-v="orig"><img alt="" src="${orig}"><span>원본</span></button><button type="button" data-v="toon" class="on"><img alt="" src="${toon}"><span>애니메이션 수채화풍</span></button></div>
+      <p class="muted small">사진은 이 휴대폰 안에서만 바뀌어요.</p>
+      <div class="row"><button type="button" data-no>취소</button><button type="button" class="primary" data-ok>이 사진으로 저장</button></div></div>`;
+    let v = 'toon';
+    ov.querySelectorAll('.ph-cmp button').forEach((b) => { b.onclick = () => { v = b.dataset.v; ov.querySelectorAll('.ph-cmp button').forEach((x) => x.classList.toggle('on', x === b)); }; });
+    const end = (r) => { ov.remove(); resolve(r); };
+    ov.querySelector('[data-ok]').onclick = () => end(v);
+    ov.querySelector('[data-no]').onclick = () => end(null);
+    document.body.appendChild(ov);
+  });
 }
 async function photoSave(u, data, thumb) {
   S.photo = data ? { uid: u.uid, data, thumb: thumb || '' } : null; save();
@@ -678,8 +757,11 @@ function photoWire(u) {
   av.onclick = pick; document.getElementById('me-ph').onclick = pick;
   f.onchange = async () => {
     const file = f.files && f.files[0]; f.value = ''; if (!file) return;
-    msg('줄이는 중…');
-    let data, thumb; try { data = await photoShrink(file); thumb = await photoShrink(file, 48); } catch (e) { msg('이 사진은 열 수 없어요. 다른 사진(JPG·PNG)을 골라 주세요.'); return; }
+    msg('그림풍으로 바꾸는 중…');
+    let sq, toon; try { sq = await photoSquare(file, 320); toon = photoToon(sq); } catch (e) { msg('이 사진은 열 수 없어요. 다른 사진(JPG·PNG)을 골라 주세요.'); return; }
+    msg('');
+    const pick = await photoChoose(photoResize(sq, 160), photoResize(toon, 160)); if (!pick) return;
+    const src = pick === 'toon' ? toon : sq, data = photoResize(src, 160), thumb = photoResize(src, 48);
     msg('저장 중…');
     try { await photoSave(u, data, thumb); toast('프로필 사진을 바꿨어요', 'good'); renderCloud(); }
     catch (e) { msg(cloudErrText(e)); }
