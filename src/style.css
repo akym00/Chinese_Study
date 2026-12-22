@@ -1856,3 +1856,8 @@ body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /
 .md-idwrap{display:flex;flex-direction:column;gap:12px;width:100%}
 .md-idwrap .card{width:100%;box-sizing:border-box;margin:0}
 .md-wtip .icon{display:inline;padding:0 4px;min-height:0;min-width:0;background:none;border:0;box-shadow:none;font-size:1rem}
+/* 일차 완료 화면 「더 하기 (선택)」(2026-12-22): 제목은 한 단계 크게, 진한 카키 바탕·흰 글자(테두리 없음),
+   제목↔버튼 간격 1.5배(8→12px), 늘어난 만큼 버튼 사이 간격을 줄임(10→6px), 버튼 테두리 연두색 */
+.le-more>b{display:inline-block;font-size:var(--t-opt,1.125rem);background:#8b8655;color:#fff;border:0;border-radius:8px;padding:5px 14px}
+.le-more .row{margin-top:12px;gap:6px}
+.le-more .row button,body.zh-ink .le-more .row button{border:1.5px solid #8fc153}
