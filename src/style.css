@@ -1791,3 +1791,27 @@ body.zh-ink #wgrid .wcard .py,body.zh-ink #wgrid .wcard .wko{padding:0 42px}   /
 .bi-push{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .me-push{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .push-note{font-size:.85rem;color:var(--muted);line-height:1.5;margin:10px 0 0}
+
+/* 중국어 시작 위치(zh-start.js) */
+.pb-seg i.pb-skip{background:repeating-linear-gradient(135deg,var(--lc) 0 3px,transparent 3px 6px);opacity:.45}
+.pb-own{font-size:.8rem;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.pb-sk{display:inline-block;width:14px;height:8px;border-radius:2px;background:repeating-linear-gradient(135deg,#b8322a 0 2px,transparent 2px 4px);opacity:.6}
+.st-ask b{font-size:1.05rem}
+.st-ask .row{margin:10px 0 0}
+.st-grp{margin-top:16px}
+.st-grp h3{font-size:1rem;margin:0 0 8px;color:var(--lc)}
+.st-grp h3 small{font-weight:400;color:var(--muted)}
+.st-weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.st-w{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 9px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:56px}
+.st-w b{font-size:.95rem}
+.st-w small{font-size:.72rem;color:var(--muted);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st-w.on{border-color:var(--lc);background:var(--lt);box-shadow:inset 0 0 0 1px var(--lc)}
+.st-w:disabled{opacity:.4}
+.st-bar{position:sticky;bottom:76px;z-index:5;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.st-bar.off{position:static;box-shadow:none}
+.st-bar p{margin:0 0 8px}
+.st-srs{display:block;font-size:.88rem;margin:0 0 10px;line-height:1.5}
+.st-dunno{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.9rem}
+.st-res{flex-wrap:wrap;justify-content:center}
+.rm-n.skip{opacity:.6;border-style:dashed}
+.day.skip .dn::after{content:" ↷";color:var(--muted)}

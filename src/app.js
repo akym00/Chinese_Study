@@ -1316,7 +1316,7 @@ async function openStampLesson(w, d, key) {
 const NAV = { stack: [], replay: false };
 const NAV_PAGES = { renderHome: 'home', renderRoadmap: 'roadmap', renderStats: 'stats', renderRecordings: 'recs', renderCloud: 'cloud', renderPre: 'pre',
   renderKoHome: 'home', renderKoExam: 'exam', renderKoStudy: 'study', renderKoAnalysis: 'analysis', renderTpHome: 'home', renderTpExam: 'exam', renderTpStudy: 'study',
-  renderWeek: null, renderPreLesson: null, renderStatDetail: null,
+  renderWeek: null, renderPreLesson: null, renderStatDetail: null, renderStartPick: null,
   renderBiDay: null, renderBiRecords: 'birec', renderBiNotes: 'birec' };   // 매일 성경: 홈에서 바로 연 읽기 화면에도 되돌아가기 버튼
 function navArgs(a) { return a.filter((x) => ['string', 'number', 'boolean'].includes(typeof x)); }
 function navBusy() { try { return !!(session || (typeof koMis !== 'undefined' && koMis)); } catch (e) { return false; } }
@@ -1389,12 +1389,13 @@ async function renderHome() {
   const segs = curriculum.stages.map((s, i) => {
     const L = LV(i), a0 = (s.from - 1) * DAYS_PER_WEEK, a1 = s.to * DAYS_PER_WEEK;
     const f = Math.max(0, Math.min(100, ((c - a0) / (a1 - a0)) * 100));
-    return `<div class="pb-seg${i === curLv ? ' now' : ''}${f >= 100 ? ' full' : ''}" style="flex:${s.to - s.from + 1};background:${L.tint}" title="${L.name} · ${s.from}~${s.to}주"><i style="width:${f}%;background:${L.color}"></i><span>${L.name}</span></div>`;
+    const fs = Math.max(0, Math.min(f, ((skipN() - a0) / (a1 - a0)) * 100));   // 건너뛴(인정) 구간은 빗금
+    return `<div class="pb-seg${i === curLv ? ' now' : ''}${f >= 100 && fs < 100 ? ' full' : ''}" style="flex:${s.to - s.from + 1};background:${L.tint}" title="${L.name} · ${s.from}~${s.to}주">${fs > 0 ? `<i class="pb-skip" style="width:${fs}%;--lc:${L.color}"></i>` : ''}<i style="left:${fs}%;width:${f - fs}%;background:${L.color}"></i><span>${L.name}</span></div>`;
   }).join('');
   const progress = `<section class="panel pbar">
     <div class="pb-head"><b>전체 진척률</b><b class="pb-pct">: ${pct.toFixed(1)}%</b></div>
     <div class="pb-track">${segs}</div>
-    <div class="pb-meta"><button class="pb-link" data-stat="cursor">${Math.min(c, TOTAL_SESSIONS)} / ${TOTAL_SESSIONS}일 · ${curWeek}주차</button></div>
+    <div class="pb-meta"><button class="pb-link" data-stat="cursor">${Math.min(c, TOTAL_SESSIONS)} / ${TOTAL_SESSIONS}일 · ${curWeek}주차</button>${skipN() ? `<span class="pb-own">직접 학습 ${ownDone()}일 · <i class="pb-sk"></i>건너뜀 ${skipN()}일</span>` : ''}</div>
   </section>`;
   const LVc = LV(curLv), lvVars = `--lv:${LVc.color};--lvt:${LVc.tint}`;   // 오늘 칸·도장판 테두리는 지금 학습 단계 색
 
@@ -1426,7 +1427,7 @@ async function renderHome() {
     <div class="muted small">${preAll ? '기초 과정을 마쳤어요. 필요하면 다시 복습할 수 있습니다.' : c === 0 && !preN ? '병음·성조가 처음이라면 1주차 전에 먼저 해 보세요. 진도에는 포함되지 않아요.' : `진도에 포함되지 않는 기초 과정 · ${preN} / 7 완료`}</div></div>
     <div class="row" style="margin:0"><button id="to-pre" class="${preAll ? '' : 'primary'}">${preAll ? '복습하기' : preN ? '이어서 하기' : '시작하기'}</button>
     ${preAll ? '' : '<button id="skip-pre">건너뛰기</button>'}</div></section>`;
-  app.innerHTML = preBox + progress + `
+  app.innerHTML = startAskHtml() + preBox + progress + `
     <section class="panel today-card" style="${lvVars}">
       <div class="tc-head"><div><div class="tc-sub">${w}주차 ${dayOf(c) + 1}일차${data ? ` · ${esc(String(data.theme).split(':')[0])}` : ''}</div><h2 class="tc-title">오늘의 15분</h2></div>
         <button class="tc-streak" data-stat="streak" aria-label="연속 학습일 자세히 보기"><i></i>연속 ${streak()}일</button></div>
@@ -1436,6 +1437,7 @@ async function renderHome() {
     ${data ? `<section class="panel" id="sb-box" style="${lvVars}">${stampBoardHTML(w, c, plan, data)}</section>` : ''}
     ${(() => { const ph = typeof pushHomeHtml === 'function' ? pushHomeHtml('zh', 'zh-push') : ''; return ph ? `<section class="panel">${ph}</section>` : ''; })()}`;
   if (typeof pushWire === 'function') { pushWire(app); pushRefresh('zh'); }
+  startAskWire();
   bindStampBoard(document.getElementById('sb-box'), c, plan, data);
   bamMsgs.forEach((m, k) => setTimeout(() => toast(m, 'good'), 300 + k * 1800));
   const sk = document.getElementById('skip-pre');
@@ -1559,8 +1561,8 @@ async function renderWeek(n) {
   const doneToday = !!S.completed[todayStr()];
   const days = DAY_TYPES.map((t, d) => {
     const idx = (n - 1) * DAYS_PER_WEEK + d;
-    const state = idx < S.cursor ? 'done' : idx === S.cursor ? 'now' : 'todo';
-    const label = state === 'done' ? '다시 학습' : state === 'now' ? (S.progress && S.progress.cursor === S.cursor ? '이어서 학습' : doneToday ? '다음 일차 학습' : '오늘 학습 시작') : '미리 보기';
+    const state = idx < S.cursor ? (idx < skipN() ? 'done skip' : 'done') : idx === S.cursor ? 'now' : 'todo';
+    const label = state === 'done skip' ? '건너뜀 · 학습하기' : state === 'done' ? '다시 학습' : state === 'now' ? (S.progress && S.progress.cursor === S.cursor ? '이어서 학습' : doneToday ? '다음 일차 학습' : '오늘 학습 시작') : '미리 보기';
     const disabled = '';
     return `<li class="day ${state}">
       <span class="dn">${d + 1}일차</span><span class="dm"><span class="dl">${esc(t.label)}</span><small class="dp">${esc(dayPreview(t.id, data))}</small></span>
@@ -3216,10 +3218,10 @@ async function renderRoadmap() {
     if (open) {
       const rows = [];
       for (let n = st.from, k = 0; n <= st.to; n++, k++) {
-        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st2 = n < cur ? 'done' : n === cur ? 'now' : themes[n] ? 'next' : 'lock';
+        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st2 = n < cur ? (n * DAYS_PER_WEEK <= skipN() && n * DAYS_PER_WEEK <= S.cursor ? 'done skip' : 'done') : n === cur ? 'now' : themes[n] ? 'next' : 'lock';
         const left = x < 0.5;
         const label = `<span class="rm-lb${left ? '' : ' r'}" style="${left ? `left:calc(${x} * (100% - 56px) + 64px)` : `right:calc(${1 - x} * (100% - 56px) + 64px)`}"><b>${n}주차</b>${themes[n] ? esc(themes[n]) : '준비 중'}${st2 === 'now' ? `<em>지금 ${dayN}일차</em>` : ''}</span>`;
-        rows.push(`<div class="rm-row"><button type="button" class="rm-n ${st2}" data-week="${n}" style="left:calc(${x} * (100% - 56px))" aria-label="${n}주차 ${esc(themes[n] || '준비 중')}">${st2 === 'done' ? '✓' : st2 === 'lock' ? '🔒' : st2 === 'now' ? '▶' : n}</button>${label}</div>`);
+        rows.push(`<div class="rm-row"><button type="button" class="rm-n ${st2}" data-week="${n}" style="left:calc(${x} * (100% - 56px))" aria-label="${n}주차 ${esc(themes[n] || '준비 중')}">${st2 === 'done skip' ? '↷' : st2 === 'done' ? '✓' : st2 === 'lock' ? '🔒' : st2 === 'now' ? '▶' : n}</button>${label}</div>`);
       }
       path = `<div class="rm-path">${rows.join('')}<div class="rm-end">🏁 ${esc(st.hsk)} 목표: ${esc(st.goal)}</div></div>`;
     }
@@ -3233,9 +3235,12 @@ async function renderRoadmap() {
   app.innerHTML = `
     <section class="panel rm-top"><h2>2년 로드맵 <small>(${cur} / ${TOTAL_WEEKS}주차)</small></h2>
       <p class="hint">챕터를 눌러 펼치고, 동그라미를 누르면 그 주차로 이동해요. 지금 위치는 <b>${cur}주차 ${dayN}일차</b>예요.</p>
-      <button class="lesson" id="rm-pre">🌱 0주차 · 사전학습 (병음·4성) — 진도 제외</button></section>
+      <button class="lesson" id="rm-pre">🌱 0주차 · 사전학습 (병음·4성) — 진도 제외</button>
+      ${skipN() ? `<p class="muted small">↷ 표시는 건너뛴 주차예요(${S.skip.week}주차부터 시작). 눌러서 자유롭게 공부할 수 있어요.</p>` : ''}
+      <button type="button" class="pb-link" id="rm-start">시작 위치 바꾸기 ›</button></section>
     ${chapters}`;
   const rp = document.getElementById('rm-pre'); if (rp) rp.onclick = () => renderPre();
+  const rs = document.getElementById('rm-start'); if (rs) rs.onclick = () => renderStartPick();
   app.querySelectorAll('[data-ch]').forEach((b2) => { b2.onclick = () => { const i = +b2.dataset.ch; if (rmOpen.has(i)) rmOpen.delete(i); else rmOpen.add(i); renderRoadmap(); }; });
   const nowEl = app.querySelector('.rm-n.now'); if (nowEl && !window.__rmScrolled) { window.__rmScrolled = true; setTimeout(() => nowEl.scrollIntoView({ block: 'center' }), 80); }
 }

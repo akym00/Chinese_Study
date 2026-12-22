@@ -91,6 +91,7 @@ function cloudSummary() {
   const sc = Object.values(S.checks || {}).filter((v) => typeof v === 'number');
   return {
     cursor: S.cursor,
+    skip: skipN(), own: ownDone(),   // 건너뛴(인정) 일차 · 직접 학습한 일차(순위는 직접 학습 기준)
     pct: Math.round(Math.min(100, (S.cursor / TOTAL_SESSIONS) * 100) * 10) / 10,
     week: Math.min(TOTAL_WEEKS, weekOf(S.cursor)),
     level: levelOfCursor(S.cursor),
@@ -160,11 +161,11 @@ const SUBJ_ADAPTER = {
     <div class="stats-row">${statBox(sm.pct + '%', '진척률')}${statBox(sm.cursor, '완료 일차')}${statBox(sm.score == null ? '-' : sm.score, '평균 성적')}${statBox(sm.hsk == null ? '-' : sm.hsk, 'HSK 모의')}${statBox(sm.streak, '연속 학습일')}</div>`; },
     note: '학습을 마칠 때마다 진척률이 서버에 자동 저장됩니다. (성적 = 주간 점검 점수의 평균)',
     sorts: [['pct', '진척율 순'], ['score', '성적 순']],
-    sortVal: (r, k) => (k === 'score' ? (r.score == null ? -1 : r.score) : (r.cursor || 0)),
-    tie: (r) => r.cursor || 0,
+    sortVal: (r, k) => (k === 'score' ? (r.score == null ? -1 : r.score) : (r.own ?? ((r.cursor || 0) - (r.skip || 0)))),   // 진척 순위는 직접 학습한 일차로
+    tie: (r) => r.own ?? ((r.cursor || 0) - (r.skip || 0)),
     cols: (detail) => `<th>#</th><th>이름</th><th>레벨</th><th>진척률</th><th>완료</th><th>성적</th><th>연속</th>${detail ? '<th>주간 점검</th>' : ''}<th>최근 학습</th>`,
     row: (r, i, detail) => { const Lr = LV(r.lv); const ck = Object.entries(r.checks || {}).sort((a, b) => a[0] - b[0]).map(([w, sc]) => `${w}주 ${sc}`).join(', ') || '-';
-      return `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td title="${Lr.name}">${Lr.icon} ${Lr.name}</td><td>${r.pct ?? 0}%</td><td>${r.cursor ?? 0}일차</td><td>${r.score == null ? '-' : r.score}</td><td>${r.streak ?? 0}일</td>${detail ? `<td>${esc(ck)}</td>` : ''}<td>${esc(r.last || '-')}</td>`; },
+      return `<td>${i + 1}</td><td>${esc(r.name || '-')}</td><td title="${Lr.name}">${Lr.icon} ${Lr.name}</td><td>${r.pct ?? 0}%</td><td>${r.own ?? ((r.cursor || 0) - (r.skip || 0))}일차${r.skip ? `<small class="muted" title="건너뛴 일차"> +↷${r.skip}</small>` : ''}</td><td>${r.score == null ? '-' : r.score}</td><td>${r.streak ?? 0}일</td>${detail ? `<td>${esc(ck)}</td>` : ''}<td>${esc(r.last || '-')}</td>`; },
   },
   ko: {
     live: true, levelScope: false,
@@ -236,7 +237,7 @@ async function cloudPush(event) {
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       ...(CLOUD.phoneDirty ? { phone: prof.phone || '' } : {}),   // 휴대폰 번호는 사용자가 바꾼 때만(관리자가 고친 번호를 덮지 않게)
       bam: bam.bal, bamTotal: bam.total,
-      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {} } } : { state: { bam, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
+      ...(zhOn ? { ...sm, checks: S.checks || {}, state: { cursor: S.cursor, skip: S.skip || null, startAsked: !!S.startAsked, completed: S.completed, checks: S.checks || {}, progress: S.progress || null, pre: S.pre || {}, preSkip: !!S.preSkip, bam, srs: S.srs || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {} } } : { state: { bam, biread: (S.bi && S.bi.done) || {}, bisecs: (S.bi && S.bi.secs) || {}, binotes: (S.bi && S.bi.notes) || {}, bipos: (S.bi && S.bi.pos) || {}, koq: (S.ko && S.ko.q) || {}, kodays: (S.ko && S.ko.days) || {}, koread: (S.ko && S.ko.read) || {}, tpq: (S.tp && S.tp.q) || {}, tpread: (S.tp && S.tp.read) || {}, tplang: (S.tp && S.tp.lang) || null } }),   // 중국어 진도는 중국어 페이지에서만 올린다
       ko: koSummary(),
       tp: tpSummary(),
       ...(typeof biSummary === 'function' && S.bi ? { bi: biSummary() } : {}),
@@ -309,6 +310,7 @@ async function cloudOnAuth(u) {
       else if (sb && (sb.rev || 0) > B().rev) { S.bam = sb; B(); changed = true; }
       B().uid = u.uid;
       if (st && (st.pre || st.preSkip) && preMerge(st.pre, st.preSkip)) { save(); changed = true; }
+      if (st && st.startAsked && !S.startAsked) { S.startAsked = true; save(); }
       if (st && st.koq && koMerge(st.koq)) { save(); changed = true; }
       if (st && st.kodays && koMergeDays(st.kodays)) { save(); changed = true; }
       if (st && st.koread && koMergeRead(st.koread)) { save(); changed = true; }
@@ -332,6 +334,7 @@ async function cloudOnAuth(u) {
       subjAuth = true; updateTitle(); splashProceed();
       if (curriculum && st && Number(st.cursor) > S.cursor && (S.cursor === 0 || await askConfirm(`서버에 더 진행된 기록(${st.cursor}일차 완료)이 있습니다.\n이 기기에 불러올까요?\n(현재 이 기기: ${S.cursor}일차 완료)`))) {
         S.cursor = Number(st.cursor);
+        S.skip = st.skip || null;
         S.completed = Object.assign({}, S.completed, st.completed || {});
         S.checks = Object.assign({}, S.checks, st.checks || {});
         S.progress = st.progress || null;
@@ -672,7 +675,7 @@ async function renderCloudIn(tk) {
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoom + secRank : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
+  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoom + secRank : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + (sj === 'zh' && typeof startPanelHtml === 'function' ? startPanelHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
   $$('cl-out').onclick = async () => {
     if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
     await CLOUD.auth.signOut(); renderCloud();
@@ -704,6 +707,7 @@ async function renderCloudIn(tk) {
   };
   $$('alarm-h').onchange = (e) => { S.alarmHours = +e.target.value; save(); };
   if (typeof pushWire === 'function') pushWire(app);
+  if (typeof startPanelWire === 'function') startPanelWire();
   $$('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx('yes'); };
   phoneWire();
   $$('ac-form').onsubmit = async (ev) => {
