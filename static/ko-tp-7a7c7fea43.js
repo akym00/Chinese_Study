@@ -4920,3 +4920,129 @@ app.addEventListener('click', (e) => {
     return biNoteDialog(x);
   }
 });
+
+/* ============ 모임방 대화 (2026-12-22 1단계: 앱 안 채팅) ============
+ * rooms/{코드}/msgs/{id} = { uid, name, text, at(서버 시각) }. 방 멤버만 읽고 쓴다(Firestore 규칙, src/FIREBASE-SETUP.md).
+ * 화면을 열어 둔 동안 onSnapshot 으로 바로 보이고, 내가 들어간 성경 방마다 최근 글을 지켜보며 안 읽은 수를 아래 메뉴 「모임방」에 띄운다.
+ * 읽은 곳은 이 기기 S.chatSeen[코드] = 마지막으로 본 글 시각(ms). 휴대폰 알림(앱이 꺼져 있을 때)은 2단계. */
+const CHAT = { watch: {}, unread: {}, last: {}, open: null };
+const chatSeen = () => (S.chatSeen = S.chatSeen || {});
+const chatMs = (d) => { const t = d.at; return t && t.toMillis ? t.toMillis() : (typeof t === 'number' ? t : Date.now()); };
+const chatBiRooms = () => (typeof myRooms === 'function' ? myRooms('bi') : []);
+
+function chatWatch() {
+  if (typeof CLOUD === 'undefined' || !CLOUD.db || !CLOUD.user || curSubject() !== 'bi') return;
+  const want = new Set(chatBiRooms());
+  for (const k of Object.keys(CHAT.watch)) if (!want.has(k)) { CHAT.watch[k](); delete CHAT.watch[k]; delete CHAT.unread[k]; }
+  for (const k of want) {
+    if (CHAT.watch[k]) continue;
+    CHAT.watch[k] = CLOUD.db.collection(`rooms/${k}/msgs`).orderBy('at', 'desc').limit(30).onSnapshot((snap) => {
+      const me = CLOUD.user && CLOUD.user.uid, seen = chatSeen()[k] || 0; let n = 0, last = 0;
+      snap.forEach((d) => { const x = d.data({ serverTimestamps: 'estimate' }), t = chatMs(x); last = Math.max(last, t); if (x.uid !== me && t > seen) n++; });
+      CHAT.last[k] = last;
+      CHAT.unread[k] = CHAT.open === k ? 0 : n;
+      chatBadges();
+    }, () => { /* 방이 없어졌거나 규칙이 아직 없음 */ });
+  }
+  chatBadges();
+  const h = location.hash.match(/^#chat=([A-Z0-9]{6})$/);   // 알림을 눌러 들어온 경우(2단계에서 씀)
+  if (h && want.has(h[1])) { history.replaceState(null, '', location.pathname + location.search); renderBiChat(h[1]); }
+}
+function chatReset() { Object.values(CHAT.watch).forEach((f) => f()); CHAT.watch = {}; CHAT.unread = {}; chatStop(); chatBadges(); }
+function chatBadges() {
+  const tot = Object.values(CHAT.unread).reduce((a, b) => a + b, 0);
+  const nb = document.querySelector('nav button[data-view="share"]');
+  if (nb) { let e = nb.querySelector('.nav-badge'); if (!e) { e = document.createElement('span'); e.className = 'nav-badge'; nb.appendChild(e); } e.textContent = tot > 99 ? '99+' : tot; e.hidden = !tot; }
+  document.querySelectorAll('[data-bix^="chat:"]').forEach((b) => { const n = CHAT.unread[b.dataset.bix.slice(5)] || 0; const s = b.querySelector('em'); if (s) { s.textContent = n > 99 ? '99+' : n; s.hidden = !n; } });
+}
+// 모임방 목록 한 줄에 붙는 대화 버튼 (cloud.js drawRooms 가 부른다)
+function chatBtnHTML(k) { const n = CHAT.unread[k] || 0; return `<button class="icon ch-open" data-bix="chat:${k}">💬 대화<em${n ? '' : ' hidden'}>${n}</em></button>`; }
+
+const chatTime = (t) => { const d = new Date(t), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const chatDay = (t) => { const d = new Date(t); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
+function chatAv(m) {
+  const nm = (m && m.name) || '?', ini = esc([...nm.trim()][0] || '?');
+  const src = m && typeof m.av === 'string' && (/^data:image\/jpeg;base64,/.test(m.av) || /^https:\/\//.test(m.av)) ? m.av : '';
+  return `<span class="ch-av"><i>${ini}</i>${src ? `<img src="${esc(src)}" alt="" onerror="this.remove()">` : ''}</span>`;
+}
+
+let chatUnsub = null;
+function chatStop() { if (chatUnsub) { chatUnsub(); chatUnsub = null; } CHAT.open = null; document.body.classList.remove('ch-typing'); }
+async function renderBiChat(code) {
+  const tk = ++viewToken; stopRec(); hideTip(); session = null; if (typeof biTimerStop === 'function') biTimerStop(); chatStop();
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
+  const name = (CLOUD.rooms && CLOUD.rooms[code]) || code;
+  app.innerHTML = `<section class="panel bi-chat"><div class="det-head"><button class="back-btn" data-bix="chatback" aria-label="돌아가기" title="돌아가기">←</button><h2>💬 ${esc(name)} <small class="muted" id="ch-cnt"></small></h2></div>
+    <div class="ch-list" id="ch-list"><p class="muted">대화를 불러오는 중…</p></div>
+    <form class="ch-form" id="ch-form"><textarea id="ch-in" rows="1" maxlength="500" placeholder="메시지 입력" enterkeyhint="send"></textarea><button type="submit" class="primary" id="ch-send" aria-label="보내기">보내기</button></form>
+    <p class="build-msg" id="ch-msg"></p></section>`;
+  if (!CLOUD.user || !CLOUD.db) { document.getElementById('ch-list').innerHTML = '<p class="muted">로그인하면 방 사람들과 대화할 수 있어요.</p>'; return; }
+  CHAT.open = code; CHAT.unread[code] = 0; chatBadges();
+  const list = document.getElementById('ch-list'), inp = document.getElementById('ch-in'), form = document.getElementById('ch-form');
+  const fit = () => {   // 목록이 화면에 꼭 맞게(키보드가 올라오면 줄어든다)
+    if (!document.getElementById('ch-list')) return;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const nav = document.body.classList.contains('ch-typing') ? 0 : ((document.querySelector('header nav') || {}).offsetHeight || 0);
+    list.style.height = Math.max(160, vh - list.getBoundingClientRect().top - form.offsetHeight - nav - 28) + 'px';
+  };
+  let members = {};
+  try { const ms = await CLOUD.db.collection(`rooms/${code}/members`).get(); ms.forEach((d) => { members[d.id] = d.data(); }); } catch (e) { /* 읽지 못해도 글은 보인다 */ }
+  if (tk !== viewToken) return;
+  document.getElementById('ch-cnt').textContent = Object.keys(members).length ? `${Object.keys(members).length}명` : '';
+  let first = true;
+  const draw = (msgs) => {
+    const me = CLOUD.user.uid, nearEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+    let html = '', prevDay = '', prevUid = '';
+    msgs.forEach((m, i) => {
+      const day = chatDay(m.t), nx = msgs[i + 1];
+      if (day !== prevDay) { html += `<div class="ch-day"><span>${day}</span></div>`; prevDay = day; prevUid = ''; }
+      const mine = m.uid === me, head = !mine && m.uid !== prevUid;
+      const showT = !nx || nx.uid !== m.uid || chatTime(nx.t) !== chatTime(m.t) || chatDay(nx.t) !== day;
+      const who = members[m.uid] || { name: m.name };
+      html += `<div class="ch-row${mine ? ' me' : ''}${head ? ' head' : ''}">${mine ? '' : head ? chatAv(who) : '<span class="ch-av sp"></span>'}<div class="ch-col">${head ? `<small class="ch-nm">${esc(who.name || m.name || '-')}</small>` : ''}<div class="ch-line"><div class="ch-bub"${mine ? ` data-bix="chatdel:${m.id}"` : ''}>${esc(m.text)}</div>${showT ? `<time>${chatTime(m.t)}</time>` : ''}</div></div></div>`;
+      prevUid = m.uid;
+    });
+    list.innerHTML = html || '<p class="muted ch-empty">아직 대화가 없어요. 오늘 읽은 말씀 이야기로 먼저 인사해 보세요 🙂</p>';
+    if (first || nearEnd) list.scrollTop = list.scrollHeight;
+    first = false;
+    const last = msgs.length ? msgs[msgs.length - 1].t : 0;
+    if (last > (chatSeen()[code] || 0)) { chatSeen()[code] = last; save(); }
+  };
+  chatUnsub = CLOUD.db.collection(`rooms/${code}/msgs`).orderBy('at', 'desc').limit(200).onSnapshot((snap) => {
+    if (tk !== viewToken) { chatStop(); return; }
+    const msgs = []; snap.forEach((d) => { const x = d.data({ serverTimestamps: 'estimate' }); msgs.push({ id: d.id, uid: x.uid, name: x.name, text: String(x.text || ''), t: chatMs(x) }); });
+    draw(msgs.reverse());
+  }, (e) => { if (tk === viewToken) list.innerHTML = `<p class="build-msg bad">${esc(/permission/i.test(String(e && (e.code || e.message))) ? '대화를 열 수 없어요. 관리자가 Firebase 보안 규칙에 「모임방 대화」를 추가해야 해요.' : cloudErrText(e))}</p>`; });
+  const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(110, inp.scrollHeight) + 'px'; fit(); };
+  inp.addEventListener('input', grow);
+  inp.addEventListener('focus', () => { document.body.classList.add('ch-typing'); setTimeout(() => { fit(); list.scrollTop = list.scrollHeight; }, 250); });
+  inp.addEventListener('blur', () => { setTimeout(() => { document.body.classList.remove('ch-typing'); fit(); }, 150); });
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); form.requestSubmit(); } });
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const text = inp.value.trim(); if (!text) return;
+    const btn = document.getElementById('ch-send'); btn.disabled = true;
+    const u = CLOUD.user;
+    try {
+      await CLOUD.db.collection(`rooms/${code}/msgs`).add({ uid: u.uid, name: (u.displayName || (u.email || '').split('@')[0]).slice(0, 40), text: text.slice(0, 500), at: firebase.firestore.FieldValue.serverTimestamp() });
+      inp.value = ''; grow(); list.scrollTop = list.scrollHeight;
+    } catch (err) { const m = document.getElementById('ch-msg'); if (m) { m.className = 'build-msg bad'; m.textContent = /permission/i.test(String(err && (err.code || err.message))) ? '보내지 못했어요. 이 방 멤버인지, 보안 규칙이 추가되었는지 확인해 주세요.' : cloudErrText(err); } }
+    btn.disabled = false; inp.focus();
+  };
+  if (window.visualViewport) window.visualViewport.onresize = fit;
+  window.onresize = fit;
+  fit();
+}
+app.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-bix]'); if (!el || curSubject() !== 'bi') return;
+  const s = el.dataset.bix;
+  if (s.startsWith('chat:')) return renderBiChat(s.slice(5));
+  if (s === 'chatback') { chatStop(); return go('share'); }
+  if (s.startsWith('chatdel:')) {
+    const code = CHAT.open; if (!code) return;
+    if (!(await askConfirm('이 메시지를 지울까요?'))) return;
+    try { await CLOUD.db.doc(`rooms/${code}/msgs/${s.slice(8)}`).delete(); } catch (err) { toast(cloudErrText(err), 'bad'); }
+  }
+});
+// 다른 화면으로 가면 대화 듣기를 끊는다(안 읽은 수 지켜보기는 계속)
+document.addEventListener('click', (e) => { const b = e.target.closest('nav button[data-view]'); if (b && CHAT.open) chatStop(); }, true);

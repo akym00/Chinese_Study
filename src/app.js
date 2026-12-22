@@ -1339,7 +1339,7 @@ const NAV = { stack: [], replay: false };
 const NAV_PAGES = { renderHome: 'home', renderRoadmap: 'roadmap', renderStats: 'stats', renderRecordings: 'recs', renderCloud: 'cloud', renderPre: 'pre',
   renderKoHome: 'home', renderKoExam: 'exam', renderKoStudy: 'study', renderKoAnalysis: 'analysis', renderTpHome: 'home', renderTpExam: 'exam', renderTpStudy: 'study',
   renderWeek: null, renderPreLesson: null, renderStatDetail: null, renderStartPick: null,
-  renderBiDay: null, renderBiRecords: 'birec', renderBiNotes: 'birec', renderBiEra: null };   // 매일 성경: 홈에서 바로 연 읽기 화면에도 되돌아가기 버튼
+  renderBiDay: null, renderBiRecords: 'birec', renderBiNotes: 'birec', renderBiEra: null, renderBiChat: 'share' };   // 매일 성경: 홈에서 바로 연 읽기 화면에도 되돌아가기 버튼
 function navArgs(a) { return a.filter((x) => ['string', 'number', 'boolean'].includes(typeof x)); }
 function navBusy() { try { return !!(session || (typeof koMis !== 'undefined' && koMis)); } catch (e) { return false; } }
 function navSync() {
