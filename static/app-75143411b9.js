@@ -3157,17 +3157,22 @@ async function exitSession() {
   go('home');
 }
 
-// 「더 하기」 한 가지만 하는 세션(진도·도장과 상관없음)
-function startExtra(st, type, week) {
-  session = { steps: [{ ...st, done: false }], i: 0, type, practice: false, free: true, extra: true, week, checkScore: null, lex: null, bam0: B().total };
+// 「더 하기」 세션(진도·도장과 상관없음): 일차 완료 화면에서 체크한 것을 순서대로 이어서 한다(2026-12-22).
+// 하나를 마치면 다음 것으로 자동으로 넘어가고, 다 마치면 완료 화면에서 다음 일차로. 도중에 나가면 그냥 다음 일차부터.
+function startExtra(sts, type, week, opt = {}) {
+  sts = Array.isArray(sts) ? sts : [sts];
+  session = { steps: sts.map((st) => ({ ...st, done: false })), i: 0, type, practice: false, free: true, extra: true, week, checkScore: null, lex: opt.lex || null, bam0: B().total, fromReal: !!opt.fromReal };
   renderStep();
 }
 function finish() {
   const { practice, free, week } = session;
   if (session.extra) {
+    const more = session.fromReal && S.cursor < TOTAL_SESSIONS;
     app.innerHTML = `<section class="panel center"><div class="resultpanda">${pandaFace('love')}</div><h2>더 하기 완료! 👍</h2>
-      <p class="muted">${esc(session.steps[0].title)}까지 해냈어요.</p><div class="row"><button id="home" class="primary wide">홈으로</button></div></section>`;
+      <p class="muted">${session.steps.map((x) => esc(x.title)).join(' · ')}까지 해냈어요.</p>
+      <div class="row">${more ? '<button id="again">다음 일차 이어서 학습 →</button>' : ''}<button id="home" class="primary">홈으로</button></div></section>`;
     document.getElementById('home').onclick = () => go('home');
+    const ag = document.getElementById('again'); if (ag) ag.onclick = () => startSession(false);
     session = null;
     return;
   }
@@ -3199,14 +3204,21 @@ function finish() {
     ${note}
     ${bamGain > 0 ? `<p class="bam-gain">${BAM.icon} <b>+${bamGain} ${BAM.name}</b></p><div class="muted small">${bamLines.map(esc).join(' · ')}</div>` : ''}
     ${bamNew.map((m) => `<p class="muted small">${esc(m)}</p>`).join('')}
-    ${real && extras.length ? `<div class="le-more"><b>더 하기 (선택)</b><div class="row">${extras.map((x, k) => `<button data-extra="${k}">+ ${esc(x.title)} (${x.min}분)</button>`).join('')}</div></div>` : ''}
+    ${real && extras.length ? `<div class="le-more"><b>더 하기 (선택)</b><div class="row">${extras.map((x, k) => `<label class="le-x"><input type="checkbox" data-extra="${k}" checked><span>${esc(x.title)} (${x.min}분)</span></label>`).join('')}</div>
+      <button type="button" id="le-xgo" class="le-xgo primary">고른 것 이어서 학습 →</button></div>` : ''}
     <div class="row">
       ${free ? '<button id="toweek">차시 화면으로</button>' : ''}
       ${more ? '<button id="again">다음 일차 이어서 학습 →</button>' : ''}
       <button id="home" class="primary">홈으로</button>
     </div>
   </section>`;
-  app.querySelectorAll('[data-extra]').forEach((b) => { b.onclick = () => startExtra(extras[+b.dataset.extra], dType, week); });
+  const xgo = document.getElementById('le-xgo'), lex = session.lex;
+  if (xgo) {
+    const boxes = [...app.querySelectorAll('[data-extra]')];
+    const upd = () => { const n = boxes.filter((x) => x.checked).length, m = boxes.reduce((t, x) => t + (x.checked ? extras[+x.dataset.extra].min : 0), 0); xgo.disabled = !n; xgo.textContent = n ? `고른 ${n}개 이어서 학습 (${m}분) →` : '할 것을 골라 주세요'; };
+    boxes.forEach((x) => x.addEventListener('change', upd)); upd();
+    xgo.onclick = () => { const sel = boxes.filter((x) => x.checked).map((x) => extras[+x.dataset.extra]); if (sel.length) startExtra(sel, dType, week, { fromReal: true, lex }); };
+  }
   document.getElementById('home').onclick = () => go('home');
   const tw = document.getElementById('toweek');
   if (tw) tw.onclick = () => renderWeek(week);
