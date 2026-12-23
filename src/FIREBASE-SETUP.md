@@ -147,3 +147,19 @@ service cloud.firestore {
 ## 모임방 초대 (2026-12-23)
 
 위 5번 규칙에서 `match /removed/{uid}` 바로 위에 `match /dir/...` 와 `match /invites/...` 두 덩어리를 넣고 **게시**한다. 넣기 전에는 「초대」 목록이 비어 있고 초대 보내기가 실패한다.
+
+## 모임방 알림 (2026-12-23, Blaze 요금제 · Cloud Functions)
+
+앱이 꺼져 있어도 모임방 새 글·초대가 휴대폰 알림으로 온다. 서버 코드는 `functions/index.js`(서울 리전, 1세대), 배포는 GitHub Actions `알림 서버 배포`(`.github/workflows/functions.yml`).
+
+1. **Blaze 요금제**: Firebase 콘솔 왼쪽 아래 요금제 「Spark」 → 「업그레이드」 → Blaze, 결제 계정(카드) 연결. 모임방 규모면 무료 한도(함수 호출 월 200만 회) 안이다.
+   예산 알림을 걸어 둔다: Google Cloud 콘솔 → 결제 → 「예산 및 알림」 → 예산 만들기(예: 월 5,000원, 50·90·100% 메일).
+2. **서비스 계정 권한**: Google Cloud 콘솔(console.cloud.google.com, 프로젝트 cn-study-4e619) → 「IAM 및 관리자」 → 「IAM」 →
+   GitHub 비밀값 `FIREBASE_SERVICE_ACCOUNT` JSON 의 `client_email`(보통 `firebase-adminsdk-…@cn-study-4e619.iam.gserviceaccount.com`) 줄의 연필 → 「다른 역할 추가」로 아래 4개:
+   - Firebase 관리자 (Firebase Admin)
+   - Cloud Functions 관리자 (Cloud Functions Admin)
+   - 서비스 계정 사용자 (Service Account User)
+   - Cloud Datastore 사용자 (Cloud Datastore User) ← 한국사 새 문제·공부 알림의 「권한 없음」 실패도 이것으로 풀린다
+3. main 에 `functions/` 가 올라오면 자동 배포. 다시 배포할 때는 Actions → 「알림 서버 배포」 → Run workflow.
+4. 보안 규칙은 바꿀 것이 없다(함수는 서비스 계정으로 읽는다). 알림을 받으려면 각 사용자가 매일 성경에서 「알림 받기」를 켜야 한다(`private/{uid}.pushBi`).
+   방마다 대화방 오른쪽 위 🔔/🔕 로 끄고 켠다(`private/{uid}.chatMute[코드]`).

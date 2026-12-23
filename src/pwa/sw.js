@@ -139,7 +139,7 @@ self.addEventListener('push', (e) => {
   const title = d.title || '每天15分钟';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '새 소식이 있어요.', icon: abs('icon-192.png'), badge: abs('icon-192.png'),
-    tag: d.tag || 'cn-study', data: { url: d.url || 'ko.html' },
+    tag: d.tag || 'cn-study', renotify: !!d.tag, data: { url: d.url || 'ko.html' },
   }));
 });
 self.addEventListener('notificationclick', (e) => {
@@ -147,7 +147,12 @@ self.addEventListener('notificationclick', (e) => {
   const target = abs((e.notification.data && e.notification.data.url) || 'ko.html');
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const w of wins) { if (pageKey(w.url) === pageKey(target) && 'focus' in w) return w.focus(); }
+    for (const w of wins) {
+      if (pageKey(w.url) === pageKey(target) && 'focus' in w) {   // 이미 열린 화면이면 앞으로 가져오고, 대화방 주소면 그 방을 열라고 알린다
+        if (new URL(target).hash) w.postMessage({ type: 'open', url: target });
+        return w.focus();
+      }
+    }
     return self.clients.openWindow(target);
   })());
 });

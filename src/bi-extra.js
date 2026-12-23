@@ -305,6 +305,13 @@ app.addEventListener('click', (e) => {
 const CHAT = { watch: {}, unread: {}, last: {}, open: null };
 const chatSeen = () => (S.chatSeen = S.chatSeen || {});
 const chatMs = (d) => { const t = d.at; return t && t.toMillis ? t.toMillis() : (typeof t === 'number' ? t : Date.now()); };
+const chatMuted = (code) => !!(S.chatMute && S.chatMute[code]);
+// 알림을 눌렀는데 앱이 이미 열려 있으면 sw.js 가 주소를 알려 준다 → 그 방으로
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => {
+  const d = e.data || {}; if (d.type !== 'open' || !d.url) return;
+  const h = String(d.url).match(/#chat=([A-Z0-9]{6})$/); if (!h || curSubject() !== 'bi') return;
+  if (CLOUD.rooms && CLOUD.rooms[h[1]]) renderBiChat(h[1]); else history.replaceState(null, '', '#chat=' + h[1]);   // 로그인 확인 뒤 chatWatch 가 연다
+});
 const chatBiRooms = () => (typeof myRooms === 'function' ? myRooms('bi') : []);
 
 function chatWatch() {
@@ -349,10 +356,12 @@ async function renderBiChat(code) {
   const tk = ++viewToken; stopRec(); hideTip(); session = null; if (typeof biTimerStop === 'function') biTimerStop(); chatStop();
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
   const name = (CLOUD.rooms && CLOUD.rooms[code]) || code;
-  app.innerHTML = `<section class="panel bi-chat"><div class="det-head"><button class="back-btn" data-bix="chatback" aria-label="돌아가기" title="돌아가기">←</button><h2>💬 ${esc(name)} <small class="muted" id="ch-cnt"></small></h2></div>
+  app.innerHTML = `<section class="panel bi-chat"><div class="det-head"><button class="back-btn" data-bix="chatback" aria-label="돌아가기" title="돌아가기">←</button><h2>💬 ${esc(name)} <small class="muted" id="ch-cnt"></small></h2><button type="button" class="ch-bell" id="ch-bell" data-bix="chatmute:${code}" aria-label="이 방 알림" title="이 방 알림">${chatMuted(code) ? '🔕' : '🔔'}</button></div>
+    ${typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'ch-push') : ''}
     <div class="ch-list" id="ch-list"><p class="muted">대화를 불러오는 중…</p></div>
     <form class="ch-form" id="ch-form"><textarea id="ch-in" rows="1" maxlength="500" placeholder="메시지 입력" enterkeyhint="send"></textarea><button type="submit" class="primary" id="ch-send" aria-label="보내기">보내기</button></form>
     <p class="build-msg" id="ch-msg"></p></section>`;
+  if (typeof pushWire === 'function') { pushWire(app); if (typeof pushRefresh === 'function') pushRefresh('bi'); }
   if (!CLOUD.user || !CLOUD.db) { document.getElementById('ch-list').innerHTML = '<p class="muted">로그인하면 방 사람들과 대화할 수 있어요.</p>'; return; }
   CHAT.open = code; CHAT.unread[code] = 0; chatBadges();
   const list = document.getElementById('ch-list'), inp = document.getElementById('ch-in'), form = document.getElementById('ch-form');
@@ -415,6 +424,14 @@ app.addEventListener('click', async (e) => {
   const s = el.dataset.bix;
   if (s.startsWith('chat:')) return renderBiChat(s.slice(5));
   if (s === 'chatback') { chatStop(); return go('share'); }
+  if (s.startsWith('chatmute:')) {   // 이 방 휴대폰 알림 켜기/끄기 → private/{uid}.chatMute[코드] (알림 서버가 읽는다)
+    const code = s.slice(9), m = !chatMuted(code);
+    (S.chatMute = S.chatMute || {})[code] = m; save();
+    el.textContent = m ? '🔕' : '🔔';
+    toast(m ? '이 방 알림을 껐어요' : '이 방 알림을 켰어요', 'good');
+    try { await CLOUD.db.doc(`private/${CLOUD.user.uid}`).set({ chatMute: { [code]: m } }, { merge: true }); } catch (err) { toast(cloudErrText(err), 'bad'); }
+    return;
+  }
   if (s.startsWith('chatdel:')) {
     const code = CHAT.open; if (!code) return;
     if (!(await askConfirm('이 메시지를 지울까요?'))) return;
