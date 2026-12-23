@@ -1864,7 +1864,8 @@ function pageGate(g, btn, label) {
   const chainNext = (l, chained) => {
     if (!g.chain) return;
     const sp = l.querySelector('.sp') ? l.querySelector('.sp').textContent.trim() : '';
-    if (!chained && sp !== 'A') return;
+    const first = !(l.previousElementSibling && l.previousElementSibling.matches('.line[data-zh]'));
+    if (!chained && sp !== 'A' && !first) return;   // 화면 첫 줄은 누가 말하든 이어서 끝까지, 중간의 B 줄만 누르면 그 줄만
     const nx = l.nextElementSibling;
     if (nx && nx.matches('.line[data-zh]')) { const b = nx.querySelector('button[data-say]'); if (b) setTimeout(() => { if (!b.isConnected) return; chainCall = true; b.click(); }, 350); }
   };
@@ -2087,13 +2088,20 @@ function stepLines(st, next) {
   const pair = st.kind === 'dialogue' || st.roleplay;
   const pages = [];
   const sizes = Array.isArray(st.pages) && st.pages.reduce((a, n) => a + n, 0) === st.lines.length ? st.pages : null;
-  if (sizes) { let i = 0; sizes.forEach((n) => { pages.push(st.lines.slice(i, i + n).map(html).join('')); i += n; }); }
+  if (sizes) {
+    // 2026-12-23: 화면이 B(대답)로 시작하면 앞 화면의 A(물음)와 떨어진 것 → 그 B 를 앞 화면으로 옮겨 화면마다 A 로 시작하게.
+    const cut = []; let i = 0; sizes.forEach((n) => { cut.push(i); i += n; });
+    const spOf = (j) => (st.lines[j] && st.lines[j].sp) || '';
+    for (let c = 1; c < cut.length; c++) if (spOf(cut[c]) && spOf(cut[c]) !== 'A' && spOf(cut[c] - 1) === 'A' && cut[c] + 1 < (cut[c + 1] ?? st.lines.length)) cut[c]++;
+    if (cut.length > 1 && st.lines.length - cut[cut.length - 1] === 1 && sizes[sizes.length - 1] > 1) cut.pop();   // 옮기고 나서 마지막 화면이 한 줄만 남으면 앞 화면에 붙임
+    cut.forEach((a, c) => pages.push(st.lines.slice(a, cut[c + 1] ?? st.lines.length).map(html).join('')));
+  }
   else for (let i = 0; i < st.lines.length; i += pair ? 2 : 1) pages.push(st.lines.slice(i, i + (pair ? 2 : 1)).map(html).join(''));
   const heard = new Set();   // 이 단계에서 이미 해 본 대사(이전 화면으로 돌아가도 유지)
   const role = (zh, sp) => (!mic ? 'say' : st.roleplay ? (sp && sp !== me ? 'say' : 'mic') : sp === 'A' ? 'say' : 'mic');   // 듣기 연습은 전부 🔊, 말하기 연습은 A=🔊·B(또는 화자 표시 없음)=🎤/녹음, 롤플레이는 상대=🔊·나=🎤
   const dlg = st.kind === 'dialogue';
   const rpHint = `<b>나는 ${me}역</b> · 내 대사는 한자를 가렸어요. 뜻을 보고 중국어로 말한 뒤(🎤) 「한자」로 확인하세요. 상대(${me === 'B' ? 'A' : 'B'}) 대사는 🔊로 들어요. <button type="button" class="sx-b rp-swap" data-rpswap>역할 바꾸기 → ${me === 'B' ? 'A' : 'B'}역</button>`;
-  pagedStep(pages, next, { hint: dlg ? '🔊나 문장 박스를 누르면 소리가 나고, A 대사를 들으면 이 화면의 나머지 대사가 이어서 나와요. 모르는 줄은 \'한글\'·\'한어병음\' 버튼으로 확인하세요.' : st.roleplay ? rpHint : hint, done: '마쳤어요 →', after: mic ? () => {
+  pagedStep(pages, next, { hint: dlg ? '🔊나 문장 박스를 누르면 소리가 나고, 첫 줄이나 A 대사를 들으면 이 화면의 나머지 대사가 이어서 나와요. 모르는 줄은 \'한글\'·\'한어병음\' 버튼으로 확인하세요.' : st.roleplay ? rpHint : hint, done: '마쳤어요 →', after: mic ? () => {
     hydrateRecs(); fitWfx(app);
     const sw = app.querySelector('[data-rpswap]'); if (sw) sw.onclick = () => { st.me = me === 'B' ? 'A' : 'B'; stepLines(st, next); };
   } : dlg ? () => fitWfx(app) : null, cls: dlg ? 'sx-paged' : (pair ? 'two' : (mic ? 'sx-paged' : '')), gate: { heard, role, chain: dlg } });
