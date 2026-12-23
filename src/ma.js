@@ -17,7 +17,58 @@ const maById = (id) => maAll().find((p) => p.id === id);
 const maTK = (u, t) => `${u}:${t}`;
 
 // 수식 표기: a^b → 위첨자
-function maFmt(s) { return esc(String(s)).replace(/\^(\d+|[a-z])/g, '<sup>$1</sup>').replace(/ \* /g, ' × '); }
+// 분수 a/b → 위아래 분수(숫자·영문자만, 앞의 −는 밖에). 답 문자열의 - 는 −
+function maFmt(s) {
+  return esc(String(s)).replace(/-/g, '−')
+    .replace(/([0-9a-z]+(?:\^\d+)?)\/([0-9a-z]+(?:\^\d+)?)/g, '<span class="mfr"><i>$1</i><i>$2</i></span>')
+    .replace(/\^(\d+|[a-z])/g, '<sup>$1</sup>').replace(/ \* /g, ' × ');
+}
+// 답 비교: 정수·소수·분수(−3/4) 모두 값으로. 기약분수가 아니어도 값이 같으면 정답
+function maNum(v) {
+  const t = String(v).replace('−', '-').trim(); if (!t || t === '-') return null;
+  const m = t.match(/^(-?)(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/); if (!m) return null;
+  const x = Number(m[2]) / (m[3] ? Number(m[3]) : 1); return m[1] ? -x : x;
+}
+const maSame = (a, b) => { const x = maNum(a), y = maNum(b); return x != null && y != null && isFinite(x) && Math.abs(x - y) < 1e-9; };
+/* 그림(문제·개념의 fig): {k:'line', min, max, pts:[[값, '이름']]} 수직선 · {k:'plane', r, pts:[[x, y, '이름']], f:['ax' 계수 | {inv:a}], poly:[[x,y]…]} 좌표평면
+   · {k:'graph', xs:[x축 눈금 끝, 간격], ys:[…], xl, yl, pts:[[x,y]…]} 1사분면 꺾은선(시간-거리 등) */
+function maFig(f) {
+  if (!f) return '';
+  const W = 300, txt = (x, y, t, a = 'middle', c = '#1d2433', sz = 12) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${sz}" fill="${c}">${esc(String(t).replace('-', '−'))}</text>`;
+  if (f.k === 'line') {
+    const H = 64, pad = 22, sx = (v) => pad + ((v - f.min) / (f.max - f.min)) * (W - 2 * pad); let g = `<line x1="8" y1="32" x2="${W - 8}" y2="32" stroke="#1d2433" stroke-width="1.5"/><path d="M${W - 8} 32l-7 -4v8z" fill="#1d2433"/>`;
+    const step = f.step || 1;
+    for (let v = f.min; v <= f.max + 1e-9; v += step) { const x = sx(v); g += `<line x1="${x}" y1="27" x2="${x}" y2="37" stroke="#1d2433"/>`; if (!f.nolab || v === 0) g += txt(x, 52, Math.round(v * 100) / 100, 'middle', '#5a6475', 11); }
+    (f.pts || []).forEach(([v, n]) => { const x = sx(v); g += `<circle cx="${x}" cy="32" r="4.5" fill="#e9822f"/>` + txt(x, 18, n, 'middle', '#c2551b', 13); });
+    return `<svg class="ma-fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="수직선">${g}</svg>`;
+  }
+  if (f.k === 'plane') {
+    const r = f.r || 5, S = W, c = S / 2, u = (S - 30) / (2 * r), X = (x) => c + x * u, Y = (y) => c - y * u; let g = '';
+    for (let i = -r; i <= r; i++) { g += `<line x1="${X(i)}" y1="${Y(-r)}" x2="${X(i)}" y2="${Y(r)}" stroke="#e8ebf1"/><line x1="${X(-r)}" y1="${Y(i)}" x2="${X(r)}" y2="${Y(i)}" stroke="#e8ebf1"/>`; }
+    g += `<line x1="6" y1="${c}" x2="${S - 6}" y2="${c}" stroke="#1d2433" stroke-width="1.3"/><line x1="${c}" y1="${S - 6}" x2="${c}" y2="6" stroke="#1d2433" stroke-width="1.3"/>`;
+    g += txt(S - 10, c - 6, 'x', 'end', '#1d2433', 13) + txt(c + 8, 16, 'y', 'start', '#1d2433', 13) + txt(c - 8, c + 14, 'O', 'middle', '#1d2433', 12);
+    for (let i = -r; i <= r; i++) if (i && (r <= 6 || i % 2 === 0)) g += txt(X(i), c + 14, i, 'middle', '#8a93a3', 10) + txt(c - 6, Y(i) + 4, i, 'end', '#8a93a3', 10);
+    (f.f || []).forEach((fn) => {
+      let d = '';
+      if (typeof fn === 'number') { const x1 = Math.max(-r, -r / Math.abs(fn || 1)), x2 = -x1; d = `M${X(x1)} ${Y(fn * x1)}L${X(x2)} ${Y(fn * x2)}`; }
+      else for (const sg of [-1, 1]) { let first = true; for (let x = Math.abs(fn.inv) / r; x <= r + 1e-9; x += 0.05) { const xx = sg * x, yy = fn.inv / xx; if (Math.abs(yy) > r) continue; d += `${first ? 'M' : 'L'}${X(xx).toFixed(1)} ${Y(yy).toFixed(1)}`; first = false; } }
+      g += `<path d="${d}" fill="none" stroke="#2b5fd9" stroke-width="2"/>`;
+    });
+    if (f.poly) g += `<polygon points="${f.poly.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="rgba(233,130,47,.15)" stroke="#e9822f" stroke-width="1.5"/>`;
+    (f.pts || []).forEach(([x, y, n]) => { g += `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#e9822f"/>` + (n ? txt(X(x) + 7, Y(y) - 6, n, 'start', '#c2551b', 13) : ''); });
+    return `<svg class="ma-fig sq" viewBox="0 0 ${S} ${S}" role="img" aria-label="좌표평면">${g}</svg>`;
+  }
+  if (f.k === 'graph') {
+    const H = 210, L = 40, B = 180, R = W - 14, T = 14, [xm, xd] = f.xs, [ym, yd] = f.ys, X = (x) => L + (x / xm) * (R - L), Y = (y) => B - (y / ym) * (B - T); let g = '';
+    for (let x = xd; x <= xm; x += xd) g += `<line x1="${X(x)}" y1="${B}" x2="${X(x)}" y2="${T}" stroke="#eceff4"/>` + txt(X(x), B + 14, x, 'middle', '#5a6475', 10);
+    for (let y = yd; y <= ym; y += yd) g += `<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="#eceff4"/>` + txt(L - 5, Y(y) + 4, y, 'end', '#5a6475', 10);
+    g += `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#1d2433"/><line x1="${L}" y1="${B}" x2="${L}" y2="${T - 4}" stroke="#1d2433"/>` + txt(L - 5, B + 14, 'O', 'end', '#1d2433', 11);
+    g += txt(R, B + 28, f.xl || '', 'end', '#1d2433', 11) + txt(L + 4, T - 2, f.yl || '', 'start', '#1d2433', 11);
+    g += `<polyline points="${f.pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="#2b5fd9" stroke-width="2.2"/>`;
+    return `<svg class="ma-fig" viewBox="0 0 ${W} ${H + 12}" role="img" aria-label="그래프">${g}</svg>`;
+  }
+  return '';
+}
 
 function maNav() {
   const nav = document.querySelector('nav'); if (!nav || nav.dataset.ma) return;
@@ -111,7 +162,44 @@ const MA_GEN = {
     T7: () => { for (;;) { const a = maRnd(4, 30), b = maRnd(4, 30); if (a === b || maGcd(a, b) === 1 || a % b === 0 || b % a === 0) continue; const l = (a * b) / maGcd(a, b);
       return { t: 'T7', lv: 1, q: `${a}와(과) ${b}의 최소공배수를 구하시오.`, a: l, hint: ['두 수를 소인수분해 해요.', `${a} = ${maFacStr(maFac(a))}, ${b} = ${maFacStr(maFac(b))}`, '모든 소인수, 큰 지수'], sol: [`${a} = ${maFacStr(maFac(a))}, ${b} = ${maFacStr(maFac(b))}`, `최소공배수 = ${maFacStr(maFac(l))} = ${l}`] }; } },
   },
+  // 2~5단원 숫자 바꿔 풀기 (2026-12-23)
+  'm1-02': {
+    T5: () => { const a = maNz(12), b = maNz(12), sub = Math.random() < 0.5, r = sub ? a - b : a + b;
+      return { t: 'T5', lv: 1, q: `${maSg(a)} ${sub ? '−' : '+'} ${maSg(b)} 을 계산하시오.`, a: r, hint: sub ? ['뺄셈은 빼는 수의 부호를 바꾸어 더해요.', `${maSg(a)} + ${maSg(-b)}`, '부호가 같으면 합, 다르면 차'] : ['부호가 같으면 절댓값의 합', '부호가 다르면 절댓값의 차', '절댓값이 큰 수의 부호'], sol: [sub ? `${maSg(a)} − ${maSg(b)} = ${maSg(a)} + ${maSg(-b)}` : `${maSg(a)} + ${maSg(b)}`, `= ${r}`] }; },
+    T6: () => { const a = maNz(9), b = maNz(9), c = maNz(5), r = a * b * c, neg = [a, b, c].filter((x) => x < 0).length;
+      return { t: 'T6', lv: 1, q: `${maSg(a)} × ${maSg(b)} × ${maSg(c)} 를 계산하시오.`, a: r, hint: ['음수의 개수를 세요.', `음수 ${neg}개 → ${neg % 2 ? '−' : '+'}`, '절댓값끼리 곱해요.'], sol: [`음수 ${neg}개 → 부호 ${neg % 2 ? '−' : '+'}`, `${Math.abs(a)} × ${Math.abs(b)} × ${Math.abs(c)} = ${Math.abs(r)}`, `= ${r}`] }; },
+    T7: () => { const b = maNz(9), k = maNz(9), a = b * k;
+      return { t: 'T7', lv: 1, q: `${maSg(a)} ÷ ${maSg(b)} 를 계산하시오.`, a: k, hint: ['나눗셈의 부호도 곱셈과 같아요.', `부호가 ${(a < 0) === (b < 0) ? '같으면 +' : '다르면 −'}`, `${Math.abs(a)} ÷ ${Math.abs(b)} = ${Math.abs(k)}`], sol: [`${Math.abs(a)} ÷ ${Math.abs(b)} = ${Math.abs(k)}`, `= ${k}`] }; },
+  },
+  'm1-03': {
+    T2: () => { const x = maNz(5), a = maNz(6), b = maNz(9), sq = Math.random() < 0.4, r = sq ? x * x + a * x : a * x + b, e = sq ? `x^2 ${maTerm(a, 'x')}` : `${maTerm(a, 'x', true)} ${maTerm(b, '')}`;
+      return { t: 'T2', lv: 1, q: `x = ${x} 일 때, ${e} 의 값을 구하시오.`, a: r, hint: ['음수는 괄호에 넣어 대입해요.', `x 자리에 (${x})`, sq ? `(${x})^2 = ${x * x}` : `${a} × (${x}) = ${a * x}`], sol: [sq ? `(${x})^2 + ${a} × (${x}) = ${x * x} + (${a * x})` : `${a} × (${x}) + (${b}) = ${a * x} + (${b})`, `= ${r}`] }; },
+    T4: () => { const k = maNz(6), a = maNz(5), b = maNz(9);
+      return { t: 'T4', lv: 1, q: `${k}(${maTerm(a, 'x', true)} ${maTerm(b, '')}) 를 간단히 하면 px + q 이다. p + q 의 값을 구하시오.`, a: k * a + k * b, hint: ['분배법칙: 두 항 모두에 곱해요.', `${k} × ${a}x = ${k * a}x`, `${k} × (${b}) = ${k * b}`], sol: [`= ${maTerm(k * a, 'x', true)} ${maTerm(k * b, '')}`, `p + q = ${k * a} + (${k * b}) = ${k * a + k * b}`] }; },
+    T5: () => { const a = maNz(7), b = maNz(9), c = maNz(7), d = maNz(9), p = a - c, q = b - d;
+      return { t: 'T5', lv: 1, q: `(${maTerm(a, 'x', true)} ${maTerm(b, '')}) − (${maTerm(c, 'x', true)} ${maTerm(d, '')}) 를 간단히 했을 때, x 의 계수와 상수항의 합을 구하시오.`, a: p + q, hint: ['괄호 앞이 − 면 괄호 안 부호를 모두 바꿔요.', `−(${maTerm(c, 'x', true)} ${maTerm(d, '')}) = ${maTerm(-c, 'x', true)} ${maTerm(-d, '')}`, '동류항끼리 모아요.'], sol: [`${maTerm(a, 'x', true)} ${maTerm(b, '')} ${maTerm(-c, 'x')} ${maTerm(-d, '')}`, `= ${p ? maTerm(p, 'x', true) : '0x'} ${maTerm(q, '')}`, `${p} + (${q}) = ${p + q}`] }; },
+  },
+  'm1-04': {
+    T4: () => { for (;;) { const x = maNz(9), a = maNz(9), c = maNz(9); if (a === c) continue; const b = maNz(15), d = (a - c) * x + b; if (Math.abs(d) > 60) continue;
+      return { t: 'T4', lv: 1, q: `일차방정식 ${maTerm(a, 'x', true)} ${maTerm(b, '')} = ${maTerm(c, 'x', true)} ${maTerm(d, '')} 의 해를 구하시오.`, a: x, hint: ['x 항은 좌변, 상수항은 우변으로 이항', `${a - c}x = ${d - b}`, `양변 ÷ (${a - c})`], sol: [`${maTerm(a, 'x', true)} ${maTerm(-c, 'x')} = ${d} ${maTerm(-b, '')}`, `${a - c}x = ${d - b}`, `x = ${x}`] }; } },
+    T5: () => { for (;;) { const x = maNz(8), m = maRnd(2, 5), p = maNz(6), n = maNz(7); if (m === n) continue; const q = m * (x + p) - n * x; if (Math.abs(q) > 60) continue;
+      return { t: 'T5', lv: 1, q: `일차방정식 ${m}(x ${maTerm(p, '')}) = ${maTerm(n, 'x', true)} ${maTerm(q, '')} 의 해를 구하시오.`, a: x, hint: ['괄호를 먼저 풀어요.', `${m}x ${maTerm(m * p, '')} = ${maTerm(n, 'x', true)} ${maTerm(q, '')}`, `${m - n}x = ${q - m * p}`], sol: [`${m}x ${maTerm(m * p, '')} = ${maTerm(n, 'x', true)} ${maTerm(q, '')}`, `${m - n}x = ${q - m * p}`, `x = ${x}`] }; } },
+    T6: () => { for (;;) { const s = maNz(5), a = maNz(7), b = maNz(9), c = maNz(5); const d = a * s + b - c * s; if (Math.abs(d) > 50) continue;
+      return { t: 'T6', lv: 1, q: `x = ${s} 가 방정식 ax ${maTerm(b, '')} = ${maTerm(c, 'x', true)} ${maTerm(d, '')} 의 해일 때, 상수 a 의 값을 구하시오.`, a, hint: ['해를 대입하면 참이 돼요.', `${s}a ${maTerm(b, '')} = ${c * s} ${maTerm(d, '')}`, `${s}a = ${c * s + d - b}`], sol: [`x = ${s} 대입: ${s}a ${maTerm(b, '')} = ${c * s + d}`, `${s}a = ${c * s + d - b}`, `a = ${a}`] }; } },
+  },
+  'm1-05': {
+    T2: () => { const x = Math.random() < 0.15 ? 0 : maNz(9), y = maNz(9), k = x === 0 ? 4 : x > 0 ? (y > 0 ? 0 : 3) : (y > 0 ? 1 : 2);
+      return { t: 'T2', lv: 1, q: `점 (${x}, ${y}) 는 제몇 사분면 위의 점인가?`, ch: MA_Q4, a: k, hint: ['x좌표, y좌표의 부호를 보세요.', '(+, +) 1 · (−, +) 2 · (−, −) 3 · (+, −) 4', '축 위의 점은 어느 사분면에도 속하지 않아요.'], sol: [`(${x}, ${y}) → ${MA_Q4[k]}`] }; },
+    T5: () => { const a = maNz(6), x1 = maNz(5), x2 = maNz(8);
+      return { t: 'T5', lv: 1, q: `y 가 x 에 정비례하고, x = ${x1} 일 때 y = ${a * x1} 이다. x = ${x2} 일 때 y 의 값을 구하시오.`, a: a * x2, hint: ['y = ax 로 놓아요.', `${a * x1} = ${x1}a`, `a = ${a}`], sol: [`a = ${a * x1} ÷ (${x1}) = ${a}`, `y = ${a}x 에 x = ${x2} → y = ${a * x2}`] }; },
+    T7: () => { const a = maPick([12, 18, 24, 30, 36, -12, -18, -24, -36]), ds = []; for (let d = -12; d <= 12; d++) if (d && a % d === 0) ds.push(d); const x1 = maPick(ds); let x2 = maPick(ds); if (x2 === x1) x2 = -x1;
+      return { t: 'T7', lv: 1, q: `y 가 x 에 반비례하고, x = ${x1} 일 때 y = ${a / x1} 이다. x = ${x2} 일 때 y 의 값을 구하시오.`, a: a / x2, hint: ['y = a/x 로 놓아요.', 'a = xy', `a = ${x1} × (${a / x1}) = ${a}`], sol: [`a = ${a} → y = ${a}/x`, `x = ${x2} → y = ${a / x2}`] }; },
+  },
 };
+const maNz = (m) => { const v = maRnd(1, m); return Math.random() < 0.5 ? -v : v; };
+const maSg = (n) => `(${n > 0 ? '+' : ''}${n})`;
+// 항 쓰기: maTerm(−3, 'x', true) → '−3x', maTerm(5, '') → '+ 5', maTerm(1, 'x') → '+ x'
+function maTerm(n, v, first) { const ab = Math.abs(n), body = v ? `${ab === 1 ? '' : ab}${v}` : `${ab}`; return first ? `${n < 0 ? '−' : ''}${body}` : `${n < 0 ? '−' : '+'} ${body}`; }
 function maGen(u, t) { const g = MA_GEN[u] && MA_GEN[u][t]; if (!g) return null; const p = g(); return { ...p, u, id: `g:${u}:${t}:${Date.now()}${maRnd(0, 999)}`, gen: true }; }
 
 /* ---- 오늘의 15분 ---- */
@@ -217,7 +305,7 @@ function renderMaConcept(u, cid, then) {
   app.innerHTML = `<section class="ma-concept">
     <small class="muted">${esc(maUnit(u).name)} · 개념 ${i + 1}/${C.concepts.length}</small><h2>📘 ${esc(c.title)}</h2>
     <ul class="ma-cbody">${c.body.map((l) => `<li>${maFmt(l).replace(/&lt;(\/?)b&gt;/g, '<$1b>')}</li>`).join('')}</ul>
-    <div class="ma-ex"><b>예</b> ${maFmt(c.ex)}</div>
+    <div class="ma-ex"><b>예</b> ${maFmt(c.ex)}</div>${maFig(c.fig)}
     <div class="ma-miss"><b>⚠️ 자주 틀리는 곳</b><p>${maFmt(c.miss)}</p></div>
     ${maS().teach && c.tip ? `<div class="ma-tip"><b>👩‍🏫 가르치는 요령</b><p>${maFmt(c.tip)}</p></div>` : ''}
     ${then ? '<button type="button" class="ma-go" id="ma-then">문제 풀러 가기 ›</button>' : ts.map(([t, nm]) => `<button type="button" class="ma-go" data-ma="type:${u}:${t}">✏️ ${esc(nm)} 문제 풀기</button>`).join('')}
@@ -296,17 +384,18 @@ function maShow() {
   const p = MS.list[MS.i]; MS.tries = 0; MS.hints = 0; MS.pick = null; MS.input = ''; MS.done = false;
   if (MS.pad) { maPadSave(MS.prevId, MS.pad.strokes()); MS.pad.destroy(); MS.pad = null; }
   MS.prevId = p.id;
+  el.classList.toggle('hasfig', !!p.fig);
   el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span><button type="button" class="ms-rot" aria-label="가로 보기">⟳ 가로</button><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
     <div class="ms-body"><section class="ms-q">
       <div class="ms-meta"><span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
-      <div class="ms-text">${maFmt(p.q)}</div>
+      <div class="ms-text">${maFmt(p.q)}</div>${maFig(p.fig)}
       ${p.ch ? `<div class="ms-ch">${p.ch.map((c, i) => `<button type="button" data-ch="${i}"><span>${'①②③④⑤'[i]}</span>${maFmt(c)}</button>`).join('')}</div>`
         : '<button type="button" class="ms-ans" id="ms-ans">답 <b id="ms-val">입력</b></button>'}
       <div class="ms-hints"></div><div class="ms-res"></div>
       <div class="ms-act"><button type="button" class="ms-hint">💡 힌트</button>${p.ch ? '<button type="button" class="ms-ok" disabled>확인</button>' : ''}</div>
     </section><section class="ms-pad"></section></div>
     <div class="ms-kp" hidden><div class="ms-kpv"><span id="ms-kpv"></span><button type="button" data-k="close" aria-label="닫기">⌄</button></div>
-      <div class="ms-keys">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '⌫'].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="ok" class="ok">확인</button></div></div>`;
+      <div class="ms-keys">${['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '.', '−', '0'].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="ok" class="ok">확인</button></div></div>`;
   MS.pad = maPad(el.querySelector('.ms-pad'), { strokes: (maPads()[p.id] || {}).s || [] });
   el.querySelector('.ms-x').onclick = () => maClose();
   maRotWire(el, () => MS && MS.pad);
@@ -318,17 +407,19 @@ function maShow() {
   el.querySelector('.ms-kp').addEventListener('click', (e) => {
     const k = e.target.closest('[data-k]'); if (!k) return; const v = k.dataset.k;
     if (v === 'close') return maKeypad(false);
-    if (v === 'ok') { if (MS.input && MS.input !== '-') { maKeypad(false); maCheck(); } return; }
+    if (v === 'ok') { if (maNum(MS.input) != null) { maKeypad(false); maCheck(); } return; }
     if (v === '⌫') MS.input = MS.input.slice(0, -1);
     else if (v === '−') MS.input = MS.input.startsWith('-') ? MS.input.slice(1) : '-' + MS.input;
-    else if (MS.input.replace('-', '').length < 7) MS.input += v;
-    el.querySelector('#ms-kpv').textContent = MS.input.replace('-', '−'); el.querySelector('#ms-val').textContent = MS.input ? MS.input.replace('-', '−') : '입력';
+    else if (v === '/') { if (MS.input.replace('-', '') && !MS.input.includes('/') && !MS.input.endsWith('.')) MS.input += '/'; }
+    else if (v === '.') { const last = MS.input.split('/').pop(); if (!last.includes('.')) MS.input += (last ? '' : '0') + '.'; }
+    else if (MS.input.replace('-', '').length < 9) MS.input += v;
+    el.querySelector('#ms-kpv').innerHTML = maFmt(MS.input); el.querySelector('#ms-val').innerHTML = MS.input ? maFmt(MS.input) : '입력';
   });
 }
 function maKeypad(on) {
   const el = document.querySelector('.ma-solve'); if (!el) return;
   el.querySelector('.ms-kp').hidden = !on; el.classList.toggle('kp', on);
-  el.querySelector('#ms-kpv').textContent = MS.input.replace('-', '−');
+  el.querySelector('#ms-kpv').innerHTML = maFmt(MS.input);
 }
 function maHint() {
   const p = MS.list[MS.i], el = document.querySelector('.ma-solve'); if (!p.hint || MS.hints >= p.hint.length) return;
@@ -339,7 +430,7 @@ function maHint() {
 }
 function maCheck() {
   const p = MS.list[MS.i], el = document.querySelector('.ma-solve');
-  const right = p.ch ? MS.pick === p.a : Number(MS.input) === p.a;
+  const right = p.ch ? MS.pick === p.a : maSame(MS.input, p.a);
   MS.tries++;
   if (MS.tries === 1) maRecord(p, right);
   else if (right) maRecordRetry(p);
@@ -360,7 +451,7 @@ function maCheck() {
 function maReveal(p, res) {
   const el = document.querySelector('.ma-solve');
   el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', +b.dataset.ch === p.a));
-  res.innerHTML = `<div class="ms-r no"><b>정답: ${p.ch ? '①②③④⑤'[p.a] + ' ' + maFmt(p.ch[p.a]) : maFmt(String(p.a).replace('-', '−'))}</b> <small>오답노트에 넣었어요</small></div>`;
+  res.innerHTML = `<div class="ms-r no"><b>정답: ${p.ch ? '①②③④⑤'[p.a] + ' ' + maFmt(p.ch[p.a]) : maFmt(String(p.a))}</b> <small>오답노트에 넣었어요</small></div>`;
   maSolution(res);
 }
 function maSolution(res) {
