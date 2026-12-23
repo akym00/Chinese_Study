@@ -26,7 +26,7 @@ function newCount() {
 }
 
 (async () => {
-  let title = '한국사 새 문제', body;
+  let title = '📜 한국사 · 새 문제', body;
   if (manual) body = manual;
   else {
     if (!base || /^0+$/.test(base)) { console.log('비교할 이전 커밋이 없어 건너뜀'); return; }

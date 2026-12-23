@@ -136,7 +136,7 @@ self.addEventListener('push', (e) => {
   let j = {};
   try { j = e.data ? e.data.json() : {}; } catch (err) { j = { data: { body: e.data && e.data.text() } }; }
   const d = { ...(j.notification || {}), ...(j.data || {}) };
-  const title = d.title || '每天15分钟';
+  const title = d.title || '하루 15분';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '새 소식이 있어요.', icon: abs('icon-192.png'), badge: abs('icon-192.png'),
     tag: d.tag || 'cn-study', renotify: !!d.tag, data: { url: d.url || 'ko.html' },

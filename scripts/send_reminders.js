@@ -65,15 +65,15 @@ function msgBi(st) {
     const gap = should(T) - nDone; if (gap <= 0) return null;
     const readToday = dates.includes(T);
     return {
-      title: readToday ? `📖 말씀 읽기가 ${gap}일 밀렸어요` : '📖 오늘 말씀을 아직 읽지 않았어요',
+      title: readToday ? `📖 매일 성경 · 말씀 읽기가 ${gap}일 밀렸어요` : '📖 매일 성경 · 오늘 말씀을 아직 읽지 않았어요',
       body: `${n1}일차 ${biRef(n1)} (약 ${biMin(n1)}분)${gap >= 2 && !readToday ? ` · 계획보다 ${gap}일 밀렸어요` : ''}`,
     };
   }
   if (slot === 'morning') {
     if (isSunday(Y)) return null;
     const gap = should(Y) - nDone; if (gap <= 0) return null;
-    if (isSunday(T)) return { title: '📖 어제 말씀을 읽지 못했어요', body: `오늘은 쉼의 날이에요. 밀린 말씀(${n1}일차 ${biRef(n1)})을 따라 읽어 보세요.` };
-    return { title: '📖 어제 말씀을 읽지 못했어요', body: `오늘은 어제 분량(${biRef(n1)})과 오늘 분량${n2 ? `(${biRef(n2)})` : ''}을 함께 읽어요.` };
+    if (isSunday(T)) return { title: '📖 매일 성경 · 어제 말씀을 읽지 못했어요', body: `오늘은 쉼의 날이에요. 밀린 말씀(${n1}일차 ${biRef(n1)})을 따라 읽어 보세요.` };
+    return { title: '📖 매일 성경 · 어제 말씀을 읽지 못했어요', body: `오늘은 어제 분량(${biRef(n1)})과 오늘 분량${n2 ? `(${biRef(n2)})` : ''}을 함께 읽어요.` };
   }
   return null;
 }
@@ -82,11 +82,11 @@ function msgZh(st) {
   if (!Object.keys(c).some((d) => c[d])) return null;   // 아직 시작하지 않음
   if (slot === 'eve') {
     if (restZh(T, st) || c[T]) return null;
-    return { title: '每天15分钟 · 오늘 공부를 아직 마치지 않았어요', body: '15분이면 충분해요. 오늘 분량을 마쳐 볼까요?' };
+    return { title: '🀄 중국어 · 오늘 공부를 아직 마치지 않았어요', body: '15분이면 충분해요. 오늘 분량을 마쳐 볼까요?' };
   }
   if (slot === 'noon') {
     if (restZh(Y, st) || c[Y] || c[T]) return null;
-    return { title: '每天15分钟 · 어제 공부를 못 했어요', body: restZh(T, st) ? '오늘 어제 분량을 해 주세요.' : '오늘은 어제 분량과 오늘 분량, 두 일차를 해 주세요.' };
+    return { title: '🀄 중국어 · 어제 공부를 못 했어요', body: restZh(T, st) ? '오늘 어제 분량을 해 주세요.' : '오늘은 어제 분량과 오늘 분량, 두 일차를 해 주세요.' };
   }
   return null;
 }
@@ -97,11 +97,11 @@ function msgKo(st) {
   const n = (d) => (days[d] && days[d].n) || 0;
   if (slot === 'eve') {
     if (restKo(T) || n(T) > 0) return null;
-    return { title: '한국사 · 오늘 아직 한 문제도 풀지 않았어요', body: `남은 문제 ${left}개 · 한 문제만 풀어도 좋아요!` };
+    return { title: '📜 한국사 · 오늘 아직 한 문제도 풀지 않았어요', body: `남은 문제 ${left}개 · 한 문제만 풀어도 좋아요!` };
   }
   if (slot === 'noon') {
     if (restKo(Y) || n(Y) > 0 || n(T) > 0) return null;
-    return { title: '한국사 · 어제 문제를 풀지 않았어요', body: `${restKo(T) ? '오늘 어제 분량 문제를 풀어 주세요' : '오늘은 어제 분량과 오늘 분량 문제를 풀어 주세요'} · 남은 문제 ${left}개` };
+    return { title: '📜 한국사 · 어제 문제를 풀지 않았어요', body: `${restKo(T) ? '오늘 어제 분량 문제를 풀어 주세요' : '오늘은 어제 분량과 오늘 분량 문제를 풀어 주세요'} · 남은 문제 ${left}개` };
   }
   return null;
 }
