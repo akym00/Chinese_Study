@@ -8,7 +8,8 @@ invest.html 「자산 변동」이 전월말·전년말 등 지난 기준일의 
     python scripts/fetch_closes.py 2025-12 2026-11     # 그달들
     python scripts/fetch_closes.py                     # 지난달(이미 있으면 건너뜀)
 """
-import json, os, sys, time
+import json, os, sys, time, threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,6 +18,18 @@ import fetch_prices as fp   # noqa: E402
 OUT_DIR = os.environ.get("CLOSES_DIR", "data/closes")
 PATH = "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice"
 TR_ID = "FHKST03010100"
+RATE = float(os.environ.get("CLOSES_RATE", "15"))      # 초당 요청 수(한투 실전 한도 20건/초보다 조금 낮게)
+_lock, _next = threading.Lock(), [0.0]
+
+
+def _wait_turn():
+    """여러 스레드가 함께 써도 초당 RATE 건을 넘지 않게."""
+    with _lock:
+        now = time.monotonic()
+        t = max(now, _next[0])
+        _next[0] = t + 1.0 / RATE
+    if t > now:
+        time.sleep(t - now)
 
 
 def month_end(ym):
@@ -26,6 +39,7 @@ def month_end(ym):
 
 def last_close(token, code, end):
     """end 이전 14일 안에서 가장 늦은 거래일의 (날짜, 종가). 수정주가 기준."""
+    _wait_turn()
     body = fp.api_get(token, PATH, TR_ID, {
         "FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code,
         "FID_INPUT_DATE_1": (end - timedelta(days=14)).strftime("%Y%m%d"),
@@ -48,20 +62,29 @@ def run_month(token, items, ym):
         print(f"{ym}: 아직 그달이 끝나지 않아 건너뜀")
         return token
     got, dates = {}, {}
-    for i, (code, name, _) in enumerate(items):
-        r, body = last_close(token, code, end)
-        if i == 0 and r is None:
-            token = fp.get_token(fresh=True)          # 저장된 토큰이 만료됐을 수 있음
-            r, body = last_close(token, code, end)
-            if r is None:
-                sys.exit("기간별 시세 조회 실패: " + json.dumps({k: body.get(k) for k in ("rt_cd", "msg_cd", "msg1")}, ensure_ascii=False))
-        if r:
-            d, p = r
-            got[code] = [name, p, d]
-            dates[d] = dates.get(d, 0) + 1
-        if i % 500 == 0:
-            print(f"  {ym}: {i}/{len(items)} · 받은 종가 {len(got)}")
-        time.sleep(0.06)
+    code0, name0, _ = items[0]
+    r, body = last_close(token, code0, end)
+    if r is None:
+        token = fp.get_token(fresh=True)              # 저장된 토큰이 만료됐을 수 있음
+        r, body = last_close(token, code0, end)
+        if r is None:
+            sys.exit("기간별 시세 조회 실패: " + json.dumps({k: body.get(k) for k in ("rt_cd", "msg_cd", "msg1")}, ensure_ascii=False))
+    t0, done = time.time(), [0]
+
+    def one(item):
+        code, name, _ = item
+        rr, _b = last_close(token, code, end)
+        with _lock:
+            done[0] += 1
+            if rr:
+                got[code] = [name, rr[1], rr[0]]
+                dates[rr[0]] = dates.get(rr[0], 0) + 1
+            if done[0] % 500 == 0:
+                print(f"  {ym}: {done[0]}/{len(items)} · 받은 종가 {len(got)} · {time.time() - t0:.0f}초", flush=True)
+
+    got[code0] = [name0, r[1], r[0]]; dates[r[0]] = 1
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        list(ex.map(one, items[1:]))
     if len(got) < len(items) * 0.5:
         sys.exit(f"{ym}: 받은 종가가 너무 적습니다({len(got)}/{len(items)}). 저장하지 않습니다.")
     main_d = max(dates, key=dates.get)

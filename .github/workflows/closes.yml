@@ -21,7 +21,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,7 +39,7 @@ jobs:
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
           KIS_KEYS: ${{ secrets.KIS_KEYS }}
           MONTHS: ${{ github.event.inputs.months }}
-        run: python scripts/fetch_closes.py $MONTHS
+        run: python -u scripts/fetch_closes.py $MONTHS
       - name: 접근 토큰 저장(암호화)
         if: always()
         uses: actions/cache/save@v4
