@@ -2184,3 +2184,15 @@ body.ma-rot .ma-solve { inset: 0 auto auto 100vw; width: 100dvh; height: 100vw; 
 .ms-keys .ok { grid-column: 3 / span 2 !important; grid-row: auto !important; }
 .ms-q > * { flex-shrink: 0; } .ms-q .ma-fig { max-width: 300px; } .ms-q .ma-fig.sq { max-width: 230px; }
 .ma-solve.hasfig:not(.land) .ms-q { max-height: 64%; } .ma-solve.hasfig:not(.land) .ms-q .ma-fig { max-width: 250px; } .ma-solve.hasfig:not(.land) .ms-q .ma-fig.sq { max-width: 170px; }
+/* 중학 수학 풀이 시간 (2026-12-23) */
+.ms-top .ms-tm { flex: none; font-variant-numeric: tabular-nums; font-size: 13px; opacity: 1; background: rgba(255,255,255,.12); border-radius: 8px; padding: 4px 8px; }
+.ms-top .ms-tm.near { background: #e9a23b; color: #1d2433; } .ms-top .ms-tm.over { background: #d9483b; color: #fff; } .ms-top .ms-tm.stop { opacity: .75; }
+.ms-hint.pulse { animation: msPulse 1.2s ease-in-out 3; border-color: #e9822f !important; }
+@keyframes msPulse { 50% { box-shadow: 0 0 0 6px rgba(233,130,47,.25); } }
+.ms-time { margin-top: 12px; text-align: left; } .ms-time ol { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.ms-time li { display: grid; grid-template-columns: 1fr auto auto 24px; gap: 6px; align-items: baseline; font-size: 14px; padding: 5px 8px; border-radius: 8px; background: #f3f5f9; }
+.ms-time li b { font-variant-numeric: tabular-nums; } .ms-time li small { color: #8a93a3; } .ms-time li.over { background: #fdecea; } .ms-time li.over b { color: #c0392b; }
+.ma-tsum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ma-tsum div { background: #fff; border: 1px solid #e3e7ef; border-radius: 12px; padding: 10px; text-align: center; }
+.ma-tsum b { display: block; font-size: 20px; color: #24364f; } .ma-tsum small { color: #6b7485; font-size: 12px; }
+.ma-tstat span small { display: block; font-size: 11.5px; color: #6b7485; } .ma-tstat span small.over { color: #c0392b; }
+@media (max-width: 380px) { .ms-top b { display: none; } }
