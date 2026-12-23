@@ -1,0 +1,406 @@
+/* ============ 중학 수학 (ma, math.html) — 화면 ============
+   문제 풀이가 중심, 개념(학습)이 받친다. 하루 15분 = 개념 1장 + 복습 문제 + 새 문제 4개.
+   풀이 화면은 문제 + 손글씨 풀이장(ma-pad.js). 휴대폰을 가로로 돌리면 왼쪽 문제 · 오른쪽 풀이장.
+   기록 S.ma = { q: {문제 id: {n 푼 횟수, ok 마지막 정답, f 첫 도전 정답, at, box, due}}, tm: {유형 키: [최근 결과 1/0]}, seen: {개념 키: 날짜},
+                 days: {날짜: {n, ok, done}}, cur: 단원 id, teach: 가르치는 사람 모드 } → 서버 private/{uid}.state.maq·madays·maseen, 요약 ma
+   풀이장 그림은 이 기기에만(localStorage 'ma-pads', 최근 40문제). */
+const MA_NAV = [['home', '홈'], ['roadmap', '단원'], ['mawrong', '오답노트'], ['analysis', '분석'], ['cloud', '내 정보']];
+const MA_LV = { 1: '기본', 2: '실력', 3: '심화' };
+const maS = () => { S.ma = S.ma || {}; const m = S.ma; m.q = m.q || {}; m.tm = m.tm || {}; m.seen = m.seen || {}; m.days = m.days || {}; return m; };
+const maUnit = (id) => MA_UNITS.find((u) => u.id === id);
+const maC = (uid) => MA_CONTENT[uid];
+const maTypeName = (uid, t) => ((maC(uid).types.find((x) => x[0] === t) || [])[1] || t);
+const maTypeConcept = (uid, t) => (maC(uid).types.find((x) => x[0] === t) || [])[2];
+const maUnitOf = (p) => p.u || p.id.slice(0, 5);
+const maAll = () => Object.entries(MA_CONTENT).flatMap(([u, C]) => C.problems.map((p) => ({ ...p, u })));
+const maById = (id) => maAll().find((p) => p.id === id);
+const maTK = (u, t) => `${u}:${t}`;
+
+// 수식 표기: a^b → 위첨자
+function maFmt(s) { return esc(String(s)).replace(/\^(\d+|[a-z])/g, '<sup>$1</sup>').replace(/ \* /g, ' × '); }
+
+function maNav() {
+  const nav = document.querySelector('nav'); if (!nav || nav.dataset.ma) return;
+  nav.dataset.ma = '1'; nav.classList.add('ko6');
+  nav.innerHTML = MA_NAV.map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('');
+}
+
+/* ---- 숙달·진척 ---- */
+function maMastery(u, t) {   // 0 아직 · 1 시도 · 2 익숙 · 3 숙달
+  const r = maS().tm[maTK(u, t)] || [];
+  if (!r.length) return 0;
+  const l3 = r.slice(-3);
+  if (l3.length === 3 && l3.every(Boolean)) return 3;
+  return l3.filter(Boolean).length >= 2 ? 2 : 1;
+}
+const MA_MS = ['아직', '시도', '익숙', '숙달'];
+function maUnitStat(u) {
+  const C = maC(u); if (!C) return null;
+  const q = maS().q, done = C.problems.filter((p) => q[p.id] && q[p.id].n).length;
+  const mastered = C.types.filter(([t]) => maMastery(u, t) === 3).length;
+  return { total: C.problems.length, done, pct: Math.round((done / C.problems.length) * 100), mastered, types: C.types.length };
+}
+function maCurUnit() {
+  const m = maS(), ready = MA_UNITS.filter((u) => u.ready && maC(u.id));
+  if (m.cur && ready.some((u) => u.id === m.cur)) return m.cur;
+  const next = ready.find((u) => maUnitStat(u.id).done < maUnitStat(u.id).total);
+  return (next || ready[ready.length - 1]).id;
+}
+function maDue() {
+  const q = maS().q, t = todayStr();
+  return maAll().filter((p) => q[p.id] && q[p.id].due && q[p.id].due <= t);
+}
+function maWrongList() {
+  const q = maS().q;
+  return maAll().filter((p) => q[p.id] && (q[p.id].due || q[p.id].ok === false));
+}
+function maStreak() {
+  const d = maS().days; let n = 0, t = todayStr();
+  if (!(d[t] && d[t].n)) t = addDays(t, -1);
+  while (d[t] && d[t].n) { n++; t = addDays(t, -1); }
+  return n;
+}
+function maSummary() {
+  const q = maS().q, ids = Object.keys(q).filter((id) => q[id].n);
+  const first = ids.filter((id) => q[id].f).length;
+  const total = maAll().length;
+  return { solved: ids.length, correct: ids.filter((id) => q[id].ok).length, rate: ids.length ? Math.round((first / ids.length) * 100) : null,
+    pct: total ? Math.round((ids.length / total) * 100) : 0, unit: maCurUnit(), streak: maStreak() };
+}
+// 서버 저장용(cloud.js 가 부름)
+function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm }; }
+function maMerge(st) {   // 다른 기기 기록 합치기: 문제마다 더 나중(at) 것
+  if (!st) return false;
+  const m = maS(); let ch = false;
+  Object.entries(st.maq || {}).forEach(([id, v]) => { const c = m.q[id]; if (!c || (v.at || 0) > (c.at || 0)) { m.q[id] = v; ch = true; } });
+  Object.entries(st.madays || {}).forEach(([d, v]) => { const c = m.days[d]; if (!c || (v.n || 0) > (c.n || 0)) { m.days[d] = v; ch = true; } });
+  Object.entries(st.maseen || {}).forEach(([k, v]) => { if (!m.seen[k]) { m.seen[k] = v; ch = true; } });
+  Object.entries(st.matm || {}).forEach(([k, v]) => { if (!m.tm[k] || (v.length > m.tm[k].length)) { m.tm[k] = v; ch = true; } });
+  return ch;
+}
+
+/* ---- 숫자 바꿔 풀기(유형별 문제 만들기) ---- */
+const maRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const maPick = (a) => a[Math.floor(Math.random() * a.length)];
+const maGcd = (a, b) => (b ? maGcd(b, a % b) : a);
+function maFac(n) { const f = []; for (let d = 2; n > 1; d++) { let e = 0; while (n % d === 0) { n /= d; e++; } if (e) f.push([d, e]); } return f; }
+const maFacStr = (f) => f.map(([p, e]) => (e > 1 ? `${p}^${e}` : `${p}`)).join('×');
+function maMakeN(minF = 2) {   // 2·3·5·7 로 만든 20~400 사이 수
+  for (;;) { const n = 2 ** maRnd(0, 4) * 3 ** maRnd(0, 3) * 5 ** maRnd(0, 2) * 7 ** maRnd(0, 1); if (n >= 20 && n <= 400 && maFac(n).length >= minF) return n; }
+}
+const MA_GEN = {
+  'm1-01': {
+    T3: () => {
+      const n = maMakeN(), f = maFac(n), ok = maFacStr(f);
+      const bad = new Set();
+      const f2 = f.map(([p, e], i) => [p, i === 0 ? e + 1 : e]); bad.add(maFacStr(f2));
+      if (f.length >= 2) { const sw = f.map(([p], i) => [p, f[(i + 1) % f.length][1]]); const s = maFacStr(sw); if (s !== ok) bad.add(s); }
+      const [p0, e0] = f[0]; if (e0 >= 2) bad.add([`${p0 ** 2}`, ...(e0 > 2 ? [`${p0}^${e0 - 2}`] : []), ...f.slice(1).map(([p, e]) => (e > 1 ? `${p}^${e}` : `${p}`))].join('×'));
+      bad.add(f.map(([p, e]) => `${p}${e > 1 ? `^${Math.max(1, e - 1)}` : ''}`).join('×'));
+      const ch = shuffle([ok, ...[...bad].filter((x) => x !== ok).slice(0, 4)]);
+      while (ch.length < 5) { const x = maFacStr(f.map(([p, e]) => [p, e + maRnd(1, 2)])); if (!ch.includes(x)) ch.push(x); }
+      return { t: 'T3', lv: 1, q: `${n}을(를) 소인수분해 한 것은?`, ch, a: ch.indexOf(ok), hint: ['가장 작은 소수 2부터 나누어 보세요.', '나누어떨어지지 않으면 3, 5, 7 …', '몫이 소수가 되면 멈춰요.'], sol: [`${n} = ${ok}`] };
+    },
+    T4: () => { const n = maMakeN(), f = maFac(n); return { t: 'T4', lv: 1, q: `${n}의 약수의 개수를 구하시오.`, a: f.reduce((s, [, e]) => s * (e + 1), 1), hint: ['먼저 소인수분해 해요.', `${n} = ${maFacStr(f)}`, '(지수+1)끼리 곱해요.'], sol: [`${n} = ${maFacStr(f)}`, `약수의 개수 = ${f.map(([, e]) => `(${e}+1)`).join('×')} = ${f.reduce((s, [, e]) => s * (e + 1), 1)}`] }; },
+    T5: () => {
+      for (;;) { const n = maMakeN(); const f = maFac(n), odd = f.filter(([, e]) => e % 2); if (!odd.length) continue; const x = odd.reduce((s, [p]) => s * p, 1);
+        return { t: 'T5', lv: 2, q: `${n}에 가장 작은 자연수 x를 곱하여 어떤 자연수의 제곱이 되게 하려고 한다. x의 값을 구하시오.`, a: x, hint: ['제곱인 수는 모든 지수가 짝수예요.', `${n} = ${maFacStr(f)}`, '지수가 홀수인 소인수를 곱해요.'], sol: [`${n} = ${maFacStr(f)}`, `지수가 홀수인 소인수: ${odd.map(([p]) => p).join(', ')}`, `x = ${x}`] }; }
+    },
+    T6: () => { for (;;) { const g = maPick([4, 6, 8, 9, 12, 14, 15, 18]), a = g * maRnd(2, 7), b = g * maRnd(2, 7); if (a === b || maGcd(a, b) !== g || a > 300 || b > 300) continue;
+      return { t: 'T6', lv: 1, q: `${a}와(과) ${b}의 최대공약수를 구하시오.`, a: g, hint: ['두 수를 소인수분해 해요.', `${a} = ${maFacStr(maFac(a))}, ${b} = ${maFacStr(maFac(b))}`, '공통 소인수, 작은 지수'], sol: [`${a} = ${maFacStr(maFac(a))}, ${b} = ${maFacStr(maFac(b))}`, `최대공약수 = ${maFacStr(maFac(g))} = ${g}`] }; } },
+    T7: () => { for (;;) { const a = maRnd(4, 30), b = maRnd(4, 30); if (a === b || maGcd(a, b) === 1 || a % b === 0 || b % a === 0) continue; const l = (a * b) / maGcd(a, b);
+      return { t: 'T7', lv: 1, q: `${a}와(과) ${b}의 최소공배수를 구하시오.`, a: l, hint: ['두 수를 소인수분해 해요.', `${a} = ${maFacStr(maFac(a))}, ${b} = ${maFacStr(maFac(b))}`, '모든 소인수, 큰 지수'], sol: [`${a} = ${maFacStr(maFac(a))}, ${b} = ${maFacStr(maFac(b))}`, `최소공배수 = ${maFacStr(maFac(l))} = ${l}`] }; } },
+  },
+};
+function maGen(u, t) { const g = MA_GEN[u] && MA_GEN[u][t]; if (!g) return null; const p = g(); return { ...p, u, id: `g:${u}:${t}:${Date.now()}${maRnd(0, 999)}`, gen: true }; }
+
+/* ---- 오늘의 15분 ---- */
+function maToday() {
+  const u = maCurUnit(), C = maC(u), q = maS().q, seen = maS().seen;
+  const review = maDue().slice(0, 2);
+  const fresh = C.problems.filter((p) => !(q[p.id] && q[p.id].n));
+  let concept = null, items = [];
+  if (fresh.length) {
+    const t0 = fresh[0].t, cid = maTypeConcept(u, t0);
+    if (!seen[maTK(u, cid)]) concept = cid;
+    items = fresh.filter((p) => p.t === t0).slice(0, 4);
+    for (const p of fresh) {   // 이미 배운 개념의 다음 유형으로 채우기
+      if (items.length >= 4) break;
+      if (!items.includes(p) && seen[maTK(u, maTypeConcept(u, p.t))]) items.push(p);
+    }
+  }
+  return { u, concept, review, items: items.map((p) => ({ ...p, u })) };
+}
+
+/* ---- 홈 ---- */
+function renderMaHome() {
+  ++viewToken; if (typeof stopRec === 'function') stopRec(); hideTip(); session = null; maNav();
+  const u = maCurUnit(), U = maUnit(u), st = maUnitStat(u), sm = maSummary(), T = maToday(), d = maS().days[todayStr()];
+  const due = maDue().length, n = T.review.length + T.items.length;
+  const todayHTML = d && d.done
+    ? `<div class="ma-today done"><b>✅ 오늘의 15분 완료!</b><p class="muted">${d.n}문제 · 정답 ${d.ok}개. 더 풀고 싶으면 「단원」에서 유형별로 연습하세요.</p>
+       <button type="button" class="ma-sub" data-ma="more">✏️ 숫자 바꿔 5문제 더</button></div>`
+    : n || T.concept
+      ? `<div class="ma-today"><small>오늘의 15분 · 중${U.g} ${U.n}단원</small>
+        <ul class="ma-plan">${T.concept ? `<li>📘 개념: <b>${esc(maC(u).concepts.find((c) => c.id === T.concept).title)}</b></li>` : ''}
+          ${T.review.length ? `<li>🔁 복습 문제 <b>${T.review.length}개</b></li>` : ''}
+          ${T.items.length ? `<li>✏️ 새 문제 <b>${T.items.length}개</b> · ${esc(maTypeName(u, T.items[0].t))}</li>` : ''}</ul>
+        <button type="button" class="ma-go" data-ma="today">${d && d.n ? '이어서 풀기' : '오늘 공부 시작'}</button></div>`
+      : `<div class="ma-today done"><b>🎉 ${esc(U.name)} 단원을 모두 풀었어요!</b><p class="muted">다음 단원은 준비 중이에요. 유형별로 숫자를 바꿔 계속 연습할 수 있어요.</p>
+        <button type="button" class="ma-sub" data-ma="more">✏️ 숫자 바꿔 5문제</button></div>`;
+  app.innerHTML = `<section class="ma-home">
+    <div class="ma-hero"><div class="ma-ring" style="--p:${st.pct}"><b>${st.pct}%</b></div>
+      <div><small>중${U.g} · ${esc(U.area)}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
+    ${todayHTML}
+    ${due ? `<button type="button" class="ma-due" data-ma="review">🔁 오늘 복습할 문제 <b>${due}개</b> ›</button>` : ''}
+    <div class="stats-row ko-one"><div class="stat"><b>${sm.streak}</b>연속 학습일</div><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.rate == null ? '-' : sm.rate + '%'}</b>첫 도전 정답률</div></div>
+    <button type="button" class="ma-row" data-ma="pad">✍️ <span><b>풀이장 연습</b><small>손가락으로 펜처럼 써 보세요 · 가로로 돌리면 더 넓어요</small></span>›</button>
+    <label class="ma-teach"><input type="checkbox" id="ma-teach" ${maS().teach ? 'checked' : ''}> 👩‍🏫 가르치는 사람 모드 <small>개념·풀이에 「가르치는 요령」을 함께 보여요</small></label>
+  </section>`;
+  app.querySelector('#ma-teach').onchange = (e) => { maS().teach = e.target.checked; save(); };
+}
+app.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ma]'); if (!b || curSubject() !== 'ma') return;
+  const [a, x, y] = b.dataset.ma.split(':');
+  if (a === 'today') maStartToday();
+  else if (a === 'review') maSolve(maDue().slice(0, 10), { title: '오답 복습', back: () => go('home') });
+  else if (a === 'more') { const u = maCurUnit(), ts = maC(u).types.map((t) => t[0]).filter((t) => MA_GEN[u] && MA_GEN[u][t]); maSolve(Array.from({ length: 5 }, (_, i) => maGen(u, ts[i % ts.length])), { title: '숫자 바꿔 연습', back: () => go('home') }); }
+  else if (a === 'pad') maPadFree();
+  else if (a === 'unit') renderMaUnit(x);
+  else if (a === 'concept') renderMaConcept(x, y);
+  else if (a === 'type') maPracticeType(x, y);
+  else if (a === 'unitall') { const C = maC(x); maSolve(shuffle(C.problems.map((p) => ({ ...p, u: x }))).slice(0, 10), { title: '단원 평가 10문제', back: () => renderMaUnit(x) }); }
+  else if (a === 'redo') { const p = maById(x); if (p) maSolve([p], { title: '다시 풀기', back: () => go('mawrong') }); }
+  else if (a === 'cur') { maS().cur = x; save(); go('home'); }
+});
+function maStartToday() {
+  const T = maToday();
+  const run = () => maSolve([...T.review, ...T.items], { title: '오늘의 15분', today: true, back: () => go('home') });
+  if (T.concept) renderMaConcept(T.u, T.concept, run);
+  else run();
+}
+function maPracticeType(u, t) {
+  const q = maS().q, C = maC(u);
+  const left = C.problems.filter((p) => p.t === t && !(q[p.id] && q[p.id].ok)).map((p) => ({ ...p, u }));
+  const list = left.slice(0, 5);
+  while (list.length < 5 && MA_GEN[u] && MA_GEN[u][t]) list.push(maGen(u, t));
+  if (!list.length) C.problems.filter((p) => p.t === t).forEach((p) => list.push({ ...p, u }));
+  maSolve(list, { title: maTypeName(u, t), back: () => renderMaUnit(u) });
+}
+
+/* ---- 단원 ---- */
+function renderMaRoadmap() {
+  ++viewToken; hideTip(); session = null; maNav();
+  const cur = maCurUnit();
+  app.innerHTML = `<section class="ma-units">${[1, 2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map((u) => {
+    const st = u.ready && maC(u.id) ? maUnitStat(u.id) : null;
+    return `<button type="button" class="ma-u${st ? '' : ' lock'}${u.id === cur ? ' cur' : ''}" ${st ? `data-ma="unit:${u.id}"` : 'disabled'}><span class="n">${u.n}</span><span class="t"><b>${esc(u.name)}</b><small>${esc(u.area)}${st ? ` · ${st.done}/${st.total}문제` : ' · 준비 중'}</small></span>${st ? `<i style="--p:${st.pct}"></i>` : '🔒'}</button>`;
+  }).join('')}</div>`).join('')}
+  <p class="muted small">2022 개정 교육과정의 중학교 단원 순서예요. 단원은 차례로 채워 가요.</p></section>`;
+}
+function renderMaUnit(u) {
+  ++viewToken; hideTip(); session = null; maNav();
+  const U = maUnit(u), C = maC(u), st = maUnitStat(u), q = maS().q;
+  app.innerHTML = `<section class="ma-unit">
+    <div class="ma-uhead"><small>중${U.g} · ${esc(U.area)}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
+    <h3>📘 개념</h3><div class="ma-clist">${C.concepts.map((c, i) => `<button type="button" data-ma="concept:${u}:${c.id}" class="${maS().seen[maTK(u, c.id)] ? 'seen' : ''}"><span>${i + 1}</span>${esc(c.title)}</button>`).join('')}</div>
+    <h3>✏️ 유형별 문제</h3><div class="ma-tlist">${C.types.map(([t, nm]) => { const ps = C.problems.filter((p) => p.t === t), ok = ps.filter((p) => q[p.id] && q[p.id].ok).length, ms = maMastery(u, t);
+      return `<button type="button" data-ma="type:${u}:${t}"><span class="ms ms${ms}">${MA_MS[ms]}</span><b>${esc(nm)}</b><small>${ok}/${ps.length}${MA_GEN[u] && MA_GEN[u][t] ? ' · 숫자 바꿔 연습' : ''}</small></button>`; }).join('')}</div>
+    <button type="button" class="ma-go" data-ma="unitall:${u}">📝 단원 평가 (10문제 섞어서)</button>
+    ${maCurUnit() !== u ? `<button type="button" class="ma-sub" data-ma="cur:${u}">이 단원을 「오늘의 15분」으로</button>` : ''}
+  </section>`;
+}
+function renderMaConcept(u, cid, then) {
+  ++viewToken; hideTip(); session = null; maNav();
+  const C = maC(u), c = C.concepts.find((x) => x.id === cid), i = C.concepts.indexOf(c), ts = C.types.filter((t) => t[2] === cid);
+  maS().seen[maTK(u, cid)] = maS().seen[maTK(u, cid)] || todayStr(); save();
+  app.innerHTML = `<section class="ma-concept">
+    <small class="muted">${esc(maUnit(u).name)} · 개념 ${i + 1}/${C.concepts.length}</small><h2>📘 ${esc(c.title)}</h2>
+    <ul class="ma-cbody">${c.body.map((l) => `<li>${maFmt(l).replace(/&lt;(\/?)b&gt;/g, '<$1b>')}</li>`).join('')}</ul>
+    <div class="ma-ex"><b>예</b> ${maFmt(c.ex)}</div>
+    <div class="ma-miss"><b>⚠️ 자주 틀리는 곳</b><p>${maFmt(c.miss)}</p></div>
+    ${maS().teach && c.tip ? `<div class="ma-tip"><b>👩‍🏫 가르치는 요령</b><p>${maFmt(c.tip)}</p></div>` : ''}
+    ${then ? '<button type="button" class="ma-go" id="ma-then">문제 풀러 가기 ›</button>' : ts.map(([t, nm]) => `<button type="button" class="ma-go" data-ma="type:${u}:${t}">✏️ ${esc(nm)} 문제 풀기</button>`).join('')}
+  </section>`;
+  if (then) app.querySelector('#ma-then').onclick = then;
+}
+
+/* ---- 오답노트 ---- */
+const maPads = () => { try { return JSON.parse(localStorage.getItem('ma-pads') || '{}'); } catch (e) { return {}; } };
+function maPadSave(id, strokes) {
+  if (!id || id.startsWith('g:')) return;
+  const all = maPads();
+  if (strokes && strokes.length) all[id] = { s: strokes, at: Date.now() }; else delete all[id];
+  const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at); keys.slice(40).forEach((k) => delete all[k]);
+  try { localStorage.setItem('ma-pads', JSON.stringify(all)); } catch (e) { /* 꽉 차면 저장 안 함 */ }
+}
+function renderMaWrong() {
+  ++viewToken; hideTip(); session = null; maNav();
+  const list = maWrongList(), q = maS().q, t = todayStr(), pads = maPads();
+  const due = list.filter((p) => q[p.id].due && q[p.id].due <= t);
+  app.innerHTML = `<section class="ma-wrong"><h2>오답노트</h2>
+    <p class="muted small">틀린 문제는 1일 → 3일 → 7일 뒤에 다시 나와요. 세 번 이어서 맞히면 오답노트에서 빠져요.</p>
+    ${due.length ? `<button type="button" class="ma-go" data-ma="review">🔁 오늘 복습 ${due.length}문제 풀기</button>` : ''}
+    ${list.length ? `<div class="ma-wl">${list.map((p) => { const r = q[p.id];
+      return `<button type="button" class="ma-wi" data-ma="redo:${p.id}"><span class="ma-wt"><small>${esc(maTypeName(p.u, p.t))} · ${MA_LV[p.lv]}${r.due ? ` · ${r.due <= t ? '<em>오늘 복습</em>' : `${r.due.slice(5).replace('-', '/')} 복습`}` : ''}</small><b>${maFmt(p.q)}</b></span>${pads[p.id] ? `<canvas data-th="${p.id}"></canvas>` : ''}</button>`; }).join('')}</div>`
+      : '<p class="muted ma-empty">아직 틀린 문제가 없어요 👍</p>'}</section>`;
+  app.querySelectorAll('canvas[data-th]').forEach((c) => maPadThumb(c, (pads[c.dataset.th] || {}).s, 96, 60));
+}
+
+/* ---- 분석 ---- */
+function renderMaAnalysis() {
+  ++viewToken; hideTip(); session = null; maNav();
+  const d = maS().days, days = []; for (let i = 13; i >= 0; i--) { const k = addDays(todayStr(), -i); days.push([k, d[k] || { n: 0, ok: 0 }]); }
+  const mx = Math.max(4, ...days.map(([, v]) => v.n));
+  const units = MA_UNITS.filter((u) => u.ready && maC(u.id));
+  app.innerHTML = `<section class="ma-anal"><h2>분석</h2>
+    <h3>최근 2주</h3><div class="ma-bars">${days.map(([k, v]) => `<div title="${k} · ${v.n}문제"><i style="height:${(v.n / mx) * 100}%"><em style="height:${v.n ? (v.ok / v.n) * 100 : 0}%"></em></i><small>${+k.slice(8)}</small></div>`).join('')}</div>
+    <p class="muted small">막대 = 푼 문제, 진한 부분 = 맞힌 문제</p>
+    ${units.map((U) => `<h3>${U.n}. ${esc(U.name)} · 유형별</h3><div class="ma-tstat">${maC(U.id).types.map(([t, nm]) => { const r = maS().tm[maTK(U.id, t)] || [], ok = r.filter(Boolean).length, ms = maMastery(U.id, t);
+      return `<div><span>${esc(nm)}</span><i><em style="width:${r.length ? (ok / r.length) * 100 : 0}%"></em></i><b class="ms ms${ms}">${MA_MS[ms]}</b></div>`; }).join('')}</div>`).join('')}
+    <p class="muted small">숙달 = 그 유형을 최근 세 번 이어서 맞힘 · 익숙 = 최근 세 번 중 두 번</p></section>`;
+}
+
+/* ---- 풀이 화면 ---- */
+let MS = null;   // { list, i, title, today, back, res: [] , tries, shown }
+function maSolve(list, opt = {}) {
+  list = list.filter(Boolean); if (!list.length) { toast('풀 문제가 없어요'); return; }
+  MS = { list, i: 0, res: [], ...opt };
+  ++viewToken; hideTip();
+  document.querySelector('.ma-solve')?.remove();
+  const el = document.createElement('div'); el.className = 'ma-solve'; document.body.appendChild(el); document.body.classList.add('ma-solving');
+  maShow();
+}
+function maClose(then) {
+  if (MS && MS.pad) { maPadSave(MS.list[MS.i]?.id, MS.pad.strokes()); MS.pad.destroy(); }
+  document.querySelector('.ma-solve')?.remove(); document.body.classList.remove('ma-solving');
+  const back = MS && MS.back; MS = null;
+  (then || back || (() => go('home')))();
+}
+function maShow() {
+  const el = document.querySelector('.ma-solve'); if (!el || !MS) return;
+  const p = MS.list[MS.i]; MS.tries = 0; MS.hints = 0; MS.pick = null; MS.input = ''; MS.done = false;
+  if (MS.pad) { maPadSave(MS.prevId, MS.pad.strokes()); MS.pad.destroy(); MS.pad = null; }
+  MS.prevId = p.id;
+  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
+    <div class="ms-body"><section class="ms-q">
+      <div class="ms-meta"><span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
+      <div class="ms-text">${maFmt(p.q)}</div>
+      ${p.ch ? `<div class="ms-ch">${p.ch.map((c, i) => `<button type="button" data-ch="${i}"><span>${'①②③④⑤'[i]}</span>${maFmt(c)}</button>`).join('')}</div>`
+        : '<button type="button" class="ms-ans" id="ms-ans">답 <b id="ms-val">입력</b></button>'}
+      <div class="ms-hints"></div><div class="ms-res"></div>
+      <div class="ms-act"><button type="button" class="ms-hint">💡 힌트</button>${p.ch ? '<button type="button" class="ms-ok" disabled>확인</button>' : ''}</div>
+    </section><section class="ms-pad"></section></div>
+    <div class="ms-kp" hidden><div class="ms-kpv"><span id="ms-kpv"></span><button type="button" data-k="close" aria-label="닫기">⌄</button></div>
+      <div class="ms-keys">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '⌫'].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="ok" class="ok">확인</button></div></div>`;
+  MS.pad = maPad(el.querySelector('.ms-pad'), { strokes: (maPads()[p.id] || {}).s || [] });
+  el.querySelector('.ms-x').onclick = () => maClose();
+  el.querySelector('.ms-fold').onclick = (e) => { el.classList.toggle('fold'); e.target.textContent = el.classList.contains('fold') ? '문제 ▾' : '문제 ▴'; setTimeout(() => MS && MS.pad && MS.pad.resize(), 30); };
+  el.querySelector('.ms-hint').onclick = () => maHint();
+  el.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => { if (MS.done) return; MS.pick = +b.dataset.ch; el.querySelectorAll('[data-ch]').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('.ms-ok').disabled = false; }; });
+  const ok = el.querySelector('.ms-ok'); if (ok) ok.onclick = () => maCheck();
+  const ans = el.querySelector('#ms-ans'); if (ans) ans.onclick = () => { if (!MS.done) maKeypad(true); };
+  el.querySelector('.ms-kp').addEventListener('click', (e) => {
+    const k = e.target.closest('[data-k]'); if (!k) return; const v = k.dataset.k;
+    if (v === 'close') return maKeypad(false);
+    if (v === 'ok') { if (MS.input && MS.input !== '-') { maKeypad(false); maCheck(); } return; }
+    if (v === '⌫') MS.input = MS.input.slice(0, -1);
+    else if (v === '−') MS.input = MS.input.startsWith('-') ? MS.input.slice(1) : '-' + MS.input;
+    else if (MS.input.replace('-', '').length < 7) MS.input += v;
+    el.querySelector('#ms-kpv').textContent = MS.input.replace('-', '−'); el.querySelector('#ms-val').textContent = MS.input ? MS.input.replace('-', '−') : '입력';
+  });
+}
+function maKeypad(on) {
+  const el = document.querySelector('.ma-solve'); if (!el) return;
+  el.querySelector('.ms-kp').hidden = !on; el.classList.toggle('kp', on);
+  el.querySelector('#ms-kpv').textContent = MS.input.replace('-', '−');
+}
+function maHint() {
+  const p = MS.list[MS.i], el = document.querySelector('.ma-solve'); if (!p.hint || MS.hints >= p.hint.length) return;
+  MS.hints++;
+  el.querySelector('.ms-hints').innerHTML = p.hint.slice(0, MS.hints).map((h, i) => `<p><b>힌트 ${i + 1}</b> ${maFmt(h)}</p>`).join('');
+  el.querySelector('.ms-hint').textContent = MS.hints >= p.hint.length ? '💡 힌트 끝' : `💡 힌트 ${MS.hints + 1}`;
+  el.querySelector('.ms-hint').disabled = MS.hints >= p.hint.length;
+}
+function maCheck() {
+  const p = MS.list[MS.i], el = document.querySelector('.ma-solve');
+  const right = p.ch ? MS.pick === p.a : Number(MS.input) === p.a;
+  MS.tries++;
+  if (MS.tries === 1) maRecord(p, right);
+  else if (right) maRecordRetry(p);
+  const res = el.querySelector('.ms-res');
+  if (right) {
+    MS.done = true; if (MS.tries === 1) MS.res.push(1); else MS.res.push(0);
+    el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', +b.dataset.ch === p.a));
+    res.innerHTML = `<div class="ms-r ok"><b>⭕ 정답!</b>${MS.tries > 1 ? ' <small>(다시 풀어 맞혔어요)</small>' : ''}</div>`;
+    maSolution(res);
+  } else if (MS.tries === 1) {
+    if (p.ch) el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('wrong', +b.dataset.ch === MS.pick));
+    res.innerHTML = `<div class="ms-r no"><b>✗ 아쉬워요.</b> 풀이장을 다시 보며 한 번 더 풀어 볼까요?<div class="ms-rb"><button type="button" id="ms-retry">다시 풀기</button><button type="button" id="ms-show">풀이 보기</button></div></div>`;
+    if (!MS.hints) maHint();
+    res.querySelector('#ms-retry').onclick = () => { res.innerHTML = ''; MS.pick = null; MS.input = ''; el.querySelectorAll('[data-ch]').forEach((b) => b.classList.remove('on', 'wrong')); const ok = el.querySelector('.ms-ok'); if (ok) ok.disabled = true; const v = el.querySelector('#ms-val'); if (v) v.textContent = '입력'; };
+    res.querySelector('#ms-show').onclick = () => { MS.done = true; MS.res.push(0); maReveal(p, res); };
+  } else { MS.done = true; MS.res.push(0); maReveal(p, res); }
+}
+function maReveal(p, res) {
+  const el = document.querySelector('.ma-solve');
+  el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', +b.dataset.ch === p.a));
+  res.innerHTML = `<div class="ms-r no"><b>정답: ${p.ch ? '①②③④⑤'[p.a] + ' ' + maFmt(p.ch[p.a]) : maFmt(String(p.a).replace('-', '−'))}</b> <small>오답노트에 넣었어요</small></div>`;
+  maSolution(res);
+}
+function maSolution(res) {
+  const p = MS.list[MS.i], el = document.querySelector('.ma-solve'); let n = 1;
+  const box = document.createElement('div'); box.className = 'ms-sol';
+  const draw = () => {
+    box.innerHTML = `<b>풀이</b><ol>${p.sol.slice(0, n).map((l) => `<li>${maFmt(l)}</li>`).join('')}</ol>
+      ${n < p.sol.length ? '<button type="button" class="ms-step">다음 단계 ▸</button>' : ''}
+      ${n >= p.sol.length && p.miss ? `<p class="ma-miss"><b>⚠️ 자주 틀리는 곳</b> ${maFmt(p.miss)}</p>` : ''}
+      ${n >= p.sol.length && maS().teach && p.tip ? `<p class="ma-tip"><b>👩‍🏫</b> ${maFmt(p.tip)}</p>` : ''}`;
+    const s = box.querySelector('.ms-step'); if (s) s.onclick = () => { n++; draw(); };
+  };
+  draw(); res.appendChild(box);
+  const act = el.querySelector('.ms-act'), last = MS.i >= MS.list.length - 1;
+  const similar = MA_GEN[p.u] && MA_GEN[p.u][p.t];
+  act.innerHTML = `${similar ? '<button type="button" class="ms-sim">🔄 비슷한 문제</button>' : ''}<button type="button" class="ms-next">${last ? '마치기' : '다음 문제 ›'}</button>`;
+  act.querySelector('.ms-next').onclick = () => { if (last) maFinish(); else { MS.i++; maShow(); } };
+  const sim = act.querySelector('.ms-sim'); if (sim) sim.onclick = () => { MS.list.splice(MS.i + 1, 0, maGen(p.u, p.t)); MS.i++; maShow(); };
+  res.scrollIntoView && res.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function maRecord(p, ok) {
+  const m = maS(), t = todayStr();
+  const k = maTK(p.u, p.t); m.tm[k] = [...(m.tm[k] || []), ok ? 1 : 0].slice(-6);
+  const d = m.days[t] = m.days[t] || { n: 0, ok: 0 }; d.n++; if (ok) d.ok++;
+  if (!p.gen) {
+    const r = m.q[p.id] || { n: 0 };
+    const first = !r.n; r.n++; r.ok = ok; r.at = Date.now(); if (first) r.f = ok;
+    if (!ok) { r.box = 0; r.due = addDays(t, 1); }
+    else if (r.due) { r.box = (r.box || 0) + 1; if (r.box >= 3) { delete r.due; delete r.box; } else r.due = addDays(t, [1, 3, 7][r.box]); }
+    m.q[p.id] = r;
+  }
+  if (ok && typeof bamOnce === 'function' && !p.gen) bamOnce('ma:' + p.id, 1);
+  save();
+}
+function maRecordRetry(p) { if (p.gen) return; const r = maS().q[p.id]; if (r) { r.ok = true; r.at = Date.now(); save(); } }
+function maFinish() {
+  const n = MS.res.length, ok = MS.res.filter(Boolean).length, today = MS.today;
+  if (today) { const d = maS().days[todayStr()] = maS().days[todayStr()] || { n: 0, ok: 0 }; d.done = true; save(); if (typeof bamOnce === 'function') bamOnce('ma:day:' + todayStr(), 3); }
+  if (typeof cloudPush === 'function') { try { cloudPush(); } catch (e) { /* 무시 */ } }
+  const el = document.querySelector('.ma-solve');
+  if (MS.pad) { maPadSave(MS.list[MS.i]?.id, MS.pad.strokes()); MS.pad.destroy(); MS.pad = null; }
+  el.innerHTML = `<div class="ms-end"><div class="ms-endc"><b>${ok === n ? '🎉' : '👏'} ${n}문제 중 ${ok}개를 첫 번에 맞혔어요</b>
+    ${today ? '<p>오늘의 15분 완료! 내일도 이어서 풀어요.</p>' : ''}
+    ${n - ok ? `<p class="muted">틀린 ${n - ok}문제는 오답노트에 넣었어요. 내일 다시 나와요.</p>` : ''}
+    <button type="button" class="ma-go" id="ms-home">확인</button></div></div>`;
+  el.querySelector('#ms-home').onclick = () => maClose();
+}
+
+/* ---- 풀이장 연습(문제 없이) ---- */
+function maPadFree() {
+  document.querySelector('.ma-solve')?.remove();
+  const el = document.createElement('div'); el.className = 'ma-solve free'; document.body.appendChild(el); document.body.classList.add('ma-solving');
+  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="닫기">←</button><b>풀이장 연습</b><span></span></div>
+    <div class="ms-body"><section class="ms-q"><div class="ms-text small">✍️ 써 보세요: <b>2)60 → 2)30 → 3)15 → 5</b><br><span class="muted small">⋯ 에서 펜 끝 띄우기 정도와 종이를 바꿀 수 있어요. 🔍 확대 쓰기: 아래 큰 칸에 크게 쓰면 위 종이에 작게 들어가요.</span></div></section><section class="ms-pad"></section></div>`;
+  const pad = maPad(el.querySelector('.ms-pad'), { strokes: (maPads()['free'] || {}).s || [] });
+  MS = { pad, list: [{ id: 'free' }], i: 0, back: () => go('home') };
+  el.querySelector('.ms-x').onclick = () => { try { localStorage.setItem('ma-pads', JSON.stringify({ ...maPads(), free: { s: pad.strokes(), at: Date.now() } })); } catch (e) { /* 무시 */ } pad.destroy(); MS = null; el.remove(); document.body.classList.remove('ma-solving'); go('home'); };
+}

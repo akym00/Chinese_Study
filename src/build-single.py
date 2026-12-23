@@ -16,6 +16,7 @@ out = args[0] if args else os.path.join(base, "chinese-study.html")
 read = lambda name: open(os.path.join(base, name), encoding="utf-8").read().replace("\r\n", "\n")
 html, css, js = read("index.html"), read("style.css"), read("zh-ids.js") + "\n" + read("app.js") + "\n" + read("zh-start.js") + "\n" + read("zh-mid.js") + "\n" + read("ko-push.js")
 config_js, cloud_js = read("config.js"), read("cloud.js")
+ma_js = read("ma-data.js") + "\n" + read("ma-pad.js") + "\n" + read("ma.js")   # 중학 수학: math.html 에만
 ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js") + "\n" + read("bi-data.js") + "\n" + read("bi.js") + "\n" + read("bi-extra.js")
 
 rels = ["data/curriculum.json"] + [
@@ -76,9 +77,9 @@ core_data_js = data_js   # 학습 데이터 + 문제 은행 (그림 제외)
 data_js += img_js
 
 link = '<link rel="stylesheet" href="style.css">'
-script = '<script src="config.js"></script>\n  <script src="zh-ids.js"></script>\n  <script src="app.js"></script>\n  <script src="zh-start.js"></script>\n  <script src="zh-mid.js"></script>\n  <script src="ko-push.js"></script>\n  <script src="ko-data.js"></script>\n  <script src="ko-study.js"></script>\n  <script src="ko.js"></script>\n  <script src="ko-analysis.js"></script>\n  <script src="tp-data.js"></script>\n  <script src="tp-study.js"></script>\n  <script src="tp.js"></script>\n  <script src="bi-data.js"></script>\n  <script src="bi.js"></script>\n  <script src="bi-extra.js"></script>\n  <script src="cloud.js"></script>'
+script = '<script src="config.js"></script>\n  <script src="zh-ids.js"></script>\n  <script src="app.js"></script>\n  <script src="zh-start.js"></script>\n  <script src="zh-mid.js"></script>\n  <script src="ko-push.js"></script>\n  <script src="ko-data.js"></script>\n  <script src="ko-study.js"></script>\n  <script src="ko.js"></script>\n  <script src="ko-analysis.js"></script>\n  <script src="tp-data.js"></script>\n  <script src="tp-study.js"></script>\n  <script src="tp.js"></script>\n  <script src="bi-data.js"></script>\n  <script src="bi.js"></script>\n  <script src="bi-extra.js"></script>\n  <script src="ma-data.js"></script>\n  <script src="ma-pad.js"></script>\n  <script src="ma.js"></script>\n  <script src="cloud.js"></script>'
 assert link in html and script in html, "index.html 형식이 바뀌었습니다"
-PAGES_JS = "window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', bi: 'bible.html', iv: 'invest.html', is: 'issue.html' };"
+PAGES_JS = "window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', bi: 'bible.html', ma: 'math.html', iv: 'invest.html', is: 'issue.html' };"
 outdir = os.path.dirname(os.path.abspath(out))
 
 if HOSTED:
@@ -105,6 +106,7 @@ if HOSTED:
         "app": emit("app", js, "js"),            # zh-ids.js + app.js
         "ko": emit("ko-tp", ko_js, "js"),        # 한국사·TOPIK 코드와 데이터
         "cloud": emit("cloud", cloud_js, "js"),
+        "ma": emit("ma", ma_js, "js"),           # 중학 수학
         "data": emit("zh-data", core_data_js, "js"),   # 중국어 주차 데이터 + HSK 문제 은행
         "img": emit("img", img_js, "js"),        # 표정·시작 화면 그림
     }
@@ -113,14 +115,14 @@ if HOSTED:
 else:
     html_base = html.replace(link, f"<style>\n{css}\n</style>")
 
-def page(subj, data, img=False, other=True):
+def page(subj, data, img=False, other=True, ma=False):
     pre = f"<script>\n{PAGES_JS}\nwindow.PAGE_SUBJECT = '{subj}';\n</script>\n" if HOSTED else ""
     if HOSTED:   # 실행 순서는 한 파일일 때와 같다: 설정 → (데이터·그림) → 앱 → 한국사·TOPIK → 클라우드
         body = (f"<script>\n{config_js}\n</script>\n{pre}"
                 + ((tag("data") + tag("img")) if data else (tag("img") if img else ""))
-                + tag("app") + (tag("ko") if other else "") + tag("cloud").rstrip("\n"))   # 중국어 페이지는 ko-tp 묶음 없음
+                + tag("app") + (tag("ko") if other else "") + (tag("ma") if ma else "") + tag("cloud").rstrip("\n"))   # 중국어 페이지는 ko-tp 묶음 없음
         return html_base.replace(script, body)
-    body = f"<script>\n{config_js}\n</script>\n{pre}" + (f"<script>\n{data_js}</script>\n" if data else (f"<script>\n{img_js}</script>\n" if img else "")) + f"<script>\n{js}\n</script>\n<script>\n{ko_js}\n</script>\n<script>\n{cloud_js}\n</script>"
+    body = f"<script>\n{config_js}\n</script>\n{pre}" + (f"<script>\n{data_js}</script>\n" if data else (f"<script>\n{img_js}</script>\n" if img else "")) + f"<script>\n{js}\n</script>\n<script>\n{ko_js}\n</script>\n<script>\n{ma_js}\n</script>\n<script>\n{cloud_js}\n</script>"
     return html_base.replace(script, body)
 html = page("zh", True, other=not HOSTED)   # 단일 파일(HOSTED 아님)은 중국어 학습 + 시작 화면이 한 파일
 if HOSTED:   # 한국사·일본어 페이지에는 중국어 학습 데이터를 싣지 않는다
@@ -129,6 +131,9 @@ if HOSTED:   # 한국사·일본어 페이지에는 중국어 학습 데이터�
         h = page(sj, False).replace("<title>每天15分钟 중국어</title>", f"<title>{ttl}</title>")
         open(os.path.join(outdir, {"tp": "topik.html", "bi": "bible.html"}.get(sj, f"{sj}.html")), "w", encoding="utf-8").write(h)
         print(f"built {sj}.html: {len(h)} bytes")
+    h = page("ma", False, other=False, ma=True).replace("<title>每天15分钟 중국어</title>", "<title>중학 수학</title>")   # 중학 수학: 한국사·성경 묶음 없이 ma 묶음만
+    open(os.path.join(outdir, "math.html"), "w", encoding="utf-8").write(h)
+    print(f"built math.html: {len(h)} bytes")
     open(os.path.join(outdir, "zh.html"), "w", encoding="utf-8").write(html.replace("<title>每天15分钟 중국어</title>", "<title>每天15分钟 중국어</title>"))
     print(f"built zh.html: {len(html)} bytes")
     html = page("hub", False, True).replace("<title>每天15分钟 중국어</title>", "<title>하루 15분 공부</title>")   # index.html = 시작 페이지(로그인·과목 선택)

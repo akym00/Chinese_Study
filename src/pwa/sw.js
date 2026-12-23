@@ -9,7 +9,7 @@
  */
 const VERSION = 'v8';
 const CACHE = 'cn-study-' + VERSION;
-const PAGES = ['./', 'index.html', 'zh.html', 'ko.html', 'ja.html', 'topik.html', 'bible.html'];
+const PAGES = ['./', 'index.html', 'zh.html', 'ko.html', 'ja.html', 'topik.html', 'bible.html', 'math.html'];
 const SHELL = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'questions/hsk1.json', 'questions/hsk2-3.json'];
 const LIBS = [

@@ -1344,7 +1344,8 @@ const NAV = { stack: [], replay: false };
 const NAV_PAGES = { renderHome: 'home', renderRoadmap: 'roadmap', renderStats: 'stats', renderRecordings: 'recs', renderCloud: 'cloud', renderPre: 'pre',
   renderKoHome: 'home', renderKoExam: 'exam', renderKoStudy: 'study', renderKoAnalysis: 'analysis', renderTpHome: 'home', renderTpExam: 'exam', renderTpStudy: 'study',
   renderWeek: null, renderPreLesson: null, renderStatDetail: null, renderStartPick: null,
-  renderBiDay: null, renderBiRecords: 'birec', renderBiNotes: 'birec', renderBiEra: null, renderBiChat: 'share' };   // 매일 성경: 홈에서 바로 연 읽기 화면에도 되돌아가기 버튼
+  renderBiDay: null, renderBiRecords: 'birec', renderBiNotes: 'birec', renderBiEra: null, renderBiChat: 'share',
+  renderMaRoadmap: 'roadmap', renderMaUnit: null, renderMaConcept: null, renderMaWrong: 'mawrong', renderMaAnalysis: 'analysis' };   // 매일 성경: 홈에서 바로 연 읽기 화면에도 되돌아가기 버튼
 function navArgs(a) { return a.filter((x) => ['string', 'number', 'boolean'].includes(typeof x)); }
 function navBusy() { try { return !!(session || (typeof koMis !== 'undefined' && koMis)); } catch (e) { return false; } }
 function navSync() {
@@ -1405,6 +1406,7 @@ async function renderHome() {
   if (curSubject() === 'ko') return renderKoHome();
   if (curSubject() === 'tp') return renderTpHome();
   if (curSubject() === 'bi') return renderBiHome();
+  if (curSubject() === 'ma' && typeof renderMaHome === 'function') return renderMaHome();
   if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   const bamMsgs = bamUpkeep(); openMessages('zh');
@@ -3255,6 +3257,7 @@ async function loadThemes() {
 let rmOpen = null;   // 펼친 챕터(레벨) 번호들
 async function renderRoadmap() {
   if (curSubject() === 'bi') return renderBiRoadmap();
+  if (curSubject() === 'ma' && typeof renderMaRoadmap === 'function') return renderMaRoadmap();
   if (curSubject() !== 'zh') return blankView();
   const tk = ++viewToken;
   hideTip();
@@ -3806,6 +3809,7 @@ const SUBJECTS = [
   { id: 'ja', name: '일본어', html: '일본어 마스터' },
   { id: 'tp', name: '한국어(TOPIK)', html: '한국어 <small>TOPIK</small>' },
   { id: 'bi', name: '매일 성경', html: '매일 <small>성경</small>' },
+  { id: 'ma', name: '중학 수학', html: '중학 <small>수학</small>' },
   { id: 'iv', name: '투자 자산관리', html: '투자 자산관리', ext: true },
   { id: 'is', name: '관심 이슈 동향', html: '관심 이슈 동향', ext: true },   // 별도 페이지(issue.html)로 연결만 한다. 호스팅 버전에서만 보인다.   // ext: 이 앱 안의 과목이 아니라 별도 페이지(invest.html)로 연결만 한다. 호스팅 버전에서만 보인다.
 ].filter((s) => !s.ext || (window.SUBJECT_PAGES && window.SUBJECT_PAGES[s.id]));
@@ -3829,6 +3833,7 @@ function updateTitle() {
   if (h1) { const sj = SUBJECTS.find((s) => s.id === curSubject()) || SUBJECTS[0]; if (h1.dataset.sj !== sj.id) { h1.innerHTML = sj.html; h1.dataset.sj = sj.id; } }
   if (btn) btn.hidden = activeSubjects().length < 2;
   if (typeof koNav === 'function') koNav();
+  if (curSubject() === 'ma' && typeof maNav === 'function') maNav();
   closeSubjMenu();
 }
 function closeSubjMenu() {
@@ -3874,7 +3879,7 @@ function hubStart() {
 }
 function hubPicker() {
   document.querySelectorAll('.hub-pick').forEach((e) => e.remove());   // 다시 불리면 새 목록으로 교체(창은 항상 1개)
-  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷', bi: '📖', iv: '📈', is: '📰' }, last = curSubject();
+  const icon = { zh: '🐼', ko: '🏯', ja: '🌸', tp: '🇰🇷', bi: '📖', ma: '📐', iv: '📈', is: '📰' }, last = curSubject();
   const ov = document.createElement('div'); ov.className = 'modal-ov hub-pick';
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>오늘은 어떤 과목을 공부할까요?</h4><div class="hub-pick-list">${activeSubjects().map((id) => `<button type="button" class="chip${id === last ? ' on' : ''}" data-hp="${id}">${icon[id] || '📘'} ${esc(subjName(id))}${id === last ? ' <small>(최근)</small>' : ''}</button>`).join('')}</div></div>`;
   ov.querySelectorAll('[data-hp]').forEach((b) => { b.onclick = () => { ov.remove(); chooseSubject(b.dataset.hp); }; });
@@ -3888,9 +3893,10 @@ function go(view) {
   session = null;
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   document.body.classList.toggle('ko-khaki', curSubject() === 'ko');   // 한국사: 모든 탭 카키 배경
-  document.body.classList.toggle('zh-ink', curSubject() === 'zh');     // 중국어: 도장 수첩(한지·먹·인주) 색
+  document.body.classList.toggle('zh-ink', curSubject() === 'zh');
+  document.body.classList.toggle('ma-page', curSubject() === 'ma');     // 중국어: 도장 수첩(한지·먹·인주) 색
   ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
-    analysis: () => (curSubject() === 'bi' ? renderBiAnalysis() : renderKoAnalysis()), birec: () => renderBiRecords(), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
+    analysis: () => (curSubject() === 'bi' ? renderBiAnalysis() : curSubject() === 'ma' ? renderMaAnalysis() : renderKoAnalysis()), mawrong: () => renderMaWrong(), birec: () => renderBiRecords(), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
 }
 // 마우스 올림 / 키보드 포커스 / 터치 길게 누름 중 어느 것으로도 툴팁이 뜨고 사라지게 한다
 app.addEventListener('mouseover', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });

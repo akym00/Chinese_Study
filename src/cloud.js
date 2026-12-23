@@ -203,6 +203,17 @@ const SUBJ_ADAPTER = {
     row: (r, i) => { const u = r.updated && r.updated.toDate ? r.updated.toDate() : null;
       return `<td>${i + 1}</td><td class="rk-nm">${rkAv(r)}${esc(r.name || '-')}</td><td>${Math.round(r.pct || 0)}%</td><td>${r.days ?? 0}일</td><td>${r.streak ?? 0}일</td><td>${u ? `${u.getMonth() + 1}/${u.getDate()}` : '-'}</td>`; },
   },
+  ma: {   // 중학 수학: 전체 순위 없음(규칙에 subjrank/ma 가 없다), 모임방도 아직 없음
+    live: true, levelScope: false, roomsOnly: true,
+    summary: () => (typeof maSummary === 'function' ? maSummary() : {}),
+    hero: (sm) => `<div class="stats-row ko-one">${statBox((sm.pct ?? 0) + '%', '진척률')}${statBox(sm.solved ?? 0, '푼 문제')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '첫 도전 정답률')}${statBox(sm.streak ?? 0, '연속 학습일')}</div>`,
+    note: '문제를 풀 때마다 기록이 서버에 저장되어 다른 기기에서 이어서 풀 수 있어요.',
+    sorts: [['solved', '푼 문제 순'], ['rate', '정답률 순']],
+    sortVal: (r, k) => (k === 'rate' ? (r.rate == null ? -1 : r.rate) : (r.solved || 0)),
+    tie: (r) => r.solved || 0,
+    cols: () => '<th>#</th><th>이름</th><th>푼 문제</th><th>정답률</th><th>연속</th>',
+    row: (r, i) => `<td>${i + 1}</td><td class="rk-nm">${rkAv(r)}${esc(r.name || '-')}</td><td>${r.solved ?? 0}</td><td>${r.rate == null ? '-' : r.rate + '%'}</td><td>${r.streak ?? 0}일</td>`,
+  },
   ja: {
     live: false, levelScope: false,   // 준비 중: 일본어 담당자(Paul)가 summary/hero/sorts/cols/row 를 채우면 서버 저장·순위·방이 함께 켜진다
     summary: () => ({}),
@@ -220,7 +231,7 @@ const roomSubj = (code) => (CLOUD.roomSubj && CLOUD.roomSubj[code]) || 'zh';   /
 // 중국어 페이지(zh.html)에는 한국사·TOPIK·성경 코드(ko-tp 묶음)를 싣지 않는다(2026-12-22, 여는 속도).
 // 그 페이지에서는 그 과목 기록을 서버와 합치지도, 서버에 올리지도 않는다 → 서버 값은 그대로 두고, 그 과목 페이지에서 합친다.
 const otherOn = () => typeof koSummary === 'function';
-const canSummarize = (sj) => adapterOf(sj).live && (sj === 'zh' ? !!curriculum : otherOn());
+const canSummarize = (sj) => adapterOf(sj).live && (sj === 'zh' ? !!curriculum : sj === 'ma' ? typeof maSummary === 'function' : otherOn());
 
 async function cloudPush(event) {
   const u = CLOUD.user; if (!u || !CLOUD.db) return;
@@ -238,7 +249,7 @@ async function cloudPush(event) {
     }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
-    await CLOUD.db.doc(`private/${u.uid}`).set(otherStrip({
+    await CLOUD.db.doc(`private/${u.uid}`).set(maAttach(otherStrip({
       email: u.email || '', provider: ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password'), name,
       birthYear: prof.birthYear || 0, gender: prof.gender || null,
       ...(CLOUD.phoneDirty ? { phone: prof.phone || '' } : {}),   // 휴대폰 번호는 사용자가 바꾼 때만(관리자가 고친 번호를 덮지 않게)
@@ -249,7 +260,7 @@ async function cloudPush(event) {
       ...(CLOUD.subjDirty ? { subjects: cleanSubjects(S.subjects) } : {}),
       ...opsSnapshot(),
       updated: ts,
-    }), { merge: true });
+    })), { merge: true });
     CLOUD.subjDirty = false; CLOUD.phoneDirty = false;
     for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 그 방 과목의 내 현황 갱신
       const sj = roomSubj(code); if (!canSummarize(sj)) continue;
@@ -260,6 +271,12 @@ async function cloudPush(event) {
   } catch (e) { CLOUD.err = e; }
 }
 // ko-tp 묶음이 없는 페이지: 한국사·TOPIK·성경 기록은 올리지 않는다(merge 저장이라 서버 값이 그대로 남는다)
+// 중학 수학 기록은 ma 묶음이 있는 페이지(math.html)에서만 올린다(다른 페이지의 오래된 기록이 덮지 않게)
+function maAttach(doc) {
+  if (typeof maState !== 'function' || !S.ma) return doc;
+  doc.state = { ...(doc.state || {}), ...maState() }; doc.ma = maSummary();
+  return doc;
+}
 function otherStrip(doc) {
   if (otherOn() || !doc.state) return doc;
   ['koq', 'kodays', 'koread', 'tpq', 'tpread', 'tplang', 'biread', 'bisecs', 'binotes', 'bipos'].forEach((k) => { delete doc.state[k]; });
@@ -331,6 +348,7 @@ async function cloudOnAuth(u) {
       if (st && st.bipos && typeof biMergePos === 'function' && biMergePos(st.bipos)) { save(); changed = true; }   // 읽다 멈춘 곳
       if (st && st.binotes && typeof biMergeNotes === 'function' && biMergeNotes(st.binotes)) { save(); changed = true; }   // 인상 구절 메모
       if (st && st.bisecs && typeof biMergeSecs === 'function' && biMergeSecs(st.bisecs)) { save(); changed = true; }
+      if (st && (st.maq || st.madays) && typeof maMerge === 'function' && maMerge(st)) { save(); changed = true; }   // 중학 수학
       if (st && st.biread && typeof biMerge === 'function' && biMerge(st.biread)) { save(); changed = true; }   // 다른 기기에서 읽은 성경 일차
       if (st && st.tplang && otherOn() && !(S.tp && S.tp.lang)) { S.tp = S.tp || { q: {} }; S.tp.lang = st.tplang; save(); changed = true; }   // PC·휴대폰에서 푼 한국사 기록(급수 포함)을 합친다
       // 학습할 과목: 서버 값이 있으면 그대로, 없으면 방금 가입 때 고른 것 → 이 계정으로 저장해 둔 것 → 중국어만
