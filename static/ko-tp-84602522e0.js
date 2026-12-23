@@ -5049,7 +5049,12 @@ function chatAv(m) {
 }
 
 let chatUnsub = null;
-function chatStop() { if (chatUnsub) { chatUnsub(); chatUnsub = null; } CHAT.open = null; document.body.classList.remove('ch-typing'); }
+function chatStop() {
+  if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+  CHAT.open = null; document.body.classList.remove('ch-typing', 'ch-open');
+  if (window.visualViewport) { window.visualViewport.onresize = null; window.visualViewport.onscroll = null; }
+  window.onresize = null;
+}
 async function renderBiChat(code) {
   const tk = ++viewToken; stopRec(); hideTip(); session = null; if (typeof biTimerStop === 'function') biTimerStop(); chatStop();
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
@@ -5063,11 +5068,19 @@ async function renderBiChat(code) {
   if (!CLOUD.user || !CLOUD.db) { document.getElementById('ch-list').innerHTML = '<p class="muted">로그인하면 방 사람들과 대화할 수 있어요.</p>'; return; }
   CHAT.open = code; CHAT.unread[code] = 0; chatBadges();
   const list = document.getElementById('ch-list'), inp = document.getElementById('ch-in'), form = document.getElementById('ch-form');
-  const fit = () => {   // 목록이 화면에 꼭 맞게(키보드가 올라오면 줄어든다)
-    if (!document.getElementById('ch-list')) return;
-    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  // 대화 화면은 화면에 고정: 머리 아래부터 아래 메뉴(입력 중이면 키보드) 위까지. 글이 많아지면 목록 안에서만 스크롤
+  window.scrollTo(0, 0);
+  const sec = app.querySelector('.bi-chat');
+  const topBase = Math.max(0, app.getBoundingClientRect().top);
+  document.body.classList.add('ch-open');
+  const mo = new MutationObserver(() => { if (!sec.isConnected) { mo.disconnect(); if (CHAT.open === code) chatStop(); else document.body.classList.remove('ch-open'); } });   // 다른 화면으로 가면 고정을 푼다
+  mo.observe(app, { childList: true });
+  const fit = () => {
+    if (!sec.isConnected) return;
+    const vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight, off = vv ? vv.offsetTop : 0;
     const nav = document.body.classList.contains('ch-typing') ? 0 : ((document.querySelector('header nav') || {}).offsetHeight || 0);
-    list.style.height = Math.max(160, vh - list.getBoundingClientRect().top - form.offsetHeight - nav - 28) + 'px';
+    sec.style.top = (off + topBase) + 'px';
+    sec.style.height = Math.max(220, vh - topBase - nav - 6) + 'px';
   };
   let members = {};
   try { const ms = await CLOUD.db.collection(`rooms/${code}/members`).get(); ms.forEach((d) => { members[d.id] = d.data(); }); } catch (e) { /* 읽지 못해도 글은 보인다 */ }
@@ -5113,9 +5126,9 @@ async function renderBiChat(code) {
     } catch (err) { const m = document.getElementById('ch-msg'); if (m) { m.className = 'build-msg bad'; m.textContent = /permission/i.test(String(err && (err.code || err.message))) ? '보내지 못했어요. 이 방 멤버인지, 보안 규칙이 추가되었는지 확인해 주세요.' : cloudErrText(err); } }
     btn.disabled = false; inp.focus();
   };
-  if (window.visualViewport) window.visualViewport.onresize = fit;
+  if (window.visualViewport) { window.visualViewport.onresize = fit; window.visualViewport.onscroll = fit; }
   window.onresize = fit;
-  fit();
+  fit(); list.scrollTop = list.scrollHeight;
 }
 app.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-bix]'); if (!el || curSubject() !== 'bi') return;
