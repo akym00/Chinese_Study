@@ -2026,3 +2026,9 @@ body.ch-typing.navbot header nav { display: none; }
 .bi-chat .det-head { align-items: center; }
 .ch-bell { margin-left: auto; border: 0; background: transparent !important; font-size: 22px; padding: 4px 8px; box-shadow: none !important; }
 .ch-push { margin: 0 0 8px; }
+/* 대화 화면 고정(2026-12-23): 화면 밖으로 길어지지 않고 목록 안에서만 스크롤 */
+body.ch-open { overflow: hidden; }
+body.ch-open .bi-chat { position: fixed; left: 0; right: 0; max-width: 728px; margin: 0 auto; display: flex; flex-direction: column; box-sizing: border-box; z-index: 40; }
+body.ch-open .bi-chat .ch-list { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+body.ch-open .bi-chat .ch-form, body.ch-open .bi-chat .det-head, body.ch-open .bi-chat .ch-push { flex: none; }
+body.ch-open .bi-chat .build-msg:empty { display: none; }
