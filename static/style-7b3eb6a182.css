@@ -2196,3 +2196,19 @@ body.ma-rot .ma-solve { inset: 0 auto auto 100vw; width: 100dvh; height: 100vw; 
 .ma-tsum b { display: block; font-size: 20px; color: #24364f; } .ma-tsum small { color: #6b7485; font-size: 12px; }
 .ma-tstat span small { display: block; font-size: 11.5px; color: #6b7485; } .ma-tstat span small.over { color: #c0392b; }
 @media (max-width: 380px) { .ms-top b { display: none; } }
+/* 중학 수학 심화·서술형 (2026-12-23) */
+.ms-meta .sv { background: #fff1e0; color: #b4530b; }
+.ms-svn { margin: 4px 0 0; font-size: 13px; color: #7a8597; }
+.ms-rub { margin-top: 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid #f0c9a0; background: #fffaf3; display: grid; gap: 4px; font-size: 14.5px; }
+.ms-rub > small { color: #7a8597; font-size: 12px; }
+.ms-rub label { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; border-top: 1px dashed #f0dcc4; }
+.ms-rub label input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; }
+.ms-rub label span { flex: 1; min-width: 0; } .ms-rub label em { font-style: normal; color: #b4530b; font-weight: 700; flex-shrink: 0; }
+.ms-rub label.auto { color: #5a6475; }
+.ms-rbs { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid #f0dcc4; }
+.ms-rbs b { font-size: 17px; } .ms-rbs .ok { color: #1d7a45; } .ms-rbs .no { color: #c2410c; font-size: 13px; }
+.ms-sol.nosol { background: none; padding: 0; }
+.ma-chal { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.ma-chal button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid #f0c9a0; background: #fffaf3; font-size: 14.5px; }
+.ma-chal small { color: #7a8597; font-size: 12px; }
+#ms-grade { padding: 8px 16px; border-radius: 9px; border: 0; background: #e9822f; color: #fff; font-size: 15px; font-weight: 700; }
