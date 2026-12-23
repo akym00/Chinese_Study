@@ -2110,7 +2110,7 @@ body.ma-solving header, body.ma-solving #nav-back { visibility: hidden; }
 .ms-text { font-size: 17px; line-height: 1.55; color: #1d2433; white-space: pre-line; } .ms-text.small { font-size: 15px; }
 .ms-ch { display: grid; gap: 5px; }
 .ms-ch button { display: flex; gap: 8px; align-items: baseline; text-align: left; padding: 6px 10px; border-radius: 10px; border: 1px solid #dfe4ec; background: #fff; font-size: 16px; color: #1d2433; }
-.ms-ch button span { color: #6b778a; } .ms-ch button.on { border-color: #24364f; background: #eef2f8; }
+.ms-ch button .no { color: #6b778a; flex-shrink: 0; } .ms-ch button .tx { min-width: 0; }   /* 보기 글은 한 덩어리로(위첨자·분수가 flex 항목으로 갈라지지 않게) */ .ms-ch button.on { border-color: #24364f; background: #eef2f8; }
 .ms-ch button.right { border-color: #1d7a45; background: #e9f7ee; } .ms-ch button.wrong { border-color: #c2410c; background: #fff1ea; }
 .ms-ans { align-self: flex-start; padding: 8px 14px; border-radius: 10px; border: 1.5px solid #24364f; background: #fff; font-size: 16px; color: #24364f; }
 .ms-ans b { display: inline-block; min-width: 54px; margin-left: 6px; padding: 0 6px; border-bottom: 2px solid #e9822f; color: #1d2433; }

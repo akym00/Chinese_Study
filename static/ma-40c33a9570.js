@@ -1466,7 +1466,7 @@ function maShow() {
     <div class="ms-body"><section class="ms-q">
       <div class="ms-meta"><span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
       <div class="ms-text">${maFmt(p.q)}</div>${maFig(p.fig)}
-      ${p.ch ? `<div class="ms-ch">${p.ch.map((c, i) => `<button type="button" data-ch="${i}"><span>${'①②③④⑤'[i]}</span>${maFmt(c)}</button>`).join('')}</div>`
+      ${p.ch ? `<div class="ms-ch">${p.ch.map((c, i) => `<button type="button" data-ch="${i}"><span class="no">${'①②③④⑤'[i]}</span><span class="tx">${maFmt(c)}</span></button>`).join('')}</div>`
         : '<button type="button" class="ms-ans" id="ms-ans">답 <b id="ms-val">입력</b></button>'}
       <div class="ms-hints"></div><div class="ms-res"></div>
       <div class="ms-act"><button type="button" class="ms-hint">💡 힌트</button>${p.ch ? '<button type="button" class="ms-ok" disabled>확인</button>' : ''}</div>
