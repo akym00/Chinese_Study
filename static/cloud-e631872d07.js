@@ -253,7 +253,7 @@ async function cloudPush(event) {
     CLOUD.subjDirty = false; CLOUD.phoneDirty = false;
     for (const code of Object.keys(CLOUD.rooms || {})) {   // 내가 들어간 방에도 그 방 과목의 내 현황 갱신
       const sj = roomSubj(code); if (!canSummarize(sj)) continue;
-      try { await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts }); } catch (e) { /* 방이 없어졌거나 권한 없음 */ }
+      try { await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts }, { merge: true }); } catch (e) { /* 방이 없어졌거나 권한 없음 */ }
     }
     if (event) await CLOUD.db.collection(`private/${u.uid}/events`).add({ ...event, at: Date.now(), ts, subj: curSubject(), ...(zhOn ? { cursor: S.cursor } : {}) });
     CLOUD.err = null;
@@ -638,7 +638,7 @@ const roomCode = () => { const a = new Uint8Array(6); (window.crypto || window.m
 async function cloudJoinRoom(code, name, sj) {
   const u = CLOUD.user, sm = adapterOf(sj).summary(), ts = firebase.firestore.FieldValue.serverTimestamp();
   const nm = u.displayName || (u.email || '').split('@')[0];
-  await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name: nm, ...sm, ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts });
+  await CLOUD.db.doc(`rooms/${code}/members/${u.uid}`).set({ name: nm, ...sm, ...(sj === 'zh' ? { checks: S.checks || {} } : {}), updated: ts }, { merge: true });
   await CLOUD.db.doc(`private/${u.uid}/rooms/${code}`).set({ name, subject: sj, at: Date.now() });
   CLOUD.rooms[code] = name; (CLOUD.roomSubj = CLOUD.roomSubj || {})[code] = sj;
 }
@@ -1001,6 +1001,7 @@ function drawRoomFrame(tk) {
       await CLOUD.db.doc(`rooms/${k}/members/${CLOUD.user.uid}`).delete();
       await CLOUD.db.doc(`private/${CLOUD.user.uid}/rooms/${k}`).delete();
       delete CLOUD.rooms[k]; CLOUD.cache = {}; CLOUD.scope = 'all';
+      if (typeof CHAT !== 'undefined' && CHAT.resume === k) CHAT.resume = null;
       drawRoomFrame(tk); loadBoard(tk);
     } catch (e) { toast(cloudErrText(e), 'bad'); }
   };
