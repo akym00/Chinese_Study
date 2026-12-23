@@ -390,7 +390,7 @@ function maRotWire(el, pad) {
 }
 window.addEventListener('resize', () => { const el = document.querySelector('.ma-solve'); if (el) { maRotApply(el); setTimeout(() => MS && MS.pad && MS.pad.resize(), 80); } });
 function maClose(then) {
-  document.body.classList.remove('ma-rot');
+  document.body.classList.remove('ma-rot'); if (maSyncT) maSyncSoon(true);
   if (MS && MS.pad) { maPadSave(MS.list[MS.i]?.id, MS.pad.strokes()); MS.pad.destroy(); }
   document.querySelector('.ma-solve')?.remove(); document.body.classList.remove('ma-solving');
   const back = MS && MS.back; MS = null;
@@ -515,8 +515,12 @@ function maRecord(p, ok) {
     m.q[p.id] = r;
   }
   if (ok && typeof bamOnce === 'function' && !p.gen) bamOnce('ma:' + p.id, 1);
-  save();
+  save(); maSyncSoon();
 }
+// 서버 저장: 문제를 풀면 20초 뒤 한 번(여러 문제를 묶어서), 풀이 화면을 닫을 때·앱을 내릴 때 바로
+let maSyncT = 0;
+function maSyncSoon(now) { clearTimeout(maSyncT); maSyncT = setTimeout(() => { maSyncT = 0; if (typeof cloudPush === 'function') { try { cloudPush(); } catch (e) { /* 무시 */ } } }, now ? 0 : 20000); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && maSyncT) maSyncSoon(true); });
 function maRecordRetry(p) { if (p.gen) return; const r = maS().q[p.id]; if (r) { r.ok = true; r.at = Date.now(); save(); } }
 function maTimeTable(log) {
   if (!log.length) return '';

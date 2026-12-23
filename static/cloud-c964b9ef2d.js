@@ -242,7 +242,8 @@ async function cloudPush(event) {
     const sm = zhOn ? cloudSummary() : null;
     if (zhOn && subs.includes('zh') && !S.rankHide) await CLOUD.db.doc(`public/${u.uid}`).set({ name, av: avatarPub(u), ...sm, updated: ts });
     for (const sj of subs) {   // 중국어 말고 다른 과목은 과목별 순위 문서에 따로 올린다
-      if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && sj !== 'bi' && !S.rankHide && canSummarize(sj)) await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), updated: ts });
+      // 순위 문서가 없는 과목(roomsOnly: 성경·중학 수학)은 쓰지 않는다. 한 과목이 실패해도 아래 기록 저장은 계속(2026-12-23: subjrank/ma 쓰기가 규칙에 막혀 수학 기록 전체가 안 올라가던 문제)
+      if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && !adapterOf(sj).roomsOnly && !S.rankHide && canSummarize(sj)) { try { await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), updated: ts }); } catch (e) { CLOUD.rankErr = e; } }
     }
     if (subs.includes('bi') && otherOn()) {   // 모임방 초대 목록(같은 과목 사용자끼리 이름·사진만)
       try { if (S.inviteHide) await CLOUD.db.doc(`dir/bi/members/${u.uid}`).delete(); else await CLOUD.db.doc(`dir/bi/members/${u.uid}`).set({ name, av: avatarPub(u), updated: ts }); } catch (e) { /* 규칙이 아직 없으면 건너뜀 */ }
