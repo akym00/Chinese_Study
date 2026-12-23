@@ -2805,6 +2805,7 @@ function renderKoCell(axisId, tag) {
 }
 let koCell = null, koCtx = 'home';   // koCtx: 문제 목록이 어느 화면인지(문제에서 ←를 누르면 돌아갈 곳)
 function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
+  if (curSubject() === 'bi' && typeof chatResume === 'function' && chatResume()) return;   // 매일 성경: 열어 두었던 대화방으로
   CLOUD.wantShare = true;
   go('cloud');
   let n = 0; const t = curSubject() === 'bi' ? 0 : setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
@@ -5038,6 +5039,12 @@ function chatBadges() {
   document.querySelectorAll('[data-bix^="chat:"]').forEach((b) => { const n = CHAT.unread[b.dataset.bix.slice(5)] || 0; const s = b.querySelector('em'); if (s) { s.textContent = n > 99 ? '99+' : n; s.hidden = !n; } });
 }
 // 모임방 목록 한 줄에 붙는 대화 버튼 (cloud.js drawRooms 가 부른다)
+// 「모임방」 탭을 누르면: 대화방을 열어 둔 채 다른 탭에 갔던 경우 그 대화방으로 (ko.js koShare 가 부른다)
+function chatResume() {
+  const k = CHAT.resume;
+  if (!k || !CLOUD.user || !(CLOUD.rooms && CLOUD.rooms[k])) { CHAT.resume = null; return false; }
+  renderBiChat(k); return true;
+}
 function chatBtnHTML(k) { const n = CHAT.unread[k] || 0; return `<button class="icon ch-open" data-bix="chat:${k}">💬 대화<em${n ? '' : ' hidden'}>${n}</em></button>`; }
 
 const chatTime = (t) => { const d = new Date(t), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -5048,9 +5055,11 @@ function chatAv(m) {
   return `<span class="ch-av"><i>${ini}</i>${src ? `<img src="${esc(src)}" alt="" onerror="this.remove()">` : ''}</span>`;
 }
 
-let chatUnsub = null;
+let chatUnsub = null, chatMemUnsub = null, chatVis = null;
 function chatStop() {
   if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+  if (chatMemUnsub) { chatMemUnsub(); chatMemUnsub = null; }
+  if (chatVis) { document.removeEventListener('visibilitychange', chatVis); chatVis = null; }
   CHAT.open = null; document.body.classList.remove('ch-typing', 'ch-open');
   if (window.visualViewport) { window.visualViewport.onresize = null; window.visualViewport.onscroll = null; }
   window.onresize = null;
@@ -5082,12 +5091,29 @@ async function renderBiChat(code) {
     sec.style.top = (off + topBase) + 'px';
     sec.style.height = Math.max(220, vh - topBase - nav - 6) + 'px';
   };
-  let members = {};
-  try { const ms = await CLOUD.db.collection(`rooms/${code}/members`).get(); ms.forEach((d) => { members[d.id] = d.data(); }); } catch (e) { /* 읽지 못해도 글은 보인다 */ }
-  if (tk !== viewToken) return;
-  document.getElementById('ch-cnt').textContent = Object.keys(members).length ? `${Object.keys(members).length}명` : '';
-  let first = true;
+  CHAT.resume = code;   // 다른 탭에 갔다가 「모임방」으로 돌아오면 이 대화방을 다시 연다
+  let members = {}, msgsNow = null, first = true;
+  // 방 멤버(이름·사진·읽은 곳 chatRead)를 실시간으로: 누가 읽으면 안 읽은 수가 바로 줄어든다
+  chatMemUnsub = CLOUD.db.collection(`rooms/${code}/members`).onSnapshot((ms) => {
+    if (tk !== viewToken) return;
+    members = {}; ms.forEach((d) => { members[d.id] = d.data(); });
+    const c = document.getElementById('ch-cnt'); if (c) c.textContent = Object.keys(members).length ? `${Object.keys(members).length}명` : '';
+    if (msgsNow) draw(msgsNow);
+  }, () => { /* 읽지 못해도 글은 보인다 */ });
+  // 내가 읽은 곳을 방 멤버 문서에 남긴다(화면을 보고 있을 때만)
+  let readSent = 0;
+  const markRead = () => {
+    if (!msgsNow || !msgsNow.length || document.visibilityState !== 'visible' || CHAT.open !== code) return;
+    const last = msgsNow[msgsNow.length - 1].t, me = CLOUD.user.uid, mine = members[me];
+    if (last <= Math.max(readSent, (mine && mine.chatRead) || 0)) return;
+    readSent = last; if (mine) mine.chatRead = last;
+    CLOUD.db.doc(`rooms/${code}/members/${me}`).set({ chatRead: last }, { merge: true }).catch(() => { readSent = 0; });
+  };
+  chatVis = () => { if (document.visibilityState === 'visible') { markRead(); if (msgsNow) draw(msgsNow); } };
+  document.addEventListener('visibilitychange', chatVis);
+  const unreadOf = (m) => { let n = 0; for (const [uid, v] of Object.entries(members)) if (uid !== m.uid && ((v && v.chatRead) || 0) < m.t) n++; return n; };
   const draw = (msgs) => {
+    msgsNow = msgs;
     const me = CLOUD.user.uid, nearEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
     let html = '', prevDay = '', prevUid = '';
     msgs.forEach((m, i) => {
@@ -5096,7 +5122,7 @@ async function renderBiChat(code) {
       const mine = m.uid === me, head = !mine && m.uid !== prevUid;
       const showT = !nx || nx.uid !== m.uid || chatTime(nx.t) !== chatTime(m.t) || chatDay(nx.t) !== day;
       const who = members[m.uid] || { name: m.name };
-      html += `<div class="ch-row${mine ? ' me' : ''}${head ? ' head' : ''}">${mine ? '' : head ? chatAv(who) : '<span class="ch-av sp"></span>'}<div class="ch-col">${head ? `<small class="ch-nm">${esc(who.name || m.name || '-')}</small>` : ''}<div class="ch-line"><div class="ch-bub"${mine ? ` data-bix="chatdel:${m.id}"` : ''}>${esc(m.text)}</div>${showT ? `<time>${chatTime(m.t)}</time>` : ''}</div></div></div>`;
+      html += `<div class="ch-row${mine ? ' me' : ''}${head ? ' head' : ''}">${mine ? '' : head ? chatAv(who) : '<span class="ch-av sp"></span>'}<div class="ch-col">${head ? `<small class="ch-nm">${esc(who.name || m.name || '-')}</small>` : ''}<div class="ch-line"><div class="ch-bub"${mine ? ` data-bix="chatdel:${m.id}"` : ''}>${esc(m.text)}</div>${(() => { const n = unreadOf(m); return n || showT ? `<div class="ch-meta">${n ? `<b class="ch-unr">${n}</b>` : ''}${showT ? `<time>${chatTime(m.t)}</time>` : ''}</div>` : ''; })()}</div></div></div>`;
       prevUid = m.uid;
     });
     list.innerHTML = html || '<p class="muted ch-empty">아직 대화가 없어요. 오늘 읽은 말씀 이야기로 먼저 인사해 보세요 🙂</p>';
@@ -5104,6 +5130,7 @@ async function renderBiChat(code) {
     first = false;
     const last = msgs.length ? msgs[msgs.length - 1].t : 0;
     if (last > (chatSeen()[code] || 0)) { chatSeen()[code] = last; save(); }
+    markRead();
   };
   chatUnsub = CLOUD.db.collection(`rooms/${code}/msgs`).orderBy('at', 'desc').limit(200).onSnapshot((snap) => {
     if (tk !== viewToken) { chatStop(); return; }
@@ -5134,7 +5161,7 @@ app.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-bix]'); if (!el || curSubject() !== 'bi') return;
   const s = el.dataset.bix;
   if (s.startsWith('chat:')) return renderBiChat(s.slice(5));
-  if (s === 'chatback') { chatStop(); return go('share'); }
+  if (s === 'chatback') { chatStop(); CHAT.resume = null; return go('share'); }
   if (s.startsWith('chatmute:')) {   // 이 방 휴대폰 알림 켜기/끄기 → private/{uid}.chatMute[코드] (알림 서버가 읽는다)
     const code = s.slice(9), m = !chatMuted(code);
     (S.chatMute = S.chatMute || {})[code] = m; save();
