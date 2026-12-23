@@ -770,8 +770,9 @@ async function toggleRec(btn) {
   }
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    micSession(true); stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (e) {
+    micSession(false);
     recMsg(line, '마이크를 사용할 수 없어요. ' + micAdvice());
     return;
   }
@@ -781,7 +782,7 @@ async function toggleRec(btn) {
   mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
   const done = new Promise((resolve) => {
     mr.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop());
+      stream.getTracks().forEach((t) => t.stop()); micSession(false);
       clearTimeout(REC.timer);
       const ms = Date.now() - t0;
       btn.textContent = '⏺ 녹음';
@@ -864,6 +865,12 @@ async function hydrateRecs() {
    · 병음: 음성 인식이 받아 적은 한자를 정답 글자와 맞춰 본다(기기에 음성 인식이 없거나 녹음과 동시에 못 쓰면 성조만).
    소리·목소리는 휴대폰 밖으로 나가지 않는다(음성 인식은 브라우저 기본 기능). */
 let vcCtx = null, VC = null; const VC_OK = 1.5, VC_NEAR = 2.5;   // 음절 높낮이 평균 차이(반음): 1.5 미만 비슷, 2.5 미만 조금 다름, 그 위 다름   // VC = 지금 듣고 있는 것 { btn, stop() }
+// 아이폰: 마이크를 쓰면 사파리가 「통화 모드(play-and-record)」로 바뀌어 그 뒤 원음 소리가 작아지고,
+// 마이크에 물렸던 AudioContext 가 살아 있으면 앱을 다시 열 때까지 그대로였다(2026-12-23). 녹음이 끝나면 재생 모드로 되돌리고 그 AudioContext 를 닫는다.
+function micSession(on) {
+  try { if (navigator.audioSession) navigator.audioSession.type = on ? 'play-and-record' : 'playback'; } catch (e) { /* 무시 */ }
+  if (!on && vcCtx) { const c = vcCtx; vcCtx = null; try { c.close(); } catch (e) { /* 무시 */ } }
+}
 const vcAudioCtx = () => { if (!vcCtx) { const C = window.AudioContext || window.webkitAudioContext; vcCtx = C ? new C() : null; } if (vcCtx && vcCtx.state === 'suspended') vcCtx.resume().catch(() => {}); return vcCtx; };
 const VC_FINAL_RE = /(?:iang|iong|uang|ang|eng|ing|ong|ian|uan|an|en|in|un)(?![aeiouv])|iao|uai|ai|ei|ao|ou|ia|ie|iu|ua|uo|ui|ue|er(?![aeiouv])|a|o|e|i|u|v/y;
 const VC_INIT_RE = /zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]/y;
@@ -1028,8 +1035,8 @@ async function voiceCheck(btn, it, week) {
   if (VC) { const same = VC.btn === btn; VC.stop(); if (same) return; }
   if (!navigator.mediaDevices || !window.MediaRecorder) return toast('이 브라우저는 녹음을 지원하지 않아요. 크롬이나 사파리에서 열어 보세요.', 'bad');
   try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } if (zhAudioEl) zhAudioEl.pause();
-  const ctx = vcAudioCtx();
-  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { return toast('마이크를 쓸 수 없어요. ' + micAdvice(), 'bad'); }
+  micSession(true); const ctx = vcAudioCtx();
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { micSession(false); return toast('마이크를 쓸 수 없어요. ' + micAdvice(), 'bad'); }
   const chunks = [], mr = new MediaRecorder(stream), t0 = Date.now();
   mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
   // 음성 인식(되는 기기만). 녹음과 동시에 마이크를 못 쓰면 조용히 빠진다
@@ -1074,12 +1081,13 @@ async function voiceCheck(btn, it, week) {
   await new Promise((res) => { mr.onstop = res; });
   stream.getTracks().forEach((t) => t.stop()); try { src && src.disconnect(); } catch (e) { /* 무시 */ }
   card.classList.remove('vc-on'); btn.textContent = '🎤'; btn.setAttribute('aria-label', '말해 보기');
-  if (!chunks.length) return toast('녹음된 소리가 없어요. 다시 해 보세요.', 'bad');
+  if (!chunks.length) { try { rec && rec.abort(); } catch (e) { /* 무시 */ } micSession(false); return toast('녹음된 소리가 없어요. 다시 해 보세요.', 'bad'); }
   const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
   saveRec({ week, zh: it.zh, created: Date.now(), ms: Date.now() - t0, blob }).then(refreshRecUI).catch(() => {});   // 녹음 보관함에도 남긴다(문장이면 그 줄 아래 목록에도)
   vcShow(it, blob, null, true, btn);
   await Promise.race([srEnd, new Promise((r) => setTimeout(r, 2500))]);
   if (!srDone) try { rec.abort(); } catch (e) { /* 무시 */ }
+  micSession(false);   // 음성 인식까지 끝난 뒤 재생 모드로(원음이 작아지지 않게)
   vcShow(it, blob, SR ? heard || [] : null, false, btn);
 }
 
