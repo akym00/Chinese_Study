@@ -3,7 +3,7 @@
   "private": true,
   "description": "매일 성경 모임방 대화·초대 푸시 알림 (Firebase Cloud Functions 1세대, 서울 리전)",
   "main": "index.js",
-  "engines": { "node": "20" },
+  "engines": { "node": "22" },
   "dependencies": {
     "firebase-admin": "^12.7.0",
     "firebase-functions": "^6.1.0"
