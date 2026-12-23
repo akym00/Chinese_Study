@@ -42,6 +42,7 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
   - 클라우드(Claude Code 웹) 세션에서는 `python3 scripts/tts_cloud.py scripts/tts_batch.py <목록> [음성]` — 프록시·인증서 묶음(`/root/.ccr/ca-bundle.crt`)을 쓰도록 감싼 것(truststore 는 끔). 클라우드 환경 「Chinese_Study」(개인)가 `speech.platform.bing.com` 을 허용한다.
 - `scripts/move_audio.bat` — 녹음 하위 폴더 정리(한 번 쓰고 끝남).
 - `scripts/fetch_prices.py` + `.github/workflows/prices.yml` — 평일 장중 30분마다 주가를 받아 `prices.json` 을 커밋(GitHub Actions).
+- `scripts/fetch_closes.py` + `.github/workflows/closes.yml` — 월말 종가(2026-12-23): 상장 종목 전체의 그달 마지막 거래일 종가(수정주가, KIS 기간별 시세 FHKST03010100, `fetch_prices.py` 의 키·토큰 재사용)를 `data/closes/YYYY-MM.json` + `index.json` 으로. 매달 1·2일 지난달 자동, 손으로는 Run workflow 에 달 입력(예: `2025-12 2026-11`). `invest.html` 「자산 변동」의 `fillCloses` 가 이 파일로 그달 스냅샷(`snaps`, `src:'close'`)을 내 보유·매매 종목만 골라 채운다(보유 종목은 서버로 안 보냄, 펀드·가상화폐는 종가 없음).
 - `scripts/fetch_pigprice.py` + `.github/workflows/pig-price.yml` — 돈가 수집(GitHub Actions, 하루 2번).
 - `scripts/run_pig_local.bat` + `scripts/fetch_pigprice.ps1` — 같은 일을 내 PC(한국 IP)에서. 커밋·푸시까지 함.
   - 인증키: 사용자 환경변수 `EKAPE_API_KEY`(축산물품질평가원_축산물경락가격정보, 개발계정, 2026-12-16 승인).

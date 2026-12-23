@@ -425,6 +425,29 @@ async function saveSnap(){
   if (!Object.keys(p).length) return;
   try { await DB.put('snaps', { id, date:d, p }); } catch(e) {}
 }
+/* 월말 종가: GitHub Actions(월말 종가 받기)가 만든 data/closes/YYYY-MM.json(시장 전체, 그달 마지막 거래일 종가)으로
+   그달 스냅샷을 채움. 스냅샷이 없거나 앱에서 남긴 것(src 없음)이면 종가로 바꾸고, 종가에 없는 것(펀드·가상화폐 등)은 예전 값을 둠.
+   보유 종목은 서버로 보내지 않고, 내려받은 시장 전체 종가에서 내 종목만 골라 저장한다. */
+let CLOSES_AT = 0;
+async function fillCloses(){
+  if (!QUOTES || !DB || Date.now() - CLOSES_AT < 3600000) return false;
+  CLOSES_AT = Date.now();
+  let months = [];
+  try { const r = await fetch('data/closes/index.json?t=' + Math.floor(Date.now() / 3600000), { cache:'no-store' }); if (!r.ok) return false; months = (await r.json()).months || []; } catch(e){ return false; }
+  const names = uniq([...S.holdings.filter(h => ['주식','가상화폐','펀드'].includes(h.cat)).map(h => h.name), ...S.trades.map(t => t.name)].filter(Boolean));
+  let changed = false;
+  for (const { month, date } of months){
+    const cur = S.snaps.find(x => x.id === month);
+    const need = cur && cur.src === 'close' ? names.filter(n => !(n in (cur.p || {})) && codeOf(n)) : names;
+    if (!need.length) continue;
+    let F;
+    try { const r = await fetch(`data/closes/${month}.json`); if (!r.ok) continue; F = await r.json(); } catch(e){ continue; }
+    const p = { ...(cur?.p || {}) };
+    need.forEach(n => { const c = codeOf(n), v = c && F.p[c]; if (v) p[n] = v[1]; else if (c && !(n in p)) p[n] = null; });
+    try { await DB.put('snaps', { id:month, date:F.date || date, p, src:'close' }); changed = true; } catch(e) {}
+  }
+  return changed;
+}
 const snapAt = d => [...S.snaps].filter(x => x.date <= d).sort((a,b) => b.date.localeCompare(a.date))[0] || null;
 /* 기준일 d(그날 장 마감 뒤)의 보유 잔고를 되살림. 함께 그 사이 기록의 영향(원인별)을 모음 */
 function rollback(d){
@@ -476,7 +499,7 @@ function valuate(H, d){
     }
     return { ...h, _v:v };
   });
-  return { V, tot:V.reduce((s,h) => s + h._v, 0), gain:mkt, miss, snap: now ? null : fresh ? sn.date : null };
+  return { V, tot:V.reduce((s,h) => s + h._v, 0), gain:mkt, miss, snap: now ? null : fresh ? sn.date : null, src: fresh ? sn.src : null };
 }
 function vChange(B){
   const d0 = CF.base === 'c' ? (CF.from || baseDate('m')) : baseDate(CF.base);
@@ -512,8 +535,8 @@ function vChange(B){
   N.V.forEach(h => { const k = keyOf[CF.by](h) ?? '(없음)'; g1[k] = (g1[k]||0) + h._v; });
   const gk = [...new Set([...Object.keys(g0), ...Object.keys(g1)])].sort((a,b) => Math.abs((g1[b]||0)-(g0[b]||0)) - Math.abs((g1[a]||0)-(g0[a]||0)));
   const note = [];
-  if (!P.snap && P.V.some(h => ['주식','가상화폐','펀드'].includes(h.cat) && h.qty > 0)) note.push(`전기(${d0}) 주식 등은 그때 시세 기록이 없어 <b>매입금액</b>으로 계산했습니다. 이 화면을 연 날부터 달마다 시세를 남기므로, 다음 달부터는 전월말 비교가 정확해집니다.`);
-  else if (P.snap) note.push(`전기 주식 시세는 ${P.snap}에 남긴 기록을 썼습니다.`);
+  if (!P.snap && P.V.some(h => ['주식','가상화폐','펀드'].includes(h.cat) && h.qty > 0)) note.push(`전기(${d0}) 주식 등은 그때 시세 기록이 없어 <b>매입금액</b>으로 계산했습니다. 월말 종가는 2025년 12월부터 매달 초에 저장되고, 그 밖의 날은 이 화면을 연 날의 시세를 달마다 남깁니다.`);
+  else if (P.snap) note.push(P.src === 'close' ? `전기 주식 시세는 ${P.snap} 종가(수정주가)를 썼습니다.${P.miss ? ` 종가가 없는 ${P.miss}개(펀드·가상화폐 등)는 매입금액으로 계산했습니다.` : ''}` : `전기 주식 시세는 ${P.snap}에 남긴 기록을 썼습니다.`);
   note.push('전기 잔고는 지금 잔고에서 그 뒤의 입력 기록을 되돌려 계산합니다. 보유 화면에서 수량·금액을 직접 고친 것은 기록이 없어 반영되지 않습니다.');
   $('#cBody').innerHTML = `
   <div class="card"><h2>자산 증감<small>${d0} → ${d1 >= today() ? '오늘' : d1}</small></h2>
@@ -1446,7 +1469,7 @@ $('#homeLink').href = HOME_URL;
   $('#modeTag').textContent = DB.mode === 'firebase' ? '☁️ 동기화' : '💾 이 기기';
   go('home');
   // 시세는 따로 받아 오고, 바뀌면 입력 중이 아닌 화면만 다시 그림. 10분마다 새 시세 확인.
-  const refreshQ = async () => { const ch = await loadQuotes(); saveSnap(); if (ch && ['home','hold','set'].includes(TAB)) VIEWS[TAB](); };
+  const refreshQ = async () => { const ch = await loadQuotes(); saveSnap(); const cl = await fillCloses(); if ((ch && ['home','hold','set'].includes(TAB)) || (cl && TAB === 'home')) VIEWS[TAB](); };
   refreshQ(); setInterval(refreshQ, 600000);
 })();
 </script>
