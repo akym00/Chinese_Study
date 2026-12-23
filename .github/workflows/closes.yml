@@ -1,0 +1,57 @@
+name: 월말 종가 받기
+
+on:
+  schedule:
+    # 매달 1·2일 한국 시간 06:37 (UTC 전날 21:37) — 지난달 마지막 거래일 종가. 이미 있으면 건너뜀
+    - cron: "37 21 1,2 * *"
+  workflow_dispatch:
+    inputs:
+      months:
+        description: "받을 달(빈칸으로 구분, 예: 2025-12 2026-11). 비우면 지난달"
+        required: false
+        default: ""
+
+permissions:
+  contents: write                # data/closes 커밋용
+
+concurrency:
+  group: prices                  # 주가 받기와 같은 토큰·한도를 쓰므로 겹치지 않게
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 저장된 접근 토큰 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: .kis_token
+          key: kis-token-${{ github.run_id }}
+          restore-keys: kis-token-
+      - name: 월말 종가 받기
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          KIS_KEYS: ${{ secrets.KIS_KEYS }}
+          MONTHS: ${{ github.event.inputs.months }}
+        run: python scripts/fetch_closes.py $MONTHS
+      - name: 접근 토큰 저장(암호화)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .kis_token
+          key: kis-token-${{ github.run_id }}
+      - name: data/closes 올리기
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add data/closes
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "월말 종가 $(ls data/closes | grep -v index | sed 's/.json//' | tail -3 | tr '\n' ' ')"
+          git pull --rebase --autostash
+          git push
