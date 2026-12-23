@@ -2032,3 +2032,6 @@ body.ch-open .bi-chat { position: fixed; left: 0; right: 0; max-width: 728px; ma
 body.ch-open .bi-chat .ch-list { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
 body.ch-open .bi-chat .ch-form, body.ch-open .bi-chat .det-head, body.ch-open .bi-chat .ch-push { flex: none; }
 body.ch-open .bi-chat .build-msg:empty { display: none; }
+/* 대화 보내기 버튼: 동그란 ↑ (2026-12-23) */
+.ch-form .ch-send { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 0; background: #c96442; color: #fff; font-size: 22px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: none; }
+.ch-form .ch-send:disabled { background: #d9cfc4; color: #fff; opacity: 1; cursor: default; }

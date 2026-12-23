@@ -5062,7 +5062,7 @@ async function renderBiChat(code) {
   app.innerHTML = `<section class="panel bi-chat"><div class="det-head"><button class="back-btn" data-bix="chatback" aria-label="돌아가기" title="돌아가기">←</button><h2>💬 ${esc(name)} <small class="muted" id="ch-cnt"></small></h2><button type="button" class="ch-bell" id="ch-bell" data-bix="chatmute:${code}" aria-label="이 방 알림" title="이 방 알림">${chatMuted(code) ? '🔕' : '🔔'}</button></div>
     ${typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'ch-push') : ''}
     <div class="ch-list" id="ch-list"><p class="muted">대화를 불러오는 중…</p></div>
-    <form class="ch-form" id="ch-form"><textarea id="ch-in" rows="1" maxlength="500" placeholder="메시지 입력" enterkeyhint="send"></textarea><button type="submit" class="primary" id="ch-send" aria-label="보내기">보내기</button></form>
+    <form class="ch-form" id="ch-form"><textarea id="ch-in" rows="1" maxlength="500" placeholder="메시지 입력" enterkeyhint="send"></textarea><button type="submit" class="ch-send" id="ch-send" aria-label="보내기" title="보내기" disabled>↑</button></form>
     <p class="build-msg" id="ch-msg"></p></section>`;
   if (typeof pushWire === 'function') { pushWire(app); if (typeof pushRefresh === 'function') pushRefresh('bi'); }
   if (!CLOUD.user || !CLOUD.db) { document.getElementById('ch-list').innerHTML = '<p class="muted">로그인하면 방 사람들과 대화할 수 있어요.</p>'; return; }
@@ -5110,7 +5110,7 @@ async function renderBiChat(code) {
     const msgs = []; snap.forEach((d) => { const x = d.data({ serverTimestamps: 'estimate' }); msgs.push({ id: d.id, uid: x.uid, name: x.name, text: String(x.text || ''), t: chatMs(x) }); });
     draw(msgs.reverse());
   }, (e) => { if (tk === viewToken) list.innerHTML = `<p class="build-msg bad">${esc(/permission/i.test(String(e && (e.code || e.message))) ? '대화를 열 수 없어요. 관리자가 Firebase 보안 규칙에 「모임방 대화」를 추가해야 해요.' : cloudErrText(e))}</p>`; });
-  const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(110, inp.scrollHeight) + 'px'; fit(); };
+  const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(110, inp.scrollHeight) + 'px'; document.getElementById('ch-send').disabled = !inp.value.trim(); fit(); };
   inp.addEventListener('input', grow);
   inp.addEventListener('focus', () => { document.body.classList.add('ch-typing'); setTimeout(() => { fit(); list.scrollTop = list.scrollHeight; }, 250); });
   inp.addEventListener('blur', () => { setTimeout(() => { document.body.classList.remove('ch-typing'); fit(); }, 150); });
@@ -5124,7 +5124,7 @@ async function renderBiChat(code) {
       await CLOUD.db.collection(`rooms/${code}/msgs`).add({ uid: u.uid, name: (u.displayName || (u.email || '').split('@')[0]).slice(0, 40), text: text.slice(0, 500), at: firebase.firestore.FieldValue.serverTimestamp() });
       inp.value = ''; grow(); list.scrollTop = list.scrollHeight;
     } catch (err) { const m = document.getElementById('ch-msg'); if (m) { m.className = 'build-msg bad'; m.textContent = /permission/i.test(String(err && (err.code || err.message))) ? '보내지 못했어요. 이 방 멤버인지, 보안 규칙이 추가되었는지 확인해 주세요.' : cloudErrText(err); } }
-    btn.disabled = false; inp.focus();
+    btn.disabled = !inp.value.trim(); inp.focus();
   };
   if (window.visualViewport) { window.visualViewport.onresize = fit; window.visualViewport.onscroll = fit; }
   window.onresize = fit;
