@@ -476,13 +476,13 @@ function startSplash() {
   CLOUD.splash = true; CLOUD.splashAt = Date.now();
   renderWelcome();
 }
-// 시작 페이지 인사 화면의 글자 모음: '매일 15분'을 여러 나라 글자·크기·각도로 흩어 놓는다
+// 시작 페이지 인사 화면의 글자 모음: '하루 15분'을 여러 나라 글자·크기·각도로 흩어 놓는다
 function hubWords() {
   const W = [   // [글자, 글꼴 종류, 기울기(도), 위치 left%, top%, 크기 배수, 색 번호]  — 판다 머리 위(위쪽 약 40%)에 모은다
-    ['每天15分钟', 'sans', -6, 3, 0, 1.45, 0], ['毎日15分', 'sans', 5, 58, 2, 1.2, 1], ['매일 15분', 'kr', -3, 12, 24, 2.1, 2],
+    ['每天15分钟', 'sans', -6, 3, 0, 1.45, 0], ['毎日15分', 'sans', 5, 58, 2, 1.2, 1], ['하루 15분', 'kr', -3, 12, 24, 2.1, 2],
     ['每日十五分', 'serif', 6, 3, 52, 1.2, 3], ['一日十五分', 'serif', -7, 54, 46, 1.2, 0], ['15 minutes a day', 'en', -3, 22, 74, 1.1, 1],
   ];
-  return `<div class="hub-words" aria-label="매일 15분 · 每天15分钟 · 毎日15分 · 15 minutes a day">${W.map(([t, f, r, x, y, sz, c], i) =>
+  return `<div class="hub-words" aria-label="하루 15분 · 每天15分钟 · 毎日15分 · 15 minutes a day">${W.map(([t, f, r, x, y, sz, c], i) =>
     `<span class="hw hw-${f} hw-c${c}" style="left:${x}%;top:${y}%;--s:${sz};--r:${r}deg;animation-delay:${-i * 0.9}s">${t}</span>`).join('')}</div>`;
 }
 function renderWelcome() {
