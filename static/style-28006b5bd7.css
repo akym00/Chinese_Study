@@ -2164,3 +2164,15 @@ body.ma-solving header, body.ma-solving #nav-back { visibility: hidden; }
 body.navbot header nav button[data-view=mawrong]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h11l3 3v15H5z'/%3E%3Cpath d='M9 10l6 6M15 10l-6 6'/%3E%3C/svg%3E")}
 .mp-bar button { min-width: 33px; padding: 0 2px; }
 .mp-bar [data-mp="undo"], .mp-bar [data-mp="redo"] { font-size: 22px; font-weight: 700; color: #24364f; }
+/* 중학 수학 「가로 보기」: 휴대폰 회전 잠금이어도 풀이 화면을 90° 돌려 가로 배치 (2026-12-23) */
+.mp-area .mp-cv { position: absolute; left: 0; top: 0; }
+body.ma-rot .ma-solve { inset: 0 auto auto 100vw; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg); }
+.ma-solve.land .ms-body { flex-direction: row; }
+.ma-solve.land .ms-q { max-height: none; width: 40%; flex: none; border-bottom: 0; border-right: 1px solid #e3e7ef; }
+.ma-solve.land.fold .ms-q { max-height: none; width: 52px; }
+.ma-solve.land.fold .ms-q .ms-text { writing-mode: vertical-rl; font-size: 13px; max-height: 100%; overflow: hidden; }
+.ma-solve.land .ms-top { padding: 3px 8px; } .ma-solve.land .ms-top button { padding: 4px 10px; }
+.ma-solve.land .ms-kp { left: 40%; } .ma-solve.land.fold .ms-kp { left: 52px; }
+.ma-solve.land .ms-keys button { padding: 6px 0; font-size: 18px; } .ma-solve.land .ms-kpv span { min-height: 30px; font-size: 20px; }
+.ma-solve.land .mp-zoom { height: 46%; }
+.ms-rot[hidden] { display: none; }

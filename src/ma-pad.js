@@ -32,11 +32,14 @@ function maPad(host, opt = {}) {
   const rw = () => MAPAD.W / Z, rh = () => rw() * (zh / Math.max(1, zw));   // 확대 창이 보여 주는 종이 폭·높이
   const zk = () => zw / rw();
 
-  function size(c, el) { const r = el.getBoundingClientRect(); c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr)); c.style.width = r.width + 'px'; c.style.height = r.height + 'px'; return [r.width, r.height]; }
+  // 「가로 보기」(body.ma-rot)는 풀이 화면을 90° 돌려 그린다 → 화면 좌표를 그 요소 안의 좌표로 바꿔 쓴다. 크기는 돌리기 전 크기(client*)
+  const rot = () => document.body.classList.contains('ma-rot');
+  function loc(el, cx, cy) { const r = el.getBoundingClientRect(); return rot() ? [cy - r.top, r.right - cx] : [cx - r.left, cy - r.top]; }
+  function size(c, w, h) { c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr)); c.style.width = w + 'px'; c.style.height = h + 'px'; return [w, h]; }
   function resize() {
     dpr = Math.min(3, window.devicePixelRatio || 1);
-    [cw, ch] = size(cv, area);
-    if (zoom) [zw, zh] = size(zcv, zcv.parentElement);
+    [cw, ch] = size(cv, area.clientWidth, area.clientHeight);
+    if (zoom) { const zb = host.querySelector('.mp-zbar'); [zw, zh] = size(zcv, zwrap.clientWidth - (zb ? zb.offsetWidth : 0), zwrap.clientHeight); }
     clampScroll(); draw();
   }
   const clampScroll = () => { scrollY = Math.max(0, Math.min(scrollY, H - ch / Math.max(k(), 1e-6))); };
@@ -83,16 +86,16 @@ function maPad(host, opt = {}) {
   const pts = new Map();   // 화면에 닿아 있는 손가락
   let cur = null, curEl = null, pan = null, startT = 0, lastW = 0;
   function toPaper(e, el) {
-    const r = el.getBoundingClientRect(), touch = e.pointerType === 'touch', inZoom = el === zcv;
+    const touch = e.pointerType === 'touch', inZoom = el === zcv;
     const off = touch ? (inZoom ? P.off * 0.6 : P.off) : 0;
-    const sx = e.clientX - r.left, sy = e.clientY - r.top - off;
-    if (inZoom) return { x: R.x + sx / zk(), y: R.y + sy / zk(), sx, sy, r };
-    return { x: sx / k(), y: scrollY + sy / k(), sx, sy, r };
+    const [lx, ly] = loc(el, e.clientX, e.clientY), sx = lx, sy = ly - off;
+    if (inZoom) return { x: R.x + sx / zk(), y: R.y + sy / zk(), sx, sy, off };
+    return { x: sx / k(), y: scrollY + sy / k(), sx, sy, off };
   }
   function showTip(e, el, q) {
     if (e.pointerType !== 'touch' || !P.off) { tipEl.hidden = true; return; }
-    const hr = host.getBoundingClientRect();
-    tipEl.hidden = false; tipEl.style.left = (q.r.left - hr.left + q.sx) + 'px'; tipEl.style.top = (q.r.top - hr.top + q.sy) + 'px';
+    const [hx, hy] = loc(host, e.clientX, e.clientY);
+    tipEl.hidden = false; tipEl.style.left = hx + 'px'; tipEl.style.top = (hy - q.off) + 'px';
     tipEl.classList.toggle('er', tool === 'erase');
   }
   const baseW = () => (tool === 'erase' ? 0 : 3.2);
@@ -115,7 +118,7 @@ function maPad(host, opt = {}) {
   function down(e) {
     const el = e.currentTarget; e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ }
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    { const [lx, ly] = loc(cv, e.clientX, e.clientY); pts.set(e.pointerId, { x: lx, y: ly }); }
     host.querySelector('.mp-hint')?.remove(); menu.hidden = true;
     if (e.pointerType === 'touch' && pts.size >= 2) {   // 두 손가락: 쓰던 획 취소하고 종이 옮기기
       if (cur && (e.timeStamp - startT < 300 || cur.p.length < 6)) { strokes.pop(); }
@@ -137,7 +140,7 @@ function maPad(host, opt = {}) {
   function move(e) {
     if (!pts.has(e.pointerId)) return;
     e.preventDefault();
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    { const [lx, ly] = loc(cv, e.clientX, e.clientY); pts.set(e.pointerId, { x: lx, y: ly }); }
     if (pan) { scrollY = pan.sy - (avgY() - pan.y) / k(); clampScroll(); draw(); return; }
     const el = curEl || e.currentTarget, q = toPaper(e, el);
     showTip(e, el, q);

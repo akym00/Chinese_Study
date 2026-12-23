@@ -271,7 +271,21 @@ function maSolve(list, opt = {}) {
   const el = document.createElement('div'); el.className = 'ma-solve'; document.body.appendChild(el); document.body.classList.add('ma-solving');
   maShow();
 }
+/* 가로 보기: 휴대폰이 세로로 고정(화면 회전 잠금)이어도 풀이 화면을 90° 돌려 가로 배치로. 실제로 가로로 돌리면 저절로 가로 배치(CSS). */
+const maRealLand = () => window.innerWidth > window.innerHeight;
+function maRotApply(el) {
+  const on = !!(maPadPref().rot) && !maRealLand();
+  document.body.classList.toggle('ma-rot', on); el.classList.toggle('land', on);
+  const b = el.querySelector('.ms-rot'); if (b) { b.hidden = maRealLand(); b.textContent = on ? '⟲ 세로' : '⟳ 가로'; }
+}
+function maRotWire(el, pad) {
+  const b = el.querySelector('.ms-rot'); if (!b) return;
+  b.onclick = () => { const P = maPadPref(); P.rot = !P.rot; save(); maRotApply(el); setTimeout(() => pad() && pad().resize(), 60); };
+  maRotApply(el);
+}
+window.addEventListener('resize', () => { const el = document.querySelector('.ma-solve'); if (el) { maRotApply(el); setTimeout(() => MS && MS.pad && MS.pad.resize(), 80); } });
 function maClose(then) {
+  document.body.classList.remove('ma-rot');
   if (MS && MS.pad) { maPadSave(MS.list[MS.i]?.id, MS.pad.strokes()); MS.pad.destroy(); }
   document.querySelector('.ma-solve')?.remove(); document.body.classList.remove('ma-solving');
   const back = MS && MS.back; MS = null;
@@ -282,7 +296,7 @@ function maShow() {
   const p = MS.list[MS.i]; MS.tries = 0; MS.hints = 0; MS.pick = null; MS.input = ''; MS.done = false;
   if (MS.pad) { maPadSave(MS.prevId, MS.pad.strokes()); MS.pad.destroy(); MS.pad = null; }
   MS.prevId = p.id;
-  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
+  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span><button type="button" class="ms-rot" aria-label="가로 보기">⟳ 가로</button><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
     <div class="ms-body"><section class="ms-q">
       <div class="ms-meta"><span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
       <div class="ms-text">${maFmt(p.q)}</div>
@@ -295,6 +309,7 @@ function maShow() {
       <div class="ms-keys">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '⌫'].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="ok" class="ok">확인</button></div></div>`;
   MS.pad = maPad(el.querySelector('.ms-pad'), { strokes: (maPads()[p.id] || {}).s || [] });
   el.querySelector('.ms-x').onclick = () => maClose();
+  maRotWire(el, () => MS && MS.pad);
   el.querySelector('.ms-fold').onclick = (e) => { el.classList.toggle('fold'); e.target.textContent = el.classList.contains('fold') ? '문제 ▾' : '문제 ▴'; setTimeout(() => MS && MS.pad && MS.pad.resize(), 30); };
   el.querySelector('.ms-hint').onclick = () => maHint();
   el.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => { if (MS.done) return; MS.pick = +b.dataset.ch; el.querySelectorAll('[data-ch]').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('.ms-ok').disabled = false; }; });
@@ -398,9 +413,10 @@ function maFinish() {
 function maPadFree() {
   document.querySelector('.ma-solve')?.remove();
   const el = document.createElement('div'); el.className = 'ma-solve free'; document.body.appendChild(el); document.body.classList.add('ma-solving');
-  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="닫기">←</button><b>풀이장 연습</b><span></span></div>
+  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="닫기">←</button><b>풀이장 연습</b><span></span><button type="button" class="ms-rot" aria-label="가로 보기">⟳ 가로</button></div>
     <div class="ms-body"><section class="ms-q"><div class="ms-text small">✍️ 써 보세요: <b>2)60 → 2)30 → 3)15 → 5</b><br><span class="muted small">⋯ 에서 펜 끝 띄우기 정도와 종이를 바꿀 수 있어요. 🔍 확대 쓰기: 아래 큰 칸에 크게 쓰면 위 종이에 작게 들어가요.</span></div></section><section class="ms-pad"></section></div>`;
   const pad = maPad(el.querySelector('.ms-pad'), { strokes: (maPads()['free'] || {}).s || [] });
   MS = { pad, list: [{ id: 'free' }], i: 0, back: () => go('home') };
-  el.querySelector('.ms-x').onclick = () => { try { localStorage.setItem('ma-pads', JSON.stringify({ ...maPads(), free: { s: pad.strokes(), at: Date.now() } })); } catch (e) { /* 무시 */ } pad.destroy(); MS = null; el.remove(); document.body.classList.remove('ma-solving'); go('home'); };
+  maRotWire(el, () => pad);
+  el.querySelector('.ms-x').onclick = () => { try { localStorage.setItem('ma-pads', JSON.stringify({ ...maPads(), free: { s: pad.strokes(), at: Date.now() } })); } catch (e) { /* 무시 */ } pad.destroy(); MS = null; el.remove(); document.body.classList.remove('ma-solving', 'ma-rot'); go('home'); };
 }
