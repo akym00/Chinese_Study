@@ -1349,6 +1349,13 @@ async function openStampLesson(w, d, key) {
    화면(페이지) 함수를 감싸 방문 순서를 기억해 두었다가, 누르면 바로 전에 본 화면을 다시 그린다.
    학습·미션 도중이면 그 학습을 시작한 화면으로 돌아가며, 중단 여부를 먼저 묻는다. */
 const NAV = { stack: [], replay: false };
+function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
+  if (curSubject() === 'bi' && typeof chatResume === 'function' && chatResume()) return;   // 매일 성경: 열어 두었던 대화방으로
+  CLOUD.wantShare = true;
+  go('cloud');
+  let n = 0; const t = curSubject() === 'bi' ? 0 : setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
+}
 const NAV_PAGES = { renderHome: 'home', renderRoadmap: 'roadmap', renderStats: 'stats', renderRecordings: 'recs', renderCloud: 'cloud', renderPre: 'pre',
   renderKoHome: 'home', renderKoExam: 'exam', renderKoStudy: 'study', renderKoAnalysis: 'analysis', renderTpHome: 'home', renderTpExam: 'exam', renderTpStudy: 'study',
   renderWeek: null, renderPreLesson: null, renderStatDetail: null, renderStartPick: null,

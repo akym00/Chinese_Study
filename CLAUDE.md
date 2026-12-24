@@ -69,7 +69,7 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
   → 루트에 index/zh/ko/ja/topik/admin.html 과 images/, static/ 을 새로 만든다. 같은 소스로 빌드하면 결과가 똑같다(2026-12-17 확인).
 - 2026-12-17 부터 `--hosted` 빌드는 공통 코드·데이터를 페이지에 넣지 않고 `static/<이름>-<sha256 앞 10자리>.js|css` 로 따로 만든다
   (`style`, `app`=zh-ids+app.js+zh-start.js+ko-push.js, `ko-tp`=한국사·TOPIK·성경, `cloud`, `zh-data`=주차 데이터+문제 은행, `img`=표정·시작 그림). 페이지는 3KB 남짓.
-  2026-12-22 부터 **zh.html 은 `ko-tp` 를 싣지 않는다**(열 때마다 약 800KB 코드 해석을 줄임). 그래서 app.js·cloud.js 에서 ko-tp 의 함수를 부를 때는 `typeof` 로 확인하거나 과목이 zh 가 아닐 때만 부른다. 중국어 페이지에서는 한국사·TOPIK·성경 기록을 서버와 합치지도 올리지도 않는다(`cloud.js` 의 `otherOn`·`otherStrip`, merge 저장이라 서버 값은 그대로). 모든 과목에서 쓰는 함수(`bamSpend`, 푸시 알림 `ko-push.js`)는 app 묶음에 둔다.
+  2026-12-22 부터 **zh.html 은 `ko-tp` 를 싣지 않는다**(열 때마다 약 800KB 코드 해석을 줄임). 그래서 app.js·cloud.js 에서 ko-tp 의 함수를 부를 때는 `typeof` 로 확인하거나 과목이 zh 가 아닐 때만 부른다. 중국어 페이지에서는 한국사·TOPIK·성경 기록을 서버와 합치지도 올리지도 않는다(`cloud.js` 의 `otherOn`·`otherStrip`, merge 저장이라 서버 값은 그대로). 모든 과목에서 쓰는 함수(`bamSpend`, 푸시 알림 `ko-push.js`, 나눔방 열기 `koShare` — 2026-12-24 ko.js 에서 옮김: 중국어 나눔방이 안 열렸음)는 app 묶음에 둔다.
   내용이 바뀌면 파일 이름이 바뀌고, 빌드가 지난 `static/` 파일을 지운다. `--hosted` 없이 빌드하면 예전처럼 한 파일로 나온다.
 - 서비스워커(`sw.js`, 원본 `src/pwa/sw.js` — 둘을 같게 유지, v8)는 `static/` 파일을 한 번 받으면 저장해 두고 다시 받지 않는다.
   페이지 HTML 은 **주소마다 따로** 저장하고(오프라인이면 그 페이지의 저장본, `/` 와 `index.html` 은 서로 대신), 온라인으로 페이지를 열면

@@ -318,13 +318,7 @@ function renderKoCell(axisId, tag) {
   window.scrollTo(0, 0);
 }
 let koCell = null, koCtx = 'home';   // koCtx: 문제 목록이 어느 화면인지(문제에서 ←를 누르면 돌아갈 곳)
-function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
-  if (curSubject() === 'bi' && typeof chatResume === 'function' && chatResume()) return;   // 매일 성경: 열어 두었던 대화방으로
-  CLOUD.wantShare = true;
-  go('cloud');
-  let n = 0; const t = curSubject() === 'bi' ? 0 : setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
-  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
-}
+// koShare(나눔방 열기)는 모든 과목에서 쓰므로 app.js 로 옮김(2026-12-24: zh.html 은 이 묶음을 싣지 않아 중국어 나눔방이 안 열렸음)
 
 // ---- 클릭 ----
 function koClick(str) {
