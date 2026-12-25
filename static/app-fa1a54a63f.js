@@ -2319,9 +2319,11 @@ function stepQuiz(st, next) {
     const prompt = q.mode === 'zh2ko'
       ? `<div class="hanzi">${esc(q.it.zh)}</div><button class="icon" data-say="${esc(q.it.zh)}">🔊</button>`
       : `<div class="ko big">${esc(q.it.ko)}</div>`;
+    // 2026-12-26 디자인: 문제는 먹색 판(번호·도장), 보기는 한지 카드(甲乙丙丁) — 문제와 보기가 한눈에 구분되게
+    const prog = `<div class="qz-prog" aria-label="${i + 1} / ${qs.length}">${qs.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'c' : ''}"></i>`).join('')}<b>${i + 1}<small>/${qs.length}</small></b></div>`;
     app.innerHTML = frame(`
-      <p class="hint">${i + 1} / ${qs.length}</p>
-      <div class="qframe"><div class="card big">${prompt}</div>
+      ${prog}
+      <div class="qframe"><div class="card big qz-card"><span class="qz-no">第 ${i + 1} 题</span><span class="qz-tag">${q.mode === 'zh2ko' ? '뜻 고르기' : '중국어 고르기'}</span><span class="qz-seal">考</span>${prompt}</div>
       <div class="opts qz-opts ${q.mode === 'zh2ko' ? 'qz-ko' : 'qz-zh'}">${q.opts.map((o, k) =>
         `<button class="opt${q.mode === 'zh2ko' ? '' : ' zh'}" data-k="${k}">${esc(q.mode === 'zh2ko' ? o.ko : o.zh)}</button>`).join('')}</div></div>
       `);
