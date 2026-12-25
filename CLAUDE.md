@@ -48,7 +48,7 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 - `scripts/fetch_pigprice.py` + `.github/workflows/pig-price.yml` — 돈가 수집(GitHub Actions, 하루 2번 → Firestore, 비밀값 `EKAPE_API_KEY`·`FIREBASE_SERVICE_ACCOUNT`). 실패하면 실행이 빨간색으로 끝나고 카드에 사유가 나온다.
 - `scripts/run_pig_local.bat` + `scripts/fetch_pigprice.ps1` — 내 PC에서 API 응답만 확인(diag, 올리지 않음).
   - 인증키: 사용자 환경변수 `EKAPE_API_KEY`(축산물품질평가원_축산물경락가격정보, 개발계정, 2026-12-16 승인).
-    `resultCode 99 등록되지 않은 서비스키` 가 계속됨 → `auct/pigGrade` 는 「축산물등급판정정보」(data.go.kr 15058822) 소속이라 그 API 를 따로 활용신청해야 한다(2026-12-25 확인, 신청 대기).
+    `auct/pigGrade` 는 「축산물등급판정정보」(data.go.kr 15058822) 소속. 2026-12-25 활용신청 뒤 수집 성공, 12/15 값이 사용자 확인 값과 일치. 휴장일은 가격 항목 없이 등급 행만 온다.
   - `.ps1` 은 **UTF-8 BOM** 으로 저장해야 한다. Windows PowerShell 5.1 이 BOM 없는 UTF-8 을 CP949 로 읽어 한글이 깨진다.
   - Claude Code 프로세스에는 `setx` 로 넣은 값이 안 보일 수 있다. `[Environment]::GetEnvironmentVariable('EKAPE_API_KEY','User')` 로 읽어 넘긴다. 키 값은 출력하지 말 것.
 
@@ -223,4 +223,3 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 - 6·7단계 실기기: 🐢 0.8× 소리(아이폰 사파리 playbackRate), 긴 대화 이어 듣기, 단계 평가. 긴 대화 12편(25~36주)의 문장·병음·문제 검토.
 - 중국어 복습 카드 새 배치, `invest.html` 로그인 상태의 아래 메뉴(PC 760px) 실기기 확인.
 - 개역한글 본문의 저작권·이용 조건 확인(매일 성경을 공개 서비스로 쓰기 전).
-- 돈가 API: 15058822 활용신청 뒤 「돈가 수집」 실행이 성공하는지, 2026-12-15 값(사용자 확인)과 API 값이 같은지 로그로 확인.

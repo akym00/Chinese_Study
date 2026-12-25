@@ -101,7 +101,8 @@ def collect(days):
         try: rs = rows(xml)
         except KeyError99 as e: print(iso, '!', e, '→ 중단(활용신청·인증키 확인)'); err = str(e); break
         except Exception as e: print(iso, '!', e); err = str(e)[:120]; continue
-        if not rs: print(iso, '자료 없음(휴장일 추정)'); continue
+        # 휴장일에는 등급 행만 오고 가격·두수 항목(…Amt/…Cnt)이 아예 없다
+        if not any(re.search(r'(amt|cnt)$', k.lower()) for r in rs for k in r): print(iso, '자료 없음(휴장일)'); continue
         got = pick(rs)
         if not got:
             print(iso, '!! 필드를 찾지 못했습니다. 항목:', sorted(rs[0]), '등급:', [r.get('gradeName') for r in rs]); err = '응답 항목이 달라졌습니다'; continue
