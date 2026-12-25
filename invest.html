@@ -1267,7 +1267,7 @@ function vSet(){
     <div class="hint">엑셀에서 쓰던 <b>inventories(보유)·purchasing(매수)·selling(매도)·profiting(수익)·transfering(이체)</b> CSV·텍스트를 한꺼번에 고르세요. 한글(CP949)·UTF-8 둘 다 읽습니다.<br>
     · 보유: 기존 보유 잔고 <b>전체를 교체</b>합니다(앱에서 입력한 매매 이후 잔고도 덮어씀).<br>
     · 매수·매도·수익: 예전에 가져온 엑셀 기록만 지우고 다시 넣습니다. 앱에서 입력한 기록은 그대로 둡니다.<br>
-    · 이체(번호·Date·send·receive·price): 지난 계좌 간 이체·입출금 기록입니다. 지금 잔고는 바꾸지 않고 「자산 변동」 계산에만 씁니다. 배당과 같은 날·같은 금액의 입금은 뺍니다.</div>
+    · 이체(번호·Date·send·receive·price): 지난 계좌 간 이체·입출금 기록입니다. 지금 잔고는 바꾸지 않고 「자산 변동」 계산에만 씁니다. 배당과 금액이 같고 날짜가 7일 안인 입금은 배당으로 보고 뺍니다.</div>
     <input type="file" id="csv" multiple>
     <details style="margin-top:12px" id="pasteBox"><summary style="cursor:pointer;color:var(--key);font-weight:600">파일이 안 열릴 때: 엑셀에서 복사해 붙여넣기</summary>
       <div class="hint" style="margin-top:8px">회사 PC 보안(DRM)으로 CSV가 암호화되면 브라우저가 읽지 못합니다.<br>① 엑셀에서 시트를 열고 <b>Ctrl+A → Ctrl+C</b> (제목 줄 포함)<br>② 아래 칸에 <b>Ctrl+V</b> → [추가]<br>보유·매수·매도·수익 4개를 하나씩 추가한 뒤 [가져오기]를 누르세요. 보유와 매수는 제목 줄이 같으니 종류를 꼭 골라 주세요.</div>
@@ -1492,7 +1492,7 @@ async function doImport(){
    send·receive 둘 다 = 내 계좌 간 이체, send 만 = 외부로 출금, receive 만 = 외부에서 입금.
    계좌번호는 앞자리만 있어도 되며(예: 049-88-7) 보유·매매 기록의 계좌 중 그 앞자리로 시작하는 계좌 하나에 맞춘다. 맞는 계좌가 없으면 그쪽은 바깥으로 보고 메모에 번호를 남긴다.
    지난 기록이라 지금 잔고는 바꾸지 않고(legacy) 「자산 변동」의 전기 잔고 되돌리기에만 쓴다. 다시 가져오면 이전 엑셀 이체를 바꿔 넣는다.
-   외부 입금 중 같은 날·같은 금액의 배당·이자 기록이 있으면 배당으로 보고 뺀다(두 번 세지 않게). */
+   외부 입금 중 같은 금액이고 날짜가 7일 안인 배당·이자 기록이 있으면 배당으로 보고 뺀다(두 번 세지 않게, 배당 하나에 입금 하나). */
 async function importXfers(p){
   const col = k => p.head.findIndex(h => h.trim().toLowerCase() === k);
   const iD = col('date'), iS = col('send'), iR = col('receive'), iP = [col('price'), col('amount'), p.head.findIndex(h => h.includes('금액'))].find(i => i >= 0) ?? -1, iN = 0;
@@ -1508,14 +1508,18 @@ async function importXfers(p){
   };
   const inc = S.profits.filter(x => (x.legacy ? ['배당','이자','기타'].includes(x.kind) : x.cash));
   const mine = S.moves.filter(m => !m.legacy && m.type !== 'val');
-  let same = 0, div = 0, dup = 0; const arr = [];
+  let same = 0, div = 0, dup = 0; const arr = [], used = new Set(), DIV_DAYS = 7;
   for (const r of p.rows){
     const date = normDate(r[iD] || ''), amt = num(r[iP]), f0 = accOf(r[iS]), t0 = accOf(r[iR]);
     const f = f0 && !f0.ext ? f0 : null, t = t0 && !t0.ext ? t0 : null, memo = [f0?.ext && '보낸 계좌 ' + f0.account, t0?.ext && '받은 계좌 ' + t0.account].filter(Boolean).join(' · ');   // 앱에 없는 계좌는 바깥으로 봄
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(amt > 0) || (!f && !t)) continue;
     if (f && t && f.account === t.account){ same++; continue; }
     const type = f && t ? 'xfer' : f ? 'out' : 'in';
-    if (type === 'in' && inc.some(x => x.date === date && Math.round(x.profit) === Math.round(amt) && (!x.account || x.account === t.account))){ div++; continue; }
+    if (type === 'in'){   // 배당: 금액이 같고 날짜가 7일 안이면 같은 돈(배당 기록 하나는 한 번만 짝지음, 가까운 날 먼저)
+      const dd = x => Math.abs(new Date(x.date) - new Date(date)) / 864e5;
+      const hit = inc.filter(x => !used.has(x) && Math.round(x.profit) === Math.round(amt) && dd(x) <= DIV_DAYS && (!x.account || x.account === t.account)).sort((a, b) => dd(a) - dd(b))[0];
+      if (hit){ used.add(hit); div++; continue; }
+    }
     if (mine.some(m => m.date === date && m.amount === amt && (m.from?.account || '') === (f?.account || '') && (m.to?.account || '') === (t?.account || ''))){ dup++; continue; }
     const inv = (f && f.investor) || (t && t.investor) || '';
     arr.push({ id:uid(), legacy:true, no:num(r[iN]), type, date, amount:amt, from:f && { ...f, investor:f.investor || inv }, to:t && { ...t, investor:t.investor || inv }, investor:inv, memo, ts:0 });
@@ -1523,7 +1527,7 @@ async function importXfers(p){
   await DB.bulkDel('moves', S.moves.filter(m => m.legacy).map(m => m.id)); await DB.bulkPut('moves', arr);
   const n = k => arr.filter(m => m.type === k).length;
   return `이체 ${arr.length}(내 계좌 간 ${n('xfer')}·출금 ${n('out')}·입금 ${n('in')})`
-    + (div ? ` · 배당과 겹쳐 뺀 입금 ${div}` : '') + (dup ? ` · 이미 입력한 것 ${dup}` : '') + (same ? ` · 같은 계좌 ${same}` : '')
+    + (div ? ` · 배당과 겹쳐 뺀 입금 ${div}(같은 금액·7일 안)` : '') + (dup ? ` · 이미 입력한 것 ${dup}` : '') + (same ? ` · 같은 계좌 ${same}` : '')
     + (miss.size ? `\n⚠ 앱에 없는 계좌라 바깥(외부 입출금)으로 본 것: ${[...miss].join(', ')} — 계좌가 생기면 다시 가져오세요` : '');
 }
 const normDate = s => { const m = String(s).match(/(\d{4})\D?(\d{1,2})\D?(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}` : s; };
