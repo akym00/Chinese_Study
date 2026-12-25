@@ -2258,3 +2258,8 @@ body.zh-ink .qframe>.card.big.hsk-q .big-say{padding:8px 22px}
 body.zh-ink .hk-dots i{background:#e3dacb}body.zh-ink .hk-dots i.cur{outline-color:#b8322a}body.zh-ink .hk-dots i.ok{background:#45403a}
 body.zh-ink .hsk-opts .opt:not(.right):not(.wrong){color:#1f1b16}
 body.zh-ink .qframe>.opts.hsk-opts .opt.wrong{color:#3a5670}
+/* HSK 이전·다음: 아래 메뉴(navbot) 바로 위에 늘 보이게 (2026-12-26) */
+body.navbot .hk-nav{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}
+body.zh-ink .hk-nav{padding:8px 0 4px;background:linear-gradient(rgba(255,253,248,0),#fffdf8 35%)}
+body.zh-ink .hk-nav button{border:1.5px solid #45403a;background:#fffdf8;color:#45403a;border-radius:10px;box-shadow:2px 2px 0 #45403a}
+body.zh-ink .hk-nav button.ready{background:#b8322a;border-color:#b8322a;color:#fffdf8;box-shadow:2px 2px 0 #45403a}
