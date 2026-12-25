@@ -491,8 +491,22 @@ let speakBusy = false, speakTimer = 0;   // 발음이 끝나기 전에는 true (
 const speakStart = () => { speakBusy = true; clearTimeout(speakTimer); speakTimer = setTimeout(() => { speakBusy = false; document.querySelectorAll('.wcard.speaking').forEach((c) => c.classList.remove('speaking')); }, 9000); };   // 끝 신호가 없어도 9초 뒤엔 풀림
 const speakEnd = () => { speakBusy = false; clearTimeout(speakTimer); document.querySelectorAll('.wcard.speaking').forEach((c) => c.classList.remove('speaking')); };
 // sp === 'B' 이면 대화 B역 전용 남성 음성(ZH_B, audio/zh/b/)을 먼저 쓴다. 없으면 공통 음원.
-function speak(text, sp) {
+// file: 정해진 음원 주소(HSK 모의문제 audio/zh/h/<문제 id>.mp3)를 먼저 튼다. 없으면 아래 순서대로.
+function speak(text, sp, file) {
   const t = String(text).trim();
+  if (file && !zhMiss[file]) {
+    try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+    speakStart();
+    try {
+      if (zhAudioEl) zhAudioEl.pause();
+      const a = new Audio(file); zhAudioEl = a; let failed = false;
+      if (slowOn()) { a.preservesPitch = true; a.playbackRate = 0.8; }
+      a.onended = speakEnd; a.onpause = speakEnd;
+      const fb = () => { if (failed || zhAudioEl !== a) return; failed = true; zhMiss[file] = 1; speak(text, sp); };
+      a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch(() => { speakEnd(); fb(); });
+    } catch (e) { speak(text, sp); }
+    return;
+  }
   const id = (sp === 'B' && typeof ZH_B !== 'undefined' && ZH_B[t]) || ZH_IDS[t];
   if (!id || zhMiss[id]) return speakTTS(text);
   try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
@@ -2151,6 +2165,8 @@ async function hskLoad(i) {
   return base;
 }
 // 듣기용 글: 대화의 'A：' 'B：' 표시는 읽지 않고 줄 사이에 쉼표 간격을 둔다
+// HSK 듣기·대화 음원(2026-12-26, scripts/tts_hsk.py): 대화는 A 여성·B 남성. 없으면 speak 가 ZH_IDS → 기기 음성으로 넘어간다.
+const hskFile = (q) => (q.id && /^[\w-]+$/.test(q.id) ? 'audio/zh/h/' + q.id + '.mp3' : '');
 const hskSayText = (q) => String(q.zh || '').split('\n').map((l) => l.replace(/^[A-Za-z][：:]\s*/, '')).join('。 ');
 const hskCount = (week) => (week >= 6 ? 10 : 5);   // 1~5주차는 5문제, 6주차부터 10문제(듣기·대화·읽기·대답·배열·문법·빈칸·뜻 고르기 골고루)
 function hskPick(all, week, n) {
@@ -2207,11 +2223,11 @@ async function stepHsk(st, next) {
   const show = () => {
     const x = qs[i], { q, opts } = x;
     window.__hskQ = q;   // (테스트·점검용)
-    const say = hskSayText(q), cap = (y) => `<div class="hsk-ask">${esc(y)}</div>`, lines = (t) => esc(t).replace(/\n/g, '<br>');
+    const say = hskSayText(q), hf = hskFile(q), cap = (y) => `<div class="hsk-ask">${esc(y)}</div>`, lines = (t) => esc(t).replace(/\n/g, '<br>');
     const prompt = q.type === 'listen'
-      ? `<p class="hint">🔊를 눌러 듣고, 알맞은 뜻을 고르세요.</p><button class="icon big-say" data-say="${esc(say)}">🔊 다시 듣기</button>`
+      ? `<p class="hint">🔊를 눌러 듣고, 알맞은 뜻을 고르세요.</p><button class="icon big-say" data-say="${esc(say)}" data-file="${hf}">🔊 다시 듣기</button>`
       : q.type === 'dialog'
-        ? `<p class="hint">🔊 대화를 듣고 질문에 답하세요.</p><button class="icon big-say" data-say="${esc(say)}">🔊 다시 듣기</button>${cap(q.q)}`
+        ? `<p class="hint">🔊 대화를 듣고 질문에 답하세요.</p><button class="icon big-say" data-say="${esc(say)}" data-file="${hf}">🔊 다시 듣기</button>${cap(q.q)}`
         : q.type === 'read'
           ? `<p class="hint">글을 읽고 질문에 답하세요.</p><div class="hanzi hsk-pass">${lines(q.zh)}</div>${cap(q.q)}`
           : q.type === 'reply'
@@ -2242,7 +2258,7 @@ async function stepHsk(st, next) {
       if (x.solved) { b.disabled = true; if (opts[k].ok) b.classList.add('right'); }
     });
     if (x.solved) reveal();
-    if (!x.solved && (q.type === 'listen' || q.type === 'dialog')) setTimeout(() => { if (here === viewToken && qs[i] === x) speak(hskSayText(q)); }, 250);
+    if (!x.solved && (q.type === 'listen' || q.type === 'dialog')) setTimeout(() => { if (here === viewToken && qs[i] === x) speak(hskSayText(q), '', hskFile(q)); }, 250);
     btns.forEach((b) => {
       b.onclick = () => {
         const k = +b.dataset.k, ok = opts[k].ok;
@@ -3741,7 +3757,7 @@ app.addEventListener('click', (e) => {
   const say = e.target.closest('[data-say]');
   if (say) {   // 대화 줄이면 화자(A/B)를 함께 넘겨 B역은 남성 음성으로
     const ln = say.closest('.line'), spEl = ln && ln.querySelector('.sp');
-    return speak(say.dataset.say, spEl ? spEl.textContent.trim() : (ln && ln.dataset.sp) || '');
+    return speak(say.dataset.say, spEl ? spEl.textContent.trim() : (ln && ln.dataset.sp) || '', say.dataset.file);
   }
 
   const kb = e.target.closest('[data-ko]');
