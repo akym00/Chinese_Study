@@ -45,16 +45,18 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 .dlg button{flex:1;padding:11px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 .dlg button.del{background:var(--key);border-color:var(--key);color:#fff}
 .hint2{margin-top:8px;text-align:center;font-size:.78rem;color:var(--muted)}
-.pig{margin:10px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.pig h2{margin:0 0 2px;font-size:.95rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.pig h2 small{font-weight:400;font-size:.72rem;color:var(--muted)}
-.pig table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
-.pig th{font-weight:600;font-size:.72rem;color:var(--muted);text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
-.pig td{text-align:right;padding:4px;border-bottom:1px dashed var(--line)}
+.pig{margin:8px 0 2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.pig h2{margin:0 0 2px;font-size:.82rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pig h2 small{font-weight:400;font-size:.62rem;color:var(--muted)}
+.pig .cmp{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:.7rem;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.pig .cmp b{font-size:.78rem}
+.pig table{width:100%;border-collapse:collapse;font-size:.7rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.pig th{font-weight:600;font-size:.62rem;color:var(--muted);text-align:right;padding:1px 4px;border-bottom:1px solid var(--line)}
+.pig td{text-align:right;padding:1px 4px;border-bottom:1px dashed var(--line)}
 .pig th:first-child,.pig td:first-child{text-align:left}
 .pig .up{color:var(--bad)}.pig .dn{color:#2f5f8a}
-.pig svg{display:block;width:100%;height:70px;margin-top:6px}
-.pig .nt{margin:4px 0 0;font-size:.72rem;color:var(--muted)}
+.pig svg{display:block;width:100%;height:34px;margin-top:3px}
+.pig .nt{margin:2px 0 0;font-size:.6rem;color:var(--muted)}
 /* PC: 중국어 앱과 같은 폭(760px) 가운데, 그 바깥은 브라우저 기본색 */
 @media (min-width:761px){body{background:linear-gradient(90deg,transparent calc(50% - 380px),var(--bg) 0 calc(50% + 380px),transparent 0)}.wrap{max-width:760px;margin:0 auto;box-sizing:border-box}}
 </style>
@@ -62,9 +64,9 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
 <body>
 <div class="wrap" id="wrap">
   <div class="top"><a href="index.html">← 공부 앱</a><span>관심 이슈 동향</span></div>
-  <section class="pig" id="pig" hidden></section>
   <div id="kws"></div>
   <div id="tree"></div>
+  <section class="pig" id="pig" hidden></section>
   <form id="form" autocomplete="off">
     <input class="box" id="kw" type="text" placeholder="키워드 검색 (쉼표로 여러 개)" enterkeyhint="search">
     <input class="box" id="sites" type="text" inputmode="url" placeholder="관심 사이트 (예: yna.co.kr, chosun.com)" enterkeyhint="search">
@@ -127,7 +129,8 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
   const cleanTitle = (t) => t.replace(/\s+-\s+[^-]+$/, '').trim();   // 끝의 " - 언론사" 제거
 
   const loadKws = () => { try { const a = JSON.parse(store.get('iss-kws') || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : []; } catch (e) { return []; } };
-  const saveKws = () => store.set('iss-kws', JSON.stringify(state.kws));
+  const CLOUD_KW = { push: null };
+  const saveKws = () => { store.set('iss-kws', JSON.stringify(state.kws)); store.set('iss-at', String(Date.now())); if (CLOUD_KW.push) CLOUD_KW.push(); };
   const state = { kws: loadKws(), sites: parseSites($('sites').value), open: new Set(), data: {} };   // data[kw] = {loading, items, err}
 
   function render() {
@@ -208,16 +211,37 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
   // 돈가: albert 에게만 보인다. Firestore investUsers/{내 uid}/data/pig 를 읽고(본인만 읽을 수 있음), 문서가 있는 사람은 albert 뿐이다.
   // GitHub Actions(scripts/fetch_pigprice.py)가 하루 2회 갱신. 로그인은 공부 앱의 것을 그대로 쓴다.
   const FB = { apiKey: "AIzaSyBSO_QTYXpGU29cSuvgov-BtW-Hcd_y4n4", authDomain: "cn-study-4e619.firebaseapp.com", projectId: "cn-study-4e619", storageBucket: "cn-study-4e619.firebasestorage.app", messagingSenderId: "99992054244", appId: "1:99992054244:web:6a99507cf1b7605ea7fff1" };
-  (async function pig() {
-    const box = $('pig');
+  const fbReady = (async () => {      // 로그인한 사람만 { F, ref(id) }, 아니면 null
     try {
       const base = window.__FB_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
       const [{ initializeApp }, A] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]);
       const fapp = initializeApp(FB), auth = A.getAuth(fapp);
       const user = await new Promise((res) => { const off = A.onAuthStateChanged(auth, (u) => { off(); res(u); }); });
-      if (!user) throw 0;
-      const F = await import(base + 'firebase-firestore.js');
-      const snap = await F.getDoc(F.doc(F.getFirestore(fapp), 'investUsers', user.uid, 'data', 'pig'));
+      if (!user) return null;
+      const F = await import(base + 'firebase-firestore.js'), db = F.getFirestore(fapp);
+      return { F, ref: (id) => F.doc(db, 'investUsers', user.uid, 'data', id) };
+    } catch (e) { return null; }
+  })();
+  // 키워드·관심 사이트를 계정에도 저장(2026-12-25): 이 기기 저장소만 쓰면 아이폰이 지우거나 홈 화면 앱·사파리가 따로 저장해 사라져 보였다.
+  // investUsers/{내 uid}/data/issue = { kws, sites, at }. 나중에 바꾼 쪽(at)을 따르고, 예전 기기 목록(at 없음)은 합친다.
+  CLOUD_KW.push = async () => { const fb = await fbReady; if (!fb) return; try { await fb.F.setDoc(fb.ref('issue'), { kws: state.kws, sites: $('sites').value, at: +store.get('iss-at') || Date.now() }); } catch (e) { /* 규칙에 막히면 이 기기에만 */ } };
+  (async function kwSync() {
+    const fb = await fbReady; if (!fb) return;
+    try {
+      const snap = await fb.F.getDoc(fb.ref('issue')), r = snap.exists() ? snap.data() : null, mine = +store.get('iss-at') || 0;
+      if (r && Array.isArray(r.kws) && (r.at || 0) > mine) {
+        state.kws = mine ? r.kws.slice() : [...new Set([...r.kws, ...state.kws])];
+        if (r.sites && !$('sites').value) { $('sites').value = r.sites; store.set('iss-sites', r.sites); state.sites = parseSites(r.sites); }
+        store.set('iss-kws', JSON.stringify(state.kws)); store.set('iss-at', String(mine ? r.at : Date.now()));
+        render(); if (!mine && state.kws.length !== r.kws.length) CLOUD_KW.push();
+      } else if (state.kws.length && (!r || (r.at || 0) < mine || !mine)) { if (!mine) store.set('iss-at', String(Date.now())); CLOUD_KW.push(); }
+    } catch (e) { /* 그대로 이 기기 목록 */ }
+  })();
+  (async function pig() {
+    const box = $('pig');
+    try {
+      const fb = await fbReady; if (!fb) throw 0;
+      const snap = await fb.F.getDoc(fb.ref('pig'));
       if (!snap.exists()) throw 0;
       const j = snap.data();
       const keys = Object.keys(j.days || {}).sort(); if (!keys.length) throw 0;
@@ -234,10 +258,20 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
       let svg = '';
       if (last7.length > 1) {
         const ps = last7.map((d) => d.price), mn = Math.min(...ps), mx = Math.max(...ps), rg = (mx - mn) || 1;
-        const pts = last7.map((d, i) => [10 + i * (300 / (last7.length - 1)), 10 + (1 - (d.price - mn) / rg) * 44]);
-        svg = `<svg viewBox="0 0 320 70" preserveAspectRatio="none" aria-label="최근 돈가 추이"><polyline fill="none" stroke="var(--key)" stroke-width="2" points="${pts.map((q) => q.join(',')).join(' ')}"/>${pts.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="var(--key)"/>`).join('')}</svg>`;
+        const pts = last7.map((d, i) => [10 + i * (300 / (last7.length - 1)), 8 + (1 - (d.price - mn) / rg) * 54]);
+        svg = `<svg viewBox="0 0 320 70" preserveAspectRatio="none" aria-label="최근 돈가 추이"><polyline fill="none" stroke="var(--key)" stroke-width="3" vector-effect="non-scaling-stroke" points="${pts.map((q) => q.join(',')).join(' ')}"/>${pts.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="var(--key)"/>`).join('')}</svg>`;
       }
-      box.innerHTML = `<h2>돈가 · 최근 ${last7.length}일<small>${esc(j.basis || '')}</small></h2>
+      // 7일 평균 vs 전년 같은 때(1년 전 같은 날짜 구간) · 지난해 전체 평균 (경락두수로 가중하지 않은 단순 평균)
+      const avg = (a) => (a.length ? a.reduce((t, d) => t + d.price, 0) / a.length : null);
+      const yago = (k) => (+k.slice(0, 4) - 1) + k.slice(4);
+      const a7 = avg(last7), lo = yago(last7[0].k), hi = yago(last7[last7.length - 1].k);
+      const ly = all.filter((d) => d.k >= lo && d.k <= hi), aLy = avg(ly);
+      const py = String(+last7[last7.length - 1].k.slice(0, 4) - 1), yr = all.filter((d) => d.k.startsWith(py)), aYr = yr.length >= 200 ? avg(yr) : null;
+      const pct = (b) => { if (!b) return ''; const r = (a7 / b - 1) * 100; return ` <span class="${r > 0 ? 'up' : r < 0 ? 'dn' : ''}">${r > 0 ? '▲' : r < 0 ? '▼' : ''}${Math.abs(r).toFixed(1)}%</span>`; };
+      const cmp = `<div class="cmp"><span>7일 평균 <b>${fmt(Math.round(a7))}</b></span>`
+        + `<span>전년 같은 때 ${aLy ? fmt(Math.round(aLy)) + pct(aLy) : '<span style="color:var(--muted)">자료 모으는 중</span>'}</span>`
+        + `<span>${py}년 평균 ${aYr ? fmt(Math.round(aYr)) + pct(aYr) : '<span style="color:var(--muted)">자료 모으는 중</span>'}</span></div>`;
+      box.innerHTML = `<h2>돈가 · 최근 ${last7.length}일<small>${esc(j.basis || '')}</small></h2>${cmp}
         <table><thead><tr><th>날짜</th><th>원/kg</th><th>전일비</th><th>경락두수</th></tr></thead><tbody>${rows}</tbody></table>${svg}
         <p class="nt">경매 없는 날은 표시되지 않습니다. 갱신: ${esc((j.updated || '없음').replace('T', ' ').slice(0, 16))}</p>${j.error ? `<p class="nt" style="color:var(--bad)">⚠ 자동 수집 실패(${esc((j.checked || '').replace('T', ' ').slice(5, 16))}): ${esc(j.error)}</p>` : ''}`;
       box.hidden = false; layout();

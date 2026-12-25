@@ -14,7 +14,7 @@ OUT = os.path.join(ROOT, 'data', 'pig-price.json')
 RAW = os.path.join(ROOT, 'data', 'pig-raw-latest.xml')     # 둘 다 예전(공개) 파일: 한 번 옮긴 뒤 지운다
 OWNER = '5c88334ea9efe0f6a0ee881a0a920d5af12302e12e53b8e9232ab74c3528f7ef'   # albert 로그인 이메일(소문자)의 sha256
 BASE = os.environ.get('PIG_API_URL', 'http://data.ekape.or.kr/openapi-data/service/user/grade/auct/pigGrade')
-DAYS = int(os.environ.get('PIG_DAYS', '30'))          # 매번 최근 N일을 다시 확인해 빠진 날을 채운다
+DAYS = int(os.environ.get('PIG_DAYS') or '30')        # 매번 최근 N일을 다시 확인해 빠진 날을 채운다(지난해 평균용으로 처음 한 번은 760일, 워크플로 참고)
 SKIN = os.environ.get('PIG_SKIN', 'Y')                  # Y=탕박, N=박피 (공공데이터포털 설명 기준)
 KEY = os.environ.get('EKAPE_API_KEY', '').strip()
 MOCK = os.environ.get('PIG_MOCK_DIR')                    # 시험용: 날짜별 xml 파일 폴더
@@ -125,7 +125,7 @@ def main():
             days.setdefault(k, {f: v[f] for f in ('price', 'heads', 'src')})
     err, n = collect(days)
     now = time.strftime('%Y-%m-%dT%H:%M:%S+09:00', time.gmtime(time.time() + 9 * 3600))
-    ref.set({'days': {k: days[k] for k in sorted(days)[-400:]}, 'basis': '탕박 · 전국(제주제외) · 등외제외 (원/kg)',
+    ref.set({'days': {k: days[k] for k in sorted(days)[-800:]}, 'basis': '탕박 · 전국(제주제외) · 등외제외 (원/kg)',
              'updated': now if n else data.get('updated', ''), 'checked': now, 'error': err})
     for p in (OUT, RAW):
         if os.path.exists(p): os.remove(p)
