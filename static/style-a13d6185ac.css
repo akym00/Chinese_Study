@@ -2222,9 +2222,9 @@ body.ma-rot .ma-solve { inset: 0 auto auto 100vw; width: 100dvh; height: 100vw; 
 .qz-prog i.c{background:#b8322a}
 .qz-prog b{margin-left:8px;font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .qz-prog b small{font-size:.75rem;font-weight:600;color:#8a8070}
-body.zh-ink .qframe>.card.big{position:relative;overflow:hidden;background:#1f1b16;border:0;border-radius:14px;color:#f5f0e6;padding:42px 16px 26px;box-shadow:6px 6px 0 #b8322a;margin:0 6px 18px 0;
-  background-image:radial-gradient(120% 80% at 85% 0%,rgba(255,255,255,.07),transparent 60%),repeating-linear-gradient(-28deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px)}
-body.zh-ink .qframe>.card.big .hanzi{color:#f5f0e6;font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif;font-weight:700;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.zh-ink .qframe>.card.big{position:relative;overflow:hidden;background:#45403a;border:0;border-radius:14px;color:#f5f0e6;padding:42px 16px 26px;box-shadow:6px 6px 0 #b8322a;margin:0 6px 18px 0;
+  background-image:radial-gradient(130% 90% at 80% 0%,rgba(255,250,240,.10),transparent 65%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.06))}
+body.zh-ink .qframe>.card.big .hanzi{color:#f5f0e6;font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif;font-weight:700;letter-spacing:.06em;text-shadow:0 1px 0 rgba(0,0,0,.2)}
 body.zh-ink .qframe>.card.big .ko.big{color:#f5f0e6;font-weight:700;letter-spacing:-.01em}
 body.zh-ink .qframe>.card.big .icon{background:transparent;border:1.5px solid rgba(245,240,230,.55);color:#f5f0e6;border-radius:999px;padding:4px 16px;margin-top:6px}
 body.zh-ink .qframe>.card.big .icon:hover{border-color:#f5f0e6}
