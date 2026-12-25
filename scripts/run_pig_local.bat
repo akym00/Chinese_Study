@@ -1,9 +1,7 @@
 @echo off
 chcp 65001 >nul
-REM 내 PC(한국)에서 돈가를 받아 GitHub에 올립니다. 작업 스케줄러에서 하루 2번 실행하세요.
-REM 사전 준비: 저장소를 PC에 clone(Git 설치), 명령 프롬프트에서  setx EKAPE_API_KEY "인증키"  (한 번만, 이후 새 창)
+REM 내 PC에서 돈가 API 응답만 확인합니다(저장·올리기 없음). 수집은 GitHub Actions 가 합니다.
+REM 돈가는 albert 에게만 보이는 자료라 저장소에 올리지 않습니다.
 cd /d "%~dp0.."
-git pull --rebase
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\fetch_pigprice.ps1
-git add -A data
-git diff --cached --quiet || (git commit -m "돈가 자료 갱신(PC)" && git push)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\fetch_pigprice.ps1 diag
+pause

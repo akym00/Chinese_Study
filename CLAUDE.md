@@ -16,7 +16,7 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 - `sw.js` — 서비스워커(`VERSION` 상수, 원본 `src/pwa/sw.js`). 페이지 HTML 은 온라인이면 항상 새로 받고 주소마다 따로 저장해 오프라인에서 쓴다.
   `static/` 지문 파일은 한 번 받으면 다시 받지 않는다. 자세한 동작은 「소스와 빌드」 참고.
 - `invest.html` — 「투자 자산관리」 페이지. 주가는 `prices.json`.
-- `data/pig-price.json` — 돼지 경락가격(돈가). `issue.html` 의 「돈가 · 최근 7일」 카드가 읽는다.
+- 돼지 경락가격(돈가)은 **albert 에게만** 보인다(2026-12-25). Firestore `investUsers/{albert uid}/data/pig` 에 두고 `issue.html` 의 「돈가 · 최근 7일」 카드가 로그인한 본인 문서만 읽는다. 저장소 파일·공개 Actions 로그에 가격을 남기지 않는다.
 - `scripts/` — 아래 「스크립트」 참고.
 
 ## 녹음 파일(가장 자주 하는 일)
@@ -45,10 +45,10 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 - `scripts/fetch_closes.py` + `.github/workflows/closes.yml` — 월말 종가(2026-12-23): 상장 종목 전체의 그달 마지막 거래일 종가(수정주가, KIS 기간별 시세 FHKST03010100, `fetch_prices.py` 의 키·토큰 재사용)를 `data/closes/YYYY-MM.json` + `index.json` 으로. 매달 1·2일 지난달 자동, 손으로는 Run workflow 에 달 입력(예: `2025-12 2026-11`). `invest.html` 「자산 변동」의 `fillCloses` 가 이 파일로 그달 스냅샷(`snaps`, `src:'close'`)을 내 보유·매매 종목만 골라 채운다(보유 종목은 서버로 안 보냄, 펀드·가상화폐는 종가 없음).
 - 「자산 변동」 계산(2026-12-23 다시 씀, `invest.html` `rollback`·`vChange`): 전기 잔고 = 지금 잔고에서 기준일 뒤 매매(**엑셀 legacy 포함**)·배당(엑셀 배당·이자·기타 포함)·자산 기록을 되돌림. 매매는 cash 표시가 없어도 그 계좌 예수금으로 오갔다고 보고, 계좌 모르는 배당은 그 투자자의 예수금 계좌가 하나면 거기, 아니면 「계좌 미상 현금」. 원인 = 외부 입출금 · 주식 등 투자손익(종목별 당기 평가 − 전기 평가 − 매수 + 매도) · 배당 · 재평가·신규·처분 · **불명확**(나머지: 예수금 평가 갱신, 되살린 예수금 음수→0 「기록 안 된 출금 추정」, 잔고와 안 맞는 매도). 화면에 종목별 표와 현금 흐름(전기 현금 → 매도·매수·배당·입출금·이체·불명확 → 당기 현금).
 - 이체 가져오기(2026-12-25, `invest.html` `importXfers`): 설정 → 엑셀 CSV 가져오기에서 종류 「이체 (transfering)」(제목 번호·Date·send·receive·price, CP949 텍스트 가능). 둘 다=내 계좌 간, send 만=외부 출금, receive 만=외부 입금. 계좌번호 앞자리로 앱 계좌에 맞추고 없으면 그쪽은 바깥으로(메모에 번호). `legacy: true` 라 지금 잔고는 안 바꾸고 「자산 변동」 되돌리기에만 씀(`rollback` 의 `side` 가 hid 없으면 그 계좌 예수금). 같은 금액·7일 안의 배당과 겹치는 입금(배당 하나에 입금 하나, 가까운 날 먼저), 앱에서 이미 입력한 이체, 같은 계좌끼리는 뺌. 다시 가져오면 엑셀 이체만 바꿔 넣음. 실제 파일은 저장소에 두지 않는다.
-- `scripts/fetch_pigprice.py` + `.github/workflows/pig-price.yml` — 돈가 수집(GitHub Actions, 하루 2번).
-- `scripts/run_pig_local.bat` + `scripts/fetch_pigprice.ps1` — 같은 일을 내 PC(한국 IP)에서. 커밋·푸시까지 함.
+- `scripts/fetch_pigprice.py` + `.github/workflows/pig-price.yml` — 돈가 수집(GitHub Actions, 하루 2번 → Firestore, 비밀값 `EKAPE_API_KEY`·`FIREBASE_SERVICE_ACCOUNT`). 실패하면 실행이 빨간색으로 끝나고 카드에 사유가 나온다.
+- `scripts/run_pig_local.bat` + `scripts/fetch_pigprice.ps1` — 내 PC에서 API 응답만 확인(diag, 올리지 않음).
   - 인증키: 사용자 환경변수 `EKAPE_API_KEY`(축산물품질평가원_축산물경락가격정보, 개발계정, 2026-12-16 승인).
-    2026-12-17 현재 API 가 `resultCode 99 등록되지 않은 서비스키` 를 돌려줌 → 승인 직후 활성화 대기로 판단. 키·주소는 확인 완료.
+    `resultCode 99 등록되지 않은 서비스키` 가 계속됨 → `auct/pigGrade` 는 「축산물등급판정정보」(data.go.kr 15058822) 소속이라 그 API 를 따로 활용신청해야 한다(2026-12-25 확인, 신청 대기).
   - `.ps1` 은 **UTF-8 BOM** 으로 저장해야 한다. Windows PowerShell 5.1 이 BOM 없는 UTF-8 을 CP949 로 읽어 한글이 깨진다.
   - Claude Code 프로세스에는 `setx` 로 넣은 값이 안 보일 수 있다. `[Environment]::GetEnvironmentVariable('EKAPE_API_KEY','User')` 로 읽어 넘긴다. 키 값은 출력하지 말 것.
 
@@ -223,4 +223,4 @@ Chat 에서 정한 중요한 내용은 사용자가 붙여 주면 이 문서에 
 - 6·7단계 실기기: 🐢 0.8× 소리(아이폰 사파리 playbackRate), 긴 대화 이어 듣기, 단계 평가. 긴 대화 12편(25~36주)의 문장·병음·문제 검토.
 - 중국어 복습 카드 새 배치, `invest.html` 로그인 상태의 아래 메뉴(PC 760px) 실기기 확인.
 - 개역한글 본문의 저작권·이용 조건 확인(매일 성경을 공개 서비스로 쓰기 전).
-- 돈가 API: 서비스키가 활성화되면 `scripts/fetch_pigprice.ps1 diag` 출력으로 주소·필드 확인.
+- 돈가 API: 15058822 활용신청 뒤 「돈가 수집」 실행이 성공하는지, 2026-12-15 값(사용자 확인)과 API 값이 같은지 로그로 확인.

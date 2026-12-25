@@ -4,6 +4,9 @@ on:
     - cron: '30 0 * * *'    # 한국 시간 오전 9시 30분 (전날 경락 확정치)
     - cron: '30 10 * * *'   # 한국 시간 오후 7시 30분
   workflow_dispatch: {}
+  push:                      # 수집 코드가 바뀌면 바로 한 번 돌린다
+    branches: [main]
+    paths: ['scripts/fetch_pigprice.py', '.github/workflows/pig-price.yml']
 permissions:
   contents: write
 jobs:
@@ -15,13 +18,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: 돈가 가져오기
+      - run: pip install --quiet firebase-admin
+      - name: 돈가 가져오기 (albert 의 Firestore 에 저장)
         env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           EKAPE_API_KEY: ${{ secrets.EKAPE_API_KEY }}
         run: python scripts/fetch_pigprice.py
-      - name: 변경이 있으면 저장
+      - name: 예전 공개 파일 지우기 (Firestore 로 옮긴 뒤 한 번만)
+        if: always()
         run: |
+          [ -z "$(git ls-files --deleted -- data)" ] && exit 0
           git config user.name "pig-price-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/pig-price.json data/pig-raw-latest.xml || true
-          git diff --cached --quiet || (git commit -m "돈가 자료 갱신" && git push)
+          git add -A data
+          git commit -m "돈가 공개 파일 삭제(albert 전용으로 이동)"
+          git pull --rebase && git push

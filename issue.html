@@ -205,13 +205,21 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
     render();
   });
 
-  // 돈가: data/pig-price.json (GitHub Actions가 하루 2회 갱신)
+  // 돈가: albert 에게만 보인다. Firestore investUsers/{내 uid}/data/pig 를 읽고(본인만 읽을 수 있음), 문서가 있는 사람은 albert 뿐이다.
+  // GitHub Actions(scripts/fetch_pigprice.py)가 하루 2회 갱신. 로그인은 공부 앱의 것을 그대로 쓴다.
+  const FB = { apiKey: "AIzaSyBSO_QTYXpGU29cSuvgov-BtW-Hcd_y4n4", authDomain: "cn-study-4e619.firebaseapp.com", projectId: "cn-study-4e619", storageBucket: "cn-study-4e619.firebasestorage.app", messagingSenderId: "99992054244", appId: "1:99992054244:web:6a99507cf1b7605ea7fff1" };
   (async function pig() {
     const box = $('pig');
     try {
-      const r = await fetch('data/pig-price.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!r.ok) throw 0;
-      const j = await r.json();
+      const base = window.__FB_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
+      const [{ initializeApp }, A] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]);
+      const fapp = initializeApp(FB), auth = A.getAuth(fapp);
+      const user = await new Promise((res) => { const off = A.onAuthStateChanged(auth, (u) => { off(); res(u); }); });
+      if (!user) throw 0;
+      const F = await import(base + 'firebase-firestore.js');
+      const snap = await F.getDoc(F.doc(F.getFirestore(fapp), 'investUsers', user.uid, 'data', 'pig'));
+      if (!snap.exists()) throw 0;
+      const j = snap.data();
       const keys = Object.keys(j.days || {}).sort(); if (!keys.length) throw 0;
       const all = keys.map((k) => ({ k, ...j.days[k] }));
       const last7 = all.slice(-7);
@@ -231,7 +239,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Apple S
       }
       box.innerHTML = `<h2>돈가 · 최근 ${last7.length}일<small>${esc(j.basis || '')}</small></h2>
         <table><thead><tr><th>날짜</th><th>원/kg</th><th>전일비</th><th>경락두수</th></tr></thead><tbody>${rows}</tbody></table>${svg}
-        <p class="nt">경매 없는 날은 표시되지 않습니다. 갱신: ${esc((j.updated || '').replace('T', ' ').slice(0, 16))}</p>`;
+        <p class="nt">경매 없는 날은 표시되지 않습니다. 갱신: ${esc((j.updated || '없음').replace('T', ' ').slice(0, 16))}</p>${j.error ? `<p class="nt" style="color:var(--bad)">⚠ 자동 수집 실패(${esc((j.checked || '').replace('T', ' ').slice(5, 16))}): ${esc(j.error)}</p>` : ''}`;
       box.hidden = false; layout();
     } catch (e) { box.hidden = true; }
   })();
