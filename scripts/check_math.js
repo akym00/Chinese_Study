@@ -127,11 +127,37 @@ Object.assign(EXP, {
   'm1-06-37': 75 - 25 + 55, 'm1-06-38': (() => { const AC = 15, CD = 15 / 3, AD = AC + CD; return 30 - AD / 2; })(), 'm1-06-39': 180 / 2,
   'm1-06-40': range(1, 90).find((x) => x + 15 + 2 * x + x + 25 === 180), 'm1-06-41': 35 + 48, 'm1-06-43': 90 / 5.5,
 });
+// 스페셜 추가 44~46 (2026-12-26): 단답·서술형은 직접 풀어 확인
+Object.assign(EXP, {
+  'm1-01-44': range(1, 200).filter((d) => 70 % d === 4 && 100 % d === 1 && 135 % d === 3).pop(),
+  'm1-01-46': range(1, 1000).find((t) => t % 24 === 0 && t % 36 === 0 && t % 40 === 0) / 24,
+  'm1-02-44': (() => { const v = [-3, -2, 1, 4, 5], ps = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) for (let k = j + 1; k < 5; k++) ps.push(v[i] * v[j] * v[k]); return Math.max(...ps) - Math.min(...ps); })(),
+  'm1-02-46': ((8 / 9) * (-3 / 4)) * (-3 / 4),
+  'm1-03-44': (() => { const n = 20; return 3 * n + 2 * (n + 1); })(),
+  'm1-03-46': range(1, 7000).find((y) => Math.abs(0.8 * 7000 - 1.12 * y) < 1e-9),
+  'm1-04-44': range(0, 400).find((x) => Math.abs(0.05 * (400 - x) + 20 - 0.08 * 420) < 1e-9),
+  'm1-04-46': range(1, 100).find((x) => Math.abs(x / 4 - x / 6 - 25 / 60) < 1e-9),
+  'm1-05-44': range(1, 50).find((p) => Math.abs(shoe([[2, 5], [-4, -1], [p, 0]]) - 12) < 1e-9),
+  'm1-05-46': (12 * 15 - 12 * 6) / 4,
+  'm1-06-44': (() => { const AB = 2 * 15; return AB * 3 / 5 / 2; })(),
+  'm1-06-46': (() => { const AOB = 150 - 90, COD = 150 - 90; return 150 - AOB - COD; })(),
+});
+// 스페셜 추가 사지선다: 정답 보기의 값 직접 확인
+const SPCH = {
+  'm1-01-45': (() => { let a = 1; while (!Number.isInteger(Math.sqrt(504 * a))) a++; return a + Math.sqrt(504 * a); })(),
+  'm1-02-45': (() => { const P = -4 + (8 + 4) / 4; return 8 + (8 - P); })(),
+  'm1-03-45': (() => { const f = (x) => { const A = 2 * x - 3, B = -x + 5; return 3 * A - 2 * (B - (A - 2 * B)); }; return `${f(1) - f(0)}x − ${-f(0)}`; })(),
+  'm1-04-45': (() => { for (const x of range(1, 40)) for (const k of range(1, 40)) if (4 * x + k === 2.5 * (x + k) && 5 * x + 2 * k === 70) return 4 * x + '세'; })(),
+  'm1-05-45': (() => { const a = 2 * (-3 * 2), n = a / 4; return a + n; })(),
+  'm1-06-45': 15 + 30 + 15,
+};
 // 보기 문제: 정답 보기의 식을 계산해 확인
 const val = (s) => Function(`return ${s.replace(/×/g, '*').replace(/\^/g, '**')}`)();
 const CH = { 'm1-01-05': 2 ** 3 * 25, 'm1-01-09': 60, 'm1-01-10': 72, 'm1-01-22': gcd(2 ** 3 * 9 * 5, 4 * 27 * 7), 'm1-01-27': lcm(4 * 3, 2 * 9 * 5) };
 const num = (v) => { const m = String(v).match(/^(-?\d+(?:\.\d+)?)(?:\/(\d+))?$/); return m ? Number(m[1]) / (m[2] ? Number(m[2]) : 1) : NaN; };
 let bad = 0, n = 0;
+for (const [id, v] of Object.entries(SPCH)) { n++; const p = Object.values(MA_CONTENT).flatMap((C) => C.problems).find((q) => q.id === id);
+  const got = p ? String(p.ch[p.a]).replace('−', '-') : null; if (got !== String(v).replace('−', '-')) { bad++; console.log('스페셜 보기 정답 다름', id, got, v); } }
 for (const [u, C] of Object.entries(MA_CONTENT)) for (const p of C.problems) {
   n++;
   if (p.ch) {
