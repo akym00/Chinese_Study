@@ -64,7 +64,7 @@ function maFig(f) {
     (f.pts || []).forEach(([x, y, n]) => { g += `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#e9822f"/>` + (n ? txt(X(x) + 7, Y(y) - 6, n, 'start', '#c2551b', 13) : ''); });
     return `<svg class="ma-fig sq" viewBox="0 0 ${S} ${S}" role="img" aria-label="좌표평면">${g}</svg>`;
   }
-  if (f.k === 'geo') {   // 도형(2026-12-23): P {이름:[x,y]}(가로 300, '_'로 시작하면 이름 숨김), seg 선분, line 직선(양쪽 연장), ray 반직선, dash 점선, hl 강조선, ang [[끝1, 꼭짓점, 끝2, 글, 'r'=직각]], slab [[점1, 점2, 글]], txt [[x, y, 글]], lab {이름: 'n'|'s'|'e'|'w'|'ne'…}
+  if (f.k === 'geo') {   // 도형(2026-12-23): P {이름:[x,y]}(가로 300, '_'로 시작하면 이름 숨김), seg 선분, line 직선(양쪽 연장), ray 반직선, dash 점선, hl 강조선, ang [[끝1, 꼭짓점, 끝2, 글, 'r'=직각]], tick [[점1, 점2, 개수]], arc [[cx, cy, r, 시작°, 끝°]], slab [[점1, 점2, 글]], txt [[x, y, 글]], lab {이름: 'n'|'s'|'e'|'w'|'ne'…}
     const H = f.h || 180, P = f.P || {}, lab = f.lab || {}; let g = '';
     const ext = (a, b, both) => { const [x1, y1] = P[a], [x2, y2] = P[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, k = 900 / L; return `<line x1="${both ? x1 - dx * k : x1}" y1="${both ? y1 - dy * k : y1}" x2="${x2 + dx * k}" y2="${y2 + dy * k}" stroke="#1d2433" stroke-width="1.5"/>`; };
     const sg = (a, b, st) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" ${st}/>`;
@@ -81,6 +81,10 @@ function maFig(f) {
       else g += `<path d="M${pa[0].toFixed(1)} ${pa[1].toFixed(1)}A${R} ${R} 0 0 ${d > 0 ? 1 : 0} ${pb[0].toFixed(1)} ${pb[1].toFixed(1)}" fill="none" stroke="#2b5fd9" stroke-width="1.6"/>`;
       if (t) { const m = a1 + d / 2, rr = R + (String(t).length > 3 ? 22 : 13); g += txt((ox + rr * Math.cos(m)).toFixed(1), (oy + rr * Math.sin(m) + 4).toFixed(1), t, 'middle', '#2b5fd9', 12); }
     });
+    (f.tick || []).forEach(([a, b, n]) => { const [x1, y1] = P[a], [x2, y2] = P[b], L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;   // 같은 길이 표시
+      for (let i = 0; i < n; i++) { const k = (i - (n - 1) / 2) * 4, cx = mx + ux * k, cy = my + uy * k; g += `<line x1="${(cx - uy * 6).toFixed(1)}" y1="${(cy + ux * 6).toFixed(1)}" x2="${(cx + uy * 6).toFixed(1)}" y2="${(cy - ux * 6).toFixed(1)}" stroke="#2b5fd9" stroke-width="1.5"/>`; } });
+    (f.arc || []).forEach(([cx, cy, r, a1, a2]) => { const p = (d) => [(cx + r * Math.cos(d * Math.PI / 180)).toFixed(1), (cy - r * Math.sin(d * Math.PI / 180)).toFixed(1)], [sx, sy] = p(a1), [ex, ey] = p(a2);   // 컴퍼스 자국
+      g += `<path d="M${sx} ${sy}A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 0 ${ex} ${ey}" fill="none" stroke="#7a8aa8" stroke-width="1.2"/>`; });
     (f.slab || []).forEach(([a, b, t]) => { const mx = (P[a][0] + P[b][0]) / 2, my = (P[a][1] + P[b][1]) / 2; g += txt(mx + 6, my - 5, t, 'start', '#5a6475', 11); });
     const OFF = { n: [0, -9], s: [0, 17], e: [10, 4], w: [-10, 4], ne: [8, -7], nw: [-8, -7], se: [8, 15], sw: [-8, 15] };
     Object.entries(P).forEach(([n, [x, y]]) => { if (n[0] === '_') return; const [dx, dy] = OFF[lab[n] || 'n']; g += `<circle cx="${x}" cy="${y}" r="3" fill="#1d2433"/>` + txt(x + dx, y + dy, n, dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle', '#c2551b', 13); });
@@ -226,6 +230,14 @@ const MA_GEN = {
       return { t: 'T5', lv: 1, q: `두 직선이 한 점에서 만날 때 생기는 맞꼭지각의 크기가 각각 (${maTerm(a, 'x', true)} ${maTerm(b, '')})°, (${maTerm(c, 'x', true)} ${maTerm(d, '')})° 이다. x 의 값을 구하시오.`, a: x, hint: ['맞꼭지각의 크기는 같아요.', `${maTerm(a, 'x', true)} ${maTerm(b, '')} = ${maTerm(c, 'x', true)} ${maTerm(d, '')}`, `${a - c}x = ${d - b}`], sol: [`${maTerm(a, 'x', true)} ${maTerm(b, '')} = ${maTerm(c, 'x', true)} ${maTerm(d, '')}`, `${a - c}x = ${d - b} → x = ${x}`] }; } },
     T8: () => { for (;;) { const kind = maPick(['동위각', '엇각']), a = maRnd(2, 5), c = maRnd(1, 4), x = maRnd(10, 35); if (a === c) continue; const b = maNz(20), d = (a - c) * x + b, v = a * x + b; if (!d || v <= 0 || v >= 180 || Math.abs(d) > 80) continue;
       return { t: 'T8', lv: 1, q: `평행한 두 직선 l, m 이 다른 한 직선과 만날 때 생기는 ${kind}의 크기가 각각 (${maTerm(a, 'x', true)} ${maTerm(b, '')})°, (${maTerm(c, 'x', true)} ${maTerm(d, '')})° 이다. x 의 값을 구하시오.`, a: x, hint: [`평행하면 ${kind}의 크기가 같아요.`, `${maTerm(a, 'x', true)} ${maTerm(b, '')} = ${maTerm(c, 'x', true)} ${maTerm(d, '')}`, `${a - c}x = ${d - b}`], sol: [`l ∥ m 이므로 ${kind}의 크기가 같다.`, `${maTerm(a, 'x', true)} ${maTerm(b, '')} = ${maTerm(c, 'x', true)} ${maTerm(d, '')}`, `x = ${x}`] }; } },
+  },
+  'm1-07': {
+    T3: () => { const a = maRnd(3, 12), b = maRnd(2, a - 1), n = 2 * b - 1;
+      return { t: 'T3', lv: 1, q: `세 변의 길이가 ${a} cm, ${b} cm, x cm 인 삼각형이 있다. x 가 자연수일 때, x 의 값이 될 수 있는 수는 모두 몇 개인가?`, a: n, hint: ['두 변의 차 < 셋째 변 < 두 변의 합', `${a} − ${b} < x < ${a} + ${b}`, `${a - b} < x < ${a + b}`], sol: [`${a - b} < x < ${a + b}`, `x = ${a - b + 1}, …, ${a + b - 1} → ${n}개`] }; },
+    T5: () => { for (;;) { const p = maRnd(1, 4), q = maNz(20), r = maRnd(1, 4), s2 = maNz(20); const lo = Math.max(Math.floor(-q / p) + 1, Math.floor(-s2 / r) + 1, 1), hi = Math.ceil((180 - q - s2) / (p + r)) - 1, n = hi - lo + 1; if (n < 3 || n > 80) continue;
+      return { t: 'T5', lv: 2, q: `△ABC 에서 BC = 5 cm, ∠B = (${maTerm(p, 'x', true)} ${maTerm(q, '')})°, ∠C = (${maTerm(r, 'x', true)} ${maTerm(s2, '')})° 이다. △ABC 가 하나로 정해지도록 하는 자연수 x 는 모두 몇 개인가?`, a: n, hint: ['두 각이 모두 0° 보다 커야 해요.', '두 각의 합 < 180°', `${maTerm(p + r, 'x', true)} ${maTerm(q + s2, '')} < 180`], sol: [`두 각이 0° 보다 큰 자연수 x: x ≥ ${lo}`, `(${p + r})x ${maTerm(q + s2, '')} < 180 → x ≤ ${hi}`, `x = ${lo}, …, ${hi} → ${n}개`] }; } },
+    T6: () => { const a = maRnd(30, 95), b = maRnd(25, 150 - a);
+      return { t: 'T6', lv: 1, q: `△ABC ≡ △DEF 이고 ∠A = ${a}°, ∠E = ${b}° 일 때, ∠F 의 크기를 구하시오.`, a: 180 - a - b, hint: ['대응: A↔D, B↔E, C↔F', `∠B = ∠E = ${b}°`, `∠F = ∠C = 180° − ${a}° − ${b}°`], sol: [`∠B = ∠E = ${b}°`, `∠C = 180° − ${a}° − ${b}° = ${180 - a - b}°`, `∠F = ∠C = ${180 - a - b}°`] }; },
   },
   'm1-05': {
     T2: () => { const x = Math.random() < 0.15 ? 0 : maNz(9), y = maNz(9), k = x === 0 ? 4 : x > 0 ? (y > 0 ? 0 : 3) : (y > 0 ? 1 : 2);

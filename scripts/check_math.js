@@ -142,6 +142,40 @@ Object.assign(EXP, {
   'm1-06-44': (() => { const AB = 2 * 15; return AB * 3 / 5 / 2; })(),
   'm1-06-46': (() => { const AOB = 150 - 90, COD = 150 - 90; return 150 - AOB - COD; })(),
 });
+// 7단원 작도와 합동 (2026-12-26): 개수는 직접 세고, 각·길이는 좌표로 다시 잰다
+const tri = (a, b, c) => { const [x, y, z] = [a, b, c].sort((p, q) => p - q); return x > 0 && z < x + y; };
+const P2 = (A, B, C, D) => { const d = (A[0] - B[0]) * (C[1] - D[1]) - (A[1] - B[1]) * (C[0] - D[0]), t = ((A[0] - C[0]) * (C[1] - D[1]) - (A[1] - C[1]) * (C[0] - D[0])) / d; return [A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]; };
+const ANG = (A, O, B) => { const d = Math.abs(Math.atan2(A[1] - O[1], A[0] - O[0]) - Math.atan2(B[1] - O[1], B[0] - O[0])) * 180 / Math.PI; return Math.round(Math.min(d, 360 - d) * 1e6) / 1e6; };
+const ROT = (p, o, deg) => { const r = deg * Math.PI / 180, x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x * Math.cos(r) - y * Math.sin(r), o[1] + x * Math.sin(r) + y * Math.cos(r)]; };
+Object.assign(EXP, {
+  'm1-07-02': 3 * 5 + 60, 'm1-07-04': [...new Set([3 + 5, 5 - 3])].reduce((a, b) => a + b), 'm1-07-08': (180 - 15) / 3, 'm1-07-10': 7 + (180 - 50 - 60),
+  'm1-07-11': range(1, 30).filter((x) => tri(4, 9, x)).length, 'm1-07-12': range(1, 30).filter((x) => tri(x, 8, 2 * x)).length,
+  'm1-07-14': range(1, 30).filter((x) => tri(5, 8, x)).length, 'm1-07-16': range(1, 30).find((x) => 2 * (4 + x) === 26 && tri(4, 7, x)),
+  'm1-07-19': range(1, 100).filter((x) => 2 * x + 10 > 0 && 3 * x - 5 > 0 && 5 * x + 5 < 180).length,
+  'm1-07-20': [true, false, 40 + 60 < 180, 180 - 40 - 80 > 0, 40 + 150 < 180, 180 - 40 - 140 > 0].filter(Boolean).length,
+  'm1-07-22': 8 + (180 - 70 - 50), 'm1-07-23': (360 - 80 - 115 - 70) + 7, 'm1-07-28': 7 + (180 - 48 - 100), 'm1-07-30': 9 + 2 * 6, 'm1-07-31': 50 / 2 + 90,
+  'm1-07-32': (() => { // 정삼각형에서 ∠ADF = 80° 가 되는 AD 를 찾아 실제로 잰다
+    const A = [0, Math.sqrt(3)], B = [-1, 0], C = [1, 0], pt = (P, Q, k) => [P[0] + (Q[0] - P[0]) * k, P[1] + (Q[1] - P[1]) * k];
+    let lo = 0.01, hi = 0.99; for (let i = 0; i < 80; i++) { const k = (lo + hi) / 2, D = pt(A, B, k / 2), F = pt(C, A, k / 2); if (ANG(A, D, F) > 80) lo = k; else hi = k; }
+    const k = lo, D = pt(A, B, k / 2), E = pt(B, C, k / 2), F = pt(C, A, k / 2); return Math.round(ANG(F, D, E) + ANG(B, D, E)); })(),
+  'm1-07-33': (() => { let n = 0; for (let a = 1; a <= 15; a++) for (let b = a; b <= 15; b++) { const c = 15 - a - b; if (c >= b && tri(a, b, c)) n++; } return n; })(),
+  'm1-07-34': (() => { const v = [2, 3, 4, 6, 7]; let n = 0; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) for (let k = j + 1; k < 5; k++) if (tri(v[i], v[j], v[k])) n++; return n; })(),
+  'm1-07-36': 2 * (8 * 5 / 2),
+  'm1-07-37': (() => { const O = [3, 3], C = [6, 0], B = [0, 0], D = [6, 6], r = 20 * Math.PI / 180, E = [3 + 9 * Math.cos(-r), 3 + 9 * Math.sin(-r)], G = [3 + 9 * Math.cos(-r - Math.PI / 2), 3 + 9 * Math.sin(-r - Math.PI / 2)];
+    const Pp = P2(O, E, C, D), Qq = P2(O, G, B, C); return Math.round(shoe([O, Pp, C, Qq]) * 1e6) / 1e6; })(),
+  'm1-07-38': range(1, 50).filter((x) => 3 * x - 4 > 0 && tri(x + 1, x + 2, 3 * x - 4)).reduce((a, b) => a + b, 0),
+  'm1-07-39': 2 * 4 + 5, 'm1-07-40': shoe([[0, 6], [6, 4], [-2, 0]]),
+  'm1-07-41': (() => { const A = [0, 6], B = [0, 0], C = [6, 0], E = [2.3, 0], F = [6, 2.3]; return Math.round(ANG(A, P2(A, E, B, F), B)); })(),
+  'm1-07-43': (() => { const EFC = (180 - 40) / 2; return 180 - EFC; })(),
+  'm1-07-44': (() => { const A = [1.2, 3.1], B = [0, 0], C = [4, 0], E = ROT(B, A, 90), G = ROT(C, A, -90); const P = P2(B, G, C, E); return Math.round(ANG(B, P, C)) + 18; })(),
+  'm1-07-46': range(1, 20).filter((m) => tri(7, 5, 2 * m)).reduce((a, b) => a + b, 0),
+});
+const SPCH_EXTRA = {
+  'm1-07-42': (() => { const B = [0, 0], C = [4, 0], D = [7, 0], A = [2, 2 * Math.sqrt(3)], E = [5.5, 1.5 * Math.sqrt(3)]; return Math.round(ANG(B, P2(A, D, B, E), D)) + '°'; })(),
+  'm1-07-45': (() => { const pts = { A: [0, 2], B: [0, 0], C: [5, 0], D: [5, 2], O: [2.5, 1] }, ks = Object.keys(pts), T = [];
+    for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) for (let k = j + 1; k < 5; k++) { const p = [pts[ks[i]], pts[ks[j]], pts[ks[k]]]; if (Math.abs(shoe(p)) < 1e-9) continue; T.push([0, 1, 2].map((m) => Math.hypot(p[m][0] - p[(m + 1) % 3][0], p[m][1] - p[(m + 1) % 3][1])).sort((a, b) => a - b).map((v) => v.toFixed(6)).join()); }
+    let n = 0; for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) if (T[i] === T[j]) n++; return n + '쌍'; })(),
+};
 // 스페셜 추가 사지선다: 정답 보기의 값 직접 확인
 const SPCH = {
   'm1-01-45': (() => { let a = 1; while (!Number.isInteger(Math.sqrt(504 * a))) a++; return a + Math.sqrt(504 * a); })(),
@@ -156,7 +190,7 @@ const val = (s) => Function(`return ${s.replace(/×/g, '*').replace(/\^/g, '**')
 const CH = { 'm1-01-05': 2 ** 3 * 25, 'm1-01-09': 60, 'm1-01-10': 72, 'm1-01-22': gcd(2 ** 3 * 9 * 5, 4 * 27 * 7), 'm1-01-27': lcm(4 * 3, 2 * 9 * 5) };
 const num = (v) => { const m = String(v).match(/^(-?\d+(?:\.\d+)?)(?:\/(\d+))?$/); return m ? Number(m[1]) / (m[2] ? Number(m[2]) : 1) : NaN; };
 let bad = 0, n = 0;
-for (const [id, v] of Object.entries(SPCH)) { n++; const p = Object.values(MA_CONTENT).flatMap((C) => C.problems).find((q) => q.id === id);
+for (const [id, v] of Object.entries({ ...SPCH, ...SPCH_EXTRA })) { n++; const p = Object.values(MA_CONTENT).flatMap((C) => C.problems).find((q) => q.id === id);
   const got = p ? String(p.ch[p.a]).replace('−', '-') : null; if (got !== String(v).replace('−', '-')) { bad++; console.log('스페셜 보기 정답 다름', id, got, v); } }
 for (const [u, C] of Object.entries(MA_CONTENT)) for (const p of C.problems) {
   n++;
