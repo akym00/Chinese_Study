@@ -2297,3 +2297,5 @@ body.zh-ink #wgrid .wcard.seen{background:linear-gradient(165deg,#e6f0e9 0%,#d6e
 body.zh-ink #wgrid .wcard.seen:active{box-shadow:inset 4px 0 0 #5c8474}
 body.zh-ink #wgrid .wcard.speaking{box-shadow:0 0 0 2px #5c8474 inset,0 6px 16px rgba(47,82,70,.12)}
 body.zh-ink #wgrid .wcard .wc-mic{border-color:#bcd0c3;background:#fbfdfb}
+/* 미니·복습·코너 퀴즈의 한글 뜻 보기: 18px → 27px(1.5배, 2026-12-26 사용자 요청). 길면 fitOptLines 가 80%까지 줄인 뒤 두 줄 */
+body.zh-ink .qz-opts.qz-ko .opt{font-size:1.6875rem!important;line-height:1.3}
