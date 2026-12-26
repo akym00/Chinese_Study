@@ -2301,3 +2301,5 @@ body.zh-ink #wgrid .wcard .wc-mic{border-color:#bcd0c3;background:#fbfdfb}
 body.zh-ink .qframe>.card.big.qz-card .ko.big{font-size:1.875rem;line-height:1.35}
 body.zh-ink .qframe>.card.big.qz-card{display:flex;flex-direction:column;align-items:center;justify-content:center}
 body.zh-ink .qframe>.card.big.qz-card .ko.big{max-width:100%}
+/* 홈 「오늘의 15분」 시작·이어서 하기 버튼: 16px → 20px(--t-sub, 두 단계, 2026-12-26 사용자 요청) */
+body.zh-ink #app .row button#start.primary{font-size:var(--t-sub);font-weight:700;min-height:56px;letter-spacing:.01em}
