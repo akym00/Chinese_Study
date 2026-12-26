@@ -2375,6 +2375,10 @@ function stepQuiz(st, next) {
         `<button class="opt${q.mode === 'zh2ko' ? '' : ' zh'}" data-k="${k}">${esc(q.mode === 'zh2ko' ? o.ko : o.zh)}</button>`).join('')}</div></div>
       `);
     fitOptLines(app.querySelector('.qz-opts'));
+    { const kb = app.querySelector('.qz-card .ko.big');   // 문제판 한글 뜻: 한 줄에 맞게 80%까지 줄이고, 그래도 길면 두 줄
+      if (kb) { kb.style.whiteSpace = 'nowrap'; const room = kb.clientWidth, need = kb.scrollWidth;
+        if (room > 0 && need > room) { const base = parseFloat(getComputedStyle(kb).fontSize), fs = base * room / need - 0.5;
+          kb.style.fontSize = Math.max(base * 0.8, fs) + 'px'; if (fs < base * 0.8) kb.style.whiteSpace = 'normal'; } } }
     fitFrame(document.querySelector('.qframe'));
     const tk = viewToken;
     let firstTry = true;
