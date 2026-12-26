@@ -22,6 +22,7 @@ Chat 에서 정한 중요한 내용은 아래 「Chat 에서 정한 내용」에
 ## 녹음 파일(가장 자주 하는 일)
 
 - 위치: `audio/zh/<종류글자>/<번호>.mp3`. 종류 = 번호 첫 글자: `w` 단어, `s` 문장, `g` 문법, `d` 대화, `c` (회화 표현), `b` 대화 B역 남성 음성.
+- 소리 크기(2026-12-26): 파일마다 -14~-28 LUFS 로 달라 작게 들리는 음원이 있었음(사용자 지적: 比较 w296, 특히 B역 남성 음성이 평균 5dB 작았음) → `scripts/normalize_audio.py` 로 전부 -16 LUFS·봉우리 -1.5dBTP(리미터) 로 맞춤(2,609개, 맞춘 뒤 대부분 -16~-17.4). **새 음원을 만들면 그 파일에 한 번 돌린다**(`python3 scripts/normalize_audio.py audio/zh/w/w800.mp3 …`, 폴더도 됨, ±0.7dB 안이면 건너뜀). 0.4초보다 짧은 한 글자 단어는 평균 음량으로 잰다.
 - HSK 모의문제 듣기·대화(2026-12-26): `audio/zh/h/<문제 id>.mp3`(118개, ZH_IDS 에 없음). `python3 scripts/tts_cloud.py scripts/tts_hsk.py` 가 문제 은행에서 없는 파일만 만든다(대화는 줄마다 A Xiaoxiao·B Yunxi, 0.5초 쉼, ffmpeg). 앱은 `hskFile(q)` → `speak(text, sp, file)` 로 이 파일을 먼저, 없으면 ZH_IDS → 기기 음성. 2–3급 문제(13주~)에 음원이 하나도 없어 아이폰에서 소리가 안 났음. 문제 문장을 고치면 그 파일을 지우고 다시 만든다.
 - 대화 B역(2026-12-18): `src/zh-ids.js` 의 `ZH_B`(대사 → `b001`~) 표. 앱은 대화 줄(화자 B)을 재생할 때 `ZH_B` 를 먼저 보고, 없으면 `ZH_IDS`. 음성은 `zh-CN-YunxiNeural`(`tts_batch.py <목록> zh-CN-YunxiNeural`). A 대사와 다른 곳은 그대로 Xiaoxiao. 대화의 B 대사를 고치면 `ZH_B` 와 `b` 음원도 함께 만든다.
   2026-12-17 에 `audio/zh/*.mp3` 를 이 하위 폴더로 옮겼다(`scripts/move_audio.bat`).
