@@ -1759,8 +1759,29 @@ function renderStep() {
   window.scrollTo(0, 0);
 }
 
+// 같은 소리를 n번 이어 듣기(복습 카드 ×N). 소리가 끝나면(speakBusy 꺼짐) 0.5초 쉬고 다음. 화면이 바뀌면 멈춘다.
+let repTok = 0;
+function speakRepeat(text, n) {
+  const tok = ++repTok, here = viewToken;
+  let left = Math.max(1, n | 0);
+  const once = () => {
+    if (tok !== repTok || here !== viewToken) return;
+    speak(text); left--;
+    if (!left) return;
+    let started = false;
+    const wait = setInterval(() => {
+      if (tok !== repTok || here !== viewToken) { clearInterval(wait); return; }
+      if (speakBusy) { started = true; return; }
+      if (!started && !wait.t0) { wait.t0 = Date.now(); }
+      if (started || Date.now() - (wait.t0 || 0) > 1500) { clearInterval(wait); setTimeout(once, 500); }
+    }, 120);
+  };
+  once();
+}
 function stepSRS(st, next) {
-  let i = 0;
+  let i = 0, rep = 1;   // ×N 반복 듣기: 기본 1, 이 복습 카드 레슨 동안 유지
+  const repHTML = () => `<div class="rep-box"><button type="button" class="rep-btn" id="rep-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="반복 횟수">×${rep}</button>
+    <div class="rep-menu" id="rep-menu" role="listbox" hidden>${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="option" data-rep="${k}" class="${k === rep ? 'on' : ''}" aria-selected="${k === rep}">×${k}</button>`).join('')}</div></div>`;
   const show = () => {
     if (i >= st.cards.length) return next();
     const c = st.cards[i];
@@ -1771,7 +1792,7 @@ function stepSRS(st, next) {
         <div class="hanzi">${esc(c.zh)}</div>
         <div id="ans" hidden><div class="py">${esc(c.py)}</div><div>${esc(c.ko)}</div></div>
       </div>
-      <div class="row srs-row"><button class="icon" data-say="${esc(c.zh)}">🔊</button><button id="reveal">정답 보기</button>
+      <div class="row srs-row">${repHTML()}<button class="icon" id="srs-say" aria-label="듣기">🔊</button><button id="reveal">정답 보기</button>
         <button id="no" class="bad" hidden>헷갈려요</button>
         <button id="yes" class="good" hidden>알아요</button>
       </div>`);
@@ -1780,10 +1801,20 @@ function stepSRS(st, next) {
       document.getElementById('ans').hidden = false;
       document.getElementById('no').hidden = false; document.getElementById('yes').hidden = false;
       reveal.hidden = true;
-      speak(c.zh);   // 정답을 보면 자동으로 들려준다
+      speakRepeat(c.zh, rep);   // 정답을 보면 자동으로 들려준다(×N 만큼)
     };
-    document.getElementById('yes').onclick = () => { grade(c, true); i++; show(); };
-    document.getElementById('no').onclick = () => { grade(c, false); i++; show(); };
+    document.getElementById('srs-say').onclick = () => speakRepeat(c.zh, rep);
+    const rb = document.getElementById('rep-btn'), rm = document.getElementById('rep-menu');
+    const close = () => { rm.hidden = true; rb.setAttribute('aria-expanded', 'false'); rb.classList.remove('open'); document.removeEventListener('pointerdown', outside, true); };
+    const outside = (e) => { if (!e.target.closest('.rep-box')) close(); };
+    rb.onclick = () => { if (!rm.hidden) return close(); rm.hidden = false; rb.setAttribute('aria-expanded', 'true'); rb.classList.add('open'); document.addEventListener('pointerdown', outside, true); };
+    rm.querySelectorAll('[data-rep]').forEach((b) => { b.onclick = () => {
+      rep = +b.dataset.rep; rb.textContent = '×' + rep;
+      rm.querySelectorAll('[data-rep]').forEach((x) => { const on = +x.dataset.rep === rep; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+      close();
+    }; });
+    document.getElementById('yes').onclick = () => { repTok++; grade(c, true); i++; show(); };
+    document.getElementById('no').onclick = () => { repTok++; grade(c, false); i++; show(); };
   };
   show();
 }

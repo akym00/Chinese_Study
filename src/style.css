@@ -2263,3 +2263,25 @@ body.navbot .hk-nav{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}
 body.zh-ink .hk-nav{padding:8px 0 4px;background:linear-gradient(rgba(255,253,248,0),#fffdf8 35%)}
 body.zh-ink .hk-nav button{border:1.5px solid #45403a;background:#fffdf8;color:#45403a;border-radius:10px;box-shadow:2px 2px 0 #45403a}
 body.zh-ink .hk-nav button.ready{background:#b8322a;border-color:#b8322a;color:#fffdf8;box-shadow:2px 2px 0 #45403a}
+/* ===== 복습 카드 (2026-12-26): 청자빛 카드 + ×N 반복 듣기 ===== */
+body.zh-ink .srs-card{background:linear-gradient(165deg,#f7faf5 0%,#ecf3ee 100%);border:1px solid #cfdcd2;border-radius:18px;box-shadow:0 8px 22px rgba(47,82,70,.09),inset 0 1px 0 #fff;padding:30px 18px 26px;position:relative}
+body.zh-ink .srs-card::before{content:'';position:absolute;left:50%;top:12px;transform:translateX(-50%);width:34px;height:4px;border-radius:2px;background:#b9cfc1}
+body.zh-ink .srs-card .hanzi{color:#2e5446;font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif;font-weight:700;letter-spacing:.05em}
+body.zh-ink .srs-card #ans{margin-top:12px;padding-top:12px;border-top:1px dashed #c3d4c8}
+body.zh-ink .srs-card .py{color:#5c8474}
+body.zh-ink .srs-card #ans > div:last-child{color:#3d3a34}
+body.zh-ink .srs-card .muted.small{color:#7c9488}
+.rep-box{position:relative;flex:none;display:flex}
+.rep-btn{min-width:54px;padding:5px 10px;border-radius:10px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+body.zh-ink .rep-btn{background:#fffdf8;border:1.5px solid #d8cfbf;color:#45403a;box-shadow:none}
+body.zh-ink .rep-btn.open,body.zh-ink .rep-btn:hover{border-color:#45403a}
+.rep-menu{position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;display:flex;flex-direction:column;gap:2px;padding:4px;min-width:100%;background:#fffdf8;border:1.5px solid #45403a;border-radius:12px;box-shadow:3px 3px 0 #45403a}
+.rep-menu[hidden]{display:none}
+.rep-menu button{border:0;background:transparent;border-radius:8px;padding:8px 10px;font-weight:700;color:#45403a;font-variant-numeric:tabular-nums;box-shadow:none}
+.rep-menu button.on{background:#45403a;color:#fffdf8}
+.rep-menu button:hover:not(.on){background:#f1e9da}
+body.zh-ink .srs-row{gap:8px}
+body.zh-ink .srs-row .rep-btn{min-width:46px;padding:5px 8px}
+body.zh-ink .srs-row button#no,body.zh-ink .srs-row button#yes,body.zh-ink .srs-row button#reveal{flex:1;white-space:nowrap;min-width:0;padding-left:8px;padding-right:8px}
+body.zh-ink .srs-row button#yes{background:#2e5446;border-color:#2e5446;color:#fffdf8}
+body.zh-ink .srs-row button#no{background:#fffdf8;border:1.5px solid #9db5a7;color:#2e5446}
