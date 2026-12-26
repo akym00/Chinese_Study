@@ -2285,3 +2285,15 @@ body.zh-ink .srs-row .rep-btn{min-width:46px;padding:5px 8px}
 body.zh-ink .srs-row button#no,body.zh-ink .srs-row button#yes,body.zh-ink .srs-row button#reveal{flex:1;white-space:nowrap;min-width:0;padding-left:8px;padding-right:8px}
 body.zh-ink .srs-row button#yes{background:#2e5446;border-color:#2e5446;color:#fffdf8}
 body.zh-ink .srs-row button#no{background:#fffdf8;border:1.5px solid #9db5a7;color:#2e5446}
+/* ===== 오늘의 단어 카드 (2026-12-26): 복습 카드와 같은 청자빛 ===== */
+body.zh-ink #wgrid .wcard{background:linear-gradient(165deg,#f7faf5 0%,#ecf3ee 100%);border:1px solid #cfdcd2;border-radius:16px;box-shadow:0 6px 16px rgba(47,82,70,.08),inset 0 1px 0 #fff}
+body.zh-ink #wgrid .wcard .hanzi{color:#2e5446;font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif;letter-spacing:.04em;text-shadow:0 1px 0 #fff}
+body.zh-ink #wgrid .wcard:active .hanzi{text-shadow:none}
+body.zh-ink #wgrid .wcard .py{color:#5c8474}
+body.zh-ink #wgrid .wcard .wko{color:#3d3a34}
+body.zh-ink #wgrid .wcard:active{box-shadow:0 2px 6px rgba(47,82,70,.08)}
+/* 들은 카드: 한 단계 짙은 청자 + 왼쪽 띠 */
+body.zh-ink #wgrid .wcard.seen{background:linear-gradient(165deg,#e6f0e9 0%,#d6e6dc 100%);border-color:#9fbcab;box-shadow:inset 4px 0 0 #5c8474,0 6px 16px rgba(47,82,70,.10)}
+body.zh-ink #wgrid .wcard.seen:active{box-shadow:inset 4px 0 0 #5c8474}
+body.zh-ink #wgrid .wcard.speaking{box-shadow:0 0 0 2px #5c8474 inset,0 6px 16px rgba(47,82,70,.12)}
+body.zh-ink #wgrid .wcard .wc-mic{border-color:#bcd0c3;background:#fbfdfb}
