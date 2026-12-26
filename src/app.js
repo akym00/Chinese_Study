@@ -1796,7 +1796,7 @@ function stepSRS(st, next) {
       document.getElementById('ans').hidden = false;
       document.getElementById('no').hidden = false; document.getElementById('yes').hidden = false;
       reveal.hidden = true;
-      speakRepeat(c.zh, rep);   // 정답을 보면 자동으로 들려준다(×N 만큼)
+      speakRepeat(c.zh, 1);   // 정답을 보면 자동으로 한 번 들려준다(×N 은 🔊 를 누를 때만)
     };
     document.getElementById('srs-say').onclick = () => speakRepeat(c.zh, rep);
     const rb = document.getElementById('rep-btn'), rm = document.getElementById('rep-menu');
