@@ -526,9 +526,11 @@ function maCheck() {
     res.innerHTML = `<div class="ms-r no"><b>✗ 아쉬워요.</b> 풀이장을 다시 보며 한 번 더 풀어 볼까요?<div class="ms-rb"><button type="button" id="ms-retry">다시 풀기</button><button type="button" id="ms-show">풀이 보기</button></div></div>`;
     if (!MS.hints) maHint();
     res.querySelector('#ms-retry').onclick = () => { res.innerHTML = ''; MS.pick = null; MS.input = ''; el.querySelectorAll('[data-ch]').forEach((b) => b.classList.remove('on', 'wrong')); const ok = el.querySelector('.ms-ok'); if (ok) ok.disabled = true; const v = el.querySelector('#ms-val'); if (v) v.textContent = '입력'; };
-    res.querySelector('#ms-show').onclick = () => { MS.done = true; MS.res.push(0); maTimeDone(p, false); maReveal(p, res); };
+    res.querySelector('#ms-show').onclick = () => { MS.done = true; MS.res.push(0); maTimeDone(p, false); maReveal(p, res); maResShow(res); };
   } else { MS.done = true; MS.res.push(0); maTimeDone(p, false); maReveal(p, res); }
+  maResShow(res);
 }
+function maResShow(res) { const r = res && res.querySelector('.ms-r'); if (r) requestAnimationFrame(() => r.scrollIntoView({ block: 'end', behavior: 'smooth' })); }   // 결과 박스가 가려져 있으면 보이게
 function maReveal(p, res) {
   const el = document.querySelector('.ma-solve');
   el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', +b.dataset.ch === p.a));
@@ -546,7 +548,7 @@ function maSvGrade(p) {
     <div class="ms-rub"><b>✍️ 채점 기준</b> <small>내 풀이장에 있는 것만 체크하세요</small>
       ${(p.rb || []).map(([t, pt], i) => `<label><input type="checkbox" data-rb="${i}"><span>${maFmt(t)}</span><em>${pt}점</em></label>`).join('')}
       <label class="auto"><input type="checkbox" ${right ? 'checked' : ''} disabled><span>최종 답 (자동 채점)</span><em>${ap}점</em></label>
-      <div class="ms-rbs"><b id="ms-sc"></b><button type="button" class="ms-next" id="ms-grade">채점 완료</button></div></div>`;
+      <div class="ms-rbs"><b id="ms-sc"></b><button type="button" class="ms-next" id="ms-grade">채점 완료</button></div></div>`; maResShow(res);
   const score = () => [...res.querySelectorAll('[data-rb]')].reduce((s, c) => s + (c.checked ? p.rb[+c.dataset.rb][1] : 0), 0) + (right ? ap : 0);
   const show = () => { res.querySelector('#ms-sc').textContent = `${score()} / ${tot}점`; };
   res.querySelectorAll('[data-rb]').forEach((c) => { c.onchange = show; }); show();
@@ -560,7 +562,7 @@ function maSvGrade(p) {
     res.querySelector('.ms-rbs').innerHTML = `<b>${sc} / ${tot}점</b> ${ok ? '<span class="ok">만점! 🎉</span>' : '<span class="no">오답노트에 넣었어요. 빠진 부분을 채워 다시 써 보세요.</span>'}`;
     maSolution(res, { noSol: true });
   };
-  res.scrollIntoView && res.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  res.scrollIntoView && res.scrollIntoView({ block: 'end', behavior: 'smooth' });
 }
 function maSolution(res, opt = {}) {
   const p = MS.list[MS.i], el = document.querySelector('.ma-solve'); let n = opt.noSol ? p.sol.length : 1;
@@ -578,7 +580,7 @@ function maSolution(res, opt = {}) {
   act.innerHTML = `${similar ? '<button type="button" class="ms-sim">🔄 비슷한 문제</button>' : ''}<button type="button" class="ms-next">${last ? '마치기' : '다음 문제 ›'}</button>`;
   act.querySelector('.ms-next').onclick = () => { if (last) maFinish(); else { MS.i++; maShow(); } };
   const sim = act.querySelector('.ms-sim'); if (sim) sim.onclick = () => { MS.list.splice(MS.i + 1, 0, maGen(p.u, p.t)); MS.i++; maShow(); };
-  res.scrollIntoView && res.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  res.scrollIntoView && res.scrollIntoView({ block: 'end', behavior: 'smooth' });
 }
 function maRecord(p, ok) {
   const m = maS(), t = todayStr();

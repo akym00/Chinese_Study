@@ -2307,3 +2307,13 @@ body.zh-ink #app .row button#start.primary{font-size:var(--t-sub);font-weight:70
 .t15-head:has(+ .stampboard) .t15-title{font-size:1.375rem}
 .t15-head:has(+ .stampboard) .small{font-size:var(--t-body,1rem)}
 .sb-h{font-size:.875rem}
+/* 중학수학 채점 결과(2026-12-26): 제목 15 → 19px, 나타날 때 살짝 커졌다 돌아오며 초록·주황이 한 번 번쩍임 */
+.ms-r > b:first-child { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.ms-r { animation: msPop .38s ease-out; }
+.ms-r.ok { animation-name: msPop, msGlowOk; animation-duration: .38s, .9s; }
+.ms-r.no { animation-name: msPop, msGlowNo; animation-duration: .38s, .9s; }
+@keyframes msPop { 0% { transform: scale(.94); opacity: .3; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes msGlowOk { 0% { box-shadow: 0 0 0 0 rgba(34,160,90,.55); } 100% { box-shadow: 0 0 0 12px rgba(34,160,90,0); } }
+@keyframes msGlowNo { 0% { box-shadow: 0 0 0 0 rgba(233,130,47,.55); } 100% { box-shadow: 0 0 0 12px rgba(233,130,47,0); } }
+@media (prefers-reduced-motion: reduce) { .ms-r, .ms-r.ok, .ms-r.no { animation: none; } }
+.ms-r { scroll-margin-top: 8px; scroll-margin-bottom: 78px; }   /* 아래에 붙은 버튼 줄(.ms-act, sticky)에 가리지 않게 */
