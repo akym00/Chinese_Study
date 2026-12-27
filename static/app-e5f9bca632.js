@@ -3947,10 +3947,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSubjM
 
 // 시작 페이지에서 '시작'을 누르거나 로그인이 끝나면 마지막에 쓴 과목 페이지로 간다 (로그인 전이면 중국어 페이지에서 계정 없이 시작)
 function hubStart() {
-  if (!(CLOUD && CLOUD.user)) {   // 로그인 전: 바로 중국어로 시작
-    try { sessionStorage.setItem('cn-skip-splash', '1'); } catch (e) { /* 무시 */ }
-    location.href = (SUBJECT_PAGES && SUBJECT_PAGES.zh) || 'zh.html'; return;
-  }
+  if (!(CLOUD && CLOUD.user)) return renderCloudOut('up');   // 로그인 전: 계정을 만들어야 시작할 수 있다(2026-12-27, 예전엔 바로 중국어로)
   hubPicker();   // 로그인돼 있으면 과목을 고르는 창을 띄운다(마지막 과목으로 자동 이동하지 않는다)
 }
 function hubPicker() {

@@ -391,12 +391,12 @@ async function cloudOnAuth(u) {
     CLOUD.rooms = {};
     if (typeof chatReset === 'function') chatReset();
     if (typeof inviteWatch === 'function') inviteWatch();
-    if (CLOUD.splash) document.querySelectorAll('.modal-ov[data-splash] [data-ok]').forEach((b) => b.click());   // 저장된 로그인이 없다고 확인되면 팝업에서 '계정 없이'로 진행
+    if (CLOUD.wantStart && document.querySelector('.welcome')) { CLOUD.wantStart = false; CLOUD.splash = false; renderCloudOut('up'); return; }   // 확인 중에 '시작하기'를 눌렀고 저장된 로그인이 없다 → 계정 만들기
   }
   if (SUBJECT_PAGES && PAGE_SUBJECT && !session && !document.querySelector('.welcome')) {   // 과목 페이지 지키기: 이 과목이 없는 계정·로그아웃 상태는 알맞은 페이지로
     const subs = activeSubjects();
     if (u && !subs.includes(PAGE_SUBJECT)) return chooseSubject(subs[0]);
-    if (!u && onSubjectPage() && CLOUD.authSeen) { location.replace('index.html'); return; }
+    if (!u && (onSubjectPage() || PAGE_SUBJECT === 'zh') && CLOUD.authSeen && !document.getElementById('cl-form')) { location.replace('index.html'); return; }   // 중국어도 계정이 있어야 쓴다(2026-12-27)
   }
   if (!PAGE_SUBJECT && u && !activeSubjects().includes(S.subject) && !session && !document.querySelector('.welcome') && !document.querySelector('nav button[data-view="cloud"].on')) { S.subject = activeSubjects()[0]; save(); updateTitle(); go('home'); return; }   // 이 계정에 없는 과목 화면이 떠 있으면 첫 과목으로
   if (document.querySelector('nav button[data-view="cloud"].on')) renderCloud();
@@ -530,13 +530,15 @@ function renderWelcome() {
   };
   loadWelcomeImg(key).then((src) => apply(src, theme)).catch(() =>      // 못 받으면 기본(앱에 들어 있는) 그림으로
     loadWelcomeImg(fallbackKey).then((src) => apply(src, WELCOME_DEFAULT)).catch(() => { sec.classList.remove('loading', 'img'); sec.insertAdjacentHTML('afterbegin', `<div class="wl-stage">${pandaSVG('wave')}</div>`); }));
-  document.getElementById('wl-start').onclick = async () => {
-    if (cloudConfigured() && !CLOUD.authSeen) {   // 자동 로그인 확인이 끝나기 전에 누른 경우: 계정 없이 쓸지 먼저 묻는다
-      const ok = await askConfirm('저장된 로그인을 확인하는 중입니다.\n\n지금 시작하면 계정 없이 사용하게 되어, 학습 기록이 이 기기에만 저장되고 순위·그룹·다른 기기로 옮기기를 쓸 수 없습니다.\n\n계정 없이 사용할까요?',
-        { ok: '계정 없이 사용', no: '잠시 기다리기', tag: 'splash' });
-      if (!ok) return;   // 기다리기: 로그인이 확인되면 자동으로 인사 후 홈으로 넘어간다
+  document.getElementById('wl-start').onclick = () => {   // 2026-12-27: 계정 없이는 시작할 수 없다 → 로그인돼 있으면 본 화면, 아니면 계정 만들기
+    if (CLOUD.user) { CLOUD.splash = false; return go('home'); }
+    if (cloudConfigured() && !CLOUD.authSeen) {   // 저장된 로그인을 아직 확인 중: 끝나면 알아서 넘어간다(있으면 인사 후 본 화면, 없으면 계정 만들기)
+      CLOUD.wantStart = true; const b = document.getElementById('wl-start'); if (b) { b.textContent = '로그인 확인 중…'; b.disabled = true; }
+      const fail = () => { if (CLOUD.authSeen || !b || !b.isConnected) return; CLOUD.wantStart = false; b.disabled = false; b.textContent = '다시 시도';
+        const h = document.querySelector('.welcome .wl-hill'); if (h && !h.querySelector('.wl-err')) h.insertAdjacentHTML('beforeend', '<p class="wl-err">서버에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.</p>'); };
+      initCloud().catch(fail); setTimeout(fail, 15000); return;
     }
-    CLOUD.splash = false; go('home');
+    CLOUD.splash = false; renderCloudOut('up');
   };
   document.getElementById('wl-in').onclick = () => { CLOUD.splash = false; renderCloudOut('in'); };
   document.getElementById('wl-up').onclick = () => { CLOUD.splash = false; renderCloudOut('up'); };
@@ -602,13 +604,11 @@ function renderCloudOut(mode = 'in') {
       ${signup ? '' : '<div class="row"><button type="button" id="cl-reset" class="icon">비밀번호를 잊었어요</button></div>'}
       <div class="gl-sep"><span>또는</span></div>
       ${googleBlock()}
-      <div class="row"><button type="button" id="cl-skip" class="icon">로그인 없이 학습하기</button></div>
     </form></section>`;
   const msg = (t, cls) => { const m = document.getElementById('cl-msg'); m.textContent = t; m.className = 'build-msg ' + (cls || ''); };
   googleWire(signup, msg); phoneWire();
   if (CLOUD.redirectErr) { msg(cloudErrText(CLOUD.redirectErr), 'bad'); CLOUD.redirectErr = null; }
   document.getElementById('cl-switch').onclick = () => renderCloudOut(signup ? 'in' : 'up');
-  document.getElementById('cl-skip').onclick = () => { try { sessionStorage.setItem('cn-login-skip', '1'); } catch (e) {} go('home'); };
   const rs = document.getElementById('cl-reset');
   if (rs) rs.onclick = async () => {
     const em = document.getElementById('cl-email').value.trim();

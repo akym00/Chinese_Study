@@ -2317,3 +2317,4 @@ body.zh-ink #app .row button#start.primary{font-size:var(--t-sub);font-weight:70
 @keyframes msGlowNo { 0% { box-shadow: 0 0 0 0 rgba(233,130,47,.55); } 100% { box-shadow: 0 0 0 12px rgba(233,130,47,0); } }
 @media (prefers-reduced-motion: reduce) { .ms-r, .ms-r.ok, .ms-r.no { animation: none; } }
 .ms-r { scroll-margin-top: 8px; scroll-margin-bottom: 78px; }   /* 아래에 붙은 버튼 줄(.ms-act, sticky)에 가리지 않게 */
+.welcome .wl-err { margin: 8px 0 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.88); color: #9a3412; font-size: 14px; text-align: center; }
