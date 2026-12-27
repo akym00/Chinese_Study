@@ -1870,7 +1870,14 @@ function maUnitStat(u) {
 function maCurUnit() {
   const m = maS(), ready = MA_UNITS.filter((u) => u.ready && maC(u.id));
   if (m.cur && ready.some((u) => u.id === m.cur)) return m.cur;
-  const next = ready.find((u) => maUnitStat(u.id).done < maUnitStat(u.id).total);
+  // 2026-12-27 고침: 스페셜(⭐, 「🔥 도전」에서만 푸는 문제)은 「다 풀었나」에 넣지 않는다.
+  //  예전엔 12-26 에 1단원 스페셜을 더하자 1단원이 '덜 끝난 단원'이 되어, 3단원을 풀던 중에도 홈 「이어서 풀기」가 1단원으로 돌아갔다.
+  const q = m.q, left = (id) => maC(id).problems.some((p) => !p.sp && !(q[p.id] && q[p.id].n));
+  // 고른 단원이 없으면: 가장 최근에 푼 단원이 아직 남았으면 그 단원, 아니면 앞에서부터 덜 끝난 단원
+  let last = null, at = 0;
+  for (const u of ready) for (const p of maC(u.id).problems) { const r = q[p.id]; if (r && r.at > at) { at = r.at; last = u.id; } }
+  if (last && left(last)) return last;
+  const next = ready.find((u) => left(u.id));
   return (next || ready[ready.length - 1]).id;
 }
 function maDue() {
