@@ -516,6 +516,7 @@ function maCheck() {
   if (MS.tries === 1) maRecord(p, right);
   else if (right) maRecordRetry(p);
   const res = el.querySelector('.ms-res');
+  if (typeof sfx === 'function') sfx(right ? 'ma-yes' : 'ma-no');   // 딩동댕 / 땡
   if (right) {
     MS.done = true; if (MS.tries === 1) MS.res.push(1); else MS.res.push(0); maTimeDone(p, MS.tries === 1);
     el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', +b.dataset.ch === p.a));
@@ -543,6 +544,7 @@ function maSvGrade(p) {
   const el = document.querySelector('.ma-solve'), res = el.querySelector('.ms-res');
   const right = maSame(MS.input, p.a), ap = p.ap || 2, tot = maSvTotal(p);
   MS.done = true; el.querySelector('#ms-ans').disabled = true; el.querySelector('.ms-hint').disabled = true;
+  if (typeof sfx === 'function') sfx(right ? 'ma-yes' : 'ma-no');
   res.innerHTML = `<div class="ms-r ${right ? 'ok' : 'no'}"><b>${right ? '⭕ 최종 답이 맞았어요' : `✗ 최종 답: ${maFmt(String(p.a))}`}</b> <small>이제 풀이 과정을 채점해요</small></div>
     <div class="ms-sol"><b>모범 답안</b><ol>${p.sol.map((l) => `<li>${maFmt(l)}</li>`).join('')}</ol></div>
     <div class="ms-rub"><b>✍️ 채점 기준</b> <small>내 풀이장에 있는 것만 체크하세요</small>

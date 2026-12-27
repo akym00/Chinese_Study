@@ -735,7 +735,8 @@ function sfx(kind) {
   if (!sfxOn()) return;
   if (sfxMissing[kind]) return;
   let fell = false; const fb = () => { if (!fell) { fell = true; sfxMissing[kind] = 1; } };   // 파일이 없으면 조용히 넘어감(합성음은 쓰지 않음)
-  try { const a = new Audio(kind === 'yes' ? 'sfx/yaho.mp3' : 'sfx/uu.mp3'); a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch(fb); } catch (e) { fb(); }
+  const src = { yes: 'sfx/yaho.mp3', no: 'sfx/uu.mp3', 'ma-yes': 'sfx/ma-ok.mp3', 'ma-no': 'sfx/ma-no.mp3' }[kind] || 'sfx/uu.mp3';   // ma-*: 중학수학 딩동댕·땡(scripts/make_math_sfx.py 로 만든 종소리)
+  try { const a = new Audio(src); a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch(fb); } catch (e) { fb(); }
 }
 function toast(msg, kind) {
   if ((kind === 'good' && /^정답/.test(msg)) || (kind === 'bad' && /^다시 선택/.test(msg))) sfx(kind === 'good' ? 'yes' : 'no');

@@ -820,7 +820,7 @@ async function renderCloudIn(tk) {
   const secBam = bamPanelHTML();   // 밤부·쉬어가기·판다 옷장: 모든 과목 '내 정보'에서 같은 모양
   const secPanda = pandaPrefHTML();
   const secSound = `<section class="panel"><h2>소리</h2>
-    <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (정답 야호 · 오답 우우)</span></label>
+    <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (${curSubject() === 'ma' ? '정답 딩동댕 · 오답 땡' : '정답 야호 · 오답 우우'})</span></label>
     ${soundHelpHTML()}</section>
   ${sj === 'bi' ? `<section class="panel"><h2>모임방 초대</h2>
     <label class="subj-field"><span><input type="checkbox" id="inv-hide"${S.inviteHide ? ' checked' : ''}> 다른 사용자의 「초대」 목록에 내 이름을 보이지 않기</span></label>
@@ -892,7 +892,7 @@ async function renderCloudIn(tk) {
   $$('alarm-h').onchange = (e) => { S.alarmHours = +e.target.value; save(); };
   if (typeof pushWire === 'function') pushWire(app);
   if (typeof startPanelWire === 'function') startPanelWire();
-  $$('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx('yes'); };
+  $$('sfx-on').onchange = (e) => { sfxSet(e.target.checked); if (e.target.checked) sfx(curSubject() === 'ma' ? 'ma-yes' : 'yes'); };
   phoneWire();
   photoWire(u);
   $$('ac-form').onsubmit = async (ev) => {
