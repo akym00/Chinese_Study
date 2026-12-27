@@ -17,8 +17,8 @@ const REC_MAX_MS = 60000; // 한 번에 녹음할 수 있는 최대 시간
 const DAY_TYPES = [
   { id: 'words1', label: '단어 ①' },
   { id: 'words2', label: '단어 ②' },
-  { id: 'sentences', label: '핵심 문장' },
-  { id: 'grammar', label: '문법 + 대화 + 롤플레이' },
+  { id: 'sentences', label: '문법 + 핵심 문장' },        // 2026-12-27: 문법을 3일차로(그 문법으로 만든 문장을 같은 날 바로 연습)
+  { id: 'grammar', label: '대화 + 롤플레이' },          // id 는 저장된 진도와 맞추려고 그대로 둔다
   { id: 'review', label: '복습 퀴즈 + 확장 코너' },
   { id: 'check', label: '주간 점검 · 문장 만들기' },
 ];
@@ -1236,16 +1236,22 @@ function buildSteps(w, type, practiceOnly, free) {
       break;
     }
     case 'sentences':
+      // 2026-12-27: 문법 포인트 → 핵심 문장 → 따라 말하기 (예전엔 문법이 다음 날이라 규칙을 모른 채 문장부터 외웠다)
+      if ((w.grammar || []).length) steps.push({ kind: 'grammar', title: '문법 포인트', min: 5, items: w.grammar });
       steps.push({ kind: 'sentences', title: '핵심 문장', min: 5, items: w.sentences },
                  { kind: 'speak', title: '따라 말하기', min: 5, lines: w.sentences.slice(0, 4) });
       if (w.sentences.length > 4) steps.push({ kind: 'speak', key: 'speak2', title: '나머지 문장 말하기', min: 5, lines: w.sentences.slice(4), opt: true });
       break;
-    case 'grammar':
-      steps.push({ kind: 'grammar', title: '문법 포인트', min: 5, items: w.grammar },
-                 { kind: 'dialogue', title: '대화문 듣기', min: 5, lines: w.dialogue, pages: w.dialoguePages },
+    case 'grammar': {
+      // 3일차에 문법을 배웠으면 4일차 문법은 「더 하기」의 다시 보기. 바꾸기 전에 3일차를 마친 주차(S.gram3 에 없음)는 예전처럼 맨 앞 필수.
+      const g3 = free || !!(S.gram3 && S.gram3[w.week]), gs = (w.grammar || []).length;
+      if (gs && !g3) steps.push({ kind: 'grammar', title: '문법 포인트', min: 5, items: w.grammar });
+      steps.push({ kind: 'dialogue', title: '대화문 듣기', min: 5, lines: w.dialogue, pages: w.dialoguePages },
                  { kind: 'speak', title: '대화 롤플레이', min: 5, lines: w.dialogue, pages: w.dialoguePages, roleplay: true });
+      if (gs && g3) steps.push({ kind: 'grammar', title: '문법 다시 보기', min: 3, items: w.grammar, opt: true });
       if (tst && tst.dictation) steps.push({ kind: 'dict', key: 'tdict', title: '맛보기: 받아쓰기', min: 3, items: tst.dictation, lines: w.dialogue, opt: true });
       break;
+    }
     case 'review': {
       const cit = w.corner ? w.corner.groups.flatMap((g) => g.items) : [];
       if (!cit.length) {
@@ -1604,8 +1610,8 @@ function dayPreview(id, w) {
   switch (id) {
     case 'words1': return zh(v.slice(0, half));
     case 'words2': return zh(v.slice(half));
-    case 'sentences': return (w.sentences || []).slice(0, 2).map((x) => x.zh).join(' ');
-    case 'grammar': return (w.grammar || []).map((g) => g.title).join(' · ');
+    case 'sentences': return (w.grammar || []).map((g) => g.title).join(' · ') || (w.sentences || []).slice(0, 2).map((x) => x.zh).join(' ');
+    case 'grammar': return (w.dialogue || []).slice(0, 2).map((x) => x.zh).join(' ');
     case 'review': return w.corner && w.corner.title ? `확장 코너 · ${w.corner.title}` : '이 주 단어 복습 퀴즈';
     case 'check': return '이 주 문장을 직접 만들어 보기';
     case 'mw1': return zh(v.slice(0, half));
@@ -1712,6 +1718,7 @@ async function startSession(practice, target) {
 // 단계 완료 표시 (오늘 진도 학습이면 저장)
 function markDone(st) {
   st.done = true;
+  if (session && st.kind === 'grammar' && session.type && session.type.id === 'sentences' && session.week) { (S.gram3 = S.gram3 || {})[session.week] = 1; save(); }   // 3일차에 문법을 배웠다 → 4일차엔 다시 보기로
   if (session && !session.free && !session.practice) {
     S.progress = { cursor: S.cursor, done: session.steps.filter((x) => x.done).map(stepKey) };
     save();
