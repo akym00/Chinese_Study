@@ -497,8 +497,8 @@ function speak(text, sp, file) {
       const a = new Audio(file); zhAudioEl = a; let failed = false;
       if (slowOn()) { a.preservesPitch = true; a.playbackRate = 0.8; }
       a.onended = speakEnd; a.onpause = speakEnd;
-      const fb = () => { if (failed || zhAudioEl !== a) return; failed = true; zhMiss[file] = 1; speak(text, sp); };
-      a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch(() => { speakEnd(); fb(); });
+      const fb = (er) => { if (failed || zhAudioEl !== a) return; failed = true; if (er ? er.name === 'NotSupportedError' : !(a.error && a.error.code === 2)) zhMiss[file] = 1; speak(text, sp); };   // 진짜 없을 때만 '없음'으로 기억
+      a.onerror = () => fb(); const p = a.play(); if (p && p.catch) p.catch((er) => { speakEnd(); fb(er); });
     } catch (e) { speak(text, sp); }
     return;
   }
@@ -508,14 +508,22 @@ function speak(text, sp, file) {
   speakStart();
   // 새 위치(audio/zh/<종류글자>/id.mp3)를 먼저, 없으면 예전 위치(audio/zh/id.mp3), 그래도 없으면 기기 음성
   const urls = ['audio/zh/' + id.charAt(0) + '/' + id + '.mp3', 'audio/zh/' + id + '.mp3'];
-  const tryAt = (n) => {
+  const tryAt = (n, retry = 0) => {
     try {
       if (zhAudioEl) zhAudioEl.pause();
       const a = new Audio(urls[n]); zhAudioEl = a; let failed = false;
       if (slowOn()) { a.preservesPitch = true; a.playbackRate = 0.8; }   // 🐢 천천히 듣기(0.8배)
       a.onended = speakEnd; a.onpause = speakEnd;
-      const fb = () => { if (failed || zhAudioEl !== a) return; failed = true; if (n + 1 < urls.length) tryAt(n + 1); else { zhMiss[id] = 1; speakTTS(text); } };
-      a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch((er) => { speakEnd(); fb(er); });
+      // 2026-12-27: 한 번 삐끗했다고 그 문장을 '음원 없음'으로 굳히지 않는다(굳으면 그 뒤로 계속 기기 음성 → 아이폰에서 소리가 나다 말다 함)
+      //  · play() 가 막히거나 끊긴 것(AbortError·NotAllowedError 등)은 같은 파일로 한 번 더 · 받다가 끊긴 것(네트워크)도 같은 파일로 한 번 더
+      //  · 파일이 정말 없을 때(404·형식 오류)만 다음 위치 → 끝까지 없으면 그때 기기 음성
+      const fb = (er) => {
+        if (failed || zhAudioEl !== a) return; failed = true;
+        const code = a.error && a.error.code, transient = er ? er.name !== 'NotSupportedError' : code === 2;   // 2 = MEDIA_ERR_NETWORK
+        if (transient) { if (retry < 1) return setTimeout(() => { if (zhAudioEl === a) { speakStart(); tryAt(n, retry + 1); } }, 250); return speakTTS(text); }   // 두 번 다 끊기면 이번만 기기 음성(기억하지 않음)
+        if (n + 1 < urls.length) tryAt(n + 1); else { zhMiss[id] = 1; speakTTS(text); }
+      };
+      a.onerror = () => fb(); const p = a.play(); if (p && p.catch) p.catch((er) => { speakEnd(); fb(er); });
     } catch (e) { speakTTS(text); }
   };
   tryAt(0);
