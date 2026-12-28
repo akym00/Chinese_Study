@@ -1882,7 +1882,7 @@ function maCurUnit() {
 }
 function maDue() {
   const q = maS().q, t = todayStr();
-  return maAll().filter((p) => q[p.id] && q[p.id].due && q[p.id].due <= t);
+  return maAll().filter((p) => q[p.id] && q[p.id].due && q[p.id].due <= t).map((p) => ({ ...p, rv: true }));   // rv: 풀이 화면에 「🔁 복습 · N단원」 표시
 }
 function maWrongList() {
   const q = maS().q;
@@ -2204,7 +2204,7 @@ function maShow() {
   el.classList.toggle('hasfig', !!p.fig);
   el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span><span class="ms-tm" id="ms-tm" title="풀이 시간 / 목표 시간">⏱ 0:00 / ${maClock(maLim(p))}</span><button type="button" class="ms-rot" aria-label="가로 보기">⟳ 가로</button><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
     <div class="ms-body"><section class="ms-q">
-      <div class="ms-meta"><span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.sp ? '<span class="sp">⭐ 스페셜</span>' : ''}${p.sv ? '<span class="sv">✍️ 서술형</span>' : ''}${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
+      <div class="ms-meta">${p.rv ? `<span class="rv">🔁 복습 · ${(MA_UNITS.find((x) => x.id === p.u) || {}).n || ''}단원 · 전에 틀린 문제</span>` : ''}<span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.sp ? '<span class="sp">⭐ 스페셜</span>' : ''}${p.sv ? '<span class="sv">✍️ 서술형</span>' : ''}${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
       <div class="ms-text">${maFmt(p.q)}</div>${maFig(p.fig)}${p.sv ? '<p class="ms-svn">풀이장에 풀이 과정을 쓰고, 최종 답을 입력하면 모범 답안과 채점 기준이 나와요.</p>' : ''}
       ${p.ch ? `<div class="ms-ch">${p.ch.map((c, i) => `<button type="button" data-ch="${i}"><span class="no">${'①②③④⑤'[i]}</span><span class="tx">${maFmt(c)}</span></button>`).join('')}</div>`
         : `<button type="button" class="ms-ans" id="ms-ans">${p.sv ? '최종 답' : '답'} <b id="ms-val">입력</b></button>`}
