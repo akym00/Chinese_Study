@@ -2357,3 +2357,10 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ms-msn { margin: 8px 0 2px; font-size: 14px; color: #2b5fd9; } .ms-msn b { color: #c2551b; }
 .ma-path { display: block; width: fit-content; margin: 6px 0 4px; padding: 3px 10px; border-radius: 999px; font-size: 13px; background: #eef3fb; color: #2f4b72; }
 .ma-path.basic { background: #fff3e6; color: #a6531a; }
+/* 중학수학 표(2026-12-28, 10단원 도수분포표·줄기와 잎) */
+.ma-tblw { margin: 8px auto 4px; max-width: 320px; text-align: center; } .ma-tblw small { display: block; margin-top: 3px; color: #5a6475; font-size: 12px; text-align: right; }
+.ma-tbl { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+.ma-tbl th, .ma-tbl td { border: 1px solid #c9d0dc; padding: 4px 6px; } .ma-tbl th { background: #eef2f8; font-weight: 600; }
+.ma-tbl tr:last-child td { font-weight: 600; }
+.ma-tbl.stem tr:last-child td { font-weight: 400; } .ma-tbl.stem td:first-child { width: 48px; } .ma-tbl.stem td:last-child { text-align: left; letter-spacing: .25em; padding-left: 10px; }
+.ma-tbl.stem th, .ma-tbl.stem td { border-left: 0; border-right: 0; } .ma-tbl.stem td:first-child, .ma-tbl.stem th:first-child { border-right: 1.5px solid #1d2433; }
