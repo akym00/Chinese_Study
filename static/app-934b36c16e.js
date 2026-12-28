@@ -334,33 +334,34 @@ function soundHelpHTML() {
 }
 function bamStratHTML() {
   const b = B();
-  const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
+  // 2026-12-28 사용자 요청: 공통 + 지금 과목의 것만 보인다(한국사 페이지에서 중국어 규칙이 보이지 않게)
+  const sj = typeof curSubject === 'function' ? curSubject() : 'zh';
+  const koTxt = sj === 'ko' && typeof KO_PTS !== 'undefined' ? KO_PTS : null;
   return `<details class="bam-strat"><summary>${BAM.name}의 획득·사용 전략</summary>
       <div class="strat-body">
       ${koTxt ? `<div class="strat-sub"><h4>한국사</h4>
-        <p><b>모으기</b> 심화(1~3급) 처음 푸는 문제 ${koTxt.tryPts}개 · 첫 시도 정답이면 합계 ${koTxt.okPts}개 · 틀렸다 다시 맞히면 ${koTxt.retryPts}개 더<br>기본(4~6급)은 절반: 푸는 것 ${KO_PTS_BASIC.tryPts}개 · 첫 시도 정답 합계 ${KO_PTS_BASIC.okPts}개 · 다시 맞히면 ${KO_PTS_BASIC.retryPts}개 더</p>
-        <p><b>쓰기</b> 명문해설 ${koTxt.explainCost}개 · 힌트(한 문제에 한 번) 기본 ${KO_PTS_BASIC.hintCost}개, 심화 ${koTxt.hintCost}개 (한 번 연 힌트는 다시 볼 때 공짜)</p>
-        <p><b>미션 보너스</b> 5문제·10문제 미션에서 <b>만점(100점)</b>이면 문제 수 × 10개를 더 드려요(5문제 50개, 10문제 100개). 정답률 80% 이상은 칭찬만 있고 보너스는 없어요. 문제를 풀 때 받는 밤부는 미션이어도 평소대로 받아요.</p>
-        <p><b>제한 시간</b> 한 문제당 기본 6·5·4급 75·85·95초, 심화 3·2·1급 90·100·110초예요. 기본 등급 사용자가 심화 문제를 풀면 +10초, 심화 등급 사용자가 기본 문제를 풀면 −10초. 미션은 문제들의 제한 시간을 모두 더한 시간이 한도이고, 넘기면 미션이 끝나요(못 푼 문제는 오답, 보너스 없음). <b>자유 풀이에서 제한 시간을 넘기면 그 풀이의 ${BAM.name}는 지급되지 않아요</b>(재도전도 시간을 새로 재요).</p>
-        <p><b>하루 한도</b> 하루에 20문제까지 풀 수 있어요. 더 풀고 싶으면 5문제씩 하루 2번까지 추가할 수 있고, 값은 기본 급수 10개·15개, 심화 급수 20개·30개예요. 추가한 문제에도 모든 밤부 규칙이 그대로 적용돼요.</p>
-        <p><b>요령</b> 힌트에 밤부가 들어가니, 아는 문제는 바로 풀고 헷갈릴 때만 쓰면 더 많이 모아요.</p></div>` : ''}
-      ${typeof TP_PTS !== 'undefined' ? `<div class="strat-sub"><h4>한국어(TOPIK)</h4>
-        <p><b>모으기</b> 처음 푸는 문제 ${TP_PTS.tryPts}개 · 첫 시도 정답이면 합계 ${TP_PTS.okPts}개 · 틀렸다 다시 맞히면 ${TP_PTS.retryPts}개 더</p>
-        <p><b>쓰기</b> 해설 ${TP_PTS.explainCost}개</p>
-        <p><b>요령</b> 힌트는 공짜예요. 내 언어로 힌트를 보고 첫 시도에 도전해 보세요.</p></div>` : ''}
-      <div class="strat-sub"><h4>중국어</h4>
-        <p><b>모으기</b> 하루 첫 학습 +${BAM.dayFirst}, 두 번째 +${BAM.daySecond} · 복습 카드 +${BAM.srsEach} · 익숙한 단어 +${BAM.familEach} · 주간 점검 +${BAM.check} · HSK +${BAM.hsk} · 오랜만에 복귀 +${BAM.back}</p>
-        <p><b>게임 기록</b> 문장 게임은 한 판을 마칠 때 걸린 시간(문장 읽기 포함)이 기록돼요. 끝나면 내 기록·평균·최고·순위를 보여 주고, 한 번 더 도전할 수 있어요. 이전 기록의 평균보다 빠르면 5개, 최고 기록을 깨면 10개를 더 드려요(각각 한 주차 게임에서 한 번씩). 이미 끝낸 날을 다시 풀 때는 게임 밤부와 기록을 딱 한 번만 인정해요.</p>
-        <p><b>요령</b> 매일 조금씩 이어가면 하루 보너스를 꾸준히 받아요.</p>
-        <p><b>추가 학습</b> 하루 2일차를 마친 뒤 ${BAM.name} 20개로 1일차를 더 할 수 있어요(하루 2번까지). 일정이 밀려 있을 땐 그냥 계속할 수 있어요.</p>
+        <p><b>모으기</b><span>심화(1~3급) 처음 푸는 문제 ${koTxt.tryPts}개 · 첫 시도 정답이면 합계 ${koTxt.okPts}개 · 틀렸다 다시 맞히면 ${koTxt.retryPts}개 더<br>기본(4~6급)은 절반: 푸는 것 ${KO_PTS_BASIC.tryPts}개 · 첫 시도 정답 합계 ${KO_PTS_BASIC.okPts}개 · 다시 맞히면 ${KO_PTS_BASIC.retryPts}개 더</span></p>
+        <p><b>쓰기</b><span>명문해설 ${koTxt.explainCost}개 · 힌트(한 문제에 한 번) 기본 ${KO_PTS_BASIC.hintCost}개, 심화 ${koTxt.hintCost}개 (한 번 연 힌트는 다시 볼 때 공짜)</span></p>
+        <p><b>미션 보너스</b><span>5문제·10문제 미션에서 <b>만점(100점)</b>이면 문제 수 × 10개를 더 드려요(5문제 50개, 10문제 100개). 정답률 80% 이상은 칭찬만 있고 보너스는 없어요. 문제를 풀 때 받는 밤부는 미션이어도 평소대로 받아요.</span></p>
+        <p><b>제한 시간</b><span>한 문제당 기본 6·5·4급 75·85·95초, 심화 3·2·1급 90·100·110초예요. 기본 등급 사용자가 심화 문제를 풀면 +10초, 심화 등급 사용자가 기본 문제를 풀면 −10초. 미션은 문제들의 제한 시간을 모두 더한 시간이 한도이고, 넘기면 미션이 끝나요(못 푼 문제는 오답, 보너스 없음). <b>자유 풀이에서 제한 시간을 넘기면 그 풀이의 ${BAM.name}는 지급되지 않아요</b>(재도전도 시간을 새로 재요).</span></p>
+        <p><b>하루 한도</b><span>하루에 20문제까지 풀 수 있어요. 더 풀고 싶으면 5문제씩 하루 2번까지 추가할 수 있고, 값은 기본 급수 10개·15개, 심화 급수 20개·30개예요. 추가한 문제에도 모든 밤부 규칙이 그대로 적용돼요.</span></p>
+        <p><b>요령</b><span>힌트에 밤부가 들어가니, 아는 문제는 바로 풀고 헷갈릴 때만 쓰면 더 많이 모아요.</span></p></div>` : ''}
+      ${sj === 'tp' && typeof TP_PTS !== 'undefined' ? `<div class="strat-sub"><h4>한국어(TOPIK)</h4>
+        <p><b>모으기</b><span>처음 푸는 문제 ${TP_PTS.tryPts}개 · 첫 시도 정답이면 합계 ${TP_PTS.okPts}개 · 틀렸다 다시 맞히면 ${TP_PTS.retryPts}개 더</span></p>
+        <p><b>쓰기</b><span>해설 ${TP_PTS.explainCost}개</span></p>
+        <p><b>요령</b><span>힌트는 공짜예요. 내 언어로 힌트를 보고 첫 시도에 도전해 보세요.</span></p></div>` : ''}
+      ${sj === 'zh' ? `<div class="strat-sub"><h4>중국어</h4>
+        <p><b>모으기</b><span>하루 첫 학습 +${BAM.dayFirst}, 두 번째 +${BAM.daySecond} · 복습 카드 +${BAM.srsEach} · 익숙한 단어 +${BAM.familEach} · 주간 점검 +${BAM.check} · HSK +${BAM.hsk} · 오랜만에 복귀 +${BAM.back}</span></p>
+        <p><b>게임 기록</b><span>문장 게임은 한 판을 마칠 때 걸린 시간(문장 읽기 포함)이 기록돼요. 끝나면 내 기록·평균·최고·순위를 보여 주고, 한 번 더 도전할 수 있어요. 이전 기록의 평균보다 빠르면 5개, 최고 기록을 깨면 10개를 더 드려요(각각 한 주차 게임에서 한 번씩). 이미 끝낸 날을 다시 풀 때는 게임 밤부와 기록을 딱 한 번만 인정해요.</span></p>
+        <p><b>요령</b><span>매일 조금씩 이어가면 하루 보너스를 꾸준히 받아요.</span></p>
+        <p><b>추가 학습</b><span>하루 2일차를 마친 뒤 ${BAM.name} 20개로 1일차를 더 할 수 있어요(하루 2번까지). 일정이 밀려 있을 땐 그냥 계속할 수 있어요.</span></p></div>` : ''}
+      <div class="strat-sub"><h4>공통</h4>
         <h5>🛡️ 쉬어가기 카드</h5>
     <div class="bam-row"><span class="bam-ic">🛡️</span><div><b>하루 빠져도 연속 기록 유지</b><div class="muted small">쉬는 날이 생기면 자동으로 써서 연속 학습일을 지켜요. 일요일은 원래 쉬는 날이에요. 최대 ${BAM.restMax}장까지 가질 수 있어요.</div></div>
       <button data-bam="rest" ${b.rest >= BAM.restMax || b.bal < BAM.restPrice ? 'disabled' : ''}>${BAM.icon} ${BAM.restPrice}로 받기</button></div>
-      </div>
-      <div class="strat-sub"><h4>공통</h4>
-        <p><b>연속 학습 보너스</b> 과목마다 따로 셉니다(중국어·한국사). 일요일과 공휴일(쉬어가기 카드를 쓴 날 포함)은 세지도 끊지도 않아요. 5일째부터 9일째까지 매일 5개, 10~14일째 매일 10개, 15일째부터는 그 일수만큼(15일째 15개, 16일째 16개…) 100일째부터는 매일 100개를 그날 첫 학습을 마칠 때 받아요. 과목을 열 때 오늘 받을 보너스를 알려 줘요.</p>
-        <p><b>학습 알림</b> 쉬는 날을 뺀 24시간(또는 48시간) 동안 학습이 없으면 과목을 열 때 알려 드려요. 내 정보에서 24시간·48시간·끄기를 고를 수 있어요.</p>
-        <p><b>쓰기</b> 판다 옷 12월 한정판 80개(12월에 ${BAM.limitedDays}일 학습하면 무료)</p></div>
+        <p><b>연속 학습 보너스</b><span>과목마다 따로 셉니다(중국어·한국사). 일요일과 공휴일(쉬어가기 카드를 쓴 날 포함)은 세지도 끊지도 않아요. 5일째부터 9일째까지 매일 5개, 10~14일째 매일 10개, 15일째부터는 그 일수만큼(15일째 15개, 16일째 16개…) 100일째부터는 매일 100개를 그날 첫 학습을 마칠 때 받아요. 과목을 열 때 오늘 받을 보너스를 알려 줘요.</span></p>
+        <p><b>학습 알림</b><span>쉬는 날을 뺀 24시간(또는 48시간) 동안 학습이 없으면 과목을 열 때 알려 드려요. 내 정보에서 24시간·48시간·끄기를 고를 수 있어요.</span></p>
+        <p><b>쓰기</b><span>판다 옷 12월 한정판 80개(12월에 ${BAM.limitedDays}일 학습하면 무료)</span></p></div>
       </div>
     </details>`;
 }
@@ -370,7 +371,8 @@ function bamPanelHTML() {
     const own = !!b.owned[c.id], worn = b.wear === c.id;
     const how = own ? '보유 중' : `🔒 ${BAM.icon} ${c.price}${c.limited ? ` 또는 ${c.limited.month}월에 ${BAM.limitedDays}일 학습하면 무료${lp(c)}` : ''}`;
     const btn = own ? `<button data-bam="wear:${c.id}" class="${worn ? 'primary' : ''}">${worn ? '입는 중' : '입기'}</button>` : `<button data-bam="buy:${c.id}" ${b.bal < c.price ? 'disabled' : ''}>${BAM.icon} ${c.price}로 받기</button>`;
-    return `<div class="bam-row"><span class="bam-ic">${c.icon}</span><div><b>${esc(c.name)}</b><div class="muted small">${esc(c.desc)}</div><div class="small">${how}</div></div>${btn}</div>`;
+    // 2026-12-28 사용자 요청: 옷마다 접었다 펼치기(제목 줄에 이름·상태만)
+    return `<details class="bam-cos"><summary><span class="bam-ic">${c.icon}</span><b>${esc(c.name)}</b><small>${worn ? '입는 중' : own ? '보유 중' : '🔒'}</small></summary><div class="bam-row"><div><div class="muted small">${esc(c.desc)}</div><div class="small">${how}</div></div>${btn}</div></details>`;
   }).join('');
   return `<section class="panel" id="bam-panel">
     <h2>${BAM.icon} ${BAM.name}와 판다 옷장</h2>

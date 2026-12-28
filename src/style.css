@@ -757,13 +757,13 @@ i.wk.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .acct-sum,.bam-strat summary{cursor:pointer;list-style:none;font-weight:700}.acct-sum{font-size:1.15rem}.acct-sum::-webkit-details-marker,.bam-strat summary::-webkit-details-marker{display:none}
 .acct-sum::after{content:' ▼';font-size:.8em;color:var(--muted,#666)}details[open]>.acct-sum::after{content:' ▲'}
-.acct-panel form{margin-top:12px}.bam-strat{margin-top:22px}.bam-strat summary{color:var(--accent);font-size:.95rem}.bam-strat summary::after{content:' ▼';font-size:.8em}.bam-strat[open] summary::after{content:' ▲'}
+.acct-panel form{margin-top:12px}.bam-strat{margin-top:22px}.bam-strat summary{color:var(--accent);font-size:1.1rem;text-decoration:underline;text-underline-offset:4px}.bam-strat summary::after{content:' ▼';font-size:.8em}.bam-strat[open] summary::after{content:' ▲'}
 .bam-ul{margin:4px 0 12px;padding-left:1.2em;font-size:.92rem;line-height:1.55}
 #bam-me .stats-row{flex-wrap:nowrap}#bam-me .stats-row .stat{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px}
 
 .strat-body{margin-top:16px}.strat-sub{margin:0 0 14px;padding-left:10px;border-left:3px solid var(--line)}.strat-sub h4{margin:0 0 4px;font-size:.95rem;color:var(--accent)}.strat-sub p{margin:3px 0;font-size:.9rem;line-height:1.5}.strat-sub b{display:inline-block;min-width:3em;color:var(--muted,#666);font-weight:700}
 .subj-plain{margin:6px 4px 14px;padding:0 12px}.subj-plain fieldset{border:0;padding:0;margin:0}.subj-plain legend{display:none}.subj-head{display:flex;align-items:center;gap:2em;margin-bottom:8px}.subj-head h3{margin:0;font-size:1.15rem}.subj-head button{margin:0;padding:6px 16px}
-.strat-sub p{display:flex;gap:.7em}.strat-sub b{flex:0 0 3.2em;min-width:0}
+.strat-sub p{display:flex;gap:.7em}.strat-sub p>b:first-child{flex:0 0 3.2em;min-width:0}.strat-sub p>span{flex:1;min-width:0}
 
 .ko-tier{font-size:1.1rem;font-weight:700;line-height:1.5;color:inherit}
 .acct-panel .build-msg:empty{display:none}.acct-panel .cl-form .row{margin:14px 0 0}
@@ -2425,3 +2425,10 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ma-exc.sch.ox { border-color: #d9cdf2; border-left-color: #7b5cc9; background: #f8f5ff; } .ma-exc.sch.ox b, .ma-exc.sch.ox em { color: #6545b5; } .ma-exc.sch.ox small { color: #7d6aa8; }
 .ma-gseg button small { font-size: 12px; color: #c2521c; font-weight: 700; margin-left: 2px; }
 .ma-wrong h3.ma-wg { margin: 12px 0 6px; font-size: 15px; color: var(--ma); } .ma-wrong h3.ma-wg small { color: #7a8597; font-weight: 400; font-size: 12.5px; }
+
+/* 판다 옷장: 옷마다 접었다 펼치기(2026-12-28) */
+.bam-cos{border-top:1px solid var(--line,#e5e5e5)}.bam-cos:last-of-type{border-bottom:1px solid var(--line,#e5e5e5)}
+.bam-cos summary{display:flex;align-items:center;gap:8px;padding:10px 2px;cursor:pointer;list-style:none}.bam-cos summary::-webkit-details-marker{display:none}
+.bam-cos summary b{flex:1}.bam-cos summary small{color:var(--muted,#777);font-size:.85rem}.bam-cos summary::after{content:'▼';font-size:.7em;color:var(--muted,#888)}.bam-cos[open] summary::after{content:'▲'}
+.bam-cos .bam-row{padding-top:0;border-top:0}
+.strat-sub p>span b{display:inline;min-width:0;color:inherit}
