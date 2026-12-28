@@ -170,10 +170,16 @@ function maUnitStat(u) {
 }
 function maCurUnit() {
   const m = maS(), ready = MA_UNITS.filter((u) => u.ready && maC(u.id));
-  if (m.cur && ready.some((u) => u.id === m.cur)) return m.cur;
   // 2026-12-27 고침: 스페셜(⭐, 「🔥 도전」에서만 푸는 문제)은 「다 풀었나」에 넣지 않는다.
   //  예전엔 12-26 에 1단원 스페셜을 더하자 1단원이 '덜 끝난 단원'이 되어, 3단원을 풀던 중에도 홈 「이어서 풀기」가 1단원으로 돌아갔다.
   const q = m.q, left = (id) => maC(id).problems.some((p) => !p.sp && !(q[p.id] && q[p.id].n));
+  // 2026-12-28 고침: 고른 단원(m.cur)을 다 풀었으면 그 뒤의 덜 끝난 단원으로 넘어간다.
+  //  예전엔 고른 단원에 머물러 오늘 풀 문제가 없어 홈 「다음 일차 풀기」 버튼이 사라졌다.
+  if (m.cur && ready.some((u) => u.id === m.cur)) {
+    if (left(m.cur)) return m.cur;
+    const i = ready.findIndex((u) => u.id === m.cur), nx = ready.slice(i + 1).find((u) => left(u.id)) || ready.find((u) => left(u.id));
+    return nx ? nx.id : m.cur;
+  }
   // 고른 단원이 없으면: 가장 최근에 푼 단원이 아직 남았으면 그 단원, 아니면 앞에서부터 덜 끝난 단원
   let last = null, at = 0;
   for (const u of ready) for (const p of maC(u.id).problems) { const r = q[p.id]; if (r && r.at > at) { at = r.at; last = u.id; } }
