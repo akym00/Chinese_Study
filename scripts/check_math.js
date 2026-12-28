@@ -312,6 +312,32 @@ Object.assign(SPCH_EXTRA, {
   'm1-10-45': (() => { const f = PB('m1-10-45').fig; let h = 0, p = 0; f.f.forEach((v) => (h += v * f.w)); const pts = [0, ...f.f, 0]; for (let i = 0; i + 1 < pts.length; i++) p += (pts[i] + pts[i + 1]) / 2 * f.w; return Math.abs(h - p) < 1e-9 ? 'S₁ = S₂' : '?'; })(),
 });
 // 단원 통합 고난도(평가 전용, 2026-12-28): 따로 다시 계산
+// 4단원 예비 문제(rs)
+Object.assign(EXP, {
+  'm1-04-r01': (() => { const b = 2, a = range(-20, 20).find((a) => -2 * a + 5 === -3); return a + b; })(),
+  'm1-04-r02': [(x) => 3 * x + 4 === x, (x) => 2 * (x + 1) === -2, (x) => x / 2 - 1 === -2, (x) => 5 - x === 3, (x) => x * x === 4].filter((f) => f(-2)).length,
+  'm1-04-r03': (() => { const a = 5, b = -6 / 2; return range(-50, 50).find((x) => a * x + b === 2 * x + 9); })(),
+  'm1-04-r05': range(-50, 50).find((x) => Math.abs((2 * x - 1) / 3 - (x - 2)) < 1e-9),
+  'm1-04-r06': (() => { const b = 2, a = range(-50, 50).find((a) => 3 * a - 2 * b === a + 4 * b); return (a + b) / (a - b); })(),
+  'm1-04-r07': range(-20, 20).find((a) => a - 3 === 0),
+  'm1-04-r08': (() => { const A = -2 - 3, B = 22 - 7; return (B * 5) / A; })(),
+  'm1-04-r09': (() => { const b = 2, bad = range(-20, 20).find((a) => a + 4 === 0); return b + bad; })(),
+  'm1-04-r10': range(-50, 50).find((x) => 5 * x - 2 * (3 * x - 4) === 3 * (x + 2) - 6),
+  'm1-04-r11': range(-50, 50).find((x) => 7 * x - 3 === 4 * x + 9) * range(-50, 50).find((x) => 2 * (x + 5) === 5 * x - 2),
+  'm1-04-r12': (() => { const st = (a, b) => 2 * a - b; return range(-50, 50).find((x) => st(st(x, 3), 1) === st(x, 5)); })(),
+  'm1-04-r13': range(-50, 50).find((x) => Math.abs(0.3 * (x - 2) - (0.5 * x + 0.2)) < 1e-9),
+  'm1-04-r14': range(-50, 50).find((x) => Math.abs((x + 1) / 2 - (2 * x - 1) / 3 - 1) < 1e-9),
+  'm1-04-r15': range(-50, 50).find((x) => Math.abs(0.2 * (x + 3) - (x - 1) / 4 - 0.5) < 1e-9),
+  'm1-04-r16': range(-50, 50).find((a) => a * (3 - 1) + 3 === 2 * 3 + a),
+  'm1-04-r17': (() => { const x = range(-50, 50).find((x) => 3 * x - 7 === x + 1); return range(-50, 50).find((a) => 2 * x + a === 5 * x - 2); })(),
+  'm1-04-r18': range(1, 100).filter((a) => { const x = range(-200, 200).find((x) => Math.abs(x - (2 * x - a) / 3 - 4) < 1e-9); return x != null && x >= 1; }).length,
+  'm1-04-r19': (() => { const x = range(1, 100).find((x) => x - 2 + x + x + 2 === 78); return x + 2; })(),
+  'm1-04-r20': range(0, 50).find((x) => 44 + x === 3 * (12 + x) - 2),
+  'm1-04-r21': range(10, 99).find((n) => n % 10 === Math.floor(n / 10) + 3 && (n % 10) * 10 + Math.floor(n / 10) === 2 * n + 2),
+  'm1-04-r22': range(0, 300).find((x) => Math.abs(24 + x - 0.2 * (300 + x)) < 1e-9),
+  'm1-04-r23': (() => { const x = range(1, 100).find((x) => 5 * x + 8 === 7 * x - 6); return 5 * x + 8; })(),
+  'm1-04-r24': range(1, 2000).find((x) => (1200 + x) * 30 === (600 + x) * 50),
+});
 const MIXEXP = {
   'm1-x-01': (() => { const a = range(-5, 3).sort((x, y) => Math.abs(y) - Math.abs(x))[0], b = gcd(24, 36); return a * a + 2 * a * b - b; })(),
   'm1-x-02': (() => { const n = range(1, 20).find((n) => ndiv(2 ** n * 3 * 25) === 24); return 3 * n - 2 * (n - 4); })(),

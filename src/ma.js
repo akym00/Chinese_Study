@@ -162,17 +162,31 @@ function maMastery(u, t) {   // 0 아직 · 1 시도 · 2 익숙 · 3 숙달
   return l3.filter(Boolean).length >= 2 ? 2 : 1;
 }
 const MA_MS = ['아직', '시도', '익숙', '숙달'];
+// 실력에 따라 문제 고르기(2026-12-28 사용자 요청): 그 단원의 최근 첫 도전 10문제 정답률(8문제 이상 푼 뒤부터).
+//  60% 이상 = 실력 길: 기본(lv 1) 새 문제는 「실력 인정」으로 면제(단원 진도에 넣음)하고, 그 자리는 예비 문제(rs: 실력·심화, 실력 길에서만 나옴)로.
+//  60% 미만 = 기초 다지기: 면제됐던 기본 문제가 다시 풀 대상이 되고 숫자 바꿔 풀기를 섞는다. 면제는 따로 저장하지 않고 그때그때 정답률로 정한다.
+function maRate(u) {
+  const C = maC(u), q = maS().q; if (!C) return null;
+  const done = C.problems.filter((p) => !p.sp && !p.sv && q[p.id] && q[p.id].n);
+  if (done.length < 8) return null;
+  const rec = done.sort((a, b) => ((q[b.id].s0 || q[b.id].at || 0) - (q[a.id].s0 || q[a.id].at || 0))).slice(0, 10);
+  return Math.round((rec.filter((p) => (q[p.id].f ?? q[p.id].ok)).length / rec.length) * 100);
+}
+const maAdv = (u) => { const r = maRate(u); return r != null && r >= 60; };
+const maExempt = (u, p, adv) => !!(adv && p.lv === 1 && !p.sv && !p.sp && !p.rs && !(maS().q[p.id] && maS().q[p.id].n));
 function maUnitStat(u) {
   const C = maC(u); if (!C) return null;
-  const q = maS().q, done = C.problems.filter((p) => q[p.id] && q[p.id].n).length;
+  const q = maS().q, adv = maAdv(u), base = C.problems.filter((p) => !p.rs);
+  const solved = base.filter((p) => q[p.id] && q[p.id].n).length, ex = base.filter((p) => maExempt(u, p, adv)).length, done = solved + ex;
+  const rsDone = C.problems.filter((p) => p.rs && q[p.id] && q[p.id].n).length;
   const mastered = C.types.filter(([t]) => maMastery(u, t) === 3).length;
-  return { total: C.problems.length, done, pct: Math.round((done / C.problems.length) * 100), mastered, types: C.types.length };
+  return { total: base.length, done, solved, ex, rsDone, pct: Math.round((done / base.length) * 100), mastered, types: C.types.length };
 }
 function maCurUnit() {
   const m = maS(), ready = MA_UNITS.filter((u) => u.ready && maC(u.id));
   // 2026-12-27 고침: 스페셜(⭐, 「🔥 도전」에서만 푸는 문제)은 「다 풀었나」에 넣지 않는다.
   //  예전엔 12-26 에 1단원 스페셜을 더하자 1단원이 '덜 끝난 단원'이 되어, 3단원을 풀던 중에도 홈 「이어서 풀기」가 1단원으로 돌아갔다.
-  const q = m.q, left = (id) => maC(id).problems.some((p) => !p.sp && !(q[p.id] && q[p.id].n));
+  const q = m.q, left = (id) => { const adv = maAdv(id); return maC(id).problems.some((p) => !p.sp && !p.rs && !(q[p.id] && q[p.id].n) && !maExempt(id, p, adv)); };
   // 2026-12-28 고침: 고른 단원(m.cur)을 다 풀었으면 그 뒤의 덜 끝난 단원으로 넘어간다.
   //  예전엔 고른 단원에 머물러 오늘 풀 문제가 없어 홈 「다음 일차 풀기」 버튼이 사라졌다.
   if (m.cur && ready.some((u) => u.id === m.cur)) {
@@ -204,9 +218,9 @@ function maStreak() {
 function maSummary() {
   const q = maS().q, ids = Object.keys(q).filter((id) => q[id].n);
   const first = ids.filter((id) => q[id].f).length;
-  const total = maAll().length;
+  const total = maAll().filter((p) => !p.rs).length;
   return { solved: ids.length, correct: ids.filter((id) => q[id].ok).length, rate: ids.length ? Math.round((first / ids.length) * 100) : null,
-    pct: total ? Math.round((ids.length / total) * 100) : 0, unit: maCurUnit(), streak: maStreak() };
+    pct: total ? Math.min(100, Math.round((ids.length / total) * 100)) : 0, unit: maCurUnit(), streak: maStreak() };
 }
 // 서버 저장용(cloud.js 가 부름)
 function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt, matb: [m.tb || '', m.tbAt || 0], maex: m.ex || {}, maox: m.ox || {} }; }   // matb: 내 교과서 [id, 바꾼 때]
@@ -379,20 +393,19 @@ function maGen(u, t) { const g = MA_GEN[u] && MA_GEN[u][t]; if (!g) return null;
 function maToday() {
   const u = maCurUnit(), C = maC(u), q = maS().q, seen = maS().seen;
   const review = maDue().slice(0, 2);
-  const left = C.problems.filter((p) => !(q[p.id] && q[p.id].n) && !p.sp), fresh = left.filter((p) => !p.sv);
+  const rate = maRate(u), adv = rate != null && rate >= 60;
+  const ord = (p) => (C.types.findIndex((t) => t[0] === p.t) * 1000 + (p.rs ? 500 : 0) + C.problems.indexOf(p));   // 유형 순서 → 같은 유형 안에서 원래 문제 먼저, 예비 문제 다음
+  const left = C.problems.filter((p) => !(q[p.id] && q[p.id].n) && !p.sp && (adv ? !maExempt(u, p, adv) : !p.rs)), fresh = left.filter((p) => !p.sv);
+  if (adv) fresh.sort((a, b) => ord(a) - ord(b));
   let concept = null, items = [];
   // 정답률로 길 나누기(2026-12-28, 교재의 기초/실력 TEST 방식): 이 단원 첫 도전 8문제 이상부터
   // 60% 미만 = 기초 다지기(새 문제 2 + 틀린 유형 숫자 바꿔 2) · 60% 이상 = 실력 길
-  const done = C.problems.filter((p) => !p.sp && !p.sv && q[p.id] && q[p.id].n), path = { n: done.length };
-  if (done.length >= 8) path.rate = Math.round((done.filter((p) => (q[p.id].f ?? q[p.id].ok)).length / done.length) * 100);
-  const adv = path.rate != null && path.rate >= 60;
-  // 실력 길(2026-12-28 고침): 예전엔 새 문제 4개 중 하나만 심화로 바꿔(그나마 이미 심화가 있으면 그대로) 기초 문제와 거의 같았다.
-  //  이제 기본(lv 1) 문제는 건너뛰고 실력(lv 2)·심화(lv 3)로 고르며, 심화를 1개(정답률 80% 이상이면 2개) 꼭 넣는다.
-  //  건너뛴 기본 문제는 실력·심화를 다 풀고 나면 나온다(단원을 끝내려면 풀어야 함).
-  const pool0 = adv && fresh.some((p) => p.lv >= 2) ? fresh.filter((p) => p.lv >= 2) : fresh;
+  const done = C.problems.filter((p) => !p.sp && !p.sv && q[p.id] && q[p.id].n), path = { n: done.length, rate };
+  // 실력 길: 기본 문제는 면제(위 left 에서 빠짐), 실력·심화 + 예비 문제에서 고르고 심화를 1개(80% 이상이면 2개) 꼭 넣는다.
+  const pool0 = fresh;
   if (!fresh.length && left.length) items = left.slice(0, 1);   // 서술형은 오래 걸려 맨 끝에 하루 하나씩
   if (pool0.length) {
-    const t0 = pool0[0].t, cid = maTypeConcept(u, t0);
+    const t0 = ((adv && pool0.filter((p) => !p.rs).sort((x, y) => C.problems.indexOf(x) - C.problems.indexOf(y))[0]) || pool0[0]).t, cid = maTypeConcept(u, t0);   // 실력 길도 진도는 원래 문제 순서로 나아가고, 예비 문제는 같은 유형·배운 유형에서 채움
     if (!seen[maTK(u, cid)]) concept = cid;
     items = pool0.filter((p) => p.t === t0).slice(0, 4);
     for (const p of pool0) {   // 이미 배운 개념의 다음 유형으로 채우기
@@ -400,13 +413,13 @@ function maToday() {
       if (!items.includes(p) && seen[maTK(u, maTypeConcept(u, p.t))]) items.push(p);
     }
   }
-  if (done.length >= 8) {
-    if (path.rate < 60) {
+  if (rate != null) {
+    if (!adv) {
       const wt = [...new Set(done.filter((p) => !(q[p.id].f ?? q[p.id].ok)).sort((a, b) => q[b.id].at - q[a.id].at).map((p) => p.t))].filter((t) => MA_GEN[u] && MA_GEN[u][t]);
       const pool = wt.length ? wt : Object.keys(MA_GEN[u] || {});   // 틀린 유형에 숫자 바꾸기가 없으면 그 단원의 다른 유형으로
       if (pool.length && items.length) { path.k = 'basic'; path.own = !!wt.length; items = items.slice(0, 2); for (let i = 0; i < 2; i++) items.push({ ...maGen(u, pool[i % pool.length]), basic: true }); }
     } else {
-      path.k = 'adv'; path.skip = fresh.length - pool0.length;
+      path.k = 'adv'; path.ex = C.problems.filter((p) => maExempt(u, p, true)).length;
       const need = path.rate >= 80 ? 2 : 1, ok3 = (p) => seen[maTK(u, maTypeConcept(u, p.t))] || (items[0] && p.t === items[0].t);
       for (let k = items.filter((p) => p.lv === 3).length; k < need; k++) {
         const h = fresh.find((p) => p.lv === 3 && !items.includes(p) && ok3(p)); if (!h) break;
@@ -428,7 +441,7 @@ function renderMaHome() {
     ? `<div class="ma-today done"><b>✅ 오늘의 15분 완료!</b><p class="muted">${d.n}문제 · 정답 ${d.ok}개. 더 풀고 싶으면 「단원」에서 유형별로 연습하세요.</p>
        <div class="ma-done-btns"><button type="button" class="ma-soft" data-ma="more">✏️ 숫자 바꿔 5문제 더</button>${n || T.concept ? `<button type="button" class="ma-soft next" data-ma="today">다음 일차 풀기 ›</button>` : ''}</div></div>`
     : n || T.concept
-      ? `<div class="ma-today"><small>오늘의 15분 · 중${U.g} ${U.n}단원</small>${T.path.k === 'basic' ? `<span class="ma-path basic">🌱 기초 다지기 · 첫 도전 정답률 ${T.path.rate}% → ${T.path.own ? '틀린 유형을' : '기본 계산을'} 숫자 바꿔 한 번 더</span>` : T.path.k === 'adv' ? `<span class="ma-path">🚀 실력 길 · 첫 도전 정답률 ${T.path.rate}% → 기본 문제는 건너뛰고 실력${T.path.hard ? ` + 심화 ${T.path.hard}문제` : ''}</span>` : ''}
+      ? `<div class="ma-today"><small>오늘의 15분 · 중${U.g} ${U.n}단원</small>${T.path.k === 'basic' ? `<span class="ma-path basic">🌱 기초 다지기 · 최근 10문제 정답률 ${T.path.rate}% → ${T.path.own ? '틀린 유형을' : '기본 계산을'} 숫자 바꿔 한 번 더</span>` : T.path.k === 'adv' ? `<span class="ma-path">🚀 실력 길 · 최근 10문제 정답률 ${T.path.rate}% → 기본 문제 ${T.path.ex}개 실력 인정, 실력${T.path.hard ? ` + 심화 ${T.path.hard}문제` : ''}</span>` : ''}
         <ul class="ma-plan">${T.concept ? `<li>📘 개념: <b>${esc(maC(u).concepts.find((c) => c.id === T.concept).title)}</b></li>` : ''}
           ${T.review.length ? `<li>🔁 복습 문제 <b>${T.review.length}개</b></li>` : ''}
           ${T.items.length ? `<li>✏️ 새 문제 <b>${T.items.length}개</b> · ${esc(maTypeName(u, T.items[0].t))}</li>` : ''}</ul>
@@ -437,7 +450,7 @@ function renderMaHome() {
         <button type="button" class="ma-sub" data-ma="more">✏️ 숫자 바꿔 5문제</button></div>`;
   app.innerHTML = `<section class="ma-home">
     <div class="ma-hero"><div class="ma-ring" style="--p:${st.pct}"><b>${st.pct}%</b></div>
-      <div><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
+      <div><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total}${st.ex ? ` (실력 인정 ${st.ex})` : ''} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
     ${todayHTML}
     ${due ? `<button type="button" class="ma-due" data-ma="review">🔁 오늘 복습할 문제 <b>${due}개</b> ›</button>` : ''}
     <div class="stats-row ko-one"><div class="stat"><b>${sm.streak}</b>연속 학습일</div><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.rate == null ? '-' : sm.rate + '%'}</b>첫 도전 정답률</div></div>
@@ -457,8 +470,8 @@ app.addEventListener('click', (e) => {
   else if (a === 'unit') renderMaUnit(x);
   else if (a === 'concept') renderMaConcept(x, y);
   else if (a === 'type') maPracticeType(x, y);
-  else if (a === 'unitall') { const C = maC(x); maSolve(shuffle(C.problems.filter((p) => !p.sv && !p.sp).map((p) => ({ ...p, u: x }))).slice(0, 10), { title: '단원 평가 10문제', back: () => renderMaUnit(x) }); }
-  else if (a === 'hard' || a === 'sv' || a === 'sp') { const C = maC(x), q = maS().q, ps = C.problems.filter((p) => (a === 'sp' ? p.sp : a === 'sv' ? p.sv && !p.sp : p.lv === 3 && !p.sv && !p.sp)).map((p) => ({ ...p, u: x }));
+  else if (a === 'unitall') { const C = maC(x); maSolve(shuffle(C.problems.filter((p) => !p.sv && !p.sp && !p.rs).map((p) => ({ ...p, u: x }))).slice(0, 10), { title: '단원 평가 10문제', back: () => renderMaUnit(x) }); }
+  else if (a === 'hard' || a === 'sv' || a === 'sp') { const C = maC(x), q = maS().q, ps = C.problems.filter((p) => (a === 'sp' ? p.sp : a === 'sv' ? p.sv && !p.sp : p.lv === 3 && !p.sv && !p.sp && !p.rs)).map((p) => ({ ...p, u: x }));
     const notOk = ps.filter((p) => !(q[p.id] && q[p.id].ok)); maSolve(a === 'sp' ? ps : (notOk.length ? notOk : ps).slice(0, a === 'sv' ? 2 : 5), { title: { sp: '⭐ 스페셜', sv: '서술형', hard: '심화 문제' }[a], back: () => renderMaUnit(x) }); }
   else if (a === 'redo') { const p = maById(x); if (p) maSolve([p], { title: '다시 풀기', back: () => go('mawrong') }); }
   else if (a === 'cur') { maS().cur = x; save(); go('home'); }
@@ -473,10 +486,10 @@ function maStartToday() {
 }
 function maPracticeType(u, t) {
   const q = maS().q, C = maC(u);
-  const left = C.problems.filter((p) => p.t === t && !(q[p.id] && q[p.id].ok)).map((p) => ({ ...p, u }));
+  const left = C.problems.filter((p) => p.t === t && !p.rs && !(q[p.id] && q[p.id].ok)).map((p) => ({ ...p, u }));
   const list = left.slice(0, 5);
   while (list.length < 5 && MA_GEN[u] && MA_GEN[u][t]) list.push(maGen(u, t));
-  if (!list.length) C.problems.filter((p) => p.t === t).forEach((p) => list.push({ ...p, u }));
+  if (!list.length) C.problems.filter((p) => p.t === t && !p.rs).forEach((p) => list.push({ ...p, u }));
   maSolve(list, { title: maTypeName(u, t), back: () => renderMaUnit(u) });
 }
 
@@ -498,11 +511,11 @@ function renderMaUnit(u) {
   ++viewToken; hideTip(); session = null; maNav();
   const U = maUnit(u), C = maC(u), st = maUnitStat(u), q = maS().q;
   app.innerHTML = `<section class="ma-unit">
-    <div class="ma-uhead"><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
+    <div class="ma-uhead"><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total}${st.ex ? ` (실력 인정 ${st.ex})` : ''} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
     <h3>📘 개념</h3><div class="ma-clist">${C.concepts.map((c, i) => `<button type="button" data-ma="concept:${u}:${c.id}" class="${maS().seen[maTK(u, c.id)] ? 'seen' : ''}"><span>${i + 1}</span>${esc(c.title)}</button>`).join('')}</div>
-    <h3>✏️ 유형별 문제</h3><div class="ma-tlist">${C.types.map(([t, nm]) => { const ps = C.problems.filter((p) => p.t === t), ok = ps.filter((p) => q[p.id] && q[p.id].ok).length, ms = maMastery(u, t);
+    <h3>✏️ 유형별 문제</h3><div class="ma-tlist">${C.types.map(([t, nm]) => { const ps = C.problems.filter((p) => p.t === t && !p.rs), ok = ps.filter((p) => q[p.id] && q[p.id].ok).length, ms = maMastery(u, t);
       return `<button type="button" data-ma="type:${u}:${t}"><span class="ms ms${ms}">${MA_MS[ms]}</span><b>${esc(nm)}</b><small>${ok}/${ps.length}${MA_GEN[u] && MA_GEN[u][t] ? ' · 숫자 바꿔 연습' : ''}</small></button>`; }).join('')}</div>
-    <h3>🔥 도전</h3><div class="ma-chal">${(() => { const hs = C.problems.filter((p) => p.lv === 3 && !p.sv && !p.sp), ss = C.problems.filter((p) => p.sv && !p.sp), sp = C.problems.filter((p) => p.sp), ok = (a) => a.filter((p) => q[p.id] && q[p.id].ok).length;
+    <h3>🔥 도전</h3><div class="ma-chal">${(() => { const hs = C.problems.filter((p) => p.lv === 3 && !p.sv && !p.sp && !p.rs), ss = C.problems.filter((p) => p.sv && !p.sp), sp = C.problems.filter((p) => p.sp), ok = (a) => a.filter((p) => q[p.id] && q[p.id].ok).length;
       return `<button type="button" data-ma="hard:${u}"><b>🔥 심화 문제</b><small>시험 고난도 · ${ok(hs)}/${hs.length} · 5문제씩</small></button><button type="button" data-ma="sv:${u}"><b>✍️ 서술형</b><small>풀이 과정 채점 · ${ok(ss)}/${ss.length} · 2문제씩</small></button>${sp.length ? `<button type="button" class="spb" data-ma="sp:${u}"><b>⭐ 스페셜</b><small>이 단원 최고 난도 · ${ok(sp)}/${sp.length}</small></button>` : ''}`; })()}</div>
     ${MA_OX[u] ? `<button type="button" class="ma-sub ma-oxb" data-ma="ox:${u}">⚡ ○× 빠른 점검 (개념 10문장 · 1~2분)</button>` : ''}
     <button type="button" class="ma-go" data-ma="unitall:${u}">📝 단원 평가 (10문제 섞어서)</button>
@@ -825,7 +838,7 @@ function maExamPick(E) {
   const raw = tw.map((w) => (nObj * w) / T), qs = raw.map(Math.floor);
   raw.map((x, i) => [x - qs[i], i]).sort((a, b) => b[0] - a[0]).slice(0, nObj - qs.reduce((a, b) => a + b, 0)).forEach(([, i]) => qs[i]++);
   E.units.forEach((u, k) => {
-    const ps = shuffle(maC(u).problems.filter((p) => !p.sv && !p.sp).map((p) => ({ ...p, u }))), types = shuffle(maC(u).types.map((t) => t[0])), used = new Set();
+    const ps = shuffle(maC(u).problems.filter((p) => !p.sv && !p.sp && !p.rs).map((p) => ({ ...p, u }))), types = shuffle(maC(u).types.map((t) => t[0])), used = new Set();
     for (let i = 0; i < qs[k]; i++) {
       const t = types[i % types.length], lv = MA_EXLV[out.length % MA_EXLV.length];
       const cand = (f) => ps.filter((p) => !used.has(p.id) && f(p));

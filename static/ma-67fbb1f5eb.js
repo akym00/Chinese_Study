@@ -2417,6 +2417,59 @@ const MA_OX = {
   ],
 };
 
+// ===== 4단원 예비 문제 (2026-12-28 사용자 요청): rs: true = 실력 길(최근 10문제 정답률 60% 이상)에서만, 면제된 기본 문제 대신 나온다.
+//  유형마다 실력 2 + 심화 1. 문제는 새로 만듦. 단원 진도·단원 평가·유형 연습·「🔥 도전」에는 넣지 않는다.
+MA_CONTENT['m1-04'].problems.push(
+  { id: 'm1-04-r01', rs: true, t: 'T1', lv: 2, q: '등식 2(x − a) + 5 = bx − 3 이 x 에 대한 항등식일 때, 상수 a, b 에 대하여 a + b 의 값을 구하시오.', a: 6,
+    hint: ['항등식이면 좌변과 우변을 정리한 모양이 똑같아요.', '좌변 = 2x − 2a + 5', 'x 의 계수끼리, 상수항끼리 같게'], sol: ['좌변을 정리하면 2x − 2a + 5', 'x 의 계수: b = 2', '상수항: −2a + 5 = −3 → a = 4', 'a + b = 6'], miss: '괄호를 풀 때 −2a 의 부호를 놓치는 실수' },
+  { id: 'm1-04-r02', rs: true, t: 'T1', lv: 2, q: '다음 방정식 중 x = −2 를 해로 갖는 것의 개수를 구하시오.\n㉠ 3x + 4 = x   ㉡ 2(x + 1) = −2   ㉢ x/2 − 1 = −2   ㉣ 5 − x = 3   ㉤ x^2 = 4', a: 4,
+    hint: ['x = −2 를 하나씩 넣어 봐요.', '음수를 넣을 때는 괄호로: 3 × (−2)', '좌변과 우변이 같으면 해'], sol: ['㉠ −6 + 4 = −2 ✓', '㉡ 2 × (−1) = −2 ✓', '㉢ −1 − 1 = −2 ✓', '㉣ 5 + 2 = 7 ≠ 3 ✗', '㉤ (−2)^2 = 4 ✓ → 4개'], miss: '㉤ 에서 (−2)^2 를 −4 로 계산하는 실수' },
+  { id: 'm1-04-r03', rs: true, t: 'T1', lv: 3, q: '등식 ax + 6 = 2(3x − b) − x 가 x 에 대한 항등식일 때, x 에 대한 방정식 ax + b = 2x + 9 의 해를 구하시오.', a: 4,
+    hint: ['먼저 우변을 정리해요: 6x − 2b − x', '항등식 → 계수와 상수항이 각각 같아요.', 'a, b 를 구해 방정식에 넣어요.'], sol: ['우변 = 5x − 2b 이므로 a = 5, 6 = −2b → b = −3', '방정식 5x − 3 = 2x + 9', '3x = 12 → x = 4'] },
+  { id: 'm1-04-r04', rs: true, t: 'T2', lv: 2, q: '다음 중 옳지 않은 것은?', ch: ['a = b 이면 3 − a = 3 − b', 'a = b 이면 a/c = b/c', 'a/2 = b/3 이면 3a = 2b', 'a + 4 = b + 4 이면 −2a = −2b', '2a − 1 = 2b − 1 이면 a/5 = b/5'], a: 1,
+    hint: ['양변을 나눌 때 조심할 수는?', '0 으로는 나눌 수 없어요.', 'c = 0 이면?'], sol: ['a/c 는 c = 0 일 때 정할 수 없으므로 「a = b 이면 a/c = b/c」는 c ≠ 0 일 때만 성립', '③ 양변에 6 을 곱하면 3a = 2b ✓', '나머지도 등식의 성질로 성립'], miss: '「양변을 같은 수로 나눌 수 있다」에서 「0 이 아닌」을 빠뜨리는 실수' },
+  { id: 'm1-04-r05', rs: true, t: 'T2', lv: 2, q: '방정식 (2x − 1)/3 = x − 2 의 해를 구하시오.', a: 5,
+    hint: ['양변에 3 을 곱해 분모를 없애요.', '우변 전체에 3 을 곱해요: 3(x − 2)', '2x − 1 = 3x − 6'], sol: ['양변에 3 을 곱하면 2x − 1 = 3x − 6', '−x = −5', 'x = 5'], miss: '우변의 −2 에는 3 을 곱하지 않는 실수' },
+  { id: 'm1-04-r06', rs: true, t: 'T2', lv: 3, q: '등식 3a − 2b = a + 4b 가 성립할 때, (a + b)/(a − b) 의 값을 구하시오. (단, b ≠ 0)', a: 2,
+    hint: ['a 를 b 로 나타내 봐요.', '이항하면 2a = 6b', 'a = 3b 를 넣어요.'], sol: ['3a − a = 4b + 2b → 2a = 6b → a = 3b', '(a + b)/(a − b) = 4b/2b', '= 2'] },
+  { id: 'm1-04-r07', rs: true, t: 'T3', lv: 2, q: '등식 ax − 2 = 3x + 5 가 x 에 대한 일차방정식이 되지 않도록 하는 상수 a 의 값을 구하시오.', a: 3,
+    hint: ['모든 항을 좌변으로 이항해요.', '(a − 3)x − 7 = 0', 'x 의 계수가 0 이면?'], sol: ['이항하면 (a − 3)x − 7 = 0', 'a − 3 = 0 이면 −7 = 0 이 되어 일차방정식이 아니다.', 'a = 3'] },
+  { id: 'm1-04-r08', rs: true, t: 'T3', lv: 2, q: '방정식 7 − 2x = 3x + 22 를 이항하여 ax = b (a > 0) 꼴로 정리하였더니 a = 5 이었다. 이때 b 의 값을 구하시오.', a: -15,
+    hint: ['x 항은 좌변, 상수항은 우변으로', '−2x − 3x = 22 − 7', 'x 의 계수가 양수가 되도록 양변에 −1 을 곱해요.'], sol: ['−2x − 3x = 22 − 7 → −5x = 15', '양변에 −1 을 곱하면 5x = −15', 'b = −15'], miss: '이항할 때 7 의 부호를 바꾸지 않는 실수' },
+  { id: 'm1-04-r09', rs: true, t: 'T3', lv: 3, q: 'x 에 대한 방정식 2x^2 + ax − 3 = bx^2 − 4x + 1 이 일차방정식일 때, 상수 b 의 값과 a 가 될 수 없는 값의 합을 구하시오.', a: -2,
+    hint: ['모든 항을 좌변으로 이항해요.', '(2 − b)x^2 + (a + 4)x − 4 = 0', 'x^2 항은 없어지고, x 항은 남아야 해요.'], sol: ['(2 − b)x^2 + (a + 4)x − 4 = 0', '일차방정식이려면 2 − b = 0 → b = 2', '또 a + 4 ≠ 0 → a 는 −4 가 될 수 없다.', '2 + (−4) = −2'], miss: 'x 의 계수가 0 이 되면 안 된다는 조건을 빠뜨리는 실수' },
+  { id: 'm1-04-r10', rs: true, t: 'T4', lv: 2, q: '방정식 5x − 2(3x − 4) = 3(x + 2) − 6 의 해를 구하시오.', a: 2,
+    hint: ['괄호부터 풀어요.', '−2(3x − 4) = −6x + 8', '정리하면 −x + 8 = 3x'], sol: ['5x − 6x + 8 = 3x + 6 − 6', '−x + 8 = 3x', '−4x = −8 → x = 2'], miss: '−2(3x − 4) 에서 −8 로 계산하는 실수' },
+  { id: 'm1-04-r11', rs: true, t: 'T4', lv: 2, q: '방정식 7x − 3 = 4x + 9 의 해를 a, 방정식 2(x + 5) = 5x − 2 의 해를 b 라 할 때, ab 의 값을 구하시오.', a: 16,
+    hint: ['두 방정식을 따로 풀어요.', '7x − 4x = 9 + 3', '2x + 10 = 5x − 2'], sol: ['3x = 12 → a = 4', '2x − 5x = −2 − 10 → −3x = −12 → b = 4', 'ab = 16'] },
+  { id: 'm1-04-r12', rs: true, t: 'T4', lv: 3, q: '두 수 a, b 에 대하여 a ★ b = 2a − b 로 약속할 때, (x ★ 3) ★ 1 = x ★ 5 를 만족하는 x 의 값을 구하시오.', a: 1,
+    hint: ['안쪽부터: x ★ 3 = 2x − 3', '(2x − 3) ★ 1 = 2(2x − 3) − 1', 'x ★ 5 = 2x − 5'], sol: ['x ★ 3 = 2x − 3', '(2x − 3) ★ 1 = 4x − 6 − 1 = 4x − 7', 'x ★ 5 = 2x − 5', '4x − 7 = 2x − 5 → 2x = 2 → x = 1'], tip: '새 기호는 「a 자리에 무엇, b 자리에 무엇」을 먼저 써 보게 하세요.' },
+  { id: 'm1-04-r13', rs: true, t: 'T5', lv: 2, q: '방정식 0.3(x − 2) = 0.5x + 0.2 의 해를 구하시오.', a: -4,
+    hint: ['양변에 10 을 곱해요.', '3(x − 2) = 5x + 2', '괄호를 풀어 정리'], sol: ['양변에 10 을 곱하면 3(x − 2) = 5x + 2', '3x − 6 = 5x + 2', '−2x = 8 → x = −4'], miss: '우변의 0.2 에 10 을 곱하지 않는 실수' },
+  { id: 'm1-04-r14', rs: true, t: 'T5', lv: 2, q: '방정식 (x + 1)/2 − (2x − 1)/3 = 1 의 해를 구하시오.', a: -1,
+    hint: ['분모 2, 3 의 최소공배수 6 을 곱해요.', '3(x + 1) − 2(2x − 1) = 6', '−2(2x − 1) = −4x + 2'], sol: ['3(x + 1) − 2(2x − 1) = 6', '3x + 3 − 4x + 2 = 6', '−x = 1 → x = −1'], miss: '빼는 분수의 분자에 괄호를 치지 않아 −1 의 부호를 놓치는 실수' },
+  { id: 'm1-04-r15', rs: true, t: 'T5', lv: 3, q: '방정식 0.2(x + 3) − (x − 1)/4 = 1/2 의 해를 구하시오.', a: 7,
+    hint: ['소수와 분수가 같이 있어요: 0.2 = 1/5', '분모 5, 4, 2 → 20 을 곱해요.', '4(x + 3) − 5(x − 1) = 10'], sol: ['양변에 20 을 곱하면 4(x + 3) − 5(x − 1) = 10', '4x + 12 − 5x + 5 = 10', '−x = −7 → x = 7'] },
+  { id: 'm1-04-r16', rs: true, t: 'T6', lv: 2, q: 'x 에 대한 방정식 a(x − 1) + 3 = 2x + a 의 해가 x = 3 일 때, 상수 a 의 값을 구하시오.', a: 3,
+    hint: ['해를 방정식에 넣어요.', 'a × 2 + 3 = 6 + a', 'a 에 대한 방정식을 풀어요.'], sol: ['x = 3 을 넣으면 2a + 3 = 6 + a', 'a = 3'] },
+  { id: 'm1-04-r17', rs: true, t: 'T6', lv: 2, q: 'x 에 대한 두 방정식 3x − 7 = x + 1, 2x + a = 5x − 2 의 해가 같을 때, 상수 a 의 값을 구하시오.', a: 10,
+    hint: ['a 가 없는 방정식부터 풀어요.', '2x = 8 → x = 4', 'x = 4 를 둘째 방정식에 넣어요.'], sol: ['3x − x = 1 + 7 → x = 4', '8 + a = 20 − 2', 'a = 10'] },
+  { id: 'm1-04-r18', rs: true, t: 'T6', lv: 3, q: 'x 에 대한 방정식 x − (2x − a)/3 = 4 의 해가 자연수가 되도록 하는 자연수 a 의 개수를 구하시오.', a: 11,
+    hint: ['x 를 a 로 나타내 봐요.', '양변에 3 을 곱하면 3x − (2x − a) = 12', 'x = 12 − a 가 자연수이려면?'], sol: ['3x − 2x + a = 12 → x = 12 − a', 'x ≥ 1 이려면 a ≤ 11', 'a 는 1, 2, …, 11 → 11개'], miss: 'a = 12 일 때 x = 0 도 자연수로 세는 실수' },
+  { id: 'm1-04-r19', rs: true, t: 'T7', lv: 2, q: '연속하는 세 짝수의 합이 78 일 때, 세 짝수 중 가장 큰 수를 구하시오.', a: 28,
+    hint: ['가운데 짝수를 x 로 놓으면 편해요.', '세 수: x − 2, x, x + 2', '합 = 3x'], sol: ['(x − 2) + x + (x + 2) = 78', '3x = 78 → x = 26', '가장 큰 수 = 28'], miss: '연속하는 짝수를 x, x + 1, x + 2 로 놓는 실수' },
+  { id: 'm1-04-r20', rs: true, t: 'T7', lv: 2, q: '현재 어머니의 나이는 44세, 아들의 나이는 12세이다. 몇 년 후에 어머니의 나이가 아들의 나이의 3배보다 2살 적어지는가?', a: 5,
+    hint: ['x 년 후로 놓아요.', '어머니 44 + x, 아들 12 + x', '44 + x = 3(12 + x) − 2'], sol: ['44 + x = 3(12 + x) − 2', '44 + x = 3x + 34', '2x = 10 → x = 5 (년 후)'], miss: '아들의 나이에만 x 를 더하는 실수' },
+  { id: 'm1-04-r21', rs: true, t: 'T7', lv: 3, q: '일의 자리의 숫자가 십의 자리의 숫자보다 3 큰 두 자리의 자연수가 있다. 이 수의 십의 자리와 일의 자리의 숫자를 바꾼 수는 처음 수의 2배보다 2 크다. 처음 수를 구하시오.', a: 25,
+    hint: ['십의 자리 숫자를 x 로 놓으면 일의 자리는 x + 3', '처음 수 = 10x + (x + 3)', '바꾼 수 = 10(x + 3) + x'], sol: ['처음 수 11x + 3, 바꾼 수 11x + 30', '11x + 30 = 2(11x + 3) + 2', '11x + 30 = 22x + 8 → 11x = 22 → x = 2', '처음 수 = 25'], miss: '두 자리 수를 x(x + 3) 처럼 곱으로 쓰는 실수' },
+  { id: 'm1-04-r22', rs: true, t: 'T8', lv: 2, q: '8% 의 소금물 300 g 에 소금을 더 넣어 20% 의 소금물을 만들려고 한다. 몇 g 의 소금을 더 넣어야 하는가?', a: 45,
+    hint: ['처음 소금의 양 = 300 × 8/100', '소금 x g 을 넣으면 소금물도 x g 늘어요.', '24 + x = (300 + x) × 20/100'], sol: ['처음 소금 24 g', '24 + x = 0.2(300 + x)', '24 + x = 60 + 0.2x → 0.8x = 36 → x = 45 (g)'], miss: '소금을 넣어도 소금물의 양은 300 g 그대로라고 두는 실수' },
+  { id: 'm1-04-r23', rs: true, t: 'T8', lv: 2, q: '학생들에게 사탕을 나누어 주는데 한 명에게 5개씩 주면 8개가 남고, 7개씩 주면 6개가 모자란다. 사탕은 모두 몇 개인가?', a: 43,
+    hint: ['학생 수를 x 명으로 놓아요.', '사탕 수를 두 가지로 나타내요.', '5x + 8 = 7x − 6'], sol: ['5x + 8 = 7x − 6', '2x = 14 → x = 7 (명)', '사탕 = 5 × 7 + 8 = 43 (개)'], miss: '학생 수(7)를 답으로 쓰는 실수' },
+  { id: 'm1-04-r24', rs: true, t: 'T8', lv: 3, q: '일정한 속력으로 달리는 기차가 길이 1200 m 인 다리를 완전히 건너는 데 50초, 길이 600 m 인 터널을 완전히 통과하는 데 30초가 걸렸다. 이 기차의 길이는 몇 m 인가?', a: 300,
+    hint: ['「완전히」 건너려면 기차 길이만큼 더 가야 해요.', '기차 길이를 x m 로 놓으면 다리: (1200 + x) m', '두 경우의 속력이 같아요: (1200 + x)/50 = (600 + x)/30'], sol: ['(1200 + x)/50 = (600 + x)/30', '양변에 150 을 곱하면 3(1200 + x) = 5(600 + x)', '3600 + 3x = 3000 + 5x → 2x = 600 → x = 300 (m)'], tip: '기차 그림을 다리 앞·뒤에 그려 「앞머리가 간 거리」를 보여 주세요.' },
+);
+
 /* ============ 중학 수학 — 손글씨 풀이장(메모장) ============
    손가락으로 써도 펜처럼: ① 펜 끝 띄우기(쓰이는 점이 손가락보다 위, 펜촉 표시가 따라다님) ② 선 다듬기·속도에 따른 굵기
    ③ 확대 쓰기 창(아래 큰 칸에 크게 쓰면 위 종이에 작게 들어감, 줄 끝에서 옆·다음 줄로) ④ 한 손가락 = 쓰기, 두 손가락 = 종이 위아래로 옮기기
@@ -2814,17 +2867,31 @@ function maMastery(u, t) {   // 0 아직 · 1 시도 · 2 익숙 · 3 숙달
   return l3.filter(Boolean).length >= 2 ? 2 : 1;
 }
 const MA_MS = ['아직', '시도', '익숙', '숙달'];
+// 실력에 따라 문제 고르기(2026-12-28 사용자 요청): 그 단원의 최근 첫 도전 10문제 정답률(8문제 이상 푼 뒤부터).
+//  60% 이상 = 실력 길: 기본(lv 1) 새 문제는 「실력 인정」으로 면제(단원 진도에 넣음)하고, 그 자리는 예비 문제(rs: 실력·심화, 실력 길에서만 나옴)로.
+//  60% 미만 = 기초 다지기: 면제됐던 기본 문제가 다시 풀 대상이 되고 숫자 바꿔 풀기를 섞는다. 면제는 따로 저장하지 않고 그때그때 정답률로 정한다.
+function maRate(u) {
+  const C = maC(u), q = maS().q; if (!C) return null;
+  const done = C.problems.filter((p) => !p.sp && !p.sv && q[p.id] && q[p.id].n);
+  if (done.length < 8) return null;
+  const rec = done.sort((a, b) => ((q[b.id].s0 || q[b.id].at || 0) - (q[a.id].s0 || q[a.id].at || 0))).slice(0, 10);
+  return Math.round((rec.filter((p) => (q[p.id].f ?? q[p.id].ok)).length / rec.length) * 100);
+}
+const maAdv = (u) => { const r = maRate(u); return r != null && r >= 60; };
+const maExempt = (u, p, adv) => !!(adv && p.lv === 1 && !p.sv && !p.sp && !p.rs && !(maS().q[p.id] && maS().q[p.id].n));
 function maUnitStat(u) {
   const C = maC(u); if (!C) return null;
-  const q = maS().q, done = C.problems.filter((p) => q[p.id] && q[p.id].n).length;
+  const q = maS().q, adv = maAdv(u), base = C.problems.filter((p) => !p.rs);
+  const solved = base.filter((p) => q[p.id] && q[p.id].n).length, ex = base.filter((p) => maExempt(u, p, adv)).length, done = solved + ex;
+  const rsDone = C.problems.filter((p) => p.rs && q[p.id] && q[p.id].n).length;
   const mastered = C.types.filter(([t]) => maMastery(u, t) === 3).length;
-  return { total: C.problems.length, done, pct: Math.round((done / C.problems.length) * 100), mastered, types: C.types.length };
+  return { total: base.length, done, solved, ex, rsDone, pct: Math.round((done / base.length) * 100), mastered, types: C.types.length };
 }
 function maCurUnit() {
   const m = maS(), ready = MA_UNITS.filter((u) => u.ready && maC(u.id));
   // 2026-12-27 고침: 스페셜(⭐, 「🔥 도전」에서만 푸는 문제)은 「다 풀었나」에 넣지 않는다.
   //  예전엔 12-26 에 1단원 스페셜을 더하자 1단원이 '덜 끝난 단원'이 되어, 3단원을 풀던 중에도 홈 「이어서 풀기」가 1단원으로 돌아갔다.
-  const q = m.q, left = (id) => maC(id).problems.some((p) => !p.sp && !(q[p.id] && q[p.id].n));
+  const q = m.q, left = (id) => { const adv = maAdv(id); return maC(id).problems.some((p) => !p.sp && !p.rs && !(q[p.id] && q[p.id].n) && !maExempt(id, p, adv)); };
   // 2026-12-28 고침: 고른 단원(m.cur)을 다 풀었으면 그 뒤의 덜 끝난 단원으로 넘어간다.
   //  예전엔 고른 단원에 머물러 오늘 풀 문제가 없어 홈 「다음 일차 풀기」 버튼이 사라졌다.
   if (m.cur && ready.some((u) => u.id === m.cur)) {
@@ -2856,9 +2923,9 @@ function maStreak() {
 function maSummary() {
   const q = maS().q, ids = Object.keys(q).filter((id) => q[id].n);
   const first = ids.filter((id) => q[id].f).length;
-  const total = maAll().length;
+  const total = maAll().filter((p) => !p.rs).length;
   return { solved: ids.length, correct: ids.filter((id) => q[id].ok).length, rate: ids.length ? Math.round((first / ids.length) * 100) : null,
-    pct: total ? Math.round((ids.length / total) * 100) : 0, unit: maCurUnit(), streak: maStreak() };
+    pct: total ? Math.min(100, Math.round((ids.length / total) * 100)) : 0, unit: maCurUnit(), streak: maStreak() };
 }
 // 서버 저장용(cloud.js 가 부름)
 function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt, matb: [m.tb || '', m.tbAt || 0], maex: m.ex || {}, maox: m.ox || {} }; }   // matb: 내 교과서 [id, 바꾼 때]
@@ -3031,20 +3098,19 @@ function maGen(u, t) { const g = MA_GEN[u] && MA_GEN[u][t]; if (!g) return null;
 function maToday() {
   const u = maCurUnit(), C = maC(u), q = maS().q, seen = maS().seen;
   const review = maDue().slice(0, 2);
-  const left = C.problems.filter((p) => !(q[p.id] && q[p.id].n) && !p.sp), fresh = left.filter((p) => !p.sv);
+  const rate = maRate(u), adv = rate != null && rate >= 60;
+  const ord = (p) => (C.types.findIndex((t) => t[0] === p.t) * 1000 + (p.rs ? 500 : 0) + C.problems.indexOf(p));   // 유형 순서 → 같은 유형 안에서 원래 문제 먼저, 예비 문제 다음
+  const left = C.problems.filter((p) => !(q[p.id] && q[p.id].n) && !p.sp && (adv ? !maExempt(u, p, adv) : !p.rs)), fresh = left.filter((p) => !p.sv);
+  if (adv) fresh.sort((a, b) => ord(a) - ord(b));
   let concept = null, items = [];
   // 정답률로 길 나누기(2026-12-28, 교재의 기초/실력 TEST 방식): 이 단원 첫 도전 8문제 이상부터
   // 60% 미만 = 기초 다지기(새 문제 2 + 틀린 유형 숫자 바꿔 2) · 60% 이상 = 실력 길
-  const done = C.problems.filter((p) => !p.sp && !p.sv && q[p.id] && q[p.id].n), path = { n: done.length };
-  if (done.length >= 8) path.rate = Math.round((done.filter((p) => (q[p.id].f ?? q[p.id].ok)).length / done.length) * 100);
-  const adv = path.rate != null && path.rate >= 60;
-  // 실력 길(2026-12-28 고침): 예전엔 새 문제 4개 중 하나만 심화로 바꿔(그나마 이미 심화가 있으면 그대로) 기초 문제와 거의 같았다.
-  //  이제 기본(lv 1) 문제는 건너뛰고 실력(lv 2)·심화(lv 3)로 고르며, 심화를 1개(정답률 80% 이상이면 2개) 꼭 넣는다.
-  //  건너뛴 기본 문제는 실력·심화를 다 풀고 나면 나온다(단원을 끝내려면 풀어야 함).
-  const pool0 = adv && fresh.some((p) => p.lv >= 2) ? fresh.filter((p) => p.lv >= 2) : fresh;
+  const done = C.problems.filter((p) => !p.sp && !p.sv && q[p.id] && q[p.id].n), path = { n: done.length, rate };
+  // 실력 길: 기본 문제는 면제(위 left 에서 빠짐), 실력·심화 + 예비 문제에서 고르고 심화를 1개(80% 이상이면 2개) 꼭 넣는다.
+  const pool0 = fresh;
   if (!fresh.length && left.length) items = left.slice(0, 1);   // 서술형은 오래 걸려 맨 끝에 하루 하나씩
   if (pool0.length) {
-    const t0 = pool0[0].t, cid = maTypeConcept(u, t0);
+    const t0 = ((adv && pool0.filter((p) => !p.rs).sort((x, y) => C.problems.indexOf(x) - C.problems.indexOf(y))[0]) || pool0[0]).t, cid = maTypeConcept(u, t0);   // 실력 길도 진도는 원래 문제 순서로 나아가고, 예비 문제는 같은 유형·배운 유형에서 채움
     if (!seen[maTK(u, cid)]) concept = cid;
     items = pool0.filter((p) => p.t === t0).slice(0, 4);
     for (const p of pool0) {   // 이미 배운 개념의 다음 유형으로 채우기
@@ -3052,13 +3118,13 @@ function maToday() {
       if (!items.includes(p) && seen[maTK(u, maTypeConcept(u, p.t))]) items.push(p);
     }
   }
-  if (done.length >= 8) {
-    if (path.rate < 60) {
+  if (rate != null) {
+    if (!adv) {
       const wt = [...new Set(done.filter((p) => !(q[p.id].f ?? q[p.id].ok)).sort((a, b) => q[b.id].at - q[a.id].at).map((p) => p.t))].filter((t) => MA_GEN[u] && MA_GEN[u][t]);
       const pool = wt.length ? wt : Object.keys(MA_GEN[u] || {});   // 틀린 유형에 숫자 바꾸기가 없으면 그 단원의 다른 유형으로
       if (pool.length && items.length) { path.k = 'basic'; path.own = !!wt.length; items = items.slice(0, 2); for (let i = 0; i < 2; i++) items.push({ ...maGen(u, pool[i % pool.length]), basic: true }); }
     } else {
-      path.k = 'adv'; path.skip = fresh.length - pool0.length;
+      path.k = 'adv'; path.ex = C.problems.filter((p) => maExempt(u, p, true)).length;
       const need = path.rate >= 80 ? 2 : 1, ok3 = (p) => seen[maTK(u, maTypeConcept(u, p.t))] || (items[0] && p.t === items[0].t);
       for (let k = items.filter((p) => p.lv === 3).length; k < need; k++) {
         const h = fresh.find((p) => p.lv === 3 && !items.includes(p) && ok3(p)); if (!h) break;
@@ -3080,7 +3146,7 @@ function renderMaHome() {
     ? `<div class="ma-today done"><b>✅ 오늘의 15분 완료!</b><p class="muted">${d.n}문제 · 정답 ${d.ok}개. 더 풀고 싶으면 「단원」에서 유형별로 연습하세요.</p>
        <div class="ma-done-btns"><button type="button" class="ma-soft" data-ma="more">✏️ 숫자 바꿔 5문제 더</button>${n || T.concept ? `<button type="button" class="ma-soft next" data-ma="today">다음 일차 풀기 ›</button>` : ''}</div></div>`
     : n || T.concept
-      ? `<div class="ma-today"><small>오늘의 15분 · 중${U.g} ${U.n}단원</small>${T.path.k === 'basic' ? `<span class="ma-path basic">🌱 기초 다지기 · 첫 도전 정답률 ${T.path.rate}% → ${T.path.own ? '틀린 유형을' : '기본 계산을'} 숫자 바꿔 한 번 더</span>` : T.path.k === 'adv' ? `<span class="ma-path">🚀 실력 길 · 첫 도전 정답률 ${T.path.rate}% → 기본 문제는 건너뛰고 실력${T.path.hard ? ` + 심화 ${T.path.hard}문제` : ''}</span>` : ''}
+      ? `<div class="ma-today"><small>오늘의 15분 · 중${U.g} ${U.n}단원</small>${T.path.k === 'basic' ? `<span class="ma-path basic">🌱 기초 다지기 · 최근 10문제 정답률 ${T.path.rate}% → ${T.path.own ? '틀린 유형을' : '기본 계산을'} 숫자 바꿔 한 번 더</span>` : T.path.k === 'adv' ? `<span class="ma-path">🚀 실력 길 · 최근 10문제 정답률 ${T.path.rate}% → 기본 문제 ${T.path.ex}개 실력 인정, 실력${T.path.hard ? ` + 심화 ${T.path.hard}문제` : ''}</span>` : ''}
         <ul class="ma-plan">${T.concept ? `<li>📘 개념: <b>${esc(maC(u).concepts.find((c) => c.id === T.concept).title)}</b></li>` : ''}
           ${T.review.length ? `<li>🔁 복습 문제 <b>${T.review.length}개</b></li>` : ''}
           ${T.items.length ? `<li>✏️ 새 문제 <b>${T.items.length}개</b> · ${esc(maTypeName(u, T.items[0].t))}</li>` : ''}</ul>
@@ -3089,7 +3155,7 @@ function renderMaHome() {
         <button type="button" class="ma-sub" data-ma="more">✏️ 숫자 바꿔 5문제</button></div>`;
   app.innerHTML = `<section class="ma-home">
     <div class="ma-hero"><div class="ma-ring" style="--p:${st.pct}"><b>${st.pct}%</b></div>
-      <div><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
+      <div><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total}${st.ex ? ` (실력 인정 ${st.ex})` : ''} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
     ${todayHTML}
     ${due ? `<button type="button" class="ma-due" data-ma="review">🔁 오늘 복습할 문제 <b>${due}개</b> ›</button>` : ''}
     <div class="stats-row ko-one"><div class="stat"><b>${sm.streak}</b>연속 학습일</div><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.rate == null ? '-' : sm.rate + '%'}</b>첫 도전 정답률</div></div>
@@ -3109,8 +3175,8 @@ app.addEventListener('click', (e) => {
   else if (a === 'unit') renderMaUnit(x);
   else if (a === 'concept') renderMaConcept(x, y);
   else if (a === 'type') maPracticeType(x, y);
-  else if (a === 'unitall') { const C = maC(x); maSolve(shuffle(C.problems.filter((p) => !p.sv && !p.sp).map((p) => ({ ...p, u: x }))).slice(0, 10), { title: '단원 평가 10문제', back: () => renderMaUnit(x) }); }
-  else if (a === 'hard' || a === 'sv' || a === 'sp') { const C = maC(x), q = maS().q, ps = C.problems.filter((p) => (a === 'sp' ? p.sp : a === 'sv' ? p.sv && !p.sp : p.lv === 3 && !p.sv && !p.sp)).map((p) => ({ ...p, u: x }));
+  else if (a === 'unitall') { const C = maC(x); maSolve(shuffle(C.problems.filter((p) => !p.sv && !p.sp && !p.rs).map((p) => ({ ...p, u: x }))).slice(0, 10), { title: '단원 평가 10문제', back: () => renderMaUnit(x) }); }
+  else if (a === 'hard' || a === 'sv' || a === 'sp') { const C = maC(x), q = maS().q, ps = C.problems.filter((p) => (a === 'sp' ? p.sp : a === 'sv' ? p.sv && !p.sp : p.lv === 3 && !p.sv && !p.sp && !p.rs)).map((p) => ({ ...p, u: x }));
     const notOk = ps.filter((p) => !(q[p.id] && q[p.id].ok)); maSolve(a === 'sp' ? ps : (notOk.length ? notOk : ps).slice(0, a === 'sv' ? 2 : 5), { title: { sp: '⭐ 스페셜', sv: '서술형', hard: '심화 문제' }[a], back: () => renderMaUnit(x) }); }
   else if (a === 'redo') { const p = maById(x); if (p) maSolve([p], { title: '다시 풀기', back: () => go('mawrong') }); }
   else if (a === 'cur') { maS().cur = x; save(); go('home'); }
@@ -3125,10 +3191,10 @@ function maStartToday() {
 }
 function maPracticeType(u, t) {
   const q = maS().q, C = maC(u);
-  const left = C.problems.filter((p) => p.t === t && !(q[p.id] && q[p.id].ok)).map((p) => ({ ...p, u }));
+  const left = C.problems.filter((p) => p.t === t && !p.rs && !(q[p.id] && q[p.id].ok)).map((p) => ({ ...p, u }));
   const list = left.slice(0, 5);
   while (list.length < 5 && MA_GEN[u] && MA_GEN[u][t]) list.push(maGen(u, t));
-  if (!list.length) C.problems.filter((p) => p.t === t).forEach((p) => list.push({ ...p, u }));
+  if (!list.length) C.problems.filter((p) => p.t === t && !p.rs).forEach((p) => list.push({ ...p, u }));
   maSolve(list, { title: maTypeName(u, t), back: () => renderMaUnit(u) });
 }
 
@@ -3150,11 +3216,11 @@ function renderMaUnit(u) {
   ++viewToken; hideTip(); session = null; maNav();
   const U = maUnit(u), C = maC(u), st = maUnitStat(u), q = maS().q;
   app.innerHTML = `<section class="ma-unit">
-    <div class="ma-uhead"><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
+    <div class="ma-uhead"><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total}${st.ex ? ` (실력 인정 ${st.ex})` : ''} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
     <h3>📘 개념</h3><div class="ma-clist">${C.concepts.map((c, i) => `<button type="button" data-ma="concept:${u}:${c.id}" class="${maS().seen[maTK(u, c.id)] ? 'seen' : ''}"><span>${i + 1}</span>${esc(c.title)}</button>`).join('')}</div>
-    <h3>✏️ 유형별 문제</h3><div class="ma-tlist">${C.types.map(([t, nm]) => { const ps = C.problems.filter((p) => p.t === t), ok = ps.filter((p) => q[p.id] && q[p.id].ok).length, ms = maMastery(u, t);
+    <h3>✏️ 유형별 문제</h3><div class="ma-tlist">${C.types.map(([t, nm]) => { const ps = C.problems.filter((p) => p.t === t && !p.rs), ok = ps.filter((p) => q[p.id] && q[p.id].ok).length, ms = maMastery(u, t);
       return `<button type="button" data-ma="type:${u}:${t}"><span class="ms ms${ms}">${MA_MS[ms]}</span><b>${esc(nm)}</b><small>${ok}/${ps.length}${MA_GEN[u] && MA_GEN[u][t] ? ' · 숫자 바꿔 연습' : ''}</small></button>`; }).join('')}</div>
-    <h3>🔥 도전</h3><div class="ma-chal">${(() => { const hs = C.problems.filter((p) => p.lv === 3 && !p.sv && !p.sp), ss = C.problems.filter((p) => p.sv && !p.sp), sp = C.problems.filter((p) => p.sp), ok = (a) => a.filter((p) => q[p.id] && q[p.id].ok).length;
+    <h3>🔥 도전</h3><div class="ma-chal">${(() => { const hs = C.problems.filter((p) => p.lv === 3 && !p.sv && !p.sp && !p.rs), ss = C.problems.filter((p) => p.sv && !p.sp), sp = C.problems.filter((p) => p.sp), ok = (a) => a.filter((p) => q[p.id] && q[p.id].ok).length;
       return `<button type="button" data-ma="hard:${u}"><b>🔥 심화 문제</b><small>시험 고난도 · ${ok(hs)}/${hs.length} · 5문제씩</small></button><button type="button" data-ma="sv:${u}"><b>✍️ 서술형</b><small>풀이 과정 채점 · ${ok(ss)}/${ss.length} · 2문제씩</small></button>${sp.length ? `<button type="button" class="spb" data-ma="sp:${u}"><b>⭐ 스페셜</b><small>이 단원 최고 난도 · ${ok(sp)}/${sp.length}</small></button>` : ''}`; })()}</div>
     ${MA_OX[u] ? `<button type="button" class="ma-sub ma-oxb" data-ma="ox:${u}">⚡ ○× 빠른 점검 (개념 10문장 · 1~2분)</button>` : ''}
     <button type="button" class="ma-go" data-ma="unitall:${u}">📝 단원 평가 (10문제 섞어서)</button>
@@ -3477,7 +3543,7 @@ function maExamPick(E) {
   const raw = tw.map((w) => (nObj * w) / T), qs = raw.map(Math.floor);
   raw.map((x, i) => [x - qs[i], i]).sort((a, b) => b[0] - a[0]).slice(0, nObj - qs.reduce((a, b) => a + b, 0)).forEach(([, i]) => qs[i]++);
   E.units.forEach((u, k) => {
-    const ps = shuffle(maC(u).problems.filter((p) => !p.sv && !p.sp).map((p) => ({ ...p, u }))), types = shuffle(maC(u).types.map((t) => t[0])), used = new Set();
+    const ps = shuffle(maC(u).problems.filter((p) => !p.sv && !p.sp && !p.rs).map((p) => ({ ...p, u }))), types = shuffle(maC(u).types.map((t) => t[0])), used = new Set();
     for (let i = 0; i < qs[k]; i++) {
       const t = types[i % types.length], lv = MA_EXLV[out.length % MA_EXLV.length];
       const cand = (f) => ps.filter((p) => !used.has(p.id) && f(p));
