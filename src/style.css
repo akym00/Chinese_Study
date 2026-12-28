@@ -2423,3 +2423,5 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ma-exc.sch { border: 1px solid #f2c9b0; border-left: 4px solid #d9682b; background: #fff7f1; }
 .ma-exc.sch b { color: #c2521c; } .ma-exc.sch small { color: #a8643f; } .ma-exc.sch em { color: #c2521c; }
 .ma-exc.sch.ox { border-color: #d9cdf2; border-left-color: #7b5cc9; background: #f8f5ff; } .ma-exc.sch.ox b, .ma-exc.sch.ox em { color: #6545b5; } .ma-exc.sch.ox small { color: #7d6aa8; }
+.ma-gseg button small { font-size: 12px; color: #c2521c; font-weight: 700; margin-left: 2px; }
+.ma-wrong h3.ma-wg { margin: 12px 0 6px; font-size: 15px; color: var(--ma); } .ma-wrong h3.ma-wg small { color: #7a8597; font-weight: 400; font-size: 12.5px; }

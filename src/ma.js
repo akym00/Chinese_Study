@@ -474,6 +474,7 @@ app.addEventListener('click', (e) => {
   else if (a === 'hard' || a === 'sv' || a === 'sp') { const C = maC(x), q = maS().q, ps = C.problems.filter((p) => (a === 'sp' ? p.sp : a === 'sv' ? p.sv && !p.sp : p.lv === 3 && !p.sv && !p.sp && !p.rs)).map((p) => ({ ...p, u: x }));
     const notOk = ps.filter((p) => !(q[p.id] && q[p.id].ok)); maSolve(a === 'sp' ? ps : (notOk.length ? notOk : ps).slice(0, a === 'sv' ? 2 : 5), { title: { sp: '⭐ 스페셜', sv: '서술형', hard: '심화 문제' }[a], back: () => renderMaUnit(x) }); }
   else if (a === 'redo') { const p = maById(x); if (p) maSolve([p], { title: '다시 풀기', back: () => go('mawrong') }); }
+  else if (a === 'wrg') { maWrG = +x; renderMaWrong(); }
   else if (a === 'rmg') { maRmG = +x; renderMaRoadmap(); }
   else if (a === 'cur') { maS().cur = x; save(); go('home'); }
   else if (a === 'exam') maExamStart(x);
@@ -557,6 +558,7 @@ function maPadSave(id, strokes) {
   const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at); keys.slice(40).forEach((k) => delete all[k]);
   try { localStorage.setItem('ma-pads', JSON.stringify(all)); } catch (e) { /* 꽉 차면 저장 안 함 */ }
 }
+let maWrG = null;   // 오답노트에서 고른 학년
 function renderMaWrong() {
   ++viewToken; hideTip(); session = null; maNav();
   const list = maWrongList(), q = maS().q, t = todayStr(), pads = maPads();
@@ -564,9 +566,21 @@ function renderMaWrong() {
   app.innerHTML = `<section class="ma-wrong"><h2>오답노트</h2>
     <p class="muted small">틀린 문제는 1일 → 3일 → 7일 뒤에 다시 나와요. 세 번 이어서 맞히면 오답노트에서 빠져요.</p>
     ${due.length ? `<button type="button" class="ma-go" data-ma="review">🔁 오늘 복습 ${due.length}문제 풀기</button>` : ''}
-    ${list.length ? `<div class="ma-wl">${list.map((p) => { const r = q[p.id];
-      return `<button type="button" class="ma-wi" data-ma="redo:${p.id}"><span class="ma-wt"><small>${esc(maTypeName(p.u, p.t))} · ${MA_LV[p.lv]}${r.due ? ` · ${r.due <= t ? '<em>오늘 복습</em>' : `${r.due.slice(5).replace('-', '/')} 복습`}` : ''}</small><b>${maFmt(p.q)}</b></span>${pads[p.id] ? `<canvas data-th="${p.id}"></canvas>` : ''}</button>`; }).join('')}</div>`
-      : '<p class="muted ma-empty">아직 틀린 문제가 없어요 👍</p>'}</section>`;
+    ${(() => {   // 2026-12-28 사용자 요청: 단원 탭처럼 중1~3 탭, 문제는 대단원(내 교과서를 고르면 그 교과서 대단원, 아니면 교육과정 영역)으로 묶음
+      if (!list.length) return '<p class="muted ma-empty">아직 틀린 문제가 없어요 👍</p>';
+      const gOf = (p) => (maUnit(maUnitOf(p)) || {}).g || 1, cnt = [1, 2, 3].map((k) => list.filter((p) => gOf(p) === k).length);
+      if (maWrG == null || !cnt[maWrG - 1]) maWrG = cnt.findIndex((n) => n) + 1 || 1;
+      const g = maWrG, mine = list.filter((p) => gOf(p) === g);
+      const tabs = `<div class="ma-gseg">${[1, 2, 3].map((k) => `<button type="button" data-ma="wrg:${k}" class="${k === g ? 'on' : ''}">중${k}${cnt[k - 1] ? ` <small>${cnt[k - 1]}</small>` : ''}</button>`).join('')}</div>`;
+      const grp = (p) => { const u = maUnitOf(p), b = maTbOf(u); if (b) return { k: b.k, h: `${MA_ROMAN[b.k]}. ${b.name}` }; const U = maUnit(u) || {}, A = ['수와 연산', '변화와 관계', '도형과 측정', '자료와 가능성'], i = A.indexOf(U.area); return { k: i < 0 ? 9 : i, h: U.area || '기타' }; };
+      const G = {}; mine.forEach((p) => { const x = grp(p); (G[x.h] = G[x.h] || { k: x.k, ps: [] }).ps.push(p); });
+      const uo = (p) => MA_UNITS.findIndex((U) => U.id === maUnitOf(p));
+      const item = (p) => { const r = q[p.id], U = maUnit(maUnitOf(p)) || {};
+        return `<button type="button" class="ma-wi" data-ma="redo:${p.id}"><span class="ma-wt"><small>${U.n ? `${U.n}단원 · ` : ''}${p.mix ? '단원 통합 · ' : ''}${esc(maTypeName(p.u, p.t))} · ${MA_LV[p.lv]}${r.due ? ` · ${r.due <= t ? '<em>오늘 복습</em>' : `${r.due.slice(5).replace('-', '/')} 복습`}` : ''}</small><b>${maFmt(p.q)}</b></span>${pads[p.id] ? `<canvas data-th="${p.id}"></canvas>` : ''}</button>`; };
+      const body = mine.length ? Object.entries(G).sort((a, b) => a[1].k - b[1].k).map(([h, x]) => `<h3 class="ma-wg">${esc(h)} <small>${x.ps.length}문제</small></h3><div class="ma-wl">${x.ps.sort((a, b) => uo(a) - uo(b)).map(item).join('')}</div>`).join('')
+        : `<p class="muted ma-empty">중${g}에는 틀린 문제가 없어요 👍</p>`;
+      return tabs + (maTb() ? '' : '<p class="muted small">📚 단원 탭에서 내 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요.</p>') + body;
+    })()}</section>`;
   app.querySelectorAll('canvas[data-th]').forEach((c) => maPadThumb(c, (pads[c.dataset.th] || {}).s, 96, 60));
 }
 
