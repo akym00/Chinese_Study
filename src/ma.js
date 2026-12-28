@@ -169,7 +169,7 @@ function maRate(u) {
   const C = maC(u), q = maS().q; if (!C) return null;
   const done = C.problems.filter((p) => !p.sp && !p.sv && q[p.id] && q[p.id].n);
   if (done.length < 8) return null;
-  const rec = done.sort((a, b) => ((q[b.id].s0 || q[b.id].at || 0) - (q[a.id].s0 || q[a.id].at || 0))).slice(0, 10);
+  const rec = done.sort((a, b) => ((q[b.id].t0 || q[b.id].at || 0) - (q[a.id].t0 || q[a.id].at || 0))).slice(0, 10);   // t0 = 처음 푼 때(s0 는 첫 풀이 초)
   return Math.round((rec.filter((p) => (q[p.id].f ?? q[p.id].ok)).length / rec.length) * 100);
 }
 const maAdv = (u) => { const r = maRate(u); return r != null && r >= 60; };
@@ -795,12 +795,14 @@ function maRecord(p, ok) {
   const d = m.days[t] = m.days[t] || { n: 0, ok: 0 }; d.n++; if (ok) d.ok++;
   if (!p.gen) {
     const r = m.q[p.id] || { n: 0 };
-    const first = !r.n; r.n++; r.ok = ok; r.at = Date.now(); if (first) { r.f = ok; r.s0 = sec; } r.sec = sec; r.lim = maLim(p); r.in = sec <= r.lim ? 1 : 0;
+    const first = !r.n; r.n++; r.ok = ok; r.at = Date.now(); if (first) { r.f = ok; r.s0 = sec; r.t0 = Date.now(); } r.sec = sec; r.lim = maLim(p); r.in = sec <= r.lim ? 1 : 0;
     if (!ok) { r.box = 0; r.due = addDays(t, 1); }
     else if (r.due) { r.box = (r.box || 0) + 1; if (r.box >= 3) { delete r.due; delete r.box; } else r.due = addDays(t, [1, 3, 7][r.box]); }
     m.q[p.id] = r;
   }
-  if (ok && typeof bamOnce === 'function' && !p.gen) bamOnce('ma:' + p.id, 1);
+  // 밤부(2026-12-28): 처음 맞힌 문제마다 기본 2, 실력·심화 5 · 6일 연속마다 보너스
+  if (ok && typeof bamOnce === 'function' && !p.gen) bamOnce('ma:' + p.id, p.lv >= 2 ? BAM_RULE.maHard : BAM_RULE.maBasic);
+  if (typeof streakPay === 'function') { const sk = streakPay('ma'); if (sk) setTimeout(() => toast(`🔥 ${streakToday('ma').n}일 연속 학습! 보너스 🎋 ${sk}`, 'good'), 900); }
   save(); maSyncSoon();
 }
 // 서버 저장: 문제를 풀면 20초 뒤 한 번(여러 문제를 묶어서), 풀이 화면을 닫을 때·앱을 내릴 때 바로

@@ -4465,7 +4465,11 @@ function biEndDoneHTML(n, D) {
 }
 function biConfirm(n) {
   const s = biS(); if (s.done[n]) return;
+  const before = Object.values(s.done).filter((d) => d === biToday()).length;
   s.done[n] = biToday();
+  // 밤부(2026-12-28): 그날 첫 일차 20, 같은 날 더 읽은 일차마다 10 · 6일 연속마다 보너스
+  if (typeof bamOnce === 'function') { const g = bamOnce('bi:read:' + n, before ? BAM_RULE.biMore : BAM_RULE.biRead), sk = typeof streakPay === 'function' ? streakPay('bi') : 0;
+    if (g || sk) setTimeout(() => toast(`🎋 +${g + sk}${sk ? ` (🔥 ${streakToday('bi').n}일 연속 보너스 ${sk})` : ''}`, 'good'), 1400); }
   if (biTm && biTm.n === n) { const sec = Math.round(biElapsed()); if (sec >= 5) biSecs()[n] = sec; biTimerStop(); biTm = null; }
   delete biPos()[n];   // 다 읽었으니 '읽던 곳'은 지운다
   save();
@@ -4650,9 +4654,11 @@ function biShareText(x) {
 }
 async function biShare(x) {
   const text = biShareText(x);
+  const pay = () => { if (x.med && typeof bamOnce === 'function') { const g = bamOnce('bi:medshare:' + x.med, BAM_RULE.biShare); if (g) setTimeout(() => toast(`공유했어요 🎋 +${g}`, 'good'), 600); } };   // 묵상 한 줄을 공유하면 5
   if (navigator.share) {   // 휴대폰: 카카오톡·밴드·메시지·메일·블로그 앱 등 공유 창
-    try { await navigator.share({ title: `인상 구절 · ${x.ref}`, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ title: `인상 구절 · ${x.ref}`, text }); pay(); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
+  pay();
   let copied = false;
   try { await navigator.clipboard.writeText(text); copied = true; } catch (e) { /* 무시 */ }
   const ov = document.createElement('div'); ov.className = 'modal-ov';
@@ -4680,6 +4686,8 @@ function biNoteDialog(x) {
     const now = Date.now();
     const rec = { ...x, id: x.id || now.toString(36) + Math.random().toString(36).slice(2, 6), memo: ta.value.trim(), at: x.at || now, up: now };
     biNotes()[rec.id] = rec; biNoteSync();
+    // 오늘의 묵상 「내 한 줄 남기기」로 글을 적어 저장하면 10 (일차마다 한 번)
+    if (rec.med && rec.memo && typeof bamOnce === 'function') { const g = bamOnce('bi:mednote:' + rec.med, BAM_RULE.biNote); if (g) setTimeout(() => toast(`한 줄을 남겼어요 🎋 +${g}`, 'good'), 300); }
     return rec;
   };
   const after = () => {
@@ -4986,6 +4994,7 @@ function renderBiEra(id) {
   ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
   const E = biEraById(id) || BI_ERAS[0], i = BI_ERAS.indexOf(E), prev = BI_ERAS[i - 1], next = BI_ERAS[i + 1];
   const ans = biEq()[E.id], answered = ans != null, Q = E.quiz;
+  if (typeof bamOnce === 'function') { const g = bamOnce('bi:eraview:' + E.id, BAM_RULE.biEra); if (g) setTimeout(() => toast(`새 시대를 펼쳤어요 🎋 +${g}`, 'good'), 400); }   // 시대 카드를 펼쳐 보면 10 (시대마다 한 번)
   app.innerHTML = `<section class="panel bi-era"><div class="det-head"><button class="back-btn" data-bix="eraback" aria-label="돌아가기" title="돌아가기">←</button><h2>그때 세계는 <small class="muted">${i + 1} / ${BI_ERAS.length}</small></h2></div>
     <div class="bi-era-hd"><span>${E.icon}</span><div><b>${esc(E.name)}</b><small>${esc(E.years)} · ${BI_ERA_DAY[E.id]}일차부터</small></div></div>
     <h4>🌍 그때 주변 세계</h4><ul>${E.world.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -5018,7 +5027,7 @@ app.addEventListener('click', (e) => {
   if (k === 'medsave') {
     const n = +v, M = BI_MED[n], D = biDayData; if (!M || !D) return;
     const [b, c, vv] = M, part = D.parts.find((p) => p.b === b && p.c === c), quote = part && part.v[vv - 1]; if (!quote) return;
-    const x = { day: n, b1: b, c1: c, v1: vv, b2: b, c2: c, v2: vv, quote };
+    const x = { day: n, b1: b, c1: c, v1: vv, b2: b, c2: c, v2: vv, quote, med: n };
     x.ref = biRefOf(x);
     return biNoteDialog(x);
   }
@@ -5251,7 +5260,8 @@ async function roomInvitePick(code, sj) {
         try {
           const me = CLOUD.user;
           await CLOUD.db.doc(`invites/${u.id}/items/${code}`).set({ from: me.uid, fromName: (me.displayName || (me.email || '').split('@')[0]).slice(0, 40), room: String(room).slice(0, 40), subject: sj, at: firebase.firestore.FieldValue.serverTimestamp() });
-          sent.add(u.id); toast(`${u.name || ''}님에게 초대를 보냈어요`, 'good'); draw();
+          sent.add(u.id); const g = typeof bamRoomInvite === 'function' ? bamRoomInvite(sj, u.id) : 0;
+          toast(`${u.name || ''}님에게 초대를 보냈어요${g ? ` 🎋 +${g}` : ''}`, 'good'); draw();
         } catch (e) { b.disabled = false; toast(/permission/i.test(String(e && (e.code || e.message))) ? '이미 초대했거나(상대가 아직 답하지 않음) 보낼 수 없어요.' : cloudErrText(e), 'bad'); }
       };
     });

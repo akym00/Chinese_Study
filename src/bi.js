@@ -327,7 +327,11 @@ function biEndDoneHTML(n, D) {
 }
 function biConfirm(n) {
   const s = biS(); if (s.done[n]) return;
+  const before = Object.values(s.done).filter((d) => d === biToday()).length;
   s.done[n] = biToday();
+  // 밤부(2026-12-28): 그날 첫 일차 20, 같은 날 더 읽은 일차마다 10 · 6일 연속마다 보너스
+  if (typeof bamOnce === 'function') { const g = bamOnce('bi:read:' + n, before ? BAM_RULE.biMore : BAM_RULE.biRead), sk = typeof streakPay === 'function' ? streakPay('bi') : 0;
+    if (g || sk) setTimeout(() => toast(`🎋 +${g + sk}${sk ? ` (🔥 ${streakToday('bi').n}일 연속 보너스 ${sk})` : ''}`, 'good'), 1400); }
   if (biTm && biTm.n === n) { const sec = Math.round(biElapsed()); if (sec >= 5) biSecs()[n] = sec; biTimerStop(); biTm = null; }
   delete biPos()[n];   // 다 읽었으니 '읽던 곳'은 지운다
   save();
@@ -512,9 +516,11 @@ function biShareText(x) {
 }
 async function biShare(x) {
   const text = biShareText(x);
+  const pay = () => { if (x.med && typeof bamOnce === 'function') { const g = bamOnce('bi:medshare:' + x.med, BAM_RULE.biShare); if (g) setTimeout(() => toast(`공유했어요 🎋 +${g}`, 'good'), 600); } };   // 묵상 한 줄을 공유하면 5
   if (navigator.share) {   // 휴대폰: 카카오톡·밴드·메시지·메일·블로그 앱 등 공유 창
-    try { await navigator.share({ title: `인상 구절 · ${x.ref}`, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ title: `인상 구절 · ${x.ref}`, text }); pay(); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
+  pay();
   let copied = false;
   try { await navigator.clipboard.writeText(text); copied = true; } catch (e) { /* 무시 */ }
   const ov = document.createElement('div'); ov.className = 'modal-ov';
@@ -542,6 +548,8 @@ function biNoteDialog(x) {
     const now = Date.now();
     const rec = { ...x, id: x.id || now.toString(36) + Math.random().toString(36).slice(2, 6), memo: ta.value.trim(), at: x.at || now, up: now };
     biNotes()[rec.id] = rec; biNoteSync();
+    // 오늘의 묵상 「내 한 줄 남기기」로 글을 적어 저장하면 10 (일차마다 한 번)
+    if (rec.med && rec.memo && typeof bamOnce === 'function') { const g = bamOnce('bi:mednote:' + rec.med, BAM_RULE.biNote); if (g) setTimeout(() => toast(`한 줄을 남겼어요 🎋 +${g}`, 'good'), 300); }
     return rec;
   };
   const after = () => {

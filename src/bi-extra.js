@@ -260,6 +260,7 @@ function renderBiEra(id) {
   ++viewToken; stopRec(); hideTip(); session = null; biTimerStop();
   const E = biEraById(id) || BI_ERAS[0], i = BI_ERAS.indexOf(E), prev = BI_ERAS[i - 1], next = BI_ERAS[i + 1];
   const ans = biEq()[E.id], answered = ans != null, Q = E.quiz;
+  if (typeof bamOnce === 'function') { const g = bamOnce('bi:eraview:' + E.id, BAM_RULE.biEra); if (g) setTimeout(() => toast(`새 시대를 펼쳤어요 🎋 +${g}`, 'good'), 400); }   // 시대 카드를 펼쳐 보면 10 (시대마다 한 번)
   app.innerHTML = `<section class="panel bi-era"><div class="det-head"><button class="back-btn" data-bix="eraback" aria-label="돌아가기" title="돌아가기">←</button><h2>그때 세계는 <small class="muted">${i + 1} / ${BI_ERAS.length}</small></h2></div>
     <div class="bi-era-hd"><span>${E.icon}</span><div><b>${esc(E.name)}</b><small>${esc(E.years)} · ${BI_ERA_DAY[E.id]}일차부터</small></div></div>
     <h4>🌍 그때 주변 세계</h4><ul>${E.world.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -292,7 +293,7 @@ app.addEventListener('click', (e) => {
   if (k === 'medsave') {
     const n = +v, M = BI_MED[n], D = biDayData; if (!M || !D) return;
     const [b, c, vv] = M, part = D.parts.find((p) => p.b === b && p.c === c), quote = part && part.v[vv - 1]; if (!quote) return;
-    const x = { day: n, b1: b, c1: c, v1: vv, b2: b, c2: c, v2: vv, quote };
+    const x = { day: n, b1: b, c1: c, v1: vv, b2: b, c2: c, v2: vv, quote, med: n };
     x.ref = biRefOf(x);
     return biNoteDialog(x);
   }

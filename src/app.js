@@ -165,10 +165,15 @@ function studiedMap(subj) {
   const m = {};
   if (subj === 'zh') Object.keys(S.completed || {}).forEach((d) => { if (S.completed[d]) m[d] = 1; });
   else if (subj === 'ko') Object.entries((S.ko && S.ko.days) || {}).forEach(([d, e]) => { if (e && e.n > 0) m[d] = 1; });
+  else if (subj === 'bi') Object.values((S.bi && S.bi.done) || {}).forEach((d) => { if (d) m[d] = 1; });
+  else if (subj === 'ma') Object.entries((S.ma && S.ma.days) || {}).forEach(([d, e]) => { if (e && e.n > 0) m[d] = 1; });
   return m;
 }
 // 보너스: 5~9일째 5, 10~14일째 10, 15일째부터 그 일수만큼(15,16,…), 100일째부터는 매일 100
 const streakReward = (n) => (n < 5 ? 0 : n < 10 ? 5 : n < 15 ? 10 : Math.min(n, 100));
+// 매일 성경·중학 수학(2026-12-28 사용자 요청): 6일 연속마다 50, 12일 100, 18일 150, 24일부터 6일마다 200(최대)
+const streakReward6 = (n) => (n >= 6 && n % 6 === 0 ? Math.min(50 * (n / 6), 200) : 0);
+const streakRewardOf = (subj, n) => (subj === 'bi' || subj === 'ma' ? streakReward6(n) : streakReward(n));
 // 어제까지(쉬는 날은 건너뜀) 이어진 연속 학습일 수와, 마지막으로 공부한 날
 function streakBefore(subj) {
   const m = studiedMap(subj); let d = addDays(todayStr(), -1), n = 0;
@@ -181,7 +186,7 @@ function streakBefore(subj) {
 }
 function streakToday(subj) {   // { n: 오늘 공부를 마치면 되는 연속 일수, reward, done: 오늘 이미 받았는지, rest: 오늘이 쉬는 날인지 }
   const t = todayStr(), rest = isRestDay(t, subj), n = streakBefore(subj) + 1;
-  return { n, reward: rest ? 0 : streakReward(n), done: !!B().paid['sk:' + subj + ':' + t], rest, studied: !!studiedMap(subj)[t] };
+  return { n, reward: rest ? 0 : streakRewardOf(subj, n), done: !!B().paid['sk:' + subj + ':' + t], rest, studied: !!studiedMap(subj)[t] };
 }
 function streakPay(subj) {   // 오늘 첫 학습을 마친 순간 호출. 받은 밤부 수를 돌려준다
   const st = streakToday(subj); if (st.rest || !st.reward) return 0;
@@ -234,6 +239,13 @@ const COSTUMES = [
   { id: 'spring', name: '초봄 판다', icon: '🌱', price: 0, desc: '기본 옷 · 연두빛 봄 언덕' },
   { id: 'dec', name: '12월 한정판', icon: '🎄', price: 80, limited: { month: 12 }, desc: '남자 판다 빨간 넥타이 · 여자 판다 빨간 모자' },
 ];
+// 매일 성경·중학 수학 밤부 규칙(2026-12-28 사용자 요청)
+const BAM_RULE = { biRead: 20, biMore: 10, biNote: 10, biShare: 5, biEra: 10, maBasic: 2, maHard: 5, roomFirst: 100, roomEach: 20 };
+function bamRoomInvite(sj, uid) {   // 모임방 초대를 보낸 사람에게: 처음 한 사람 100, 그 뒤 새 사람마다 20 (과목별, 같은 사람은 한 번)
+  const b = B(); if (b.paid['room:inv:' + sj + ':' + uid]) return 0;
+  const first = !b.paid['room:first:' + sj]; b.paid['room:first:' + sj] = 1;
+  return bamOnce('room:inv:' + sj + ':' + uid, first ? BAM_RULE.roomFirst : BAM_RULE.roomEach);
+}
 function bamSpend(n, key) { const b = B(); if (b.bal < n) return false; b.bal -= n; key = key || 'kex'; b.spent[key] = (b.spent[key] || 0) + n; b.rev++; save(); return true; }   // 밤부 쓰기(모든 과목 공통)
 function B() {
   const b = S.bam = Object.assign({ rev: 0, bal: 0, total: 0, rest: 0, rested: {}, daily: {}, paid: {}, owned: {}, wear: null, gain: {}, spent: {} }, S.bam || {});
@@ -350,11 +362,20 @@ function bamStratHTML() {
         <p><b>게임 기록</b><span>문장 게임은 한 판을 마칠 때 걸린 시간(문장 읽기 포함)이 기록돼요. 끝나면 내 기록·평균·최고·순위를 보여 주고, 한 번 더 도전할 수 있어요. 이전 기록의 평균보다 빠르면 5개, 최고 기록을 깨면 10개를 더 드려요(각각 한 주차 게임에서 한 번씩). 이미 끝낸 날을 다시 풀 때는 게임 밤부와 기록을 딱 한 번만 인정해요.</span></p>
         <p><b>요령</b><span>매일 조금씩 이어가면 하루 보너스를 꾸준히 받아요.</span></p>
         <p><b>추가 학습</b><span>하루 2일차를 마친 뒤 ${BAM.name} 20개로 1일차를 더 할 수 있어요(하루 2번까지). 일정이 밀려 있을 땐 그냥 계속할 수 있어요.</span></p></div>` : ''}
+      ${sj === 'bi' ? `<div class="strat-sub"><h4>매일 성경</h4>
+        <p><b>완독</b><span>하루 분량을 읽고 「읽기 확인」을 누르면 ${BAM_RULE.biRead}개, 같은 날 한 일차를 더 읽을 때마다 ${BAM_RULE.biMore}개씩 더</span></p>
+        <p><b>묵상</b><span>읽은 뒤 「오늘의 묵상」에서 내 한 줄을 남기면 ${BAM_RULE.biNote}개, 그 글을 공유하면 ${BAM_RULE.biShare}개 더 (일차마다 한 번)</span></p>
+        <p><b>시대</b><span>「지금 읽는 시대」를 펼쳐 보면 ${BAM_RULE.biEra}개(시대마다 한 번), 그 시대 문제를 처음 맞히면 3개</span></p></div>` : ''}
+      ${sj === 'ma' ? `<div class="strat-sub"><h4>중학 수학</h4>
+        <p><b>문제</b><span>처음 맞힌 문제마다 기본 ${BAM_RULE.maBasic}개, 실력·심화 ${BAM_RULE.maHard}개 (숫자 바꿔 풀기는 없음)</span></p>
+        <p><b>그 밖</b><span>오늘의 15분 완료 3개 · 평가 80점 이상 5개 · ○× 빠른 점검 만점 2개 (하루 한 번씩)</span></p></div>` : ''}
       <div class="strat-sub"><h4>공통</h4>
+        ${sj === 'bi' || sj === 'ma' ? `<p><b>연속 학습</b><span>6일 연속이면 50개, 12일 100개, 18일 150개, 24일부터는 6일 연속될 때마다 200개(최대). 일요일·공휴일은 세지도 끊지도 않아요.</span></p>
+        <p><b>모임방</b><span>모임방에 처음으로 한 사람을 초대하면 ${BAM_RULE.roomFirst}개, 그 뒤로 새 사람을 초대할 때마다 ${BAM_RULE.roomEach}개 (같은 사람은 한 번만)</span></p>` : ''}
         <h5>🛡️ 쉬어가기 카드</h5>
     <div class="bam-row"><span class="bam-ic">🛡️</span><div><b>하루 빠져도 연속 기록 유지</b><div class="muted small">쉬는 날이 생기면 자동으로 써서 연속 학습일을 지켜요. 일요일은 원래 쉬는 날이에요. 최대 ${BAM.restMax}장까지 가질 수 있어요.</div></div>
       <button data-bam="rest" ${b.rest >= BAM.restMax || b.bal < BAM.restPrice ? 'disabled' : ''}>${BAM.icon} ${BAM.restPrice}로 받기</button></div>
-        <p><b>연속 학습 보너스</b><span>과목마다 따로 셉니다(중국어·한국사). 일요일과 공휴일(쉬어가기 카드를 쓴 날 포함)은 세지도 끊지도 않아요. 5일째부터 9일째까지 매일 5개, 10~14일째 매일 10개, 15일째부터는 그 일수만큼(15일째 15개, 16일째 16개…) 100일째부터는 매일 100개를 그날 첫 학습을 마칠 때 받아요. 과목을 열 때 오늘 받을 보너스를 알려 줘요.</span></p>
+        ${sj === 'bi' || sj === 'ma' ? '' : `<p><b>연속 학습 보너스</b><span>과목마다 따로 셉니다(중국어·한국사). 일요일과 공휴일(쉬어가기 카드를 쓴 날 포함)은 세지도 끊지도 않아요. 5일째부터 9일째까지 매일 5개, 10~14일째 매일 10개, 15일째부터는 그 일수만큼(15일째 15개, 16일째 16개…) 100일째부터는 매일 100개를 그날 첫 학습을 마칠 때 받아요. 과목을 열 때 오늘 받을 보너스를 알려 줘요.</span></p>`}
         <p><b>학습 알림</b><span>쉬는 날을 뺀 24시간(또는 48시간) 동안 학습이 없으면 과목을 열 때 알려 드려요. 내 정보에서 24시간·48시간·끄기를 고를 수 있어요.</span></p>
         <p><b>쓰기</b><span>판다 옷 12월 한정판 80개(12월에 ${BAM.limitedDays}일 학습하면 무료)</span></p></div>
       </div>
@@ -381,7 +402,7 @@ function bamPanelHTML() {
     <div class="row"><button data-bam="wear:auto" class="${b.wear ? '' : 'primary'}">${b.wear ? '계절에 맞게 자동으로' : '✓ 계절에 맞게 자동으로'}</button></div>
   </section>`;
 }
-const BAM_SUBJ = { zh: '중국어', ko: '한국사', ja: '일본어', tp: '한국어(TOPIK)' };
+const BAM_SUBJ = { zh: '중국어', ko: '한국사', ja: '일본어', tp: '한국어(TOPIK)', bi: '매일 성경', ma: '중학 수학' };
 function bamInfo(kind) {
   const b = B(), rows = [];
   if (kind === 'gain') {

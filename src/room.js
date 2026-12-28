@@ -224,7 +224,8 @@ async function roomInvitePick(code, sj) {
         try {
           const me = CLOUD.user;
           await CLOUD.db.doc(`invites/${u.id}/items/${code}`).set({ from: me.uid, fromName: (me.displayName || (me.email || '').split('@')[0]).slice(0, 40), room: String(room).slice(0, 40), subject: sj, at: firebase.firestore.FieldValue.serverTimestamp() });
-          sent.add(u.id); toast(`${u.name || ''}님에게 초대를 보냈어요`, 'good'); draw();
+          sent.add(u.id); const g = typeof bamRoomInvite === 'function' ? bamRoomInvite(sj, u.id) : 0;
+          toast(`${u.name || ''}님에게 초대를 보냈어요${g ? ` 🎋 +${g}` : ''}`, 'good'); draw();
         } catch (e) { b.disabled = false; toast(/permission/i.test(String(e && (e.code || e.message))) ? '이미 초대했거나(상대가 아직 답하지 않음) 보낼 수 없어요.' : cloudErrText(e), 'bad'); }
       };
     });
