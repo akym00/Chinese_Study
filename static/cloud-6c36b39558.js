@@ -849,7 +849,7 @@ async function renderCloudIn(tk) {
     <div id="rk-me" class="rk-me"></div>
     <div id="cl-board"><p class="muted">불러오는 중…</p></div>
   </section>`;
-  const secRoomsBi = `<section class="panel rmf-wrap"><h2>모임방 현황 <small class="muted">· ${esc(sjn)}</small></h2>
+  const secRoomsBi = `<section class="panel rmf-wrap"><h2>모임방 현황 <small class="muted">· ${esc(sjn)}</small></h2>${sj === 'ma' && typeof pushHomeHtml === 'function' ? pushHomeHtml('ma', 'ch-push') : ''}
     <div id="rmf-pick" class="rmf-pick"></div><div id="rmf-frame"></div></section>`;
   const secRoom = `<section class="panel${AD.roomsOnly ? ' rmf-add' : ''}" id="rm-panel"><h2>${AD.roomsOnly ? '새 모임방' : '방'} <small class="muted">· ${esc(sjn)}</small></h2>
     <p class="hint">${AD.roomsOnly ? `${sj === 'ma' ? '함께 공부할' : '함께 읽을'} 사람들과 모임방을 만들거나, 받은 코드 6자리로 들어가요. 방 안에서 「초대」로 사람을 부를 수도 있어요.` : `${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.`}</p>

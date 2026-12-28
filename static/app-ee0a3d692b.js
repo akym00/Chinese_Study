@@ -4880,19 +4880,21 @@ function koNewBannerWire() {
   document.getElementById('kh-new-x').onclick = () => { koSeenAll(); document.getElementById('kh-new').remove(); };
 }
 
-/* ---- 푸시(과목 공용: 한국사 ko · 중국어 zh · 매일 성경 bi) ----
-   과목마다 「알림 받기」를 따로 켠다. 이 기기의 FCM 토큰을 private/{uid} 의 과목 배열(pushKo·pushZh·pushBi)에 넣는다.
+/* ---- 푸시(과목 공용: 한국사 ko · 중국어 zh · 매일 성경 bi · 중학 수학 ma) ----
+   과목마다 「알림 받기」를 따로 켠다. 이 기기의 FCM 토큰을 private/{uid} 의 과목 배열(pushKo·pushZh·pushBi·pushMa)에 넣는다.
    보내기: 한국사 새 문제 = .github/workflows/ko-push.yml, 공부 알림 = .github/workflows/study-remind.yml(scripts/send_reminders.js).
    이 기기 기록: S.push = { ko: {on, tok, at, uid}, zh: …, bi: … } */
 const PUSH_SUBJ = {
   ko: { field: 'pushKo', on: '🔔 새 문제·학습 알림을 받고 있어요', off: '🔔 새 문제·공부 알림을 받을까요?', what: '새 문제·학습 알림' },
   zh: { field: 'pushZh', on: '🔔 학습 알림을 받고 있어요', off: '🔔 공부를 놓치면 알려 드릴까요?', what: '학습 알림' },
   bi: { field: 'pushBi', on: '🔔 말씀 읽기 알림을 받고 있어요', off: '🔔 읽기가 밀리면 알려 드릴까요?', what: '말씀 읽기 알림' },
+  ma: { field: 'pushMa', on: '🔔 모임방 대화·초대 알림을 받고 있어요', off: '🔔 모임방에 새 글·초대가 오면 알려 드릴까요?', what: '모임방 알림' },   // 중학 수학(2026-12-28): 성경과 따로 켠다
 };
 const PUSH_WHEN = {
   ko: '한 문제도 풀지 않은 날 저녁 8시, 다음 날 낮 12시에 알려요(풀 문제가 남아 있을 때, 일요일·공휴일 제외). 새 문제가 올라오면 바로 알려요.',
   zh: '그날 공부를 마치지 않으면 저녁 8시, 다음 날 낮 12시에 알려요(일요일·공휴일·쉬어가기 날 제외).',
   bi: '계획보다 밀렸으면 낮 12시·저녁 8시, 다음 날 아침 7시에 알려요(일요일은 쉼).',
+  ma: '모임방에 새 글이 올라오거나 초대를 받으면 바로 알려요. 방마다 대화방의 🔔 로 끌 수 있어요.',
 };
 const PUSH_STD = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const PUSH_IOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

@@ -74,11 +74,11 @@ async function renderBiChat(code) {
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
   const name = (CLOUD.rooms && CLOUD.rooms[code]) || code;
   app.innerHTML = `<section class="panel bi-chat"><div class="det-head"><button class="back-btn" data-bix="chatback" aria-label="돌아가기" title="돌아가기">←</button><h2>💬 ${esc(name)} <small class="muted" id="ch-cnt"></small></h2><button type="button" class="ch-bell" id="ch-bell" data-bix="chatmute:${code}" aria-label="이 방 알림" title="이 방 알림">${chatMuted(code) ? '🔕' : '🔔'}</button></div>
-    ${curSubject() === 'bi' && typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'ch-push') : ''}
+    ${typeof pushHomeHtml === 'function' ? pushHomeHtml(curSubject(), 'ch-push') : ''}
     <div class="ch-list" id="ch-list"><p class="muted">대화를 불러오는 중…</p></div>
     <form class="ch-form" id="ch-form"><textarea id="ch-in" rows="1" maxlength="500" placeholder="메시지 입력" enterkeyhint="send"></textarea><button type="submit" class="ch-send" id="ch-send" aria-label="보내기" title="보내기" disabled>↑</button></form>
     <p class="build-msg" id="ch-msg"></p></section>`;
-  if (curSubject() === 'bi' && typeof pushWire === 'function') { pushWire(app); if (typeof pushRefresh === 'function') pushRefresh('bi'); }
+  if (typeof pushWire === 'function') { pushWire(app); if (typeof pushRefresh === 'function') pushRefresh(curSubject()); }
   if (!CLOUD.user || !CLOUD.db) { document.getElementById('ch-list').innerHTML = '<p class="muted">로그인하면 방 사람들과 대화할 수 있어요.</p>'; return; }
   CHAT.open = code; CHAT.unread[code] = 0; chatBadges();
   const list = document.getElementById('ch-list'), inp = document.getElementById('ch-in'), form = document.getElementById('ch-form');

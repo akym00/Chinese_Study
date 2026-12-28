@@ -13,15 +13,15 @@ const REGION = 'asia-northeast3';   // 서울
 const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
 // uid 목록 → [{token, uid}] (알림을 끈 방·이용 중단 제외)
-async function tokensOf(uids, code) {
+async function tokensOf(uids, code, field = 'pushBi') {   // field: 성경 pushBi · 중학 수학 pushMa (과목마다 따로 켠 알림)
   if (!uids.length) return [];
-  const docs = await db.getAll(...uids.map((u) => db.doc(`private/${u}`)), { fieldMask: ['pushBi', 'status', 'chatMute'] });
+  const docs = await db.getAll(...uids.map((u) => db.doc(`private/${u}`)), { fieldMask: [field, 'status', 'chatMute'] });
   const out = [];
   docs.forEach((d) => {
     const v = d.exists ? d.data() : null;
-    if (!v || v.status === 'suspended' || !Array.isArray(v.pushBi)) return;
+    if (!v || v.status === 'suspended' || !Array.isArray(v[field])) return;
     if (code && v.chatMute && v.chatMute[code] === true) return;
-    v.pushBi.forEach((t) => { if (typeof t === 'string' && t) out.push({ token: t, uid: d.id }); });
+    v[field].forEach((t) => { if (typeof t === 'string' && t) out.push({ token: t, uid: d.id, field }); });
   });
   return out;
 }
@@ -38,7 +38,7 @@ async function send(list, data) {
     await Promise.all(res.responses.map((r, k) => {
       const c = r.error && r.error.code;
       if (c === 'messaging/registration-token-not-registered' || c === 'messaging/invalid-registration-token' || c === 'messaging/invalid-argument') {
-        return db.doc(`private/${part[k].uid}`).update({ pushBi: admin.firestore.FieldValue.arrayRemove(part[k].token) }).catch(() => {});
+        return db.doc(`private/${part[k].uid}`).update({ [part[k].field || 'pushBi']: admin.firestore.FieldValue.arrayRemove(part[k].token) }).catch(() => {});
       }
       return null;
     }));
@@ -49,9 +49,9 @@ exports.chatPush = functions.region(REGION).firestore.document('rooms/{code}/msg
   const m = snap.data() || {}, code = ctx.params.code;
   const [room, mem] = await Promise.all([db.doc(`rooms/${code}`).get(), db.collection(`rooms/${code}/members`).select().get()]);
   const uids = mem.docs.map((d) => d.id).filter((u) => u !== m.uid);
-  const list = await tokensOf(uids, code);
+  const ma = room.exists && room.data().subject === 'ma';   // 중학 수학 모임방(2026-12-28): 수학에서 켠 알림(pushMa)으로
+  const list = await tokensOf(uids, code, ma ? 'pushMa' : 'pushBi');
   if (!list.length) return;
-  const ma = room.exists && room.data().subject === 'ma';   // 중학 수학 모임방(2026-12-28)
   await send(list, {
     title: `${ma ? '📐 중학 수학' : '📖 매일 성경'} · 💬 ${cut((room.exists && room.data().name) || '모임방', 30)}`,
     body: `${cut(m.name || '누군가', 20)}: ${cut(m.text, 120)}`,
@@ -62,7 +62,7 @@ exports.chatPush = functions.region(REGION).firestore.document('rooms/{code}/msg
 
 exports.invitePush = functions.region(REGION).firestore.document('invites/{uid}/items/{code}').onCreate(async (snap, ctx) => {
   const v = snap.data() || {};
-  const list = await tokensOf([ctx.params.uid], null);
+  const list = await tokensOf([ctx.params.uid], null, v.subject === 'ma' ? 'pushMa' : 'pushBi');
   if (!list.length) return;
   await send(list, {
     title: `${v.subject === 'ma' ? '📐 중학 수학' : '📖 매일 성경'} · 📨 모임방 초대`,
