@@ -64,10 +64,18 @@ function maFig(f) {
     (f.pts || []).forEach(([x, y, n]) => { g += `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#e9822f"/>` + (n ? txt(X(x) + 7, Y(y) - 6, n, 'start', '#c2551b', 13) : ''); });
     return `<svg class="ma-fig sq" viewBox="0 0 ${S} ${S}" role="img" aria-label="좌표평면">${g}</svg>`;
   }
-  if (f.k === 'geo') {   // 도형(2026-12-23): P {이름:[x,y]}(가로 300, '_'로 시작하면 이름 숨김), seg 선분, line 직선(양쪽 연장), ray 반직선, dash 점선, hl 강조선, ang [[끝1, 꼭짓점, 끝2, 글, 'r'=직각]], tick [[점1, 점2, 개수]], arc [[cx, cy, r, 시작°, 끝°]], slab [[점1, 점2, 글]], txt [[x, y, 글]], lab {이름: 'n'|'s'|'e'|'w'|'ne'…}
+  if (f.k === 'geo') {   // 도형(2026-12-23, 8단원에 sh 색칠·원): P {이름:[x,y]}(가로 300, '_'로 시작하면 이름 숨김), seg 선분, line 직선(양쪽 연장), ray 반직선, dash 점선, hl 강조선, ang [[끝1, 꼭짓점, 끝2, 글, 'r'=직각]], tick [[점1, 점2, 개수]], arc [[cx, cy, r, 시작°, 끝°]], slab [[점1, 점2, 글]], txt [[x, y, 글]], lab {이름: 'n'|'s'|'e'|'w'|'ne'…}
     const H = f.h || 180, P = f.P || {}, lab = f.lab || {}; let g = '';
     const ext = (a, b, both) => { const [x1, y1] = P[a], [x2, y2] = P[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, k = 900 / L; return `<line x1="${both ? x1 - dx * k : x1}" y1="${both ? y1 - dy * k : y1}" x2="${x2 + dx * k}" y2="${y2 + dy * k}" stroke="#1d2433" stroke-width="1.5"/>`; };
     const sg = (a, b, st) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" ${st}/>`;
+    // 색칠·원(2026-12-28, 8단원): sh [['circ', cx, cy, r, 칠], ['sec', cx, cy, r, 시작°, 끝°, 칠](수학 각도: 오른쪽 0°, 시계 반대 방향), ['poly', [점 이름|[x,y]…], 칠], ['path', d, 칠]] — 칠 'f' 색칠 · 'w' 흰색(오려 냄) · 'n' 선만. 적은 순서대로 겹쳐 그린다.
+    const SHF = { f: '#fbd9b8', w: '#ffffff', n: 'none' }, xy = (q) => (Array.isArray(q) ? q : P[q]);
+    (f.sh || []).forEach((s) => { const st = `stroke="#1d2433" stroke-width="1.5" fill="${SHF[s[s.length - 1]] || 'none'}"`;
+      if (s[0] === 'circ') g += `<circle cx="${s[1]}" cy="${s[2]}" r="${s[3]}" ${st}/>`;
+      else if (s[0] === 'sec') { const [, cx, cy, r, a1, a2] = s, pt = (d) => `${(cx + r * Math.cos(d * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.sin(d * Math.PI / 180)).toFixed(1)}`;
+        g += `<path d="M${cx} ${cy}L${pt(a1)}A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 0 ${pt(a2)}Z" ${st}/>`; }
+      else if (s[0] === 'poly') g += `<polygon points="${s[1].map((q) => xy(q).join(',')).join(' ')}" ${st}/>`;
+      else if (s[0] === 'path') g += `<path d="${s[1]}" ${st}/>`; });
     (f.line || []).forEach(([a, b]) => { g += ext(a, b, true); });
     (f.ray || []).forEach(([a, b]) => { g += ext(a, b, false); });
     (f.seg || []).forEach(([a, b]) => { g += sg(a, b, 'stroke="#1d2433" stroke-width="1.6"'); });
@@ -245,6 +253,22 @@ const MA_GEN = {
       return { t: 'T5', lv: 2, q: `△ABC 에서 BC = 5 cm, ∠B = (${maTerm(p, 'x', true)} ${maTerm(q, '')})°, ∠C = (${maTerm(r, 'x', true)} ${maTerm(s2, '')})° 이다. △ABC 가 하나로 정해지도록 하는 자연수 x 는 모두 몇 개인가?`, a: n, hint: ['두 각이 모두 0° 보다 커야 해요.', '두 각의 합 < 180°', `${maTerm(p + r, 'x', true)} ${maTerm(q + s2, '')} < 180`], sol: [`두 각이 0° 보다 큰 자연수 x: x ≥ ${lo}`, `(${p + r})x ${maTerm(q + s2, '')} < 180 → x ≤ ${hi}`, `x = ${lo}, …, ${hi} → ${n}개`] }; } },
     T6: () => { const a = maRnd(30, 95), b = maRnd(25, 150 - a);
       return { t: 'T6', lv: 1, q: `△ABC ≡ △DEF 이고 ∠A = ${a}°, ∠E = ${b}° 일 때, ∠F 의 크기를 구하시오.`, a: 180 - a - b, hint: ['대응: A↔D, B↔E, C↔F', `∠B = ∠E = ${b}°`, `∠F = ∠C = 180° − ${a}° − ${b}°`], sol: [`∠B = ∠E = ${b}°`, `∠C = 180° − ${a}° − ${b}° = ${180 - a - b}°`, `∠F = ∠C = ${180 - a - b}°`] }; },
+  },
+  'm1-08': {   // 2026-12-28
+    T2: () => { const n = maRnd(5, 20), d = (n * (n - 3)) / 2, k = n - 3;
+      return Math.random() < 0.5
+        ? { t: 'T2', lv: 1, q: `${n}각형의 대각선의 개수를 구하시오.`, a: d, hint: ['n각형의 대각선 = n(n − 3)/2', `한 꼭짓점에서 ${n} − 3 = ${k}개`, `${n} × ${k} ÷ 2`], sol: [`${n} × ${k} ÷ 2 = ${d} (개)`] }
+        : { t: 'T2', lv: 2, q: `한 꼭짓점에서 그을 수 있는 대각선의 개수가 ${k}인 다각형의 대각선의 개수를 구하시오.`, a: d, hint: ['한 꼭짓점에서 n − 3 개', `n − 3 = ${k} → n = ${n}`, `${n} × ${k} ÷ 2`], sol: [`n = ${n}`, `${n} × ${k} ÷ 2 = ${d} (개)`] }; },
+    T4: () => { const n = maRnd(5, 8), S = 180 * (n - 2), names = { 5: '오', 6: '육', 7: '칠', 8: '팔' }; let a; for (;;) { a = Array.from({ length: n - 1 }, () => 5 * maRnd(18, 32)); const r = S - a.reduce((x, y) => x + y, 0); if (r > 40 && r < 180) { a.push(r); break; } }
+      const r = a.pop(); return { t: 'T4', lv: 1, q: `${names[n]}각형의 내각 중 ${n - 1}개의 크기가 ${a.map((x) => x + '°').join(', ')} 일 때, 나머지 한 내각의 크기를 구하시오.`, a: r, hint: [`${names[n]}각형의 내각의 합 = 180° × ${n - 2}`, `= ${S}°`, `${S}° − (${n - 1}개의 합)`], sol: [`내각의 합 = ${S}°`, `${n - 1}개의 합 = ${S - r}°`, `나머지 = ${r}°`] }; },
+    T5: () => { const n = maPick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), e = 360 / n;
+      return Math.random() < 0.5
+        ? { t: 'T5', lv: 1, q: `한 외각의 크기가 ${e}° 인 정다각형의 한 내각의 크기를 구하시오.`, a: 180 - e, hint: ['한 내각 + 한 외각 = 180°', `180° − ${e}°`, '변의 수는 몰라도 돼요.'], sol: [`180° − ${e}° = ${180 - e}°`] }
+        : { t: 'T5', lv: 2, q: `한 내각의 크기가 ${180 - e}° 인 정다각형의 대각선의 개수를 구하시오.`, a: (n * (n - 3)) / 2, hint: ['한 외각 = 180° − 한 내각', `한 외각 = ${e}° → n = 360 ÷ ${e}`, 'n(n − 3)/2'], sol: [`한 외각 = ${e}° → n = ${n}`, `${n} × ${n - 3} ÷ 2 = ${(n * (n - 3)) / 2} (개)`] }; },
+    T7: () => { for (;;) { const r = maRnd(2, 12), x = maPick([30, 40, 45, 60, 72, 90, 120, 135, 144, 150, 240, 270]), S = (r * r * x) / 360, L = (2 * r * x) / 360; if (!Number.isInteger(S) || !Number.isInteger(L)) continue;
+      return Math.random() < 0.5
+        ? { t: 'T7', lv: 1, q: `반지름의 길이가 ${r} cm, 중심각의 크기가 ${x}° 인 부채꼴의 넓이가 aπ cm² 일 때, a 의 값을 구하시오.`, a: S, hint: ['넓이 = πr² × x/360', `π × ${r * r} × ${x}/360`, `= ${S}π`], sol: [`π × ${r}² × ${x}/360 = ${S}π`, `a = ${S}`] }
+        : { t: 'T7', lv: 2, q: `반지름의 길이가 ${r} cm 이고 호의 길이가 ${L}π cm 인 부채꼴의 중심각의 크기를 구하시오.`, a: x, hint: ['호의 길이 = 2πr × x/360', `2π × ${r} × x/360 = ${L}π`, `x = ${L} × 360 ÷ ${2 * r}`], sol: [`2π × ${r} × x/360 = ${L}π`, `x = ${x}`] }; } },
   },
   'm1-05': {
     T2: () => { const x = Math.random() < 0.15 ? 0 : maNz(9), y = maNz(9), k = x === 0 ? 4 : x > 0 ? (y > 0 ? 0 : 3) : (y > 0 ? 1 : 2);

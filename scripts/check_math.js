@@ -189,6 +189,40 @@ const SPCH = {
 const val = (s) => Function(`return ${s.replace(/×/g, '*').replace(/\^/g, '**')}`)();
 const CH = { 'm1-01-05': 2 ** 3 * 25, 'm1-01-09': 60, 'm1-01-10': 72, 'm1-01-22': gcd(2 ** 3 * 9 * 5, 4 * 27 * 7), 'm1-01-27': lcm(4 * 3, 2 * 9 * 5) };
 const num = (v) => { const m = String(v).match(/^(-?\d+(?:\.\d+)?)(?:\/(\d+))?$/); return m ? Number(m[1]) / (m[2] ? Number(m[2]) : 1) : NaN; };
+// 8단원 평면도형의 성질 (2026-12-28): 대각선은 직접 세고, 각은 좌표로 다시 잼
+const diag = (n) => { let c = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (j - i !== 1 && !(i === 0 && j === n - 1)) c++; return c; };
+const isum = (n) => 180 * (n - 2), sec = (r, x) => (r * r * x) / 360, arcl = (r, x) => (2 * r * x) / 360;   // 넓이·호는 π 의 계수
+const reg = (n, s = 1, rot = 0) => Array.from({ length: n }, (_, k) => { const t = rot + (2 * Math.PI * k) / n; return [s * Math.cos(t), s * Math.sin(t)]; });
+Object.assign(EXP, {
+  'm1-08-02': range(1, 179).find((x) => x + x / 4 === 180), 'm1-08-04': (() => { const A = range(1, 179).find((x) => 2 * x + 40 === 180), B = range(1, 179).find((y) => 4 * y === 180); return 180 - A - B; })(),
+  'm1-08-05': diag(12), 'm1-08-07': range(4, 40).find((n) => diag(n) === 65) - 2, 'm1-08-08': diag(10),
+  'm1-08-09': 180 * 4 / 9, 'm1-08-10': range(1, 90).find((x) => 4 * x - 5 === x + 15 + 2 * x),
+  'm1-08-11': (() => { const A = 64, h = (180 - A) / 2; return 180 - h; })(),
+  'm1-08-12': (() => { const A = [0.6, 2.2], B = [0, 0], C = [3, 0], E = [5, 0]; const bis = (O, P, Q) => { const u = (v) => { const L = Math.hypot(...v); return [v[0] / L, v[1] / L]; }, a = u([P[0] - O[0], P[1] - O[1]]), b = u([Q[0] - O[0], Q[1] - O[1]]); return [O[0] + a[0] + b[0], O[1] + a[1] + b[1]]; };
+    const D = P2(B, bis(B, A, C), C, bis(C, A, E)); return Math.round(ANG(B, D, C) / ANG(B, A, C) * 70); })(),
+  'm1-08-13': diag(range(3, 30).find((n) => isum(n) === 1260)), 'm1-08-14': isum(6) - (110 + 120 + 125 + 130 + 135), 'm1-08-15': isum(8 + 2),
+  'm1-08-16': (() => { const x = range(1, 200).find((x) => x + 20 + 110 + 2 * x + 120 + x + 10 === 540); return Math.max(x + 20, 110, 2 * x, 120, x + 10); })(),
+  'm1-08-17': 180 - 360 / 12, 'm1-08-19': diag(360 / (180 / 4)),
+  'm1-08-20': (() => { const x = range(1, 100).find((x) => 6 * x + 120 === 360), ex = [x, 2 * x, 50, 60, x + 30, 2 * x - 20]; return 180 - Math.min(...ex); })(),
+  'm1-08-22': 6 * 100 / 40, 'm1-08-23': 36 * (360 * 4 / 12) / 360,
+  'm1-08-24': (() => { const O = [0, 0], A = [-1, 0], D = [Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)]; const C = (() => { for (let t = 0; t < 180; t += 0.001) { const c = [Math.cos(t * Math.PI / 180), Math.sin(t * Math.PI / 180)]; if (Math.abs((c[1] - A[1]) * D[0] - (c[0] - A[0]) * D[1]) < 1e-5) return c; } })(); return Math.round(4 * ANG(A, O, C) / 30); })(),
+  'm1-08-25': sec(6, 120), 'm1-08-26': range(1, 360).find((x) => arcl(9, x) === 4), 'm1-08-27': (1 / 2) * 8 * 6,
+  'm1-08-28': (() => { const r = range(1, 50).find((r) => r * 5 / 2 === 15); return range(1, 360).find((x) => arcl(r, x) === 5); })(),
+  'm1-08-29': 12 / 2 + 2 * (6 / 2), 'm1-08-30': (() => { const a = 2 * (16 / 4), b = 2 * 8; return a + b; })(), 'm1-08-31': (6 + 6) + arcl(6, 90),
+  'm1-08-32': sec(10, isum(5) / 5) + arcl(10, isum(5) / 5),
+  'm1-08-33': 180 - (30 + 35 + 40 + 45), 'm1-08-34': isum(range(4, 50).find((n) => diag(n) === 4 * n)),
+  'm1-08-35': range(3, 360).filter((n) => 360 % n === 0).length, 'm1-08-36': 24 * (9 * 2) / (4 * 3),
+  'm1-08-37': (() => { const ext = 3 * (180 - 60); return 6 * 3 + arcl(1, ext); })(),
+  'm1-08-38': (() => { const n = range(3, 50).find((n) => isum(n) + 360 === 1800); return 180 - 360 / n; })(),
+  'm1-08-39': (() => { const C = 34, ADB = 2 * C, BAD = 180 - 2 * ADB; return BAD + C; })(),
+  'm1-08-40': (() => { const l = 4, a = 6 * l / 2, b = range(1, 360).find((x) => arcl(6, x) === l); return a + b; })(),
+  'm1-08-41': sec(6, 90) - sec(3, 180), 'm1-08-43': (() => { const P = reg(5, 1, -Math.PI / 2 - Math.PI / 5), A = P[0], B = P[1]; const F = ROT(B, A, -60); const t = ROT(B, A, 60); const Fin = Math.hypot(...[0, 1].map((i) => F[i])) < Math.hypot(...[0, 1].map((i) => t[i])) ? F : t; return Math.round(ANG(P[4], Fin, P[3])); })(),
+  'm1-08-44': sec(12, 6 * 40) - sec(6, 0.5 * 40), 'm1-08-46': 2 * arcl(6, 120),
+});
+Object.assign(SPCH_EXTRA, {
+  'm1-08-42': (() => { const P = reg(7); let s = 0; for (let k = 0; k < 7; k++) s += ANG(P[(k + 2) % 7], P[k], P[(k + 5) % 7]); return Math.round(s) + '°'; })(),
+  'm1-08-45': (() => { let hit = 0, N = 0; const h = 0.01; for (let x = h / 2; x < 10; x += h) for (let y = h / 2; y < 6; y += h) { N++; const cx = Math.min(Math.max(x, 1), 9), cy = Math.min(Math.max(y, 1), 5); const onBand = (cx === x && cy === y) ? (x < 2 || x > 8 || y < 2 || y > 4) : Math.hypot(x - cx, y - cy) <= 1; if (onBand) hit++; } const area = hit * h * h; return Math.abs(area - (44 + Math.PI)) < 0.05 ? '(44 + π) cm²' : 'area ' + area; })(),
+});
 let bad = 0, n = 0;
 for (const [id, v] of Object.entries({ ...SPCH, ...SPCH_EXTRA })) { n++; const p = Object.values(MA_CONTENT).flatMap((C) => C.problems).find((q) => q.id === id);
   const got = p ? String(p.ch[p.a]).replace('−', '-') : null; if (got !== String(v).replace('−', '-')) { bad++; console.log('스페셜 보기 정답 다름', id, got, v); } }
