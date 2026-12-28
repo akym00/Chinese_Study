@@ -2030,7 +2030,7 @@ function renderMaHome() {
   const due = maDue().length, n = T.review.length + T.items.length;
   const todayHTML = d && d.done
     ? `<div class="ma-today done"><b>✅ 오늘의 15분 완료!</b><p class="muted">${d.n}문제 · 정답 ${d.ok}개. 더 풀고 싶으면 「단원」에서 유형별로 연습하세요.</p>
-       <button type="button" class="ma-sub" data-ma="more">✏️ 숫자 바꿔 5문제 더</button></div>`
+       <div class="ma-done-btns"><button type="button" class="ma-soft" data-ma="more">✏️ 숫자 바꿔 5문제 더</button>${n || T.concept ? `<button type="button" class="ma-soft next" data-ma="today">다음 일차 풀기 ›</button>` : ''}</div></div>`
     : n || T.concept
       ? `<div class="ma-today"><small>오늘의 15분 · 중${U.g} ${U.n}단원</small>
         <ul class="ma-plan">${T.concept ? `<li>📘 개념: <b>${esc(maC(u).concepts.find((c) => c.id === T.concept).title)}</b></li>` : ''}

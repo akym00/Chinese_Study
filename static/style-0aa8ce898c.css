@@ -2319,3 +2319,12 @@ body.zh-ink #app .row button#start.primary{font-size:var(--t-sub);font-weight:70
 .ms-r { scroll-margin-top: 8px; scroll-margin-bottom: 78px; }   /* 아래에 붙은 버튼 줄(.ms-act, sticky)에 가리지 않게 */
 .welcome .wl-err { margin: 8px 0 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.88); color: #9a3412; font-size: 14px; text-align: center; }
 .ms-meta .rv { background: #e3edff; color: #1d4ed8; font-weight: 700; }   /* 🔁 복습 · N단원 · 전에 틀린 문제 (2026-12-28) */
+/* 중학수학 「오늘의 15분 완료」 버튼 두 개(2026-12-28): 부드러운 입체 — 은은한 그라데이션 + 위쪽 밝은 테두리 + 같은 색 계열의 옅은 그림자(검정 음영 없음) */
+.ma-done-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.ma-soft { flex: 1; min-height: 52px; padding: 12px 10px; border: 1px solid #dfe6f2; border-radius: 16px; font-size: 16px; font-weight: 700; color: var(--ma);
+  background: linear-gradient(180deg, #ffffff 0%, #eef3fb 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #d9e2f0, 0 6px 14px rgba(36, 54, 79, .08); transition: transform .12s, box-shadow .12s; }
+.ma-soft.next { color: #fff; border-color: #f4a564; background: linear-gradient(180deg, #f6a35c 0%, #e9822f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 0 #f0b98a, 0 6px 14px rgba(233, 130, 47, .22); }
+.ma-soft:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #d9e2f0, 0 2px 6px rgba(36, 54, 79, .08); }
+.ma-soft.next:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 0 #f0b98a, 0 2px 6px rgba(233, 130, 47, .2); }
