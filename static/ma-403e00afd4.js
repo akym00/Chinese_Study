@@ -3125,7 +3125,7 @@ function renderMaRoadmap() {
   const tb = maTb(), pick = `<label class="ma-tbpick"><span>📚 내 교과서</span><select id="ma-tb"><option value="">고르지 않음 (앱 단원 순서)</option>${MA_TB.map((t) => `<option value="${t.id}"${t.id === maS().tb ? ' selected' : ''}>${esc(t.pub)} (${esc(t.au)}) · ${t.u.length}대단원</option>`).join('')}</select></label>`;
   const g1 = tb ? tb.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(tb.n[k])}</h4><div class="ma-ulist">${ids.map((id) => btn(maUnit(id))).join('')}</div></div>`).join('')
     : [1, 2].map((sm) => `<h4 class="ma-sem">${sm}학기</h4><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === 1 && (u.n <= 5) === (sm === 1)).map(btn).join('')}</div><div class="ma-exl">${MA_EXAMS.filter((E) => E.sem === sm).map(maExamBtn).join('')}</div>`).join('');
-  const exAll = `<h4 class="ma-sem">${tb ? '📝 중1 평가' : '중1 전체'}</h4><div class="ma-exl">${MA_EXAMS.filter((E) => E.g === 1 && (tb || !E.sem)).map(maExamBtn).join('')}<button type="button" class="ma-ex ox" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검</b><small>1~11단원 개념 문장 15개 섞어서 · 2~3분</small></span><em class="new">점검</em></button></div>`;
+  const exAll = `<h4 class="ma-sem">${tb ? '📝 중1 평가' : '중1 전체'}</h4><div class="ma-exl">${MA_EXAMS.filter((E) => E.g === 1 && (tb || !E.sem)).map(maExamBtn).join('')}<button type="button" class="ma-exc ox" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검</b><small>1~11단원 개념 문장 15개 섞어서 · 2~3분</small></span><em class="new">점검</em></button></div>`;
   app.innerHTML = `<section class="ma-units">${pick}<h3>중1${tb ? ` · ${esc(tb.pub)} 교과서` : ''}</h3>${g1}${exAll}${[2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map(btn).join('')}</div>`).join('')}
   <p class="muted small">${tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 중2·3 은 아직 앱 단원 순서예요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
@@ -3447,7 +3447,7 @@ const maExamRange = (E) => { const a = maUnit(E.units[0]).n, b = maUnit(E.units[
 const maExamHist = (id) => ((maS().ex || {})[id] || []);
 function maExamBtn(E) {
   const ok = maExamOk(E), h = maExamHist(E.id), best = h.length ? Math.max(...h.map((x) => x.sc)) : null;
-  return `<button type="button" class="ma-ex${ok ? '' : ' lock'}${E.sem ? '' : ' all'}" ${ok ? `data-ma="exam:${E.id}"` : 'disabled'}><span class="ic">${E.sem ? '📝' : '🏆'}</span><span class="t"><b>${esc(E.name)}</b><small>${maExamRange(E)} · ${E.n}문제(서술형 ${E.sv || 0}) · ${E.min}분${ok ? '' : ' · 단원 준비 중'}</small></span>${best != null ? `<em>${best}점<small>${h.length}회</small></em>` : ok ? '<em class="new">도전</em>' : '🔒'}</button>`;
+  return `<button type="button" class="ma-exc${ok ? '' : ' lock'}${E.sem ? '' : ' all'}" ${ok ? `data-ma="exam:${E.id}"` : 'disabled'}><span class="ic">${E.sem ? '📝' : '🏆'}</span><span class="t"><b>${esc(E.name)}</b><small>${maExamRange(E)} · ${E.n}문제(서술형 ${E.sv || 0}) · ${E.min}분${ok ? '' : ' · 단원 준비 중'}</small></span>${best != null ? `<em>${best}점<small>${h.length}회</small></em>` : ok ? '<em class="new">도전</em>' : '🔒'}</button>`;
 }
 function maExamPick(E) {
   const q = maS().q, out = [];
