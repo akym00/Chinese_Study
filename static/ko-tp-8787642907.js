@@ -3282,10 +3282,17 @@ function kaHeatSvg() {
 function renderKoAnalysis() {
   koCtx = 'analysis'; ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
   const D = koDays(), t = todayStr(), bs = kaBuckets();
-  const sel = Math.min(kaSel[kaP] == null ? bs.length - 1 : kaSel[kaP], bs.length - 1);
-  const todayAgg = kaSum([D[t]]);
-  const main = kaP === 'today' ? todayAgg : kaP === 'all' ? kaQAgg() : bs[sel].a;
-  const label = kaP === 'today' ? '오늘' : kaP === 'all' ? '전체(문제 단위)' : bs[sel].full;
+  // 2026-12-28 고침: 기간 버튼과 아래 상자를 맞춘다.
+  //  · 7일: 처음엔 7일 합계(예전엔 오늘 막대가 골라져 있어 「7일」인데 오늘 값만 보였다). 막대를 누르면 그날, 같은 막대를 다시 누르면 합계로.
+  //  · 월별·연도별: 처음엔 이번 달·올해, 막대를 누르면 그 달·그해, 다시 누르면 최근 12개월·전 기간 합계.
+  //  · 전체: 푼·정답은 문제 단위, 밤부·힌트·풀이 시간은 날짜 기록 합계(예전엔 0 으로 보였다).
+  if (kaP === 'today' && !['n', 'rate'].includes(kaM)) kaM = 'n';   // 오늘(시간대별)은 시간마다 푼·정답만 기록된다
+  const selRaw = kaSel[kaP] == null ? (kaP === 'week' ? -1 : bs.length - 1) : kaSel[kaP];
+  const sel = Math.min(selRaw, bs.length - 1), whole = kaP !== 'today' && kaP !== 'all' && sel < 0;
+  const todayAgg = kaSum([D[t]]), allDays = kaSum(Object.values(D));
+  const pName = { week: '최근 7일', month: '최근 12개월', year: '전 기간' }[kaP];
+  const main = kaP === 'today' ? todayAgg : kaP === 'all' ? { ...allDays, ...(() => { const q = kaQAgg(); return { n: q.n, ok: q.ok, f: q.f, fo: q.fo, lv: q.lv, era: q.era, sys: q.sys }; })() } : whole ? kaSum(bs.map((b) => b.a)) : bs[sel].a;
+  const label = kaP === 'today' ? '오늘' : kaP === 'all' ? '전체(문제 단위)' : whole ? `${pName} 합계` : bs[sel].full;
   const goal = (S.ko && S.ko.goal) || 10, gp = Math.min(100, Math.round((todayAgg.n / goal) * 100));
   const rate = kaPct(main.ok, main.n), first = kaPct(main.fo, main.f), st = kaStreaks();
   const chips = (cur, arr, pre) => arr.map(([v, tx]) => `<button type="button" class="ka-chip${cur === v ? ' on' : ''}" data-ko="ka:${pre}${v}">${tx}</button>`).join('');
@@ -3328,31 +3335,31 @@ function renderKoAnalysis() {
       <div class="ka-sub"><span>첫 시도 정답률 <b>${first == null ? '-' : first + '%'}</b></span><span>${BAM.icon} 얻은 밤부 <b>${main.bam}</b></span><span>💡 힌트 <b>${main.hint}</b></span>${main.tn ? `<span>⏱ 평균 풀이 <b>${Math.round(main.tt / main.tn)}초</b></span><span>⌛ 시간 초과 <b>${main.ot}회</b></span>` : ''}${main.m ? `<span>🏅 미션 <b>${main.m}</b>(만점 ${main.mp})</span>` : ''}</div>
       ${kaP === 'all' ? '<p class="ka-note">※ 전체는 지금까지 푼 문제를 문제 단위로 센 값이에요(같은 문제를 여러 번 풀어도 1개).</p>' : ''}
     </section>
-    <section class="panel ka-card"><div class="ka-title"><b>🎯 오늘의 목표</b><small>하루 ${goal}문제</small></div>
+    <section class="panel ka-card"><div class="ka-title"><b>🎯 오늘의 목표</b><small>오늘 기준 · 하루 ${goal}문제</small></div>
       <div class="ka-goal"><div class="ka-gbar"><i style="width:${gp}%"></i></div><b>${todayAgg.n} / ${goal}</b></div>
       <div class="ka-chips sm">${chips(goal, [[5, '5'], [10, '10'], [20, '20'], [30, '30'], [50, '50']], 'g')}</div>
       <div class="ka-sub"><span>🔥 연속 학습 <b>${st.cur}일</b></span><span>🏆 최장 <b>${st.best}일</b></span><span>📆 학습한 날 <b>${st.days}일</b></span></div></section>
     ${kaP === 'all' ? '' : `<section class="panel ka-card"><div class="ka-title"><b>📈 추이</b><small>${kaP === 'today' ? '시간대별' : kaP === 'week' ? '요일·일자별' : kaP === 'month' ? '최근 12개월' : '연도별'} · 막대를 누르면 아래 분석이 바뀌어요</small></div>
-      <div class="ka-chips sm">${chips(kaM, [['n', '푼·정답'], ['rate', '정답률'], ['first', '첫 시도'], ['bam', '밤부'], ['time', '풀이 시간']], 'm')}</div>
+      <div class="ka-chips sm">${chips(kaM, kaP === 'today' ? [['n', '푼·정답'], ['rate', '정답률']] : [['n', '푼·정답'], ['rate', '정답률'], ['first', '첫 시도'], ['bam', '밤부'], ['time', '풀이 시간']], 'm')}</div>
       ${kaBarsSvg(bs, kaP === 'today' ? -1 : sel)}
       <div class="ka-legend">${kaM === 'n' ? '<i class="ka-b-n"></i>푼 문제 <i class="ka-b-ok"></i>정답 <i class="ka-lg"></i>정답률(선)' : kaM === 'time' ? '<i class="ka-b-n"></i>문제당 평균 풀이 시간(초)' : kaM === 'bam' ? '<i class="ka-b-n"></i>얻은 밤부' : '<i class="ka-t-hi"></i>80%+ <i class="ka-t-mid"></i>60~79 <i class="ka-t-lo"></i>60 미만'}</div>
-      ${kaP === 'today' ? '' : `<p class="ka-pick"><b>${esc(bs[sel].full)}</b> · 푼 ${bs[sel].a.n} · 정답 ${bs[sel].a.ok} · 정답률 ${kaPct(bs[sel].a.ok, bs[sel].a.n) ?? '-'}${bs[sel].a.n ? '%' : ''}</p>`}</section>`}
+      ${kaP === 'today' ? '' : `<p class="ka-pick"><b>${esc(label)}</b> · 푼 ${main.n} · 정답 ${main.ok} · 정답률 ${kaPct(main.ok, main.n) ?? '-'}${main.n ? '%' : ''}<br><small class="muted">${whole ? '막대를 누르면 그 기간만 볼 수 있어요' : `같은 막대를 다시 누르면 ${pName} 합계로 돌아가요`}</small></p>`}</section>`}
     ${main.tn ? kaTimeCard(main, label) : ''}
     <section class="panel ka-card"><div class="ka-title"><b>🧩 기준별 분석</b><small>${esc(label)}</small></div>
       <div class="ka-chips sm">${chips(kaDim, [['lv', '급수별'], ['era', '시대별'], ['sys', '분야별']], 'd')}</div>
       ${(main[kaDim] && Object.keys(main[kaDim]).length) ? `<div class="ka-rows">${kaDimRows(main, kaDim)}</div><div class="ka-legend"><i class="ka-b-n"></i>푼 문제 <i class="ka-b-ok"></i>정답 · 오른쪽: 푼/정답(급수별은 평균 풀이 초), 정답률</div>` : '<p class="ka-empty">이 기간에는 아직 기록이 없어요.</p>'}</section>
-    <section class="panel ka-card"><div class="ka-title"><b>🗓️ 학습 달력</b><small>최근 16주 · 진할수록 많이 푼 날</small></div>
+    <section class="panel ka-card"><div class="ka-title"><b>🗓️ 학습 달력</b><small>최근 16주 · 기간 버튼과 상관없음</small></div>
       <div class="ka-scroll">${kaHeatSvg()}</div>
       <p class="ka-pick">${kaHeat ? `<b>${kaDate(kaHeat)}</b> · 푼 ${(D[kaHeat] || {}).n || 0} · 정답 ${(D[kaHeat] || {}).ok || 0}` : '칸을 누르면 그날의 기록이 보여요'}</p>
       <div class="ka-legend">적음 <i class="ka-h1"></i><i class="ka-h2"></i><i class="ka-h3"></i><i class="ka-h4"></i> 많음</div></section>
     <section class="panel ka-card"><div class="ka-title"><b>🕒 나의 학습 패턴</b><small>지금까지 기록 전체</small></div>
       <div class="ka-mini"><b>요일별 하루 평균</b><div class="ka-cols">${wdAvg.map((v, i) => `<div class="${i === bestWd ? 'top' : ''}"><i style="height:${(v / wdMax) * 100}%"></i><span>${KA_WD[i]}</span><em>${v ? v.toFixed(1) : ''}</em></div>`).join('')}</div></div>
       <div class="ka-mini"><b>시간대별 푼 문제</b><div class="ka-cols h24">${hh.map((v, i) => `<div class="${i === bestH ? 'top' : ''}"><i style="height:${(v[0] / hMax) * 100}%"></i><span>${i % 6 === 0 ? i : ''}</span></div>`).join('')}</div></div></section>
-    <section class="panel ka-card"><div class="ka-title"><b>💬 한 줄 진단</b></div><ul class="ka-ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul></section>
-    <section class="panel ka-card"><div class="ka-title"><b>🏆 기록실</b></div><div class="ka-recs">
+    <section class="panel ka-card"><div class="ka-title"><b>💬 한 줄 진단</b><small>지금까지 기록 전체</small></div><ul class="ka-ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul></section>
+    <section class="panel ka-card"><div class="ka-title"><b>🏆 기록실</b><small>지금까지 기록 전체</small></div><div class="ka-recs">
       ${rec('📚', '푼 문제(중복 제외)', `${solvedQ} / ${nQ}`)}${rec('✅', '맞힌 문제', `${okQ} / ${nQ}`)}${rec('🔢', '누적 풀이', tot.n || vq.reduce((a, x) => a + (x.tries || 0), 0))}
       ${rec('⚡', '하루 최다', bestDay ? `${bestDay[1].n}문제 · ${kaDate(bestDay[0])}` : '-')}${rec('🎖️', '최고 정답률(5문제↑)', bestRate ? `${Math.round((bestRate[1].ok / bestRate[1].n) * 100)}% · ${kaDate(bestRate[0])}` : '-')}${rec('🏅', '만점 미션', `${tot.mp}회`)}</div></section>
-    <section class="panel ka-card"><div class="ka-title"><b>🚨 자주 틀리는 문제 TOP 5</b></div>${wrong.length ? wrong.map(([id, w], i) => { const Q = koById(id); return `<div class="ka-wr"><span class="ka-no">${i + 1}</span><span class="ka-wq">${esc(String(Q.q).slice(0, 44))}${String(Q.q).length > 44 ? '…' : ''}<small>${Q.level}급 · ${esc(Q.era)}</small></span><b class="ka-t-lo">${w}회</b><button type="button" class="ka-chip" data-ko="open:${id}">풀기</button></div>`; }).join('') : '<p class="ka-empty">아직 틀린 문제가 없어요 👏</p>'}</section>
+    <section class="panel ka-card"><div class="ka-title"><b>🚨 자주 틀리는 문제 TOP 5</b><small>지금까지 기록 전체</small></div>${wrong.length ? wrong.map(([id, w], i) => { const Q = koById(id); return `<div class="ka-wr"><span class="ka-no">${i + 1}</span><span class="ka-wq">${esc(String(Q.q).slice(0, 44))}${String(Q.q).length > 44 ? '…' : ''}<small>${Q.level}급 · ${esc(Q.era)}</small></span><b class="ka-t-lo">${w}회</b><button type="button" class="ka-chip" data-ko="open:${id}">풀기</button></div>`; }).join('') : '<p class="ka-empty">아직 틀린 문제가 없어요 👏</p>'}</section>
     <p class="ka-foot">분석 기록은 이 탭이 생긴 날부터 쌓여요. 그 전에 푼 문제는 '전체'와 기록실에 문제 단위로 반영돼요.</p></div>`;
   window.scrollTo(0, 0);
 }
@@ -3379,7 +3386,7 @@ function kaTimeCard(a, label) {
 function kaClick(v) {
   const y = window.scrollY, c = v[0], x = v.slice(1);
   if (c === 'p') { kaP = x; } else if (c === 'm') kaM = x; else if (c === 'd') kaDim = x;
-  else if (c === 's') kaSel[kaP] = +x; else if (c === 'h') kaHeat = kaHeat === x ? '' : x;
+  else if (c === 's') { const cur = kaSel[kaP] == null ? (kaP === 'week' ? -1 : null) : kaSel[kaP]; kaSel[kaP] = cur === +x || (cur == null && +x === kaBuckets().length - 1) ? -1 : +x; }   // 고른 막대를 다시 누르면 기간 합계 else if (c === 'h') kaHeat = kaHeat === x ? '' : x;
   else if (c === 'g') { S.ko = S.ko || { q: {} }; S.ko.goal = +x; save(); }
   renderKoAnalysis(); window.scrollTo(0, y);
 }
