@@ -162,7 +162,7 @@ function renderKoAnalysis() {
   const todayAgg = kaSum([D[t]]), allDays = kaSum(Object.values(D));
   const pName = { week: '최근 7일', month: '최근 12개월', year: '전 기간' }[kaP];
   const main = kaP === 'today' ? todayAgg : kaP === 'all' ? { ...allDays, ...(() => { const q = kaQAgg(); return { n: q.n, ok: q.ok, f: q.f, fo: q.fo, lv: q.lv, era: q.era, sys: q.sys }; })() } : whole ? kaSum(bs.map((b) => b.a)) : bs[sel].a;
-  const label = kaP === 'today' ? '오늘' : kaP === 'all' ? '전체(문제 단위)' : whole ? `${pName} 합계` : bs[sel].full;
+  const label = kaP === 'today' ? '오늘' : kaP === 'all' ? '누적(문제 단위)' : whole ? `${pName} 합계` : bs[sel].full;
   const goal = (S.ko && S.ko.goal) || 10, gp = Math.min(100, Math.round((todayAgg.n / goal) * 100));
   const rate = kaPct(main.ok, main.n), first = kaPct(main.fo, main.f), st = kaStreaks();
   const chips = (cur, arr, pre) => arr.map(([v, tx]) => `<button type="button" class="ka-chip${cur === v ? ' on' : ''}" data-ko="ka:${pre}${v}">${tx}</button>`).join('');
@@ -195,7 +195,7 @@ function renderKoAnalysis() {
   const rec = (ic, k, v) => `<div class="ka-rec"><span>${ic}</span><small>${k}</small><b>${v}</b></div>`;
   app.innerHTML = `<div class="ka">
     <section class="panel ka-card ka-head"><div class="ka-title"><b>📊 학습 분석</b><small>${esc(label)} 기준</small></div>
-      <div class="ka-chips">${chips(kaP, [['today', '오늘'], ['week', '7일'], ['month', '월별'], ['year', '연도별'], ['all', '전체']], 'p')}</div>
+      <div class="ka-chips">${chips(kaP, [['today', '오늘'], ['week', '7일'], ['month', '월별'], ['year', '연도별'], ['all', '누적']], 'p')}</div>
       <div class="ka-kpis">
         <div class="ka-kpi"><small>푼 문제</small><b>${main.n}</b></div>
         <div class="ka-kpi"><small>정답</small><b class="ka-t-hi">${main.ok}</b></div>
@@ -203,7 +203,7 @@ function renderKoAnalysis() {
         ${kaRing(rate, rate == null ? '-' : rate + '%', '정답률', rate == null ? '기록 없음' : rate >= 80 ? '합격권' : rate >= 60 ? '조금만 더' : '복습 필요')}
       </div>
       <div class="ka-sub"><span>첫 시도 정답률 <b>${first == null ? '-' : first + '%'}</b></span><span>${BAM.icon} 얻은 밤부 <b>${main.bam}</b></span><span>💡 힌트 <b>${main.hint}</b></span>${main.tn ? `<span>⏱ 평균 풀이 <b>${Math.round(main.tt / main.tn)}초</b></span><span>⌛ 시간 초과 <b>${main.ot}회</b></span>` : ''}${main.m ? `<span>🏅 미션 <b>${main.m}</b>(만점 ${main.mp})</span>` : ''}</div>
-      ${kaP === 'all' ? '<p class="ka-note">※ 전체는 지금까지 푼 문제를 문제 단위로 센 값이에요(같은 문제를 여러 번 풀어도 1개).</p>' : ''}
+      ${kaP === 'all' ? '<p class="ka-note">※ 누적은 나의 처음부터 지금까지 푼 문제를 문제 단위로 센 값이에요(같은 문제를 여러 번 풀어도 1개, 분석 탭이 생기기 전 기록 포함).</p>' : ''}
     </section>
     <section class="panel ka-card"><div class="ka-title"><b>🎯 오늘의 목표</b><small>오늘 기준 · 하루 ${goal}문제</small></div>
       <div class="ka-goal"><div class="ka-gbar"><i style="width:${gp}%"></i></div><b>${todayAgg.n} / ${goal}</b></div>
@@ -230,7 +230,7 @@ function renderKoAnalysis() {
       ${rec('📚', '푼 문제(중복 제외)', `${solvedQ} / ${nQ}`)}${rec('✅', '맞힌 문제', `${okQ} / ${nQ}`)}${rec('🔢', '누적 풀이', tot.n || vq.reduce((a, x) => a + (x.tries || 0), 0))}
       ${rec('⚡', '하루 최다', bestDay ? `${bestDay[1].n}문제 · ${kaDate(bestDay[0])}` : '-')}${rec('🎖️', '최고 정답률(5문제↑)', bestRate ? `${Math.round((bestRate[1].ok / bestRate[1].n) * 100)}% · ${kaDate(bestRate[0])}` : '-')}${rec('🏅', '만점 미션', `${tot.mp}회`)}</div></section>
     <section class="panel ka-card"><div class="ka-title"><b>🚨 자주 틀리는 문제 TOP 5</b><small>지금까지 기록 전체</small></div>${wrong.length ? wrong.map(([id, w], i) => { const Q = koById(id); return `<div class="ka-wr"><span class="ka-no">${i + 1}</span><span class="ka-wq">${esc(String(Q.q).slice(0, 44))}${String(Q.q).length > 44 ? '…' : ''}<small>${Q.level}급 · ${esc(Q.era)}</small></span><b class="ka-t-lo">${w}회</b><button type="button" class="ka-chip" data-ko="open:${id}">풀기</button></div>`; }).join('') : '<p class="ka-empty">아직 틀린 문제가 없어요 👏</p>'}</section>
-    <p class="ka-foot">분석 기록은 이 탭이 생긴 날부터 쌓여요. 그 전에 푼 문제는 '전체'와 기록실에 문제 단위로 반영돼요.</p></div>`;
+    <p class="ka-foot">분석 기록은 이 탭이 생긴 날부터 쌓여요. 그 전에 푼 문제는 '누적'과 기록실에 문제 단위로 반영돼요.</p></div>`;
   window.scrollTo(0, 0);
 }
 // 풀이 시간 분석: 맞힌 문제 vs 틀린 문제, 급수별 내 시간 vs 고수·하수 기준(제한 시간 대비 비율로 잡은 참고선)
