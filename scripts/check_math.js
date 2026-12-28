@@ -188,6 +188,10 @@ const SPCH = {
 // 보기 문제: 정답 보기의 식을 계산해 확인
 const val = (s) => Function(`return ${s.replace(/×/g, '*').replace(/\^/g, '**')}`)();
 const CH = { 'm1-01-05': 2 ** 3 * 25, 'm1-01-09': 60, 'm1-01-10': 72, 'm1-01-22': gcd(2 ** 3 * 9 * 5, 4 * 27 * 7), 'm1-01-27': lcm(4 * 3, 2 * 9 * 5) };
+// π 답(2026-12-28): '96+28π' → 값 r + p·π 를 [r, p] 로 비교. EXP 쪽은 PI(r, p)
+const PI = (r, p) => ({ r, p });
+const piv = (v) => { const t = String(v).replace(/−/g, '-').replace(/\s/g, ''); if (!t.includes('π')) return null; let r = 0, q = 0; for (const w0 of t.match(/[+-]?[^+-]+/g)) { const w = w0.replace(/^\+/, ''); if (w.endsWith('π')) { const c = w.slice(0, -1); q += c === '' || c === '+' ? 1 : c === '-' ? -1 : num(c); } else r += num(w); } return { r, p: q }; };
+const near = (e, a) => { const x = piv(a); if (e && typeof e === 'object') return !!x && Math.abs(e.r - x.r) < 1e-9 && Math.abs(e.p - x.p) < 1e-9; return !x && Math.abs(e - num(a)) < 1e-9; };
 const num = (v) => { const m = String(v).match(/^(-?\d+(?:\.\d+)?)(?:\/(\d+))?$/); return m ? Number(m[1]) / (m[2] ? Number(m[2]) : 1) : NaN; };
 // 8단원 평면도형의 성질 (2026-12-28): 대각선은 직접 세고, 각은 좌표로 다시 잼
 const diag = (n) => { let c = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (j - i !== 1 && !(i === 0 && j === n - 1)) c++; return c; };
@@ -229,20 +233,58 @@ Object.assign(SPCH_EXTRA, {
   'm1-08-42': (() => { const P = reg(7); let s = 0; for (let k = 0; k < 7; k++) s += ANG(P[(k + 2) % 7], P[k], P[(k + 5) % 7]); return Math.round(s) + '°'; })(),
   'm1-08-45': (() => { let hit = 0, N = 0; const h = 0.01; for (let x = h / 2; x < 10; x += h) for (let y = h / 2; y < 6; y += h) { N++; const cx = Math.min(Math.max(x, 1), 9), cy = Math.min(Math.max(y, 1), 5); const onBand = (cx === x && cy === y) ? (x < 2 || x > 8 || y < 2 || y > 4) : Math.hypot(x - cx, y - cy) <= 1; if (onBand) hit++; } const area = hit * h * h; return Math.abs(area - (44 + Math.PI)) < 0.05 ? '(44 + π) cm²' : 'area ' + area; })(),
 });
+// 9단원 입체도형 (2026-12-28): 공식은 따로 짜서 계산
+const cylS = (r, h) => PI(2 * Math.PI * 0 + 0, 2 * r * r + 2 * r * h), cylV = (r, h) => PI(0, r * r * h), coneV = (r, h) => PI(0, r * r * h / 3), coneS = (r, l) => PI(0, r * r + r * l);
+const sphS = (r) => PI(0, 4 * r * r), sphV = (r) => PI(0, 4 / 3 * r ** 3);
+const poly = { prism: (n) => [n + 2, 3 * n, 2 * n], pyr: (n) => [n + 1, 2 * n, n + 1], frus: (n) => [n + 2, 3 * n, 2 * n] };   // [면, 모서리, 꼭짓점]
+const PLATO = { 4: [4, 6, 4], 6: [6, 12, 8], 8: [8, 12, 6], 12: [12, 30, 20], 20: [20, 30, 12] };   // 면수: [면, 모서리, 꼭짓점] — 아래에서 면 모양·모이는 수로 다시 셈
+Object.entries({ 4: [3, 3], 6: [4, 3], 8: [3, 4], 12: [5, 3], 20: [3, 5] }).forEach(([f, [s, k]]) => { const e = f * s / 2, v = f * s / k; if (PLATO[f][1] !== e || PLATO[f][2] !== v || v - e + +f !== 2) throw new Error('정다면체 표 ' + f); });
+const frustV = (r1, r2, h) => { const H = h * r2 / (r2 - r1); return PI(0, (r2 * r2 * H - r1 * r1 * (H - h)) / 3); };
+Object.assign(EXP, {
+  'm1-09-01': poly.pyr(6)[1] + poly.pyr(6)[2], 'm1-09-03': poly.frus(range(3, 30).find((n) => poly.frus(n)[1] === 24))[0], 'm1-09-06': PLATO[12][2] + PLATO[20][1],
+  'm1-09-08': (() => { const F = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]; let e = 0; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) if (F[i].every((x, k) => x + F[j][k] !== 0 || x === 0)) e++; return e; })(),
+  'm1-09-12': 2 * 3 * 5, 'm1-09-13': PI(0, 2 * 3), 'm1-09-14': PI(0, 2 * 4), 'm1-09-15': 360 * 3 / 12, 'm1-09-16': (2 * 10 * 216 / 360) / 2,
+  'm1-09-17': 2 * (5 * 4 + 5 * 7 + 4 * 7), 'm1-09-18': cylS(4, 7), 'm1-09-19': 2 * (3 * 4 / 2) + (3 + 4 + 5) * 8, 'm1-09-20': PI(2 * 6 * 5, 2 * (36 * 120 / 360) + (2 * 6 * 120 / 360) * 5),
+  'm1-09-21': (3 + 7) * 4 / 2 * 10, 'm1-09-22': cylV(5, 6), 'm1-09-23': cylS(3, 72 / 9), 'm1-09-24': PI(0, (25 - 9) * 10),
+  'm1-09-25': 36 + 4 * (6 * 8 / 2), 'm1-09-26': coneV(3, 7), 'm1-09-27': coneS(5, 9), 'm1-09-28': frustV(3, 6, 6), 'm1-09-29': 6 ** 3 - (6 * 6 / 2) * 6 / 3,
+  'm1-09-30': sphS(3), 'm1-09-31': PI(0, sphV(6).p / 2), 'm1-09-32': PI(0, sphS(4).p / 2 + 16),
+  'm1-09-33': (() => { let s = 0; const N = 6, cut = (x, y, z) => x >= 4 && y >= 4 && z >= 4, inn = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < N && y < N && z < N && !cut(x, y, z);   // 단위 정육면체로 쌓아 겉면 세기
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) if (inn(x, y, z)) for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) if (!inn(x + a, y + b, z + c)) s++; return s; })(),
+  'm1-09-34': (36 * 4) / sphV(3).p, 'm1-09-35': (() => { const t = 360 * 2.5 / 15 * Math.PI / 180; return Math.round(2 * 15 * Math.sin(t / 2) * 1e9) / 1e9; })(),
+  'm1-09-36': (() => { const r = Math.cbrt(54 / 2); return sphV(r); })(), 'm1-09-37': frustV(2, 5, 4),
+  'm1-09-38': (() => { const n = range(3, 30).find((n) => poly.frus(n)[0] === 9); return poly.frus(n)[1] + poly.frus(n)[2]; })(), 'm1-09-39': cylV(60 / (2 * 10), 10),
+  'm1-09-40': (() => { const r = 8 * 135 / 360; return coneS(r, 8); })(), 'm1-09-41': PI(0, sphS(6).p * 3 / 4 + 2 * 36 / 2),
+  'm1-09-43': (() => { let w = 0; const h = 0.01; for (let x = h / 2; x < 10; x += h) for (let z = h / 2; z < 8; z += h) if (z < 8 - 0.8 * x) w += h * h; return Math.round((360 - w * 6) * 10) / 10; })(),
+  'm1-09-44': (() => { let n = 0; const h = 0.05; for (let x = -3 + h / 2; x < 3; x += h) for (let y = -3 + h / 2; y < 3; y += h) for (let z = -3 + h / 2; z < 3; z += h) if (Math.abs(x) + Math.abs(y) + Math.abs(z) <= 3) n++; return Math.round(n * h ** 3); })(),
+  'm1-09-46': (() => { const L = range(1, 50).find((L) => (L - 3) * 4 === L * 2); return PI(0, 4 + 16 + 4 * L - 2 * (L - 3)); })(),
+});
+Object.assign(SPCH_EXTRA, {
+  'm1-09-42': 12 * 5 / 3 + '개',
+  'm1-09-45': (() => { const V = 2 * (25 - 9) + 2 * 5 * 5 + 2 * 3 * 5; return V + 'π cm²'; })(),
+});
+// 모두 고르기 정답(번호, 0부터): 보기마다 참/거짓을 따로 적어 둔다
+const MS = {
+  'm1-09-04': [true, false, poly.frus(5)[2] === 2 * 5, false, poly.frus(5)[0] === 5 + 1].flatMap((v, i) => (v ? [i] : [])),
+  'm1-09-07': [true, true, PLATO[6][2] === PLATO[8][2], PLATO[4][1] === 6, 60 * 6 < 360].flatMap((v, i) => (!v ? [i] : [])),
+  'm1-09-11': [true, false, false, true, false].flatMap((v, i) => (v ? [i] : [])),
+};
 let bad = 0, n = 0;
 for (const [id, v] of Object.entries({ ...SPCH, ...SPCH_EXTRA })) { n++; const p = Object.values(MA_CONTENT).flatMap((C) => C.problems).find((q) => q.id === id);
   const got = p ? String(p.ch[p.a]).replace('−', '-') : null; if (got !== String(v).replace('−', '-')) { bad++; console.log('스페셜 보기 정답 다름', id, got, v); } }
 for (const [u, C] of Object.entries(MA_CONTENT)) for (const p of C.problems) {
   n++;
-  if (p.ch) {
+  if (p.ms) {   // 모두 고르기: 정답 번호 배열 + MS 에 적은 정답과 같아야
+    if (!Array.isArray(p.a) || p.a.length < 2 || p.a.some((i) => !(i >= 0 && i < p.ch.length))) { bad++; console.log('모두 고르기 번호 오류', p.id); }
+    if (MS[p.id] == null) console.log('모두 고르기 확인 없음', p.id); else if (MS[p.id].join() !== [...p.a].sort().join()) { bad++; console.log('모두 고르기 정답 다름', p.id, p.a, MS[p.id]); }
+  } else if (p.ch) {
     if (!(p.a >= 0 && p.a < p.ch.length)) { bad++; console.log('보기 번호 오류', p.id); }
     if (CH[p.id] != null && val(p.ch[p.a]) !== CH[p.id]) { bad++; console.log('보기 정답 값 다름', p.id, p.ch[p.a], CH[p.id]); }
   } else if (EXP[p.id] == null) console.log('검산식 없음', p.id);
-  else if (Math.abs(EXP[p.id] - num(p.a)) > 1e-9) { bad++; console.log('정답 다름', p.id, p.a, '계산', EXP[p.id]); }
+  else if (!near(EXP[p.id], p.a)) { bad++; console.log('정답 다름', p.id, p.a, '계산', EXP[p.id]); }
   if (!C.types.some((t) => t[0] === p.t)) { bad++; console.log('유형 없음', p.id); }
 }
-const pos = {}; for (const [u, C] of Object.entries(MA_CONTENT)) { const q = {}; C.problems.filter((p) => p.ch).forEach((p) => { pos[p.a] = (pos[p.a] || 0) + 1; q[p.a] = (q[p.a] || 0) + 1; }); console.log(u, '보기 정답 위치', JSON.stringify(q)); }
+const pos = {}; for (const [u, C] of Object.entries(MA_CONTENT)) { const q = {}; C.problems.filter((p) => p.ch && !p.ms).forEach((p) => { pos[p.a] = (pos[p.a] || 0) + 1; q[p.a] = (q[p.a] || 0) + 1; }); console.log(u, '보기 정답 위치', JSON.stringify(q)); }
 // 숫자 답 문제의 id 중복·형식
-const ids = new Set(); for (const C of Object.values(MA_CONTENT)) for (const p of C.problems) { if (ids.has(p.id)) { bad++; console.log('id 중복', p.id); } ids.add(p.id); if (!p.ch && Number.isNaN(num(p.a))) { bad++; console.log('답 형식', p.id, p.a); } if (!p.hint || p.hint.length !== 3 || !p.sol || !p.sol.length) { bad++; console.log('힌트·풀이', p.id); } }
+const ids = new Set(); for (const C of Object.values(MA_CONTENT)) for (const p of C.problems) { if (ids.has(p.id)) { bad++; console.log('id 중복', p.id); } ids.add(p.id); if (!p.ch && Number.isNaN(num(p.a)) && !piv(p.a)) { bad++; console.log('답 형식', p.id, p.a); } if (!p.hint || p.hint.length !== 3 || !p.sol || !p.sol.length) { bad++; console.log('힌트·풀이', p.id); } }
 console.log(`문제 ${n}개 · 오류 ${bad}개 · 보기 정답 위치`, pos);
 process.exit(bad ? 1 : 0);

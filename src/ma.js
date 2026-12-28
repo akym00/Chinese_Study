@@ -38,7 +38,17 @@ function maNum(v) {
   const m = t.match(/^(-?)(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/); if (!m) return null;
   const x = Number(m[2]) / (m[3] ? Number(m[3]) : 1); return m[1] ? -x : x;
 }
-const maSame = (a, b) => { const x = maNum(a), y = maNum(b); return x != null && y != null && isFinite(x) && Math.abs(x - y) < 1e-9; };
+// π 가 들어간 답(2026-12-28, 9단원): '96+28π', '18π', '153/4π', '-π+2' → {r: 수 부분, p: π 의 계수}. π 가 없으면 null
+function maPiVal(v) {
+  const t = String(v).replace(/−/g, '-').replace(/\s/g, ''); if (!t.includes('π')) return null;
+  const terms = t.match(/[+-]?[^+-]+/g); if (!terms || terms.join('') !== t) return null; let r = 0, pc = 0;
+  for (const w0 of terms) { const w = w0.replace(/^\+/, ''); if (w.endsWith('π')) { const c = w.slice(0, -1); const k = c === '' ? 1 : c === '-' ? -1 : maNum(c); if (k == null) return null; pc += k; }
+    else { const k = maNum(w); if (k == null) return null; r += k; } }
+  return { r, p: pc };
+}
+const maVal = (v) => maPiVal(v) || (maNum(v) == null ? null : { r: maNum(v), p: 0 });
+const maSame = (a, b) => { const x = maVal(a), y = maVal(b); return !!x && !!y && isFinite(x.r) && Math.abs(x.r - y.r) < 1e-9 && Math.abs(x.p - y.p) < 1e-9; };
+const maPiOn = (p) => !!(p && ((MA_CONTENT[p.u] || {}).pi || String(p.a).includes('π')));   // π·+ 단추를 보일 단원(답에 π 가 없는 문제에도 보여 답을 드러내지 않게)
 /* 그림(문제·개념의 fig): {k:'line', min, max, pts:[[값, '이름']]} 수직선 · {k:'plane', r, pts:[[x, y, '이름']], f:['ax' 계수 | {inv:a}], poly:[[x,y]…]} 좌표평면
    · {k:'graph', xs:[x축 눈금 끝, 간격], ys:[…], xl, yl, pts:[[x,y]…]} 1사분면 꺾은선(시간-거리 등) */
 function maFig(f) {
@@ -78,7 +88,10 @@ function maFig(f) {
       else if (s[0] === 'sec') { const [, cx, cy, r, a1, a2] = s, pt = (d) => `${(cx + r * Math.cos(d * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.sin(d * Math.PI / 180)).toFixed(1)}`;
         g += `<path d="M${cx} ${cy}L${pt(a1)}A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 0 ${pt(a2)}Z" ${st}/>`; }
       else if (s[0] === 'poly') g += `<polygon points="${s[1].map((q) => xy(q).join(',')).join(' ')}" ${st}/>`;
-      else if (s[0] === 'path') g += `<path d="${s[1]}" ${st}/>`; });
+      else if (s[0] === 'path') g += `<path d="${s[1]}" ${st}/>`;
+      // 입체(2026-12-28, 9단원): ['ell', cx, cy, rx, ry, 칠] 타원 · ['half', cx, cy, rx, ry, 'f'(앞=아래 반)|'b'(뒤=위 반, 점선)] 밑면의 반쪽
+      else if (s[0] === 'ell') g += `<ellipse cx="${s[1]}" cy="${s[2]}" rx="${s[3]}" ry="${s[4]}" ${st}/>`;
+      else if (s[0] === 'half') { const [, cx, cy, rx, ry, w] = s; g += `<path d="M${cx - rx} ${cy}A${rx} ${ry} 0 0 ${w === 'b' ? 1 : 0} ${cx + rx} ${cy}" fill="none" ${w === 'b' ? 'stroke="#8a93a3" stroke-width="1.3" stroke-dasharray="4 3"' : 'stroke="#1d2433" stroke-width="1.5"'}/>`; } });
     (f.line || []).forEach(([a, b]) => { g += ext(a, b, true); });
     (f.ray || []).forEach(([a, b]) => { g += ext(a, b, false); });
     (f.seg || []).forEach(([a, b]) => { g += sg(a, b, 'stroke="#1d2433" stroke-width="1.6"'); });
@@ -101,6 +114,22 @@ function maFig(f) {
     Object.entries(P).forEach(([n, [x, y]]) => { if (n[0] === '_') return; const [dx, dy] = OFF[lab[n] || 'n']; g += `<circle cx="${x}" cy="${y}" r="3" fill="#1d2433"/>` + txt(x + dx, y + dy, n, dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle', '#c2551b', 13); });
     (f.txt || []).forEach(([x, y, t]) => { g += txt(x, y, t, 'middle', '#1d2433', 13); });
     return `<svg class="ma-fig" viewBox="0 -14 ${W} ${H + 30}" role="img" aria-label="도형">${g}</svg>`;
+  }
+  if (f.k === 'hist') {   // 히스토그램·도수분포다각형(2026-12-28): x0 첫 계급의 시작, w 계급의 크기, f 도수[], ym·yd 세로 끝·간격, bars(기본 true)·poly, f2 둘째 다각형(점선), names [첫째, 둘째], xl·yl, tx [[계급 번호, 글]], torn [시작 x, 끝 x, 찢긴 높이]
+    const n = f.f.length, H = 200, L = 40, B = 172, R = W - 16, T = 16, x1 = f.x0 + f.w * (n + (f.poly || f.f2 ? 1 : 0)), xs = f.poly || f.f2 ? f.x0 - f.w : f.x0;
+    const X = (x) => L + 8 + ((x - xs) / (x1 - xs)) * (R - L - 8), Y = (y) => B - (y / f.ym) * (B - T); let g = '';
+    for (let y = f.yd; y <= f.ym + 1e-9; y += f.yd) g += `<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="#eceff4"/>` + txt(L - 5, Y(y) + 4, Math.round(y * 100) / 100, 'end', '#5a6475', 10);
+    if (f.bars !== false) f.f.forEach((v, i) => { const a = X(f.x0 + i * f.w), b = X(f.x0 + (i + 1) * f.w); g += `<rect x="${a}" y="${Y(v)}" width="${b - a}" height="${B - Y(v)}" fill="#dfe6f3" stroke="#5a6d90" stroke-width="1"/>`; });
+    const poly = (arr, st) => { const pts = [[f.x0 - f.w / 2, 0], ...arr.map((v, i) => [f.x0 + (i + 0.5) * f.w, v]), [f.x0 + (n + 0.5) * f.w, 0]]; return `<polyline points="${pts.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" ${st}/>` + pts.map(([x, y]) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="2.6" fill="${st.includes('dash') ? '#e9822f' : '#2b5fd9'}"/>`).join(''); };
+    if (f.poly) g += poly(f.f, 'stroke="#2b5fd9" stroke-width="2"');
+    if (f.f2) g += poly(f.f2, 'stroke="#e9822f" stroke-width="2" stroke-dasharray="5 3"');
+    (f.tx || []).forEach(([i, t]) => { g += txt((X(f.x0 + i * f.w) + X(f.x0 + (i + 1) * f.w)) / 2, B - 10, t, 'middle', '#c2551b', 13); });
+    if (f.torn) { const [a, b, h] = f.torn, xa = X(a), xb = X(b), yb = Y(h); let d = `M${xa} ${T - 6}L${xb} ${T - 6}L${xb} ${yb}`; const k = 8; for (let i = 1; i <= k; i++) d += `L${(xb - (xb - xa) * i / k).toFixed(1)} ${(yb + (i % 2 ? 9 : -5)).toFixed(1)}`; g += `<path d="${d}Z" fill="#fff" stroke="#b9c1cf" stroke-width="1"/>`; }
+    for (let i = 0; i <= n; i++) { const x = f.x0 + i * f.w; g += txt(X(x), B + 14, Math.round(x * 100) / 100, 'middle', '#5a6475', 10); }
+    g += `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#1d2433"/><line x1="${L}" y1="${B}" x2="${L}" y2="${T - 6}" stroke="#1d2433"/>` + txt(L - 5, B + 14, '0', 'end', '#1d2433', 10);
+    g += txt(R, B + 28, f.xl || '', 'end', '#1d2433', 11) + txt(L - 4, T - 9, f.yl || '(명)', 'start', '#1d2433', 11);
+    if (f.names) g += `<rect x="${R - 120}" y="${T - 2}" width="120" height="20" rx="4" fill="#fff" stroke="#d6dbe4"/><line x1="${R - 114}" y1="${T + 8}" x2="${R - 96}" y2="${T + 8}" stroke="#2b5fd9" stroke-width="2"/>` + txt(R - 92, T + 12, f.names[0], 'start', '#1d2433', 10) + `<line x1="${R - 58}" y1="${T + 8}" x2="${R - 40}" y2="${T + 8}" stroke="#e9822f" stroke-width="2" stroke-dasharray="5 3"/>` + txt(R - 36, T + 12, f.names[1], 'start', '#1d2433', 10);
+    return `<svg class="ma-fig" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="그래프">${g}</svg>`;
   }
   if (f.k === 'graph') {
     const H = 210, L = 40, B = 180, R = W - 14, T = 14, [xm, xd] = f.xs, [ym, yd] = f.ys, X = (x) => L + (x / xm) * (R - L), Y = (y) => B - (y / ym) * (B - T); let g = '';
@@ -282,6 +311,29 @@ const MA_GEN = {
     T7: () => { const a = maPick([12, 18, 24, 30, 36, -12, -18, -24, -36]), ds = []; for (let d = -12; d <= 12; d++) if (d && a % d === 0) ds.push(d); const x1 = maPick(ds); let x2 = maPick(ds); if (x2 === x1) x2 = -x1;
       return { t: 'T7', lv: 1, q: `y 가 x 에 반비례하고, x = ${x1} 일 때 y = ${a / x1} 이다. x = ${x2} 일 때 y 의 값을 구하시오.`, a: a / x2, hint: ['y = a/x 로 놓아요.', 'a = xy', `a = ${x1} × (${a / x1}) = ${a}`], sol: [`a = ${a} → y = ${a}/x`, `x = ${x2} → y = ${a / x2}`] }; },
   },
+  'm1-09': {   // 2026-12-28 · π 답은 문자열 'kπ'
+    T1: () => { const n = maRnd(3, 12), nm = { 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠', 8: '팔', 9: '구', 10: '십', 11: '십일', 12: '십이' }[n], k = maPick(['기둥', '뿔', '뿔대']);
+      const v = { 기둥: [n + 2, 3 * n, 2 * n], 뿔: [n + 1, 2 * n, n + 1], 뿔대: [n + 2, 3 * n, 2 * n] }[k], w = maRnd(0, 2), W = ['면', '모서리', '꼭짓점'];
+      return { t: 'T1', lv: 1, q: `${nm}각${k}의 ${W[w]}의 개수를 구하시오.`, a: v[w], hint: [`n각${k}: 면 ${k === '뿔' ? 'n + 1' : 'n + 2'} · 모서리 ${k === '뿔' ? '2n' : '3n'} · 꼭짓점 ${k === '뿔' ? 'n + 1' : '2n'}`, `n = ${n}`, `${W[w]}의 식에 ${n} 을 넣어요.`], sol: [`${nm}각${k}의 ${W[w]}: ${v[w]}개`] }; },
+    T4: () => { const r = maRnd(2, 9), l = maPick([...Array(24)].map((_, i) => i + 3).filter((l) => l > r && (360 * r) % l === 0)), x = (360 * r) / l;
+      return Math.random() < 0.5
+        ? { t: 'T4', lv: 2, q: `모선의 길이가 ${l} cm, 밑면의 반지름의 길이가 ${r} cm 인 원뿔의 옆면인 부채꼴의 중심각의 크기를 구하시오.`, a: x, hint: ['호의 길이 = 밑면의 둘레', `2π × ${l} × x/360 = 2π × ${r}`, `x = 360 × ${r}/${l}`], sol: [`x = 360 × ${r}/${l} = ${x}`] }
+        : { t: 'T4', lv: 1, q: `모선의 길이가 ${l} cm, 밑면의 반지름의 길이가 ${r} cm 인 원뿔의 전개도에서 옆면인 부채꼴의 호의 길이를 구하시오. (단위 cm)`, a: `${2 * r}π`, hint: ['호의 길이 = 밑면의 둘레', '원의 둘레 = 2πr', `2π × ${r}`], sol: [`2π × ${r} = ${2 * r}π (cm)`] }; },
+    T5: () => { const a = maRnd(2, 9), b = maRnd(2, 9), c = maRnd(2, 12), S = 2 * (a * b + a * c + b * c);
+      return { t: 'T5', lv: 1, q: `가로 ${a} cm, 세로 ${b} cm, 높이 ${c} cm 인 직육면체의 겉넓이를 구하시오. (단위 cm²)`, a: S, hint: ['마주 보는 면끼리 합동', `${a} × ${b}, ${a} × ${c}, ${b} × ${c}`, '각각 2배'], sol: [`2 × (${a * b} + ${a * c} + ${b * c}) = ${S} (cm²)`] }; },
+    T6: () => { const r = maRnd(2, 7), h = maRnd(2, 12), v = r * r * h;
+      return Math.random() < 0.5
+        ? { t: 'T6', lv: 1, q: `밑면의 반지름의 길이가 ${r} cm, 높이가 ${h} cm 인 원기둥의 부피를 구하시오. (단위 cm³)`, a: `${v}π`, hint: ['원기둥의 부피 = πr²h', `π × ${r}² × ${h}`, `${r * r}π × ${h}`], sol: [`π × ${r * r} × ${h} = ${v}π (cm³)`] }
+        : { t: 'T6', lv: 2, q: `밑면의 반지름의 길이가 ${r} cm 이고 부피가 ${v}π cm³ 인 원기둥의 높이를 구하시오. (단위 cm)`, a: h, hint: ['부피 = 밑넓이 × 높이', `밑넓이 = ${r * r}π`, `${v}π ÷ ${r * r}π`], sol: [`${r * r}π × h = ${v}π → h = ${h} (cm)`] }; },
+    T7: () => { const r = maRnd(2, 8), h = 3 * maRnd(1, 5), l = r + maRnd(2, 9);
+      return Math.random() < 0.5
+        ? { t: 'T7', lv: 1, q: `밑면의 반지름의 길이가 ${r} cm, 높이가 ${h} cm 인 원뿔의 부피를 구하시오. (단위 cm³)`, a: `${(r * r * h) / 3}π`, hint: ['뿔의 부피 = (1/3) × 밑넓이 × 높이', `밑넓이 = ${r * r}π`, `1/3 × ${r * r}π × ${h}`], sol: [`1/3 × ${r * r}π × ${h} = ${(r * r * h) / 3}π (cm³)`] }
+        : { t: 'T7', lv: 1, q: `밑면의 반지름의 길이가 ${r} cm, 모선의 길이가 ${l} cm 인 원뿔의 겉넓이를 구하시오. (단위 cm²)`, a: `${r * r + r * l}π`, hint: ['겉넓이 = 밑넓이 + 옆넓이', '원뿔의 옆넓이 = πrl', `${r * r}π + π × ${r} × ${l}`], sol: [`${r * r}π + ${r * l}π = ${r * r + r * l}π (cm²)`] }; },
+    T8: () => { const r = maPick([3, 6, 9, 3, 6]), k = maRnd(0, 1);
+      return k
+        ? { t: 'T8', lv: 1, q: `반지름의 길이가 ${r} cm 인 구의 부피를 구하시오. (단위 cm³)`, a: `${(4 * r ** 3) / 3}π`, hint: ['구의 부피 = (4/3)πr³', `r³ = ${r ** 3}`, `4/3 × ${r ** 3}π`], sol: [`4/3 × π × ${r ** 3} = ${(4 * r ** 3) / 3}π (cm³)`] }
+        : { t: 'T8', lv: 1, q: `반지름의 길이가 ${r} cm 인 구의 겉넓이를 구하시오. (단위 cm²)`, a: `${4 * r * r}π`, hint: ['구의 겉넓이 = 4πr²', `r² = ${r * r}`, `4 × ${r * r}π`], sol: [`4π × ${r * r} = ${4 * r * r}π (cm²)`] }; },
+  },
 };
 const maNz = (m) => { const v = maRnd(1, m); return Math.random() < 0.5 ? -v : v; };
 const maSg = (n) => `(${n > 0 ? '+' : ''}${n})`;
@@ -305,7 +357,22 @@ function maToday() {
       if (!items.includes(p) && seen[maTK(u, maTypeConcept(u, p.t))]) items.push(p);
     }
   }
-  return { u, concept, review, items: items.map((p) => ({ ...p, u })) };
+  // 정답률로 길 나누기(2026-12-28, 교재의 기초/실력 TEST 방식): 이 단원 첫 도전 8문제 이상부터
+  // 60% 미만 = 기초 다지기(새 문제 2 + 틀린 유형 숫자 바꿔 2) · 60% 이상 = 실력(새 문제 하나를 아직 안 푼 심화로)
+  const done = C.problems.filter((p) => !p.sp && !p.sv && q[p.id] && q[p.id].n), path = { n: done.length };
+  if (done.length >= 8) {
+    path.rate = Math.round((done.filter((p) => (q[p.id].f ?? q[p.id].ok)).length / done.length) * 100);
+    if (path.rate < 60) {
+      const wt = [...new Set(done.filter((p) => !(q[p.id].f ?? q[p.id].ok)).sort((a, b) => q[b.id].at - q[a.id].at).map((p) => p.t))].filter((t) => MA_GEN[u] && MA_GEN[u][t]);
+      const pool = wt.length ? wt : Object.keys(MA_GEN[u] || {});   // 틀린 유형에 숫자 바꾸기가 없으면 그 단원의 다른 유형으로
+      if (pool.length && items.length) { path.k = 'basic'; path.own = !!wt.length; items = items.slice(0, 2); for (let i = 0; i < 2; i++) items.push({ ...maGen(u, pool[i % pool.length]), basic: true }); }
+    } else {
+      path.k = 'adv';
+      const h = fresh.find((p) => p.lv === 3 && !items.includes(p) && seen[maTK(u, maTypeConcept(u, p.t))]);
+      if (h && items.length >= 4 && !items.some((p) => p.lv === 3)) { items[items.length - 1] = h; path.hard = true; }
+    }
+  }
+  return { u, concept, review, path, items: items.map((p) => (p.gen ? p : { ...p, u })) };
 }
 
 /* ---- 홈 ---- */
@@ -317,7 +384,7 @@ function renderMaHome() {
     ? `<div class="ma-today done"><b>✅ 오늘의 15분 완료!</b><p class="muted">${d.n}문제 · 정답 ${d.ok}개. 더 풀고 싶으면 「단원」에서 유형별로 연습하세요.</p>
        <div class="ma-done-btns"><button type="button" class="ma-soft" data-ma="more">✏️ 숫자 바꿔 5문제 더</button>${n || T.concept ? `<button type="button" class="ma-soft next" data-ma="today">다음 일차 풀기 ›</button>` : ''}</div></div>`
     : n || T.concept
-      ? `<div class="ma-today"><small>오늘의 15분 · 중${U.g} ${U.n}단원</small>
+      ? `<div class="ma-today"><small>오늘의 15분 · 중${U.g} ${U.n}단원</small>${T.path.k === 'basic' ? `<span class="ma-path basic">🌱 기초 다지기 · 첫 도전 정답률 ${T.path.rate}% → ${T.path.own ? '틀린 유형을' : '기본 계산을'} 숫자 바꿔 한 번 더</span>` : T.path.k === 'adv' ? `<span class="ma-path">🚀 실력 길 · 정답률 ${T.path.rate}%${T.path.hard ? ' → 심화 1문제 섞음' : ''}</span>` : ''}
         <ul class="ma-plan">${T.concept ? `<li>📘 개념: <b>${esc(maC(u).concepts.find((c) => c.id === T.concept).title)}</b></li>` : ''}
           ${T.review.length ? `<li>🔁 복습 문제 <b>${T.review.length}개</b></li>` : ''}
           ${T.items.length ? `<li>✏️ 새 문제 <b>${T.items.length}개</b> · ${esc(maTypeName(u, T.items[0].t))}</li>` : ''}</ul>
@@ -493,31 +560,36 @@ function maShow() {
   el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span><span class="ms-tm" id="ms-tm" title="풀이 시간 / 목표 시간">⏱ 0:00 / ${maClock(maLim(p))}</span><button type="button" class="ms-rot" aria-label="가로 보기">⟳ 가로</button><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
     <div class="ms-body"><section class="ms-q">
       <div class="ms-meta">${p.rv ? `<span class="rv">🔁 복습 · ${(MA_UNITS.find((x) => x.id === p.u) || {}).n || ''}단원 · 전에 틀린 문제</span>` : ''}<span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.sp ? '<span class="sp">⭐ 스페셜</span>' : ''}${p.sv ? '<span class="sv">✍️ 서술형</span>' : ''}${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
-      <div class="ms-text">${maFmt(p.q)}</div>${maFig(p.fig)}${p.sv ? '<p class="ms-svn">풀이장에 풀이 과정을 쓰고, 최종 답을 입력하면 모범 답안과 채점 기준이 나와요.</p>' : ''}
+      <div class="ms-text">${maFmt(p.q)}</div>${p.ms ? `<p class="ms-msn">☑️ 알맞은 것을 <b>모두</b> 고르세요 · 정답 ${p.a.length}개</p>` : ''}${maFig(p.fig)}${p.sv ? '<p class="ms-svn">풀이장에 풀이 과정을 쓰고, 최종 답을 입력하면 모범 답안과 채점 기준이 나와요.</p>' : ''}
       ${p.ch ? `<div class="ms-ch">${p.ch.map((c, i) => `<button type="button" data-ch="${i}"><span class="no">${'①②③④⑤'[i]}</span><span class="tx">${maFmt(c)}</span></button>`).join('')}</div>`
         : `<button type="button" class="ms-ans" id="ms-ans">${p.sv ? '최종 답' : '답'} <b id="ms-val">입력</b></button>`}
       <div class="ms-hints"></div><div class="ms-res"></div>
       <div class="ms-act"><button type="button" class="ms-hint">💡 힌트</button>${p.ch ? '<button type="button" class="ms-ok" disabled>확인</button>' : ''}</div>
     </section><section class="ms-pad"></section></div>
     <div class="ms-kp" hidden><div class="ms-kpv"><span id="ms-kpv"></span><button type="button" data-k="close" aria-label="닫기">⌄</button></div>
-      <div class="ms-keys">${['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '.', '−', '0'].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="ok" class="ok">확인</button></div></div>`;
+      <div class="ms-keys">${(maPiOn(p) ? ['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '.', '−', '0', '+', 'π'] : ['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '.', '−', '0']).map((k) => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="ok" class="ok${maPiOn(p) ? ' wide' : ''}">확인</button></div></div>`;
   MS.pad = maPad(el.querySelector('.ms-pad'), { strokes: (maPads()[p.id] || {}).s || [] });
   el.querySelector('.ms-x').onclick = () => maClose();
   maRotWire(el, () => MS && MS.pad);
   el.querySelector('.ms-fold').onclick = (e) => { el.classList.toggle('fold'); e.target.textContent = el.classList.contains('fold') ? '문제 ▾' : '문제 ▴'; setTimeout(() => MS && MS.pad && MS.pad.resize(), 30); };
   el.querySelector('.ms-hint').onclick = () => maHint();
-  el.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => { if (MS.done) return; MS.pick = +b.dataset.ch; el.querySelectorAll('[data-ch]').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('.ms-ok').disabled = false; }; });
+  el.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => { if (MS.done) return; const i = +b.dataset.ch;
+    if (p.ms) { const s = new Set(MS.pick || []); s.has(i) ? s.delete(i) : s.add(i); MS.pick = [...s]; b.classList.toggle('on', s.has(i)); el.querySelector('.ms-ok').disabled = !s.size; return; }
+    MS.pick = i; el.querySelectorAll('[data-ch]').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('.ms-ok').disabled = false; }; });
   const ok = el.querySelector('.ms-ok'); if (ok) ok.onclick = () => maCheck();
   const ans = el.querySelector('#ms-ans'); if (ans) ans.onclick = () => { if (!MS.done) maKeypad(true); };
   el.querySelector('.ms-kp').addEventListener('click', (e) => {
     const k = e.target.closest('[data-k]'); if (!k) return; const v = k.dataset.k;
     if (v === 'close') return maKeypad(false);
-    if (v === 'ok') { if (maNum(MS.input) != null) { maKeypad(false); maCheck(); } return; }
+    if (v === 'ok') { if (maVal(MS.input) != null) { maKeypad(false); maCheck(); } return; }
+    const pi = maPiOn(p), term = MS.input.split(/[+-]/).pop(), endOp = /[+-]$/.test(MS.input) || !MS.input;
     if (v === '⌫') MS.input = MS.input.slice(0, -1);
-    else if (v === '−') MS.input = MS.input.startsWith('-') ? MS.input.slice(1) : '-' + MS.input;
-    else if (v === '/') { if (MS.input.replace('-', '') && !MS.input.includes('/') && !MS.input.endsWith('.')) MS.input += '/'; }
-    else if (v === '.') { const last = MS.input.split('/').pop(); if (!last.includes('.')) MS.input += (last ? '' : '0') + '.'; }
-    else if (MS.input.replace('-', '').length < 9) MS.input += v;
+    else if (v === '−') { if (!pi) MS.input = MS.input.startsWith('-') ? MS.input.slice(1) : '-' + MS.input; else if (endOp) { if (!MS.input.endsWith('-')) MS.input = MS.input.replace(/\+$/, '') + '-'; } else if (!/[/.]$/.test(MS.input)) MS.input += '-'; }
+    else if (v === '+') { if (!endOp && !/[/.]$/.test(MS.input)) MS.input += '+'; }
+    else if (v === 'π') { if (!term.includes('π') && !/[/.]$/.test(MS.input)) MS.input += 'π'; }
+    else if (v === '/') { if (term && !term.includes('/') && !term.endsWith('.') && !term.includes('π')) MS.input += '/'; }
+    else if (v === '.') { const last = term.split('/').pop(); if (!last.includes('.') && !term.includes('π')) MS.input += (last ? '' : '0') + '.'; }
+    else if (!term.includes('π') && MS.input.replace('-', '').length < (pi ? 16 : 9)) MS.input += v;
     el.querySelector('#ms-kpv').innerHTML = maFmt(MS.input); el.querySelector('#ms-val').innerHTML = MS.input ? maFmt(MS.input) : '입력';
   });
 }
@@ -549,7 +621,7 @@ function maCheck() {
   const p = MS.list[MS.i], el = document.querySelector('.ma-solve');
   if (MS.secFirst == null) MS.secFirst = MS.sec;
   if (p.sv) return maSvGrade(p);
-  const right = p.ch ? MS.pick === p.a : maSame(MS.input, p.a);
+  const right = p.ms ? maChOk(p, MS.pick) : p.ch ? MS.pick === p.a : maSame(MS.input, p.a);
   MS.tries++;
   if (MS.tries === 1) maRecord(p, right);
   else if (right) maRecordRetry(p);
@@ -557,11 +629,11 @@ function maCheck() {
   if (typeof sfx === 'function') sfx(right ? 'ma-yes' : 'ma-no');   // 딩동댕 / 땡
   if (right) {
     MS.done = true; if (MS.tries === 1) MS.res.push(1); else MS.res.push(0); maTimeDone(p, MS.tries === 1);
-    el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', +b.dataset.ch === p.a));
+    el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', maChIs(p, +b.dataset.ch)));
     res.innerHTML = `<div class="ms-r ok"><b>⭕ 정답!</b>${MS.tries > 1 ? ' <small>(다시 풀어 맞혔어요)</small>' : ''}</div>`;
     maSolution(res);
   } else if (MS.tries === 1) {
-    if (p.ch) el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('wrong', +b.dataset.ch === MS.pick));
+    if (p.ch) el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('wrong', p.ms ? (MS.pick || []).includes(+b.dataset.ch) && !maChIs(p, +b.dataset.ch) : +b.dataset.ch === MS.pick));
     res.innerHTML = `<div class="ms-r no"><b>✗ 아쉬워요.</b> 풀이장을 다시 보며 한 번 더 풀어 볼까요?<div class="ms-rb"><button type="button" id="ms-retry">다시 풀기</button><button type="button" id="ms-show">풀이 보기</button></div></div>`;
     if (!MS.hints) maHint();
     res.querySelector('#ms-retry').onclick = () => { res.innerHTML = ''; MS.pick = null; MS.input = ''; el.querySelectorAll('[data-ch]').forEach((b) => b.classList.remove('on', 'wrong')); const ok = el.querySelector('.ms-ok'); if (ok) ok.disabled = true; const v = el.querySelector('#ms-val'); if (v) v.textContent = '입력'; };
@@ -569,11 +641,14 @@ function maCheck() {
   } else { MS.done = true; MS.res.push(0); maTimeDone(p, false); maReveal(p, res); }
   maResShow(res);
 }
+// 모두 고르기(ms): a = 정답 번호 배열, 빠짐도 더함도 없어야 정답
+const maChIs = (p, i) => (p.ms ? p.a.includes(i) : p.a === i);
+const maChOk = (p, pick) => Array.isArray(pick) && pick.length === p.a.length && pick.every((i) => p.a.includes(i));
 function maResShow(res) { const r = res && res.querySelector('.ms-r'); if (r) requestAnimationFrame(() => r.scrollIntoView({ block: 'end', behavior: 'smooth' })); }   // 결과 박스가 가려져 있으면 보이게
 function maReveal(p, res) {
   const el = document.querySelector('.ma-solve');
-  el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', +b.dataset.ch === p.a));
-  res.innerHTML = `<div class="ms-r no"><b>정답: ${p.ch ? '①②③④⑤'[p.a] + ' ' + maFmt(p.ch[p.a]) : maFmt(String(p.a))}</b> <small>오답노트에 넣었어요</small></div>`;
+  el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('right', maChIs(p, +b.dataset.ch)));
+  res.innerHTML = `<div class="ms-r no"><b>정답: ${p.ms ? p.a.map((i) => '①②③④⑤'[i]).join(', ') : p.ch ? '①②③④⑤'[p.a] + ' ' + maFmt(p.ch[p.a]) : maFmt(String(p.a))}</b> <small>오답노트에 넣었어요</small></div>`;
   maSolution(res);
 }
 /* 서술형: 최종 답은 자동, 풀이 과정은 채점 기준을 보며 스스로 체크 → 만점이면 정답으로 기록 */

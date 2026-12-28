@@ -2351,3 +2351,9 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ma-tbpick span { font-weight: 700; color: var(--ma); white-space: nowrap; font-size: 15px; }
 .ma-tbpick select { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px; border-radius: 10px; border: 1px solid #cfd8e6; background: #f8fafd; color: var(--ma); }
 .ma-tbg { display: grid; gap: 6px; } .ma-tbg h4 { margin: 8px 0 0; font-size: 14px; color: #4b5a70; }
+/* 중학수학 π 답·모두 고르기(2026-12-28) */
+.ma-solve .ms-keys button.ok.wide { grid-column: 1 / -1 !important; grid-row: auto !important; padding: 9px 0; }
+.ms-keys [data-k="π"], .ms-keys [data-k="+"] { color: #2b5fd9; }
+.ms-msn { margin: 8px 0 2px; font-size: 14px; color: #2b5fd9; } .ms-msn b { color: #c2551b; }
+.ma-path { display: block; width: fit-content; margin: 6px 0 4px; padding: 3px 10px; border-radius: 999px; font-size: 13px; background: #eef3fb; color: #2f4b72; }
+.ma-path.basic { background: #fff3e6; color: #a6531a; }
