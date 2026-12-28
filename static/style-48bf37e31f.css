@@ -2324,7 +2324,8 @@ body.zh-ink #app .row button#start.primary{font-size:var(--t-sub);font-weight:70
 .ma-soft { flex: 1; min-height: 52px; padding: 12px 10px; border: 1px solid #dfe6f2; border-radius: 16px; font-size: 16px; font-weight: 700; color: var(--ma);
   background: linear-gradient(180deg, #ffffff 0%, #eef3fb 100%);
   box-shadow: inset 0 1px 0 #fff, 0 3px 0 #d9e2f0, 0 6px 14px rgba(36, 54, 79, .08); transition: transform .12s, box-shadow .12s; }
-.ma-soft.next { color: #fff; border-color: #f4a564; background: linear-gradient(180deg, #f6a35c 0%, #e9822f 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 0 #f0b98a, 0 6px 14px rgba(233, 130, 47, .22); }
+/* 다음 일차: 앱의 남색(--ma) 계열 — 아래 「오늘 복습할 문제」(연한 주황)와 대비, 위 흰 버튼의 남색 글씨와 같은 계열로 조화 */
+.ma-soft.next { color: #fff; border-color: #4a6a96; background: linear-gradient(180deg, #4a6d9c 0%, #2f4b72 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 3px 0 #b8c7dd, 0 6px 14px rgba(47, 75, 114, .2); }
 .ma-soft:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #d9e2f0, 0 2px 6px rgba(36, 54, 79, .08); }
-.ma-soft.next:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 0 #f0b98a, 0 2px 6px rgba(233, 130, 47, .2); }
+.ma-soft.next:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 0 #b8c7dd, 0 2px 6px rgba(47, 75, 114, .18); }
