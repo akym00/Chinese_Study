@@ -21,7 +21,7 @@ const maC = (uid) => MA_CONTENT[uid];
 const maTypeName = (uid, t) => ((maC(uid).types.find((x) => x[0] === t) || [])[1] || t);
 const maTypeConcept = (uid, t) => (maC(uid).types.find((x) => x[0] === t) || [])[2];
 const maUnitOf = (p) => p.u || p.id.slice(0, 5);
-const maAll = () => Object.entries(MA_CONTENT).flatMap(([u, C]) => C.problems.map((p) => ({ ...p, u })));
+const maAll = () => [...Object.entries(MA_CONTENT).flatMap(([u, C]) => C.problems.map((p) => ({ ...p, u }))), ...(typeof MA_MIX !== 'undefined' ? MA_MIX.map((p) => ({ ...p })) : [])];   // MA_MIX: 단원 통합 고난도(평가 전용, u 는 대표 단원)
 const maById = (id) => maAll().find((p) => p.id === id);
 const maTK = (u, t) => `${u}:${t}`;
 
@@ -588,8 +588,8 @@ function maShow() {
   el.classList.toggle('hasfig', !!p.fig);
   el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span>${MS.exam ? `<span class="ms-tm" id="ms-tm" title="남은 시간">⏱ ${maClock(MS.left)}</span>` : `<span class="ms-tm" id="ms-tm" title="풀이 시간 / 목표 시간">⏱ 0:00 / ${maClock(maLim(p))}</span>`}<button type="button" class="ms-rot" aria-label="가로 보기">⟳ 가로</button><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
     <div class="ms-body"><section class="ms-q">
-      <div class="ms-meta">${p.rv ? `<span class="rv">🔁 복습 · ${(MA_UNITS.find((x) => x.id === p.u) || {}).n || ''}단원 · 전에 틀린 문제</span>` : ''}<span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.sp ? '<span class="sp">⭐ 스페셜</span>' : ''}${p.sv ? '<span class="sv">✍️ 서술형</span>' : ''}${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
-      <div class="ms-text">${maFmt(p.q)}</div>${p.ms ? `<p class="ms-msn">☑️ 알맞은 것을 <b>모두</b> 고르세요 · 정답 ${p.a.length}개</p>` : ''}${maFig(p.fig)}${p.sv ? '<p class="ms-svn">풀이장에 풀이 과정을 쓰고, 최종 답을 입력하면 모범 답안과 채점 기준이 나와요.</p>' : ''}
+      <div class="ms-meta">${p.rv ? `<span class="rv">🔁 복습 · ${(MA_UNITS.find((x) => x.id === p.u) || {}).n || ''}단원 · 전에 틀린 문제</span>` : ''}<span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.sp ? '<span class="sp">⭐ 스페셜</span>' : ''}${p.sv ? '<span class="sv">✍️ 서술형</span>' : ''}${p.mix ? `<span class="sp">🔗 단원 통합 · ${p.mix.map((u) => maUnit(u).n).join('·')}단원</span>` : ''}${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
+      <div class="ms-text">${maFmt(p.q)}</div>${p.ms ? `<p class="ms-msn">☑️ 알맞은 것을 <b>모두</b> 고르세요 · 정답 ${p.a.length}개</p>` : ''}${maFig(p.fig)}${p.sv ? `<p class="ms-svn">${MS.exam ? '풀이장에 풀이 과정을 쓰고 최종 답을 적으세요. 제출한 뒤 채점 기준을 보며 스스로 채점해요.' : '풀이장에 풀이 과정을 쓰고, 최종 답을 입력하면 모범 답안과 채점 기준이 나와요.'}</p>` : ''}
       ${p.ch ? `<div class="ms-ch">${p.ch.map((c, i) => `<button type="button" data-ch="${i}"><span class="no">${'①②③④⑤'[i]}</span><span class="tx">${maFmt(c)}</span></button>`).join('')}</div>`
         : `<button type="button" class="ms-ans" id="ms-ans">${p.sv ? '최종 답' : '답'} <b id="ms-val">입력</b></button>`}
       <div class="ms-hints"></div><div class="ms-res"></div>
@@ -773,16 +773,17 @@ function maFinish() {
 /* ---- 평가(2026-12-28): 중간평가·학기평가·종합평가 ----
    시험처럼: 힌트 없이 모든 문제에 답을 적고(이전·다음·번호로 오가며 고칠 수 있음) 「제출하기」로 한꺼번에 채점.
    문제는 그 범위 단원의 문제 은행에서 매번 새로 뽑는다(단원별 유형 수에 비례, 기본 3 : 실력 5 : 심화 2 정도, 안 푼 문제 먼저). 서술형·스페셜은 빼고, 심화는 시험지처럼 뒤로.
-   배점 기본 3 · 실력 4 · 심화 5 → 100점으로 환산. 채점 결과는 보통 풀이와 같이 기록(틀린 문제는 오답노트). 기록 maS().ex[평가 id] = [{at, sc, n, ok, sec}] 최근 10번 → 서버 maex.
+   서술형·단원 통합(2026-12-28 추가): 학교 시험지처럼 선택형·단답형 70점 + 서술형 30점. 단원 통합 고난도(MA_MIX, 범위 안의 것) 2문항은 선택형 끝에, 서술형은 맨 뒤.
+   제출하면 선택형은 자동 채점, 서술형은 문제마다 최종 답(자동) + 채점 기준을 스스로 체크 → 결과. 배점 기본 3 · 실력 4 · 심화 5 · 통합 6. 채점 결과는 보통 풀이와 같이 기록(틀린 문제는 오답노트). 기록 maS().ex[평가 id] = [{at, sc, n, ok, sec}] 최근 10번 → 서버 maex.
    학기 구분은 2022 개정 교과서의 흔한 배치(1학기 1~5단원: 수와 연산·변화와 관계, 2학기 6~11단원: 도형과 측정·자료와 가능성). */
 const MA_EXAMS = [
-  { id: 'g1-1m', g: 1, sem: 1, name: '1학기 중간평가', units: ['m1-01', 'm1-02', 'm1-03'], n: 20, min: 45 },
-  { id: 'g1-1f', g: 1, sem: 1, name: '1학기 학기평가', units: ['m1-01', 'm1-02', 'm1-03', 'm1-04', 'm1-05'], n: 25, min: 45 },
-  { id: 'g1-2m', g: 1, sem: 2, name: '2학기 중간평가', units: ['m1-06', 'm1-07', 'm1-08'], n: 20, min: 45 },
-  { id: 'g1-2f', g: 1, sem: 2, name: '2학기 학기평가', units: ['m1-06', 'm1-07', 'm1-08', 'm1-09', 'm1-10', 'm1-11'], n: 25, min: 45 },
-  { id: 'g1-all', g: 1, sem: 0, name: '중1 종합평가', units: ['m1-01', 'm1-02', 'm1-03', 'm1-04', 'm1-05', 'm1-06', 'm1-07', 'm1-08', 'm1-09', 'm1-10', 'm1-11'], n: 30, min: 60 },
+  { id: 'g1-1m', g: 1, sem: 1, name: '1학기 중간평가', units: ['m1-01', 'm1-02', 'm1-03'], n: 20, sv: 4, mix: 2, min: 45 },
+  { id: 'g1-1f', g: 1, sem: 1, name: '1학기 학기평가', units: ['m1-01', 'm1-02', 'm1-03', 'm1-04', 'm1-05'], n: 25, sv: 4, mix: 2, min: 45 },
+  { id: 'g1-2m', g: 1, sem: 2, name: '2학기 중간평가', units: ['m1-06', 'm1-07', 'm1-08'], n: 20, sv: 4, mix: 2, min: 45 },
+  { id: 'g1-2f', g: 1, sem: 2, name: '2학기 학기평가', units: ['m1-06', 'm1-07', 'm1-08', 'm1-09', 'm1-10', 'm1-11'], n: 25, sv: 4, mix: 2, min: 45 },
+  { id: 'g1-all', g: 1, sem: 0, name: '중1 종합평가', units: ['m1-01', 'm1-02', 'm1-03', 'm1-04', 'm1-05', 'm1-06', 'm1-07', 'm1-08', 'm1-09', 'm1-10', 'm1-11'], n: 30, sv: 5, mix: 2, min: 60 },
 ];
-const MA_EXPT = { 1: 3, 2: 4, 3: 5 };
+const MA_EXPT = { 1: 3, 2: 4, 3: 5, mix: 6 };   // 선택형·단답형 배점(합쳐서 70점으로 환산), 서술형은 채점 기준 점수 비율로 30점
 const MA_EXLV = [1, 2, 2, 1, 2, 3, 2, 1, 2, 3];   // 기본 3 · 실력 5 · 심화 2
 const maExam = (id) => MA_EXAMS.find((E) => E.id === id);
 const maExamOk = (E) => E.units.every((u) => (maUnit(u) || {}).ready && maC(u));
@@ -790,13 +791,19 @@ const maExamRange = (E) => { const a = maUnit(E.units[0]).n, b = maUnit(E.units[
 const maExamHist = (id) => ((maS().ex || {})[id] || []);
 function maExamBtn(E) {
   const ok = maExamOk(E), h = maExamHist(E.id), best = h.length ? Math.max(...h.map((x) => x.sc)) : null;
-  return `<button type="button" class="ma-ex${ok ? '' : ' lock'}${E.sem ? '' : ' all'}" ${ok ? `data-ma="exam:${E.id}"` : 'disabled'}><span class="ic">${E.sem ? '📝' : '🏆'}</span><span class="t"><b>${esc(E.name)}</b><small>${maExamRange(E)} · ${E.n}문제 · ${E.min}분${ok ? '' : ' · 단원 준비 중'}</small></span>${best != null ? `<em>${best}점<small>${h.length}회</small></em>` : ok ? '<em class="new">도전</em>' : '🔒'}</button>`;
+  return `<button type="button" class="ma-ex${ok ? '' : ' lock'}${E.sem ? '' : ' all'}" ${ok ? `data-ma="exam:${E.id}"` : 'disabled'}><span class="ic">${E.sem ? '📝' : '🏆'}</span><span class="t"><b>${esc(E.name)}</b><small>${maExamRange(E)} · ${E.n}문제(서술형 ${E.sv || 0}) · ${E.min}분${ok ? '' : ' · 단원 준비 중'}</small></span>${best != null ? `<em>${best}점<small>${h.length}회</small></em>` : ok ? '<em class="new">도전</em>' : '🔒'}</button>`;
 }
 function maExamPick(E) {
   const q = maS().q, out = [];
+  const fresh = (c) => { const a1 = c.filter((p) => !q[p.id]), a2 = c.filter((p) => !(q[p.id] && q[p.id].ok)); return a1.length ? a1 : a2.length ? a2 : c; };
+  const mixes = fresh(shuffle((typeof MA_MIX !== 'undefined' ? MA_MIX : []).filter((p) => p.mix.every((u) => E.units.includes(u)))))
+    .sort((a, b) => (E.sem ? 0 : (b.mix.some((u) => maUnit(u).n > 5) && b.mix.some((u) => maUnit(u).n <= 5)) - (a.mix.some((u) => maUnit(u).n > 5) && a.mix.some((u) => maUnit(u).n <= 5)))).slice(0, E.mix || 0).map((p) => ({ ...p }));
+  const svs = [], us = shuffle([...E.units]);   // 서술형: 단원을 돌아가며 하나씩
+  for (let k = 0; svs.length < (E.sv || 0) && k < us.length * 4; k++) { const u = us[k % us.length], c = fresh(maC(u).problems.filter((p) => p.sv && !p.sp && !svs.some((x) => x.id === p.id)).map((p) => ({ ...p, u }))); if (c.length) svs.push(shuffle(c)[0]); }
+  const nObj = E.n - mixes.length - svs.length;
   const tw = E.units.map((u) => maC(u).types.length), T = tw.reduce((a, b) => a + b, 0);
-  const raw = tw.map((w) => (E.n * w) / T), qs = raw.map(Math.floor);
-  raw.map((x, i) => [x - qs[i], i]).sort((a, b) => b[0] - a[0]).slice(0, E.n - qs.reduce((a, b) => a + b, 0)).forEach(([, i]) => qs[i]++);
+  const raw = tw.map((w) => (nObj * w) / T), qs = raw.map(Math.floor);
+  raw.map((x, i) => [x - qs[i], i]).sort((a, b) => b[0] - a[0]).slice(0, nObj - qs.reduce((a, b) => a + b, 0)).forEach(([, i]) => qs[i]++);
   E.units.forEach((u, k) => {
     const ps = shuffle(maC(u).problems.filter((p) => !p.sv && !p.sp).map((p) => ({ ...p, u }))), types = shuffle(maC(u).types.map((t) => t[0])), used = new Set();
     for (let i = 0; i < qs[k]; i++) {
@@ -804,16 +811,16 @@ function maExamPick(E) {
       const cand = (f) => ps.filter((p) => !used.has(p.id) && f(p));
       let c = cand((p) => p.t === t && p.lv === lv); if (!c.length) c = cand((p) => p.t === t); if (!c.length) c = cand((p) => p.lv === lv); if (!c.length) c = cand(() => true);
       if (!c.length) break;
-      const a1 = c.filter((p) => !q[p.id]), a2 = c.filter((p) => !(q[p.id] && q[p.id].ok)), p = (a1.length ? a1 : a2.length ? a2 : c)[0];
+      const p = fresh(c)[0];
       used.add(p.id); out.push(p);
     }
   });
-  return out.sort((a, b) => (a.lv === 3) - (b.lv === 3) || E.units.indexOf(a.u) - E.units.indexOf(b.u) || a.lv - b.lv);
+  return [...out.sort((a, b) => (a.lv === 3) - (b.lv === 3) || E.units.indexOf(a.u) - E.units.indexOf(b.u) || a.lv - b.lv), ...mixes, ...svs];
 }
 async function maExamStart(id) {
   const E = maExam(id); if (!E || !maExamOk(E)) return;
   const h = maExamHist(id);
-  if (!(await askConfirm(`${E.name} (${maExamRange(E)})\n\n${E.n}문제 · ${E.min}분 · 100점 만점\n힌트 없이 모두 푼 뒤 「제출하기」를 누르면 한꺼번에 채점해요.\n이전·다음·번호로 오가며 답을 고칠 수 있어요.${h.length ? `\n\n지난 기록: ${h.slice(-3).map((x) => x.sc + '점').join(' → ')}` : ''}`, { ok: '시작하기', no: '취소' }))) return;
+  if (!(await askConfirm(`${E.name} (${maExamRange(E)})\n\n${E.n}문제 · ${E.min}분 · 100점 만점\n선택형·단답형 ${E.n - (E.sv || 0)}문제(70점, 단원 통합 고난도 ${E.mix || 0}문제 포함) + 서술형 ${E.sv || 0}문제(30점)\n힌트 없이 모두 푼 뒤 「제출하기」를 누르면 채점해요. 서술형은 풀이장에 풀이를 쓰고 최종 답을 적은 뒤, 제출하고 채점 기준을 보며 스스로 채점해요.\n이전·다음·번호로 오가며 답을 고칠 수 있어요.${h.length ? `\n\n지난 기록: ${h.slice(-3).map((x) => x.sc + '점').join(' → ')}` : ''}`, { ok: '시작하기', no: '취소' }))) return;
   const list = maExamPick(E);
   maSolve(list, { title: E.name, exam: E, ans: [], esec: [], left: E.min * 60, used: 0, back: () => go('roadmap') });
 }
@@ -851,15 +858,52 @@ async function maExamSubmit(auto) {
   if (!MS || MS.over) return;
   MS.over = true;
   if (MS.pad) { maPadSave(MS.list[MS.i]?.id, MS.pad.strokes()); MS.pad.destroy(); MS.pad = null; }
-  const E = MS.exam, by = {}; let pts = 0, tot = 0;
-  const rs = MS.list.map((p, i) => {
-    const a = MS.ans[i], right = a == null ? false : p.ms ? maChOk(p, a) : p.ch ? a === p.a : maSame(a, p.a), w = MA_EXPT[p.lv] || 4;
+  const E = MS.exam; let pts = 0, tot = 0;
+  MS.rs = MS.list.map((p, i) => {
+    const a = MS.ans[i], right = a == null ? false : p.ms ? maChOk(p, a) : p.ch ? a === p.a : maSame(a, p.a);
+    if (p.sv) return right;   // 서술형: 최종 답만 여기서, 나머지는 채점 화면에서
+    const w = p.mix ? MA_EXPT.mix : MA_EXPT[p.lv] || 4;
     tot += w; if (right) pts += w;
     MS.secFirst = MS.esec[i] || 0; MS.sec = MS.secFirst; maRecord(p, right);
-    const b = by[p.u] = by[p.u] || { n: 0, ok: 0 }; b.n++; if (right) b.ok++;
     return right;
   });
-  const sc = Math.round((100 * pts) / tot), ok = rs.filter(Boolean).length, n = rs.length;
+  MS.obj = { pts, tot };
+  if (MS.list.some((p) => p.sv)) return maExamSvPage();
+  maExamResult();
+}
+// 서술형 채점(제출 뒤): 문제마다 내 최종 답(자동) + 채점 기준 체크
+function maExamSvPage() {
+  const el = document.querySelector('.ma-solve'); el.className = 'ma-solve'; document.body.classList.remove('ma-rot');
+  const items = MS.list.map((p, i) => [p, i]).filter(([p]) => p.sv);
+  el.innerHTML = `<div class="ms-top"><b>서술형 채점 · ${esc(MS.exam.name)}</b><span></span></div>
+    <div class="ms-end ma-exr ex-svg"><div class="ms-endc">
+      <p class="muted small">선택형·단답형은 채점했어요. 서술형 ${items.length}문제는 모범 답안과 채점 기준을 보며 <b>내 풀이장에 있는 것만</b> 체크하세요. 풀이장은 이 기기에 남아 있어요.</p>
+      ${items.map(([p, i]) => { const right = MS.rs[i], ap = p.ap || 2; return `<div class="ex-sv" data-i="${i}"><p class="q"><b>${i + 1}.</b> ${maFmt(p.q)}</p>${maFig(p.fig)}
+        <p class="${right ? 'ok' : 'no'}">내 최종 답: <b>${MS.ans[i] == null ? '(안 적음)' : maFmt(String(MS.ans[i]))}</b> ${right ? '⭕' : `✗ · 정답 ${maFmt(String(p.a))}`}</p>
+        <div class="ms-sol"><b>모범 답안</b><ol>${p.sol.map((l) => `<li>${maFmt(l)}</li>`).join('')}</ol></div>
+        <div class="ms-rub">${(p.rb || []).map(([t, pt], k) => `<label><input type="checkbox" data-rb="${k}"><span>${maFmt(t)}</span><em>${pt}점</em></label>`).join('')}
+          <label class="auto"><input type="checkbox" ${right ? 'checked' : ''} disabled><span>최종 답 (자동 채점)</span><em>${ap}점</em></label><p class="ex-svs"></p></div></div>`; }).join('')}
+      <button type="button" class="ma-go" id="ex-svdone">채점 완료 · 결과 보기</button></div></div>`;
+  const score = (box) => { const p = MS.list[+box.dataset.i]; return [...box.querySelectorAll('[data-rb]')].reduce((s, c) => s + (c.checked ? p.rb[+c.dataset.rb][1] : 0), 0) + (MS.rs[+box.dataset.i] ? p.ap || 2 : 0); };
+  const show = () => el.querySelectorAll('.ex-sv').forEach((b) => { b.querySelector('.ex-svs').textContent = `${score(b)} / ${maSvTotal(MS.list[+b.dataset.i])}점`; });
+  el.querySelectorAll('[data-rb]').forEach((c) => { c.onchange = show; }); show();
+  el.querySelector('#ex-svdone').onclick = () => {
+    let r = 0;
+    el.querySelectorAll('.ex-sv').forEach((b) => {
+      const i = +b.dataset.i, p = MS.list[i], sc = score(b), st = maSvTotal(p), full = sc === st;
+      r += sc / st; MS.rs[i] = full;
+      MS.secFirst = MS.esec[i] || 0; MS.sec = MS.secFirst; maRecord(p, full);
+      const q = maS().q[p.id]; if (q) { q.sc = sc; q.st = st; }
+    });
+    MS.svr = r / items.length; save();
+    maExamResult();
+  };
+}
+function maExamResult() {
+  const E = MS.exam, by = {}, rs = MS.rs, mixOk = [0, 0];
+  MS.list.forEach((p, i) => { if (p.mix) { mixOk[1]++; if (rs[i]) mixOk[0]++; return; } const b = by[p.u] = by[p.u] || { n: 0, ok: 0 }; b.n++; if (rs[i]) b.ok++; });
+  const hasSv = MS.svr != null, objSc = MS.obj.tot ? MS.obj.pts / MS.obj.tot : 0;
+  const sc = Math.round(hasSv ? 70 * objSc + 30 * MS.svr : 100 * objSc), ok = rs.filter(Boolean).length, n = rs.length;
   const m = maS(), h = (m.ex = m.ex || {})[E.id] = m.ex[E.id] || [];
   const prev = h.length ? Math.max(...h.map((x) => x.sc)) : null;
   h.push({ at: Date.now(), sc, n, ok, sec: MS.used }); if (h.length > 10) h.splice(0, h.length - 10);
@@ -876,9 +920,10 @@ async function maExamSubmit(auto) {
       <div class="ex-sc">${sc}<i>점</i></div>
       <p>${n}문제 중 ${ok}개 정답 · 걸린 시간 ${maClock(MS.used)}${prev != null ? ` · ${sc > prev ? `최고 기록 ${prev}점 → <b class="up">${sc}점</b>` : `최고 ${prev}점`}` : ''}</p>
       <p class="muted">${msg}</p>
-      <table class="ma-tbl ex-by"><thead><tr><th>단원</th><th>맞힌 문제</th><th>정답률</th></tr></thead><tbody>${E.units.filter((u) => by[u]).map((u) => { const b = by[u], r = Math.round((100 * b.ok) / b.n); return `<tr class="${r < 60 ? 'low' : ''}"><td>${maUnit(u).n}. ${esc(maUnit(u).name)}</td><td>${b.ok} / ${b.n}</td><td>${r}%</td></tr>`; }).join('')}</tbody></table>
-      <div class="ex-grid">${rs.map((r, i) => `<span class="${r ? 'o' : 'x'}">${i + 1}</span>`).join('')}</div>
-      ${wrong.length ? `<p class="muted small">틀린 ${wrong.length}문제는 오답노트에 넣었어요.</p><button type="button" class="ma-go" id="ex-redo">틀린 문제 풀이 보며 다시 풀기</button>` : ''}
+      ${hasSv ? `<p class="small">선택형·단답형 <b>${Math.round(70 * objSc)}</b> / 70점 · 서술형 <b>${Math.round(30 * MS.svr)}</b> / 30점</p>` : ''}
+      <table class="ma-tbl ex-by"><thead><tr><th>단원</th><th>맞힌 문제</th><th>정답률</th></tr></thead><tbody>${E.units.filter((u) => by[u]).map((u) => { const b = by[u], r = Math.round((100 * b.ok) / b.n); return `<tr class="${r < 60 ? 'low' : ''}"><td>${maUnit(u).n}. ${esc(maUnit(u).name)}</td><td>${b.ok} / ${b.n}</td><td>${r}%</td></tr>`; }).join('')}${mixOk[1] ? `<tr class="${mixOk[0] < mixOk[1] ? 'low' : ''}"><td>🔗 단원 통합</td><td>${mixOk[0]} / ${mixOk[1]}</td><td>${Math.round((100 * mixOk[0]) / mixOk[1])}%</td></tr>` : ''}</tbody></table>
+      <div class="ex-grid">${rs.map((r, i) => `<span class="${r ? 'o' : 'x'}${MS.list[i].sv ? ' sv' : ''}" title="${MS.list[i].sv ? '서술형' : ''}">${i + 1}</span>`).join('')}</div>
+      ${wrong.length ? `<p class="muted small">틀린 ${wrong.length}문제(서술형은 만점이 아닌 것)는 오답노트에 넣었어요.</p><button type="button" class="ma-go" id="ex-redo">틀린 문제 풀이 보며 다시 풀기</button>` : ''}
       <button type="button" class="ma-sub" id="ex-done">확인</button></div></div>`;
   const done = () => maClose(() => go('roadmap'));
   el.querySelector('.ms-x').onclick = done; el.querySelector('#ex-done').onclick = done;

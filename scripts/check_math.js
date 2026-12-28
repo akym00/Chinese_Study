@@ -1,7 +1,7 @@
 // 중학 수학 문제 정답 검산: 숫자 답을 따로 계산해 src/ma-data.js 와 대조한다.  node scripts/check_math.js
 const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'ma-data.js'), 'utf8');
-const { MA_CONTENT } = new Function(src + '; return { MA_CONTENT };')();
+const { MA_CONTENT, MA_MIX } = new Function(src + '; return { MA_CONTENT, MA_MIX };')();
 const isP = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
 const gcd = (a, b) => (b ? gcd(b, a % b) : a), lcm = (a, b) => (a / gcd(a, b)) * b;
 const ndiv = (n) => { let c = 0; for (let d = 1; d <= n; d++) if (n % d === 0) c++; return c; };
@@ -311,6 +311,20 @@ Object.assign(SPCH_EXTRA, {
   'm1-10-42': String((7 * 10 - (13 - 3)) / 10),
   'm1-10-45': (() => { const f = PB('m1-10-45').fig; let h = 0, p = 0; f.f.forEach((v) => (h += v * f.w)); const pts = [0, ...f.f, 0]; for (let i = 0; i + 1 < pts.length; i++) p += (pts[i] + pts[i + 1]) / 2 * f.w; return Math.abs(h - p) < 1e-9 ? 'S₁ = S₂' : '?'; })(),
 });
+// 단원 통합 고난도(평가 전용, 2026-12-28): 따로 다시 계산
+const MIXEXP = {
+  'm1-x-01': (() => { const a = range(-5, 3).sort((x, y) => Math.abs(y) - Math.abs(x))[0], b = gcd(24, 36); return a * a + 2 * a * b - b; })(),
+  'm1-x-02': (() => { const n = range(1, 20).find((n) => ndiv(2 ** n * 3 * 25) === 24); return 3 * n - 2 * (n - 4); })(),
+  'm1-x-03': (() => { const a = range(-50, 50).find((x) => near(0.3 * (x - 2), x / 2 + 0.4)); return a * a - a; })(),
+  'm1-x-04': (() => { const x = 6 / 3, X = x - 5, Y = 4 - x; return X > 0 ? (Y > 0 ? 1 : 4) : (Y > 0 ? 2 : 3); })(),
+  'm1-x-05': (() => { const a = -6 / 2; return a + 9 / a; })(),
+  'm1-x-06': (() => { const n = 5 + 3; return (180 * (n - 2)) / (2 * (6 - 1)); })(),
+  'm1-x-07': (() => { const n = range(1, 30).find((x) => { const s = [x, x + 3, 11].sort((p, q) => p - q); return s[2] < s[0] + s[1]; }); return 360 / n; })(),
+  'm1-x-08': PI(0, 4 * (20 - 12) ** 2),
+  'm1-x-09': 360 * 14 / 40, 'm1-x-10': (20 * 72 + 30 * 77) / 50,
+  'm1-x-11': (42 - 18) / 6,
+  'm1-x-12': (() => { const x = 21 / 6, v = [x, 2 * x, 3 * x + 1, 10].sort((p, q) => p - q); return (v[1] + v[2]) / 2; })(),
+};
 // 모두 고르기 정답(번호, 0부터): 보기마다 참/거짓을 따로 적어 둔다
 const MS = {
   'm1-09-04': [true, false, poly.frus(5)[2] === 2 * 5, false, poly.frus(5)[0] === 5 + 1].flatMap((v, i) => (v ? [i] : [])),
@@ -339,5 +353,10 @@ for (const [u, C] of Object.entries(MA_CONTENT)) for (const p of C.problems) {
 const pos = {}; for (const [u, C] of Object.entries(MA_CONTENT)) { const q = {}; C.problems.filter((p) => p.ch && !p.ms).forEach((p) => { pos[p.a] = (pos[p.a] || 0) + 1; q[p.a] = (q[p.a] || 0) + 1; }); console.log(u, '보기 정답 위치', JSON.stringify(q)); }
 // 숫자 답 문제의 id 중복·형식
 const ids = new Set(); for (const C of Object.values(MA_CONTENT)) for (const p of C.problems) { if (ids.has(p.id)) { bad++; console.log('id 중복', p.id); } ids.add(p.id); if (!p.ch && Number.isNaN(num(p.a)) && !piv(p.a)) { bad++; console.log('답 형식', p.id, p.a); } if (!p.hint || p.hint.length !== 3 || !p.sol || !p.sol.length) { bad++; console.log('힌트·풀이', p.id); } }
+for (const p of MA_MIX) { n++;
+  if (!p.hint || p.hint.length !== 3 || !p.sol || !p.sol.length) { bad++; console.log('힌트·풀이 오류', p.id); }
+  if (!MA_CONTENT[p.u] || !MA_CONTENT[p.u].types.some((t) => t[0] === p.t) || !p.mix.every((u) => MA_CONTENT[u])) { bad++; console.log('통합 문제 단원·유형 오류', p.id); }
+  if (MIXEXP[p.id] == null || !near(MIXEXP[p.id], p.a)) { bad++; console.log('통합 문제 정답 다름', p.id, p.a, MIXEXP[p.id]); }
+  if (ids.has(p.id)) { bad++; console.log('id 중복', p.id); } ids.add(p.id); }
 console.log(`문제 ${n}개 · 오류 ${bad}개 · 보기 정답 위치`, pos);
 process.exit(bad ? 1 : 0);

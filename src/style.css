@@ -2387,3 +2387,9 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ex-grid .o { background: #e3f4ea; color: #2f9e5b; } .ex-grid .x { background: #fde8e6; color: #d2453b; }
 .ma-solve .ms-end.ma-exr { overflow-y: auto; align-items: start; min-height: 0; -webkit-overflow-scrolling: touch; }
 .ma-exr .ex-by th, .ma-exr .ex-by td:not(:first-child) { white-space: nowrap; }
+.ex-svg .ms-endc { text-align: left; }
+.ex-sv { border: 1px solid #e3e7ef; border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; background: #fbfcfe; }
+.ex-sv .q { margin: 0; font-size: 14.5px; line-height: 1.55; white-space: pre-line; } .ex-sv p.ok b { color: #2f9e5b; } .ex-sv p.no { color: #d2453b; }
+.ex-sv .ms-rub label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; } .ex-sv .ms-rub em { margin-left: auto; font-style: normal; color: #5a6475; white-space: nowrap; }
+.ex-sv .ex-svs { margin: 4px 0 0; text-align: right; font-weight: 700; color: #24364f; }
+.ex-grid .sv { outline: 2px dashed #b9c7e6; outline-offset: -2px; }
