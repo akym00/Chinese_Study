@@ -14,6 +14,9 @@ const maLim = (p) => p.lim || MA_LIM[p.lv] || 180;
 const maClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 const maMin = (sec) => (sec >= 60 ? `${Math.round(sec / 60)}분` : `${Math.round(sec)}초`);
 const maUnit = (id) => MA_UNITS.find((u) => u.id === id);
+// 내 교과서(2026-12-28): maS().tb = MA_TB id. maTbOf(u) → {tb, k(대단원 번호), name, label: '미래엔 Ⅲ. 문자와 식'} 또는 null(고르지 않았거나 중2·3)
+const maTb = () => (typeof MA_TB !== 'undefined' && MA_TB.find((t) => t.id === maS().tb)) || null;
+function maTbOf(u) { const t = maTb(); if (!t) return null; const k = t.u.findIndex((g) => g.includes(u)); return k < 0 ? null : { tb: t, k, name: t.n[k], label: `${t.pub} ${MA_ROMAN[k]}. ${t.n[k]}` }; }
 const maC = (uid) => MA_CONTENT[uid];
 const maTypeName = (uid, t) => ((maC(uid).types.find((x) => x[0] === t) || [])[1] || t);
 const maTypeConcept = (uid, t) => (maC(uid).types.find((x) => x[0] === t) || [])[2];
@@ -167,13 +170,14 @@ function maSummary() {
     pct: total ? Math.round((ids.length / total) * 100) : 0, unit: maCurUnit(), streak: maStreak() };
 }
 // 서버 저장용(cloud.js 가 부름)
-function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt }; }
+function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt, matb: [m.tb || '', m.tbAt || 0] }; }   // matb: 내 교과서 [id, 바꾼 때]
 function maMerge(st) {   // 다른 기기 기록 합치기: 문제마다 더 나중(at) 것
   if (!st) return false;
   const m = maS(); let ch = false;
   Object.entries(st.maq || {}).forEach(([id, v]) => { const c = m.q[id]; if (!c || (v.at || 0) > (c.at || 0)) { m.q[id] = v; ch = true; } });
   Object.entries(st.madays || {}).forEach(([d, v]) => { const c = m.days[d]; if (!c || (v.n || 0) > (c.n || 0)) { m.days[d] = v; ch = true; } });
   Object.entries(st.maseen || {}).forEach(([k, v]) => { if (!m.seen[k]) { m.seen[k] = v; ch = true; } });
+  if (Array.isArray(st.matb) && (st.matb[1] || 0) > (m.tbAt || 0)) { if (st.matb[0]) m.tb = st.matb[0]; else delete m.tb; m.tbAt = st.matb[1]; ch = true; }
   Object.entries(st.matt || {}).forEach(([k, v]) => { if (!m.tt[k] || (v.length > m.tt[k].length)) { m.tt[k] = v; ch = true; } });
   Object.entries(st.matm || {}).forEach(([k, v]) => { if (!m.tm[k] || (v.length > m.tm[k].length)) { m.tm[k] = v; ch = true; } });
   return ch;
@@ -322,7 +326,7 @@ function renderMaHome() {
         <button type="button" class="ma-sub" data-ma="more">✏️ 숫자 바꿔 5문제</button></div>`;
   app.innerHTML = `<section class="ma-home">
     <div class="ma-hero"><div class="ma-ring" style="--p:${st.pct}"><b>${st.pct}%</b></div>
-      <div><small>중${U.g} · ${esc(U.area)}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
+      <div><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
     ${todayHTML}
     ${due ? `<button type="button" class="ma-due" data-ma="review">🔁 오늘 복습할 문제 <b>${due}개</b> ›</button>` : ''}
     <div class="stats-row ko-one"><div class="stat"><b>${sm.streak}</b>연속 학습일</div><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.rate == null ? '-' : sm.rate + '%'}</b>첫 도전 정답률</div></div>
@@ -366,17 +370,20 @@ function maPracticeType(u, t) {
 function renderMaRoadmap() {
   ++viewToken; hideTip(); session = null; maNav();
   const cur = maCurUnit();
-  app.innerHTML = `<section class="ma-units">${[1, 2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map((u) => {
-    const st = u.ready && maC(u.id) ? maUnitStat(u.id) : null;
-    return `<button type="button" class="ma-u${st ? '' : ' lock'}${u.id === cur ? ' cur' : ''}" ${st ? `data-ma="unit:${u.id}"` : 'disabled'}><span class="n">${u.n}</span><span class="t"><b>${esc(u.name)}</b><small>${esc(u.area)}${st ? ` · ${st.done}/${st.total}문제` : ' · 준비 중'}</small></span>${st ? `<i style="--p:${st.pct}"></i>` : '🔒'}</button>`;
-  }).join('')}</div>`).join('')}
-  <p class="muted small">2022 개정 교육과정의 중학교 단원 순서예요. 단원은 차례로 채워 가요.</p></section>`;
+  const btn = (u) => { const st = u.ready && maC(u.id) ? maUnitStat(u.id) : null;
+    return `<button type="button" class="ma-u${st ? '' : ' lock'}${u.id === cur ? ' cur' : ''}" ${st ? `data-ma="unit:${u.id}"` : 'disabled'}><span class="n">${u.n}</span><span class="t"><b>${esc(u.name)}</b><small>${esc(u.area)}${st ? ` · ${st.done}/${st.total}문제` : ' · 준비 중'}</small></span>${st ? `<i style="--p:${st.pct}"></i>` : '🔒'}</button>`; };
+  const tb = maTb(), pick = `<label class="ma-tbpick"><span>📚 내 교과서</span><select id="ma-tb"><option value="">고르지 않음 (앱 단원 순서)</option>${MA_TB.map((t) => `<option value="${t.id}"${t.id === maS().tb ? ' selected' : ''}>${esc(t.pub)} (${esc(t.au)}) · ${t.u.length}대단원</option>`).join('')}</select></label>`;
+  const g1 = tb ? tb.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(tb.n[k])}</h4><div class="ma-ulist">${ids.map((id) => btn(maUnit(id))).join('')}</div></div>`).join('')
+    : `<div class="ma-ulist">${MA_UNITS.filter((u) => u.g === 1).map(btn).join('')}</div>`;
+  app.innerHTML = `<section class="ma-units">${pick}<h3>중1${tb ? ` · ${esc(tb.pub)} 교과서` : ''}</h3>${g1}${[2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map(btn).join('')}</div>`).join('')}
+  <p class="muted small">${tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 중2·3 은 아직 앱 단원 순서예요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요.'}</p></section>`;
+  app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
 function renderMaUnit(u) {
   ++viewToken; hideTip(); session = null; maNav();
   const U = maUnit(u), C = maC(u), st = maUnitStat(u), q = maS().q;
   app.innerHTML = `<section class="ma-unit">
-    <div class="ma-uhead"><small>중${U.g} · ${esc(U.area)}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
+    <div class="ma-uhead"><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
     <h3>📘 개념</h3><div class="ma-clist">${C.concepts.map((c, i) => `<button type="button" data-ma="concept:${u}:${c.id}" class="${maS().seen[maTK(u, c.id)] ? 'seen' : ''}"><span>${i + 1}</span>${esc(c.title)}</button>`).join('')}</div>
     <h3>✏️ 유형별 문제</h3><div class="ma-tlist">${C.types.map(([t, nm]) => { const ps = C.problems.filter((p) => p.t === t), ok = ps.filter((p) => q[p.id] && q[p.id].ok).length, ms = maMastery(u, t);
       return `<button type="button" data-ma="type:${u}:${t}"><span class="ms ms${ms}">${MA_MS[ms]}</span><b>${esc(nm)}</b><small>${ok}/${ps.length}${MA_GEN[u] && MA_GEN[u][t] ? ' · 숫자 바꿔 연습' : ''}</small></button>`; }).join('')}</div>

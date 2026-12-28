@@ -16,6 +16,7 @@ const MA_UNITS = [
   { id: 'm1-08', g: 1, n: 8, area: '도형과 측정', name: '평면도형의 성질' },
   { id: 'm1-09', g: 1, n: 9, area: '도형과 측정', name: '입체도형의 성질' },
   { id: 'm1-10', g: 1, n: 10, area: '자료와 가능성', name: '자료의 정리와 해석' },
+  { id: 'm1-11', g: 1, n: 11, area: '자료와 가능성', name: '통계적 문제해결' },   // 2026-12-28: 교과서 중단원 「통계적 문제해결」(질문 → 자료 수집 → 정리 → 해석)
   // ── 중2 ──
   { id: 'm2-01', g: 2, n: 1, area: '수와 연산', name: '유리수와 순환소수' },
   { id: 'm2-02', g: 2, n: 2, area: '변화와 관계', name: '식의 계산' },
@@ -35,6 +36,23 @@ const MA_UNITS = [
   { id: 'm3-06', g: 3, n: 6, area: '도형과 측정', name: '원의 성질' },
   { id: 'm3-07', g: 3, n: 7, area: '자료와 가능성', name: '대푯값과 산포도·상관관계' },
 ];
+// 내 교과서(2026-12-28, 2022 개정 중1 검정 9종): 대단원 → 앱 단원. 고르면 단원 목록을 그 교과서의 대단원으로 묶어 보여 준다(중1만, 중2·3 은 그대로).
+//  6대단원형은 중단원 이름이 앱 단원과 같고, 8대단원형은 중단원이 없다. 문자와 식+일차방정식, 기본 도형+작도와 합동은 모든 교과서가 한 대단원으로 묶는다.
+const MA_TB6 = [['m1-01', 'm1-02'], ['m1-03', 'm1-04'], ['m1-05'], ['m1-06', 'm1-07'], ['m1-08', 'm1-09'], ['m1-10', 'm1-11']];
+const MA_TB8 = [['m1-01'], ['m1-02'], ['m1-03', 'm1-04'], ['m1-05'], ['m1-06', 'm1-07'], ['m1-08'], ['m1-09'], ['m1-10', 'm1-11']];
+const MA_TB = [
+  { id: 'kyohak', pub: '교학사', au: '김창동', u: MA_TB6, n: ['수와 연산', '문자와 식', '그래프와 비례 관계', '기본 도형과 작도', '평면도형과 입체도형', '자료와 가능성'] },
+  { id: 'chunjae-k', pub: '천재교과서', au: '김화경', u: MA_TB6, n: ['수와 연산', '문자와 식', '좌표평면과 그래프', '도형의 기초', '도형의 성질', '통계'] },
+  { id: 'chunjae-d', pub: '천재교과서', au: '김동재', u: MA_TB6, n: ['수와 연산', '문자와 식', '좌표평면과 그래프', '도형의 기초', '도형의 성질', '통계'] },
+  { id: 'visang', pub: '비상교육', au: '이진호', u: MA_TB6, n: ['수와 연산', '문자와 식', '좌표평면과 그래프', '기본 도형', '평면도형과 입체도형', '통계'] },
+  { id: 'ne', pub: 'NE능률', au: '권오남', u: MA_TB6, n: ['수와 연산', '문자와 식', '좌표평면과 그래프', '도형의 기초', '도형의 성질', '통계'] },
+  { id: 'mirae', pub: '미래엔', au: '황선욱', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자와 식', '좌표평면과 그래프', '기본 도형과 작도', '평면도형의 성질', '입체도형의 성질', '자료의 정리와 해석'] },
+  { id: 'ybm', pub: 'YBM', au: '류희찬', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자와 식', '좌표평면과 그래프', '도형의 기초', '평면도형', '입체도형', '자료의 정리와 해석'] },
+  { id: 'donga', pub: '동아출판', au: '강옥기', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자의 사용과 식', '좌표평면과 그래프', '기본 도형과 작도', '평면도형의 성질', '입체도형의 성질', '자료의 정리와 해석'] },
+  { id: 'jihak', pub: '지학사', au: '장경윤', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자와 식', '좌표평면과 그래프', '기본 도형', '평면도형의 성질', '입체도형의 성질', '자료와 문제 해결'] },
+];
+const MA_ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ'];
+
 
 // 단원별 유형·개념·문제
 const MA_CONTENT = {
@@ -511,7 +529,7 @@ MA_CONTENT['m1-03'] = {
 MA_CONTENT['m1-04'] = {
   types: [
     ['T1', '등식·방정식·항등식', 'C1'], ['T2', '등식의 성질', 'C2'], ['T3', '이항과 일차방정식', 'C3'], ['T4', '일차방정식 풀기', 'C4'],
-    ['T5', '괄호·소수·분수가 있는 방정식', 'C5'], ['T6', '해가 주어진 방정식', 'C6'], ['T7', '활용: 수·나이·개수', 'C7'], ['T8', '활용: 거리·농도·과부족', 'C8'],
+    ['T5', '괄호·소수·분수가 있는 방정식', 'C5'], ['T6', '해가 주어진 방정식', 'C6'], ['T7', '활용: 수·나이·개수', 'C7'], ['T8', '활용: 거리·농도·과부족·일', 'C8'],
   ],
   concepts: [
     { id: 'C1', title: '등식, 방정식, 항등식',
@@ -550,7 +568,7 @@ MA_CONTENT['m1-04'] = {
       miss: '구한 x 가 묻는 값이 아닐 때 그대로 답하는 실수(가운데 수 24 → 가장 큰 수는 25)',
       tip: '답을 쓰기 전에 「문제가 무엇을 물었나」에 밑줄을 다시 긋게 하세요.' },
     { id: 'C8', title: '활용 ② 거리·속력·시간, 농도, 과부족',
-      body: ['(시간) = (거리)/(속력), 갈 때 시간 + 올 때 시간 = 전체 시간', '따라잡기: 먼저 간 사람의 거리 = 뒤따라간 사람의 거리', '(소금의 양) = (농도)/100 × (소금물의 양) · 물을 더 넣어도 소금의 양은 그대로', '과부족(의자·학생): 사람 수를 두 가지 방법으로 나타내어 같다고 놓는다.'],
+      body: ['(시간) = (거리)/(속력), 갈 때 시간 + 올 때 시간 = 전체 시간', '따라잡기: 먼저 간 사람의 거리 = 뒤따라간 사람의 거리', '(소금의 양) = (농도)/100 × (소금물의 양) · 물을 더 넣어도 소금의 양은 그대로', '과부족(의자·학생): 사람 수를 두 가지 방법으로 나타내어 같다고 놓는다.', '<b>일의 양</b>: 전체 일을 1로 놓으면 혼자 a일 걸리는 사람이 하루에 하는 일 = 1/a (물통 채우기도 같음)', '<b>시계</b>: 분침은 1분에 6°, 시침은 1분에 0.5° 움직인다.'],
       ex: '8% 소금물 200 g 의 소금 = 8/100 × 200 = 16 g',
       miss: '시간 단위를 맞추지 않는 실수(2시간 30분을 2.30 으로 씀), 물을 넣을 때 소금의 양도 바뀐다고 생각하는 실수',
       tip: '표(속력 | 시간 | 거리)를 그리게 하고 빈칸 하나를 x 로 채우게 하면 식 세우기가 쉬워집니다.' },
@@ -1042,7 +1060,7 @@ MA_CONTENT['m1-06'] = {
       miss: '점과 직선 사이의 거리를 비스듬한 선분(PQ)의 길이로 재는 실수',
       tip: '「가장 짧은 길 = 수직으로 가는 길」을 길 건너기에 비유하면 기억이 잘 됩니다.' },
     { id: 'C7', title: '위치 관계',
-      body: ['평면에서 두 직선: 한 점에서 만난다 · 평행하다(l ∥ m) · 일치한다', '공간에서 두 직선: 위의 셋 + <b>꼬인 위치</b>(만나지도 않고 평행하지도 않다)', '직선과 평면: 포함된다 · 한 점에서 만난다 · 평행하다', '직육면체에서 한 모서리와 꼬인 위치인 모서리 = 만나지도, 평행하지도 않은 모서리'],
+      body: ['평면에서 두 직선: 한 점에서 만난다 · 평행하다(l ∥ m) · 일치한다', '공간에서 두 직선: 위의 셋 + <b>꼬인 위치</b>(만나지도 않고 평행하지도 않다)', '직선과 평면: 포함된다 · 한 점에서 만난다 · 평행하다', '<b>직선과 평면의 수직</b>: 직선 l 이 평면 P 와 점 O 에서 만나고, O 를 지나는 P 위의 모든 직선과 수직이면 l ⊥ P (O 를 지나는 P 위의 <b>두 직선</b>에만 수직이면 된다)', '<b>점과 평면 사이의 거리</b>: 점에서 평면에 내린 수선의 발까지의 거리', '<b>두 평면</b>: 한 직선(교선)에서 만난다 · 평행하다 · (만날 때) 한 평면이 다른 평면에 수직인 직선을 포함하면 두 평면은 수직', '직육면체에서 한 모서리와 꼬인 위치인 모서리 = 만나지도, 평행하지도 않은 모서리'],
       ex: '직육면체 ABCD-EFGH 에서 모서리 AB 와 꼬인 위치: CG, DH, EH, FG',
       fig: MA_CUBEF,
       miss: '그림에서 만나 보이는 모서리(뒤쪽 점선)를 만난다고 하는 실수 — 꼬인 위치는 평면에서는 생기지 않는다',
@@ -1688,6 +1706,37 @@ MA_CONTENT['m1-08'] = {
 };
 MA_UNITS.find((u) => u.id === 'm1-08').ready = true;
 
+// ===== 4·6단원 보강 (2026-12-28 사용자 요청: 교과서 대조 결과 4단원 일의 양·원가·증감·시계, 6단원 직선과 평면·두 평면의 위치 관계가 얇았음)
+const MA_PRISM3 = { k: 'geo', h: 185, P: { A: [40, 60], B: [160, 60], C: [110, 25], D: [40, 170], E: [160, 170], F: [110, 135] }, lab: { A: 'w', B: 'e', C: 'n', D: 'w', E: 'e', F: 'n' }, seg: [['A', 'B'], ['B', 'C'], ['C', 'A'], ['A', 'D'], ['B', 'E'], ['D', 'E']], dash: [['C', 'F'], ['D', 'F'], ['E', 'F']] };
+MA_CONTENT['m1-04'].problems.push(
+  { id: 'm1-04-47', t: 'T8', lv: 2, q: '빈 물탱크에 물을 가득 채우는 데 A 관으로는 4시간, B 관으로는 6시간이 걸린다. 두 관을 동시에 열어 빈 물탱크를 가득 채우는 데 걸리는 시간은 몇 분인가?', a: 144,
+    hint: ['물탱크 전체를 1로 놓아요.', '한 시간에 A 는 1/4, B 는 1/6 을 채워요.', '(1/4 + 1/6) × x = 1'], sol: ['x 시간이 걸린다고 하면 (1/4 + 1/6)x = 1', '5x/12 = 1 → x = 12/5 시간 = 2.4시간', '2.4 × 60 = 144 (분)'], miss: '두 관의 시간을 더하거나 평균 내는 실수 (10시간, 5시간)' },
+  { id: 'm1-04-48', t: 'T8', lv: 3, q: '어떤 일을 A 가 혼자 하면 10일, B 가 혼자 하면 15일이 걸린다. 이 일을 A 가 먼저 며칠 동안 하고, 나머지를 B 가 혼자 하여 처음 시작한 날부터 모두 12일 만에 끝냈다. A 가 일한 날은 며칠인가?', a: 6,
+    hint: ['전체 일 = 1, 하루에 A 는 1/10, B 는 1/15', 'A 가 x 일 하면 B 는 (12 − x) 일', 'x/10 + (12 − x)/15 = 1'], sol: ['x/10 + (12 − x)/15 = 1', '양변에 30 을 곱하면 3x + 24 − 2x = 30', 'x = 6 (일)'] },
+  { id: 'm1-04-49', t: 'T7', lv: 2, q: '어떤 물건의 원가에 20% 의 이익을 붙여 정가를 정했다가, 정가에서 1000원을 할인하여 팔았더니 원가의 15% 만큼 이익이 생겼다. 이 물건의 원가는 몇 원인가?', a: 20000,
+    hint: ['원가를 x 원으로 놓아요.', '정가 = 1.2x, 판 값 = 1.2x − 1000', '(판 값) − (원가) = 0.15x'], sol: ['원가를 x 원이라 하면 판 값은 1.2x − 1000', '1.2x − 1000 − x = 0.15x', '0.05x = 1000 → x = 20000 (원)'], miss: '이익을 정가 기준으로 계산하는 실수 (이익률은 원가 기준)' },
+  { id: 'm1-04-50', t: 'T7', lv: 3, q: '어느 중학교의 작년 학생 수는 800명이었다. 올해는 작년보다 남학생이 6% 늘고 여학생이 4% 줄어, 전체 학생 수가 8명 늘었다. 올해 남학생은 몇 명인가?', a: 424,
+    hint: ['작년 남학생을 x 명으로 놓아요.', '늘어난 수 − 줄어든 수 = 8', '0.06x − 0.04(800 − x) = 8'], sol: ['작년 남학생을 x 명이라 하면 0.06x − 0.04(800 − x) = 8', '0.1x − 32 = 8 → x = 400', '올해 남학생 = 400 × 1.06 = 424 (명)'], miss: '작년 남학생 수(400)를 답으로 쓰는 실수' },
+  { id: 'm1-04-51', t: 'T8', lv: 3, q: '3시와 4시 사이에 시계의 시침과 분침이 겹쳐지는 시각은 3시 몇 분인가?', a: '180/11',
+    hint: ['분침은 1분에 6°, 시침은 1분에 0.5°', '3시 정각에 시침은 12 에서 90° 앞서 있어요.', '3시 x 분: 6x = 90 + 0.5x'], sol: ['3시 x 분에 분침은 12 에서 6x°, 시침은 (90 + 0.5x)°', '6x = 90 + 0.5x → 5.5x = 90', 'x = 180/11 (= 16 4/11) 분'], tip: '「분침이 시침을 따라잡는다」 → 속력 문제와 같은 구조라는 점을 짚어 주세요.' },
+  { id: 'm1-04-52', t: 'T7', lv: 2, q: '가로의 길이가 세로의 길이보다 4 cm 긴 직사각형의 둘레의 길이가 36 cm 이다. 이 직사각형의 넓이를 구하시오.', a: 77,
+    hint: ['세로를 x cm 로 놓으면 가로는 (x + 4) cm', '둘레 = 2 × (가로 + 세로)', '2(2x + 4) = 36'], sol: ['2(x + x + 4) = 36 → 4x + 8 = 36 → x = 7', '세로 7 cm, 가로 11 cm', '넓이 = 77 (cm²)'], miss: 'x 의 값만 구하고 넓이를 구하지 않는 실수' },
+);
+MA_CONTENT['m1-06'].problems.push(
+  { id: 'm1-06-47', t: 'T7', lv: 1, q: '그림의 직육면체에서 면 ABFE 와 수직인 면의 개수를 a, 면 ABFE 와 평행한 면의 개수를 b 라 할 때, a + b 의 값을 구하시오.', a: 5, fig: MA_CUBEF,
+    hint: ['면 ABFE 와 만나는 면은 몇 개?', '직육면체에서 이웃한 두 면은 수직', '마주 보는 면은 평행'], sol: ['수직인 면: ABCD, BFGC, EFGH, AEHD → a = 4', '평행한 면: DCGH → b = 1', 'a + b = 5'] },
+  { id: 'm1-06-48', t: 'T7', lv: 1, q: '그림의 직육면체에서 면 ABCD 와 면 BFGC 가 만나서 생기는 교선은?', ch: ['모서리 AB', '모서리 BC', '모서리 CG', '모서리 BF', '모서리 DC'], a: 1, fig: MA_CUBEF,
+    hint: ['두 평면이 만나면 직선(교선)이 생겨요.', '두 면에 모두 들어 있는 모서리는?', '두 면의 꼭짓점 중 공통인 것: B, C'], sol: ['면 ABCD 의 꼭짓점 A, B, C, D 와 면 BFGC 의 꼭짓점 B, F, G, C', '공통인 꼭짓점 B, C → 교선은 모서리 BC'] },
+  { id: 'm1-06-49', t: 'T7', lv: 2, q: '그림의 직육면체에서 모서리 BF 와 수직인 면의 개수를 a, 모서리 BF 를 포함하는 면의 개수를 b, 모서리 BF 와 평행한 면의 개수를 c 라 할 때, a + b + c 의 값을 구하시오.', a: 6, fig: MA_CUBEF,
+    hint: ['BF 는 위·아래 면과 만나요.', 'BF 가 들어 있는 면은 옆면 중 둘', '나머지 옆면 둘은 BF 와 만나지 않아요.'], sol: ['수직: ABCD, EFGH → a = 2', '포함: ABFE, BFGC → b = 2', '평행: AEHD, DCGH → c = 2', 'a + b + c = 6'], miss: 'BF 와 수직인 면을 셀 때 옆면까지 넣는 실수' },
+  { id: 'm1-06-50', t: 'T7', lv: 2, q: '그림의 삼각기둥 ABC-DEF 에서 모서리 AD 와 평행한 모서리의 개수를 a, 면 DEF 와 평행한 모서리의 개수를 b, 모서리 AB 와 꼬인 위치에 있는 모서리의 개수를 c 라 할 때, a + b + c 의 값을 구하시오.', a: 8, fig: MA_PRISM3,
+    hint: ['옆모서리 AD, BE, CF 는 서로 평행', '면 DEF 와 평행한 모서리는 윗면에 있어요.', 'AB 와 만나지도 평행하지도 않은 모서리'], sol: ['AD ∥ BE, CF → a = 2', '면 DEF ∥ 면 ABC 이므로 AB, BC, CA → b = 3', 'AB 와 꼬인 위치: CF, DF, EF → c = 3', 'a + b + c = 8'], miss: 'DE 를 AB 와 꼬인 위치라고 하는 실수 (DE ∥ AB)' },
+  { id: 'm1-06-51', t: 'T7', lv: 2, q: '공간에서 서로 다른 세 직선 l, m, n 과 서로 다른 두 평면 P, Q 에 대하여 다음 중 항상 옳은 것을 모두 고른 것은?\n㉠ l ∥ m, m ∥ n 이면 l ∥ n 이다.\n㉡ l ⊥ P, m ⊥ P 이면 l ∥ m 이다.\n㉢ l ∥ P, m ∥ P 이면 l ∥ m 이다.\n㉣ l ⊥ m, m ⊥ n 이면 l ∥ n 이다.\n㉤ P ∥ Q, l ⊥ P 이면 l ⊥ Q 이다.', ch: ['㉠, ㉡', '㉠, ㉡, ㉤', '㉡, ㉢, ㉤', '㉠, ㉢, ㉣', '㉠, ㉡, ㉣, ㉤'], a: 1,
+    hint: ['직육면체의 모서리와 면으로 하나씩 확인해요.', '㉢ 윗면과 평행한 두 모서리 AB, BC 는 평행한가요?', '㉣ AB ⊥ BF, BF ⊥ BC 일 때 AB 와 BC 는?'], sol: ['㉠ 옳다 · ㉡ 한 평면에 수직인 두 직선은 평행 (옳다)', '㉢ 면 EFGH 에 평행한 AB, BC 는 한 점에서 만난다 (✗)', '㉣ AB ⊥ BF, BF ⊥ BC 이지만 AB 와 BC 는 수직 (✗)', '㉤ 옳다 → ㉠, ㉡, ㉤'], tip: '반례는 늘 직육면체 하나로 찾을 수 있다는 습관을 들이게 하세요.' },
+  { id: 'm1-06-52', t: 'T7', lv: 3, q: 'AB = 8 cm, AD = 5 cm, AE = 4 cm 인 직육면체 ABCD-EFGH 에서 점 A 와 면 EFGH 사이의 거리를 a cm, 점 C 와 면 ABFE 사이의 거리를 b cm, 모서리 AB 와 면 DHGC 사이의 거리를 c cm 라 할 때, a + b + c 의 값을 구하시오.', a: 14, fig: MA_CUBEF,
+    hint: ['점과 평면 사이의 거리 = 수선의 길이', 'A 에서 면 EFGH 로 내린 수선은 AE', 'C 에서 면 ABFE 로 내린 수선은 CB, 모서리 AB 와 면 DHGC 의 거리는 AD'], sol: ['AE ⊥ 면 EFGH → a = AE = 4', 'CB ⊥ 면 ABFE → b = BC = AD = 5', 'AB ∥ 면 DHGC, AD ⊥ 면 DHGC → c = AD = 5', 'a + b + c = 14'], miss: '점 C 와 면 ABFE 의 거리를 대각선 CA 의 길이로 놓는 실수' },
+);
+
 /* ============ 중학 수학 — 손글씨 풀이장(메모장) ============
    손가락으로 써도 펜처럼: ① 펜 끝 띄우기(쓰이는 점이 손가락보다 위, 펜촉 표시가 따라다님) ② 선 다듬기·속도에 따른 굵기
    ③ 확대 쓰기 창(아래 큰 칸에 크게 쓰면 위 종이에 작게 들어감, 줄 끝에서 옆·다음 줄로) ④ 한 손가락 = 쓰기, 두 손가락 = 종이 위아래로 옮기기
@@ -1937,6 +1986,9 @@ const maLim = (p) => p.lim || MA_LIM[p.lv] || 180;
 const maClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 const maMin = (sec) => (sec >= 60 ? `${Math.round(sec / 60)}분` : `${Math.round(sec)}초`);
 const maUnit = (id) => MA_UNITS.find((u) => u.id === id);
+// 내 교과서(2026-12-28): maS().tb = MA_TB id. maTbOf(u) → {tb, k(대단원 번호), name, label: '미래엔 Ⅲ. 문자와 식'} 또는 null(고르지 않았거나 중2·3)
+const maTb = () => (typeof MA_TB !== 'undefined' && MA_TB.find((t) => t.id === maS().tb)) || null;
+function maTbOf(u) { const t = maTb(); if (!t) return null; const k = t.u.findIndex((g) => g.includes(u)); return k < 0 ? null : { tb: t, k, name: t.n[k], label: `${t.pub} ${MA_ROMAN[k]}. ${t.n[k]}` }; }
 const maC = (uid) => MA_CONTENT[uid];
 const maTypeName = (uid, t) => ((maC(uid).types.find((x) => x[0] === t) || [])[1] || t);
 const maTypeConcept = (uid, t) => (maC(uid).types.find((x) => x[0] === t) || [])[2];
@@ -2090,13 +2142,14 @@ function maSummary() {
     pct: total ? Math.round((ids.length / total) * 100) : 0, unit: maCurUnit(), streak: maStreak() };
 }
 // 서버 저장용(cloud.js 가 부름)
-function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt }; }
+function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt, matb: [m.tb || '', m.tbAt || 0] }; }   // matb: 내 교과서 [id, 바꾼 때]
 function maMerge(st) {   // 다른 기기 기록 합치기: 문제마다 더 나중(at) 것
   if (!st) return false;
   const m = maS(); let ch = false;
   Object.entries(st.maq || {}).forEach(([id, v]) => { const c = m.q[id]; if (!c || (v.at || 0) > (c.at || 0)) { m.q[id] = v; ch = true; } });
   Object.entries(st.madays || {}).forEach(([d, v]) => { const c = m.days[d]; if (!c || (v.n || 0) > (c.n || 0)) { m.days[d] = v; ch = true; } });
   Object.entries(st.maseen || {}).forEach(([k, v]) => { if (!m.seen[k]) { m.seen[k] = v; ch = true; } });
+  if (Array.isArray(st.matb) && (st.matb[1] || 0) > (m.tbAt || 0)) { if (st.matb[0]) m.tb = st.matb[0]; else delete m.tb; m.tbAt = st.matb[1]; ch = true; }
   Object.entries(st.matt || {}).forEach(([k, v]) => { if (!m.tt[k] || (v.length > m.tt[k].length)) { m.tt[k] = v; ch = true; } });
   Object.entries(st.matm || {}).forEach(([k, v]) => { if (!m.tm[k] || (v.length > m.tm[k].length)) { m.tm[k] = v; ch = true; } });
   return ch;
@@ -2245,7 +2298,7 @@ function renderMaHome() {
         <button type="button" class="ma-sub" data-ma="more">✏️ 숫자 바꿔 5문제</button></div>`;
   app.innerHTML = `<section class="ma-home">
     <div class="ma-hero"><div class="ma-ring" style="--p:${st.pct}"><b>${st.pct}%</b></div>
-      <div><small>중${U.g} · ${esc(U.area)}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
+      <div><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><b>${U.n}. ${esc(U.name)}</b><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div></div>
     ${todayHTML}
     ${due ? `<button type="button" class="ma-due" data-ma="review">🔁 오늘 복습할 문제 <b>${due}개</b> ›</button>` : ''}
     <div class="stats-row ko-one"><div class="stat"><b>${sm.streak}</b>연속 학습일</div><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.rate == null ? '-' : sm.rate + '%'}</b>첫 도전 정답률</div></div>
@@ -2289,17 +2342,20 @@ function maPracticeType(u, t) {
 function renderMaRoadmap() {
   ++viewToken; hideTip(); session = null; maNav();
   const cur = maCurUnit();
-  app.innerHTML = `<section class="ma-units">${[1, 2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map((u) => {
-    const st = u.ready && maC(u.id) ? maUnitStat(u.id) : null;
-    return `<button type="button" class="ma-u${st ? '' : ' lock'}${u.id === cur ? ' cur' : ''}" ${st ? `data-ma="unit:${u.id}"` : 'disabled'}><span class="n">${u.n}</span><span class="t"><b>${esc(u.name)}</b><small>${esc(u.area)}${st ? ` · ${st.done}/${st.total}문제` : ' · 준비 중'}</small></span>${st ? `<i style="--p:${st.pct}"></i>` : '🔒'}</button>`;
-  }).join('')}</div>`).join('')}
-  <p class="muted small">2022 개정 교육과정의 중학교 단원 순서예요. 단원은 차례로 채워 가요.</p></section>`;
+  const btn = (u) => { const st = u.ready && maC(u.id) ? maUnitStat(u.id) : null;
+    return `<button type="button" class="ma-u${st ? '' : ' lock'}${u.id === cur ? ' cur' : ''}" ${st ? `data-ma="unit:${u.id}"` : 'disabled'}><span class="n">${u.n}</span><span class="t"><b>${esc(u.name)}</b><small>${esc(u.area)}${st ? ` · ${st.done}/${st.total}문제` : ' · 준비 중'}</small></span>${st ? `<i style="--p:${st.pct}"></i>` : '🔒'}</button>`; };
+  const tb = maTb(), pick = `<label class="ma-tbpick"><span>📚 내 교과서</span><select id="ma-tb"><option value="">고르지 않음 (앱 단원 순서)</option>${MA_TB.map((t) => `<option value="${t.id}"${t.id === maS().tb ? ' selected' : ''}>${esc(t.pub)} (${esc(t.au)}) · ${t.u.length}대단원</option>`).join('')}</select></label>`;
+  const g1 = tb ? tb.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(tb.n[k])}</h4><div class="ma-ulist">${ids.map((id) => btn(maUnit(id))).join('')}</div></div>`).join('')
+    : `<div class="ma-ulist">${MA_UNITS.filter((u) => u.g === 1).map(btn).join('')}</div>`;
+  app.innerHTML = `<section class="ma-units">${pick}<h3>중1${tb ? ` · ${esc(tb.pub)} 교과서` : ''}</h3>${g1}${[2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map(btn).join('')}</div>`).join('')}
+  <p class="muted small">${tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 중2·3 은 아직 앱 단원 순서예요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요.'}</p></section>`;
+  app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
 function renderMaUnit(u) {
   ++viewToken; hideTip(); session = null; maNav();
   const U = maUnit(u), C = maC(u), st = maUnitStat(u), q = maS().q;
   app.innerHTML = `<section class="ma-unit">
-    <div class="ma-uhead"><small>중${U.g} · ${esc(U.area)}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
+    <div class="ma-uhead"><small>중${U.g} · ${(() => { const b = maTbOf(u); return b ? `📚 ${esc(b.label)}` : esc(U.area); })()}</small><h2>${U.n}. ${esc(U.name)}</h2><p class="muted small">푼 문제 ${st.done}/${st.total} · 숙달 유형 ${st.mastered}/${st.types}</p></div>
     <h3>📘 개념</h3><div class="ma-clist">${C.concepts.map((c, i) => `<button type="button" data-ma="concept:${u}:${c.id}" class="${maS().seen[maTK(u, c.id)] ? 'seen' : ''}"><span>${i + 1}</span>${esc(c.title)}</button>`).join('')}</div>
     <h3>✏️ 유형별 문제</h3><div class="ma-tlist">${C.types.map(([t, nm]) => { const ps = C.problems.filter((p) => p.t === t), ok = ps.filter((p) => q[p.id] && q[p.id].ok).length, ms = maMastery(u, t);
       return `<button type="button" data-ma="type:${u}:${t}"><span class="ms ms${ms}">${MA_MS[ms]}</span><b>${esc(nm)}</b><small>${ok}/${ps.length}${MA_GEN[u] && MA_GEN[u][t] ? ' · 숫자 바꿔 연습' : ''}</small></button>`; }).join('')}</div>

@@ -2346,3 +2346,8 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
   body.bi-page { background: linear-gradient(90deg, #fff calc(50% - 380px), transparent 0 calc(50% + 380px), #fff 0) fixed,
     linear-gradient(180deg, #fbf4f1 0, #f4f2f8 360px) fixed, #f4f2f8; }
 }
+/* 중학수학 내 교과서 고르기(2026-12-28) */
+.ma-tbpick { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #dfe6f2; border-radius: 14px; background: #fff; margin-bottom: 4px; }
+.ma-tbpick span { font-weight: 700; color: var(--ma); white-space: nowrap; font-size: 15px; }
+.ma-tbpick select { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px; border-radius: 10px; border: 1px solid #cfd8e6; background: #f8fafd; color: var(--ma); }
+.ma-tbg { display: grid; gap: 6px; } .ma-tbg h4 { margin: 8px 0 0; font-size: 14px; color: #4b5a70; }

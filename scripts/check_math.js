@@ -219,6 +219,12 @@ Object.assign(EXP, {
   'm1-08-41': sec(6, 90) - sec(3, 180), 'm1-08-43': (() => { const P = reg(5, 1, -Math.PI / 2 - Math.PI / 5), A = P[0], B = P[1]; const F = ROT(B, A, -60); const t = ROT(B, A, 60); const Fin = Math.hypot(...[0, 1].map((i) => F[i])) < Math.hypot(...[0, 1].map((i) => t[i])) ? F : t; return Math.round(ANG(P[4], Fin, P[3])); })(),
   'm1-08-44': sec(12, 6 * 40) - sec(6, 0.5 * 40), 'm1-08-46': 2 * arcl(6, 120),
 });
+Object.assign(EXP, {   // 4·6단원 보강 (2026-12-28)
+  'm1-04-47': 60 / (1 / 4 + 1 / 6), 'm1-04-48': range(0, 12).find((x) => Math.abs(x / 10 + (12 - x) / 15 - 1) < 1e-9), 'm1-04-49': range(1, 100000).find((x) => Math.abs(1.2 * x - 1000 - x - 0.15 * x) < 1e-6),
+  'm1-04-50': (() => { const x = range(0, 800).find((x) => Math.abs(0.06 * x - 0.04 * (800 - x) - 8) < 1e-9); return x * 1.06; })(), 'm1-04-51': 90 / 5.5,
+  'm1-04-52': (() => { const x = range(1, 30).find((x) => 2 * (2 * x + 4) === 36); return x * (x + 4); })(),
+  'm1-06-47': 4 + 1, 'm1-06-49': 2 + 2 + 2, 'm1-06-50': 2 + 3 + 3, 'm1-06-52': 4 + 5 + 5,
+});
 Object.assign(SPCH_EXTRA, {
   'm1-08-42': (() => { const P = reg(7); let s = 0; for (let k = 0; k < 7; k++) s += ANG(P[(k + 2) % 7], P[k], P[(k + 5) % 7]); return Math.round(s) + '°'; })(),
   'm1-08-45': (() => { let hit = 0, N = 0; const h = 0.01; for (let x = h / 2; x < 10; x += h) for (let y = h / 2; y < 6; y += h) { N++; const cx = Math.min(Math.max(x, 1), 9), cy = Math.min(Math.max(y, 1), 5); const onBand = (cx === x && cy === y) ? (x < 2 || x > 8 || y < 2 || y > 4) : Math.hypot(x - cx, y - cy) <= 1; if (onBand) hit++; } const area = hit * h * h; return Math.abs(area - (44 + Math.PI)) < 0.05 ? '(44 + π) cm²' : 'area ' + area; })(),
