@@ -3642,7 +3642,8 @@ async function maExamStart(id) {
   maSolve(list, { title: E.name, exam: E, ans: [], esec: [], left: E.min * 60, used: 0, back: () => go('roadmap') });
 }
 function maExamNavHTML() {
-  return `<div class="ms-exnav">${MS.list.map((_, i) => `<button type="button" data-ex="${i}" class="${i === MS.i ? 'cur' : ''}${MS.ans[i] != null ? ' on' : ''}">${i + 1}</button>`).join('')}</div>`;
+  const n = MS.ans.filter((a) => a != null).length, all = n === MS.list.length;
+  return `<div class="ms-exnav"><span class="ms-exhd">답한 문제 <b>${n}</b> / ${MS.list.length}<i></i>답을 적은 번호</span>${MS.list.map((_, i) => `<button type="button" data-ex="${i}" class="${i === MS.i ? 'cur' : ''}${MS.ans[i] != null ? ' on' : ''}">${i + 1}</button>`).join('')}<button type="button" class="ms-exsum${all ? ' all' : ''}" data-exsub>제출하기</button></div>`;   // 어느 문제에서든 제출(2026-12-28)
 }
 function maExamWire(el, p) {
   const a = MS.ans[MS.i];   // 전에 적은 답 되살리기
@@ -3654,12 +3655,16 @@ function maExamWire(el, p) {
   el.querySelector('.ms-prev').onclick = () => go2(MS.i - 1);
   el.querySelector('.ms-next').onclick = () => (MS.i >= MS.list.length - 1 ? maExamSubmit() : go2(MS.i + 1));
   el.querySelectorAll('[data-ex]').forEach((b) => { b.onclick = () => go2(+b.dataset.ex); });
+  const sb = el.querySelector('[data-exsub]'); if (sb) sb.onclick = () => maExamSubmit();
 }
 function maExamSave() {
   const p = MS.list[MS.i], el = document.querySelector('.ma-solve');
   const v = p.ch ? (p.ms ? (MS.pick && MS.pick.length ? [...MS.pick].sort() : null) : MS.pick) : (maVal(MS.input) != null ? MS.input : null);
   MS.ans[MS.i] = v;
   const b = el && el.querySelector(`[data-ex="${MS.i}"]`); if (b) b.classList.toggle('on', v != null);
+  const n = MS.ans.filter((x) => x != null).length, hd = el && el.querySelector('.ms-exhd b'), sb = el && el.querySelector('[data-exsub]');
+  if (hd) hd.textContent = n; if (sb) sb.classList.toggle('all', n === MS.list.length);
+  if (n === MS.list.length && !MS.allTold) { MS.allTold = 1; setTimeout(() => toast('모든 문제에 답했어요 · 「제출하기」를 누르면 채점해요', 'good'), 700); }
   if (!p.ch && v != null) toast('답을 적었어요', 'good');
 }
 function maExamTick() {
