@@ -2415,3 +2415,11 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ox-wrong p { margin: 0 0 3px; font-size: 14.5px; line-height: 1.5; } .ox-wrong small { color: #5a6475; font-size: 13px; line-height: 1.5; }
 .ma-exc.ox { border-color: #c9b6ef; background: #f8f5ff; } .ma-oxb { margin-bottom: 8px; }
 .ox-wrong li > span { display: flex; flex-direction: column; align-items: center; } .ox-wrong li > span small { font-size: 10.5px; font-weight: 500; color: #7a8597; }
+
+/* 중학수학 단원 탭: 학년 탭(투자 자산관리 입력 탭과 같은 모양) · 학습 순서 사이의 평가 카드(2026-12-28) */
+.ma-gseg { display: flex; background: #e3ebf7; border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+.ma-gseg button { flex: 1; border: 0; background: none; padding: 9px 2px; border-radius: 8px; font-size: 15px; cursor: pointer; color: var(--ma); white-space: nowrap; }
+.ma-gseg button.on { background: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
+.ma-exc.sch { border: 1px solid #f2c9b0; border-left: 4px solid #d9682b; background: #fff7f1; }
+.ma-exc.sch b { color: #c2521c; } .ma-exc.sch small { color: #a8643f; } .ma-exc.sch em { color: #c2521c; }
+.ma-exc.sch.ox { border-color: #d9cdf2; border-left-color: #7b5cc9; background: #f8f5ff; } .ma-exc.sch.ox b, .ma-exc.sch.ox em { color: #6545b5; } .ma-exc.sch.ox small { color: #7d6aa8; }
