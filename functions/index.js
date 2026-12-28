@@ -51,10 +51,11 @@ exports.chatPush = functions.region(REGION).firestore.document('rooms/{code}/msg
   const uids = mem.docs.map((d) => d.id).filter((u) => u !== m.uid);
   const list = await tokensOf(uids, code);
   if (!list.length) return;
+  const ma = room.exists && room.data().subject === 'ma';   // 중학 수학 모임방(2026-12-28)
   await send(list, {
-    title: `📖 매일 성경 · 💬 ${cut((room.exists && room.data().name) || '모임방', 30)}`,
+    title: `${ma ? '📐 중학 수학' : '📖 매일 성경'} · 💬 ${cut((room.exists && room.data().name) || '모임방', 30)}`,
     body: `${cut(m.name || '누군가', 20)}: ${cut(m.text, 120)}`,
-    url: `bible.html#chat=${code}`,
+    url: `${ma ? 'math.html' : 'bible.html'}#chat=${code}`,
     tag: `chat-${code}`,
   });
 });
@@ -64,9 +65,9 @@ exports.invitePush = functions.region(REGION).firestore.document('invites/{uid}/
   const list = await tokensOf([ctx.params.uid], null);
   if (!list.length) return;
   await send(list, {
-    title: '📖 매일 성경 · 📨 모임방 초대',
+    title: `${v.subject === 'ma' ? '📐 중학 수학' : '📖 매일 성경'} · 📨 모임방 초대`,
     body: `${cut(v.fromName || '누군가', 20)}님이 「${cut(v.room || '모임방', 30)}」 모임방에 초대했어요. 눌러서 수락해 주세요.`,
-    url: 'bible.html',
+    url: v.subject === 'ma' ? 'math.html' : 'bible.html',
     tag: `inv-${ctx.params.code}`,
   });
 });

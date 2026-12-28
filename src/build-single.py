@@ -16,8 +16,8 @@ out = args[0] if args else os.path.join(base, "chinese-study.html")
 read = lambda name: open(os.path.join(base, name), encoding="utf-8").read().replace("\r\n", "\n")
 html, css, js = read("index.html"), read("style.css"), read("zh-ids.js") + "\n" + read("app.js") + "\n" + read("zh-start.js") + "\n" + read("zh-mid.js") + "\n" + read("ko-push.js")
 config_js, cloud_js = read("config.js"), read("cloud.js")
-ma_js = read("ma-data.js") + "\n" + read("ma-pad.js") + "\n" + read("ma.js")   # 중학 수학: math.html 에만
-ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js") + "\n" + read("bi-data.js") + "\n" + read("bi.js") + "\n" + read("bi-extra.js")
+ma_js = read("ma-data.js") + "\n" + read("ma-pad.js") + "\n" + read("ma.js") + "\n" + read("room.js")   # 중학 수학: math.html 에만
+ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js") + "\n" + read("bi-data.js") + "\n" + read("bi.js") + "\n" + read("bi-extra.js") + "\n" + read("room.js")
 
 rels = ["data/curriculum.json"] + [
     "data/" + os.path.basename(p) for p in sorted(glob.glob(os.path.join(base, "data", "week-*.json")))

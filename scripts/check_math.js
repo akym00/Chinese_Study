@@ -294,6 +294,16 @@ Object.assign(EXP, (() => { const SL = slData(PB('m1-10-09').fig), FT = PB('m1-1
     'm1-10-44': r2((20 * 0.3 + 30 * 0.2) / 50),
     'm1-10-46': (() => { const f = PB('m1-10-46').fig.f, T = 3 / 0.075; const x = (T - (f[0] + f[1] + f[4] + f[5])) / 3; return f[0] + f[1] === 3 && sum(f) === T && f[2] === x ? 2 * x : NaN; })(),
   }; })());
+// 11단원 통계적 문제해결 (2026-12-28)
+Object.assign(EXP, (() => { const G = PB('m1-11-17').fig;
+  return {
+    'm1-11-12': 60 * 180 / 600, 'm1-11-14': median([3, 4, 4, 5, 5, 5, 6, 7, 40]),
+    'm1-11-16': Math.max(10 / 25, 14 / 40), 'm1-11-17': r2(120 * (G.f[3] + G.f[4])), 'm1-11-19': r2(140 * (G.f2[0] + G.f2[1])),
+    'm1-11-21': mean([1, 2, 3, 3, 4, 5, 24]) - median([1, 2, 3, 3, 4, 5, 24]), 'm1-11-22': r2(140 * G.f2[2] - 120 * G.f[2]), 'm1-11-23': r2(18 / (240 / 600)),
+    'm1-11-24': median([25, 30, 30, 35, 40]) - median([10, 20, 20, 30, 40, 200]), 'm1-11-25': r2(40 / 200 - 54 / 300),
+    'm1-11-27': mean([5, 9, 4, 8, 6, 7, 9, 8]) + median([5, 9, 4, 8, 6, 7, 9, 8]), 'm1-11-28': r2((24 * 0.5 + 36 * 0.25) / 60),
+  }; })());
+Object.assign(SPCH_EXTRA, { 'm1-11-26': '④' });
 Object.assign(SPCH_EXTRA, {
   'm1-10-05': (() => { const v = [210, 230, 230, 240, 250, 980]; return Math.abs(mean(v) - median(v)) > 100 ? '중앙값' : '?'; })(),
   'm1-10-22': (() => { const f = PB('m1-10-22').fig, i = f.f.indexOf(Math.max(...f.f)); return `${f.x0 + i * f.w}시간 이상 ${f.x0 + (i + 1) * f.w}시간 미만`; })(),
@@ -308,6 +318,8 @@ const MS = {
   'm1-09-11': [true, false, false, true, false].flatMap((v, i) => (v ? [i] : [])),
   'm1-10-08': [true, modes([1, 1, 2, 2]).length === 1, true, [1, 2, 3, 4].includes(median([1, 2, 3, 4])), false].flatMap((v, i) => (v ? [i] : [])),
   'm1-10-28': [true, true, false, false, false].flatMap((v, i) => (v ? [i] : [])),
+  'm1-11-04': [true, false, true, false, true].flatMap((v, i) => (v ? [i] : [])),
+  'm1-11-08': [true, true, false, true, false].flatMap((v, i) => (v ? [i] : [])),
 };
 let bad = 0, n = 0;
 for (const [id, v] of Object.entries({ ...SPCH, ...SPCH_EXTRA })) { n++; const p = Object.values(MA_CONTENT).flatMap((C) => C.problems).find((q) => q.id === id);

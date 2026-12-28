@@ -4990,10 +4990,15 @@ app.addEventListener('click', (e) => {
     return biNoteDialog(x);
   }
 });
+// 모임방 대화·초대는 room.js (성경·중학 수학이 함께 쓴다, 2026-12-28)
 
+/* ============ 모임방 대화·초대 (매일 성경·중학 수학 공용, 2026-12-28 bi-extra.js 에서 옮김) ============
+ * 방은 과목에 속하고(rooms/{코드}.subject), 지금 페이지 과목의 방만 지켜본다. ROOM_SJ = 모임방이 있는 과목. */
+const ROOM_SJ = (sj) => sj === 'bi' || sj === 'ma';
+const roomSjNow = () => ROOM_SJ(curSubject());
 /* ============ 모임방 대화 (2026-12-22 1단계: 앱 안 채팅) ============
  * rooms/{코드}/msgs/{id} = { uid, name, text, at(서버 시각) }. 방 멤버만 읽고 쓴다(Firestore 규칙, src/FIREBASE-SETUP.md).
- * 화면을 열어 둔 동안 onSnapshot 으로 바로 보이고, 내가 들어간 성경 방마다 최근 글을 지켜보며 안 읽은 수를 아래 메뉴 「모임방」에 띄운다.
+ * 화면을 열어 둔 동안 onSnapshot 으로 바로 보이고, 내가 들어간 (지금 과목) 방마다 최근 글을 지켜보며 안 읽은 수를 아래 메뉴 「모임방」에 띄운다.
  * 읽은 곳은 이 기기 S.chatSeen[코드] = 마지막으로 본 글 시각(ms). 휴대폰 알림(앱이 꺼져 있을 때)은 2단계. */
 const CHAT = { watch: {}, unread: {}, last: {}, open: null };
 const chatSeen = () => (S.chatSeen = S.chatSeen || {});
@@ -5002,13 +5007,13 @@ const chatMuted = (code) => !!(S.chatMute && S.chatMute[code]);
 // 알림을 눌렀는데 앱이 이미 열려 있으면 sw.js 가 주소를 알려 준다 → 그 방으로
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => {
   const d = e.data || {}; if (d.type !== 'open' || !d.url) return;
-  const h = String(d.url).match(/#chat=([A-Z0-9]{6})$/); if (!h || curSubject() !== 'bi') return;
+  const h = String(d.url).match(/#chat=([A-Z0-9]{6})$/); if (!h || !roomSjNow()) return;
   if (CLOUD.rooms && CLOUD.rooms[h[1]]) renderBiChat(h[1]); else history.replaceState(null, '', '#chat=' + h[1]);   // 로그인 확인 뒤 chatWatch 가 연다
 });
-const chatBiRooms = () => (typeof myRooms === 'function' ? myRooms('bi') : []);
+const chatBiRooms = () => (typeof myRooms === 'function' ? myRooms(curSubject()) : []);
 
 function chatWatch() {
-  if (typeof CLOUD === 'undefined' || !CLOUD.db || !CLOUD.user || curSubject() !== 'bi') return;
+  if (typeof CLOUD === 'undefined' || !CLOUD.db || !CLOUD.user || !roomSjNow()) return;
   const want = new Set(chatBiRooms());
   for (const k of Object.keys(CHAT.watch)) if (!want.has(k)) { CHAT.watch[k](); delete CHAT.watch[k]; delete CHAT.unread[k]; }
   for (const k of want) {
@@ -5063,11 +5068,11 @@ async function renderBiChat(code) {
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
   const name = (CLOUD.rooms && CLOUD.rooms[code]) || code;
   app.innerHTML = `<section class="panel bi-chat"><div class="det-head"><button class="back-btn" data-bix="chatback" aria-label="돌아가기" title="돌아가기">←</button><h2>💬 ${esc(name)} <small class="muted" id="ch-cnt"></small></h2><button type="button" class="ch-bell" id="ch-bell" data-bix="chatmute:${code}" aria-label="이 방 알림" title="이 방 알림">${chatMuted(code) ? '🔕' : '🔔'}</button></div>
-    ${typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'ch-push') : ''}
+    ${curSubject() === 'bi' && typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'ch-push') : ''}
     <div class="ch-list" id="ch-list"><p class="muted">대화를 불러오는 중…</p></div>
     <form class="ch-form" id="ch-form"><textarea id="ch-in" rows="1" maxlength="500" placeholder="메시지 입력" enterkeyhint="send"></textarea><button type="submit" class="ch-send" id="ch-send" aria-label="보내기" title="보내기" disabled>↑</button></form>
     <p class="build-msg" id="ch-msg"></p></section>`;
-  if (typeof pushWire === 'function') { pushWire(app); if (typeof pushRefresh === 'function') pushRefresh('bi'); }
+  if (curSubject() === 'bi' && typeof pushWire === 'function') { pushWire(app); if (typeof pushRefresh === 'function') pushRefresh('bi'); }
   if (!CLOUD.user || !CLOUD.db) { document.getElementById('ch-list').innerHTML = '<p class="muted">로그인하면 방 사람들과 대화할 수 있어요.</p>'; return; }
   CHAT.open = code; CHAT.unread[code] = 0; chatBadges();
   const list = document.getElementById('ch-list'), inp = document.getElementById('ch-in'), form = document.getElementById('ch-form');
@@ -5119,7 +5124,7 @@ async function renderBiChat(code) {
       html += `<div class="ch-row${mine ? ' me' : ''}${head ? ' head' : ''}">${mine ? '' : head ? chatAv(who) : '<span class="ch-av sp"></span>'}<div class="ch-col">${head ? `<small class="ch-nm">${esc(who.name || m.name || '-')}</small>` : ''}<div class="ch-line"><div class="ch-bub"${mine ? ` data-bix="chatdel:${m.id}"` : ''}>${esc(m.text)}</div>${(() => { const n = unreadOf(m); return n || showT ? `<div class="ch-meta">${n ? `<b class="ch-unr">${n}</b>` : ''}${showT ? `<time>${chatTime(m.t)}</time>` : ''}</div>` : ''; })()}</div></div></div>`;
       prevUid = m.uid;
     });
-    list.innerHTML = html || '<p class="muted ch-empty">아직 대화가 없어요. 오늘 읽은 말씀 이야기로 먼저 인사해 보세요 🙂</p>';
+    list.innerHTML = html || `<p class="muted ch-empty">아직 대화가 없어요. ${curSubject() === 'ma' ? '오늘 푼 문제 이야기로' : '오늘 읽은 말씀 이야기로'} 먼저 인사해 보세요 🙂</p>`;
     if (first || nearEnd) list.scrollTop = list.scrollHeight;
     first = false;
     const last = msgs.length ? msgs[msgs.length - 1].t : 0;
@@ -5152,7 +5157,7 @@ async function renderBiChat(code) {
   fit(); list.scrollTop = list.scrollHeight;
 }
 app.addEventListener('click', async (e) => {
-  const el = e.target.closest('[data-bix]'); if (!el || curSubject() !== 'bi') return;
+  const el = e.target.closest('[data-bix]'); if (!el || !roomSjNow()) return;
   const s = el.dataset.bix;
   if (s.startsWith('chat:')) return renderBiChat(s.slice(5));
   if (s === 'chatback') { chatStop(); CHAT.resume = null; return go('share'); }
@@ -5185,7 +5190,7 @@ async function roomInvitePick(code, sj) {
   ov.innerHTML = `<div class="modal inv-pick" role="dialog" aria-modal="true"><h4>➕ 「${esc(room)}」에 초대하기</h4>
     <input type="search" class="inv-q" placeholder="이름으로 찾기" autocomplete="off">
     <div class="inv-list"><p class="muted">사용자 목록을 불러오는 중…</p></div>
-    <p class="muted small">매일 성경을 쓰는 사람 가운데 초대 받기를 켠 사람만 보여요. 누르면 초대가 가고, 상대가 수락하면 이 방에 들어와요.</p>
+    <p class="muted small">${esc(subjName(sj))}을(를) 쓰는 사람 가운데 초대 받기를 켠 사람만 보여요. 누르면 초대가 가고, 상대가 수락하면 이 방에 들어와요.</p>
     <div class="row"><button type="button" data-x>닫기</button></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
@@ -5226,10 +5231,10 @@ const INV = { unsub: null, uid: null, shown: new Set(), queue: [], open: false }
 function inviteWatch() {
   const u = typeof CLOUD !== 'undefined' && CLOUD.user;
   if (INV.unsub && (!u || INV.uid !== u.uid)) { INV.unsub(); INV.unsub = null; INV.uid = null; INV.queue = []; }
-  if (!u || !CLOUD.db || INV.unsub || curSubject() !== 'bi') return;
+  if (!u || !CLOUD.db || INV.unsub || !roomSjNow()) return;
   INV.uid = u.uid;
   INV.unsub = CLOUD.db.collection(`invites/${u.uid}/items`).onSnapshot((snap) => {
-    snap.forEach((d) => { const x = d.data() || {}; if ((x.subject || 'bi') !== 'bi' || INV.shown.has(d.id)) return; INV.shown.add(d.id); INV.queue.push({ code: d.id, ...x }); });
+    snap.forEach((d) => { const x = d.data() || {}; if ((x.subject || 'bi') !== curSubject() || INV.shown.has(d.id)) return; INV.shown.add(d.id); INV.queue.push({ code: d.id, ...x }); });
     inviteNext();
   }, () => { /* 규칙이 아직 없음 */ });
 }
@@ -5253,7 +5258,7 @@ function inviteNext() {
       const snap = await CLOUD.db.doc(`rooms/${code}`).get();
       if (!snap.exists) { del(); toast('없어진 모임방이에요', 'bad'); return done(); }
       const name = snap.data().name || iv.room || code;
-      await cloudJoinRoom(code, name, 'bi');
+      await cloudJoinRoom(code, name, curSubject());
       await del();
       CLOUD.scope = 'room:' + code; CLOUD.cache = {};
       toast(`「${name}」 모임방에 들어왔어요`, 'good');

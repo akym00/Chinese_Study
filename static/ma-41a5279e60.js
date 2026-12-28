@@ -2104,6 +2104,112 @@ MA_CONTENT['m1-10'].problems.push(
     rb: [['전체 학생 수를 구했다', 2], ['식을 세워 x 를 구했다', 2], ['답을 구했다', 1]] },
 );
 
+/* ── 중1 11단원 통계적 문제해결 (2026-12-28 초안) ── 2022 개정 [9수04-04]: 탐구 문제 설정 → 계획·자료 수집 → 자료 분석 → 결과 해석. 계산은 10단원(대푯값·상대도수)을 쓴다. */
+const MA_SLP = { k: 'hist', x0: 5, w: 1, f: [0.05, 0.1, 0.25, 0.35, 0.25], f2: [0.15, 0.3, 0.3, 0.2, 0.05], bars: false, poly: true, ym: 0.4, yd: 0.1, xl: '(시간)', yl: '(상대도수)', names: ['1학년', '3학년'] };
+const MA_PSV = { k: 'tbl', head: ['단계', '하는 일'], rows: [['① 문제 설정', '궁금한 것을 통계적 탐구 문제로'], ['② 계획·자료 수집', '대상·방법을 정하고 자료를 모은다'], ['③ 자료 분석', '표·그래프로 정리, 대푯값·상대도수'], ['④ 결과 해석', '결론을 내리고 새 질문을 찾는다']] };
+MA_CONTENT['m1-11'] = {
+  types: [['T1', '통계적 문제해결 과정', 'C1'], ['T2', '통계적 탐구 문제 만들기', 'C2'], ['T3', '자료 수집 계획', 'C3'], ['T4', '분석 방법 고르기', 'C4'], ['T5', '결과 해석과 결론', 'C5']],
+  concepts: [
+    { id: 'C1', title: '통계적 문제해결 과정',
+      body: ['<b>① 문제 설정</b>: 궁금한 것을 자료로 답할 수 있는 <b>통계적 탐구 문제</b>로 만든다.', '<b>② 계획 및 자료 수집</b>: 누구를(대상), 무엇을(변량), 어떻게(설문·관찰·실험·기존 자료) 조사할지 정하고 모은다.', '<b>③ 자료 분석</b>: 표·그래프로 정리하고 대푯값·상대도수를 구한다. 계산기·스프레드시트 같은 공학 도구를 쓸 수 있다.', '<b>④ 결과 해석</b>: 분석 결과로 탐구 문제에 답하고, 새로 궁금한 점이 생기면 ①로 돌아간다.'],
+      ex: '「우리 반 학생들은 하루에 몇 시간 잘까?」 → 반 전체 설문 → 히스토그램·중앙값 → 「절반 이상이 7시간보다 적게 잔다」',
+      fig: MA_PSV,
+      miss: '결론을 먼저 정해 놓고 그에 맞는 자료만 모으는 것',
+      tip: '아이가 정말 궁금해하는 질문 하나로 네 단계를 직접 해 보게 하는 게 가장 좋아요.' },
+    { id: 'C2', title: '통계적 탐구 문제 만들기',
+      body: ['답을 찾으려면 <b>자료를 모아야</b> 하는 질문', '자료의 값이 대상마다 <b>다를 수 있는</b>(변이성이 있는) 질문 — 「민수의 키는?」은 값이 하나라 통계적 탐구 문제가 아니다.', '<b>조사 대상</b>(누구)과 <b>조사 내용</b>(무엇을, 어떤 단위로)이 분명해야 한다.', '「많다」「좋다」처럼 애매한 말 대신 잴 수 있는 말로 바꾼다.'],
+      ex: '「학생들은 게임을 많이 한다」 → 「우리 학교 1학년 학생들의 하루 게임 시간은 어떻게 분포되어 있을까?」',
+      miss: '답이 하나로 정해진 사실 질문(개교 연도, 오늘 결석생 수)을 통계적 탐구 문제로 고르는 실수',
+      tip: '「이 질문의 답이 사람마다 다를까?」를 먼저 묻게 하세요.' },
+    { id: 'C3', title: '자료 수집 계획',
+      body: ['방법: <b>설문 조사</b>(생각·습관), <b>관찰·측정</b>(키·기록), <b>실험</b>(조건을 바꿔 결과 비교), <b>기존 자료</b>(통계청·기상청 등 공공 데이터)', '전체를 다 조사하기 어려우면 일부를 뽑는데, <b>한쪽으로 치우치지 않게</b> 고르게 뽑는다 — 학년·반별 인원 비율에 맞추면 좋다.', '설문 문항은 <b>중립적</b>이고 <b>명확</b>하게: 답을 유도하지 않고, 기간·단위를 밝힌다.'],
+      ex: '전교생 600명 중 1학년이 180명이면, 60명을 뽑을 때 1학년에서는 60 × 180/600 = 18명',
+      miss: '축구부·친한 친구처럼 특정 집단에게만 물어 결과가 치우치는 실수',
+      tip: '「운동 안 하시죠?」 같은 유도 질문과 고친 질문을 나란히 보여 주세요.' },
+    { id: 'C4', title: '분석 방법 고르기',
+      body: ['분포를 보려면: 줄기와 잎 그림(자료가 적을 때), 도수분포표·히스토그램·도수분포다각형', '대푯값: 보통은 평균, <b>극단적인 값</b>이 있으면 중앙값, 좋아하는 것처럼 수가 아닌 자료는 최빈값', '<b>도수의 총합이 다른</b> 두 집단 비교 → 상대도수(상대도수의 그래프)', '스프레드시트 함수: AVERAGE(평균), MEDIAN(중앙값), MODE(최빈값)'],
+      ex: '용돈 3, 4, 4, 5, 5, 5, 6, 7, 40 (천 원) → 40 때문에 평균보다 중앙값 5 가 알맞다.',
+      miss: '학생 수가 다른 두 반을 도수로 바로 비교하는 실수',
+      tip: '「이 자료에 튀는 값이 있나?」, 「두 집단 크기가 같나?」 두 가지만 먼저 확인하게 하세요.' },
+    { id: 'C5', title: '결과 해석과 결론',
+      body: ['결론은 <b>자료가 말해 주는 범위 안</b>에서 — 우리 반을 조사했으면 「우리 반」에 대한 결론', '그래프 모양으로 비교: 오른쪽으로 치우친 쪽이 값이 대체로 크다.', '「모두」「항상」 같은 단정은 자료로 확인될 때만', '해석하다 새 질문이 생기면 다시 문제 설정으로 — 통계적 문제해결은 돌고 도는 과정이다.'],
+      ex: '1학년 그래프가 3학년보다 오른쪽 → 「1학년이 대체로 더 오래 잔다」(모든 1학년이 더 오래 자는 것은 아니다)',
+      fig: MA_SLP,
+      miss: '조사 대상보다 넓은 집단(우리나라 모든 중학생)으로 결론을 넓히는 실수',
+      tip: '친구의 결론 문장에서 「너무 나간 말」을 찾아 고치는 놀이를 해 보세요.' },
+  ],
+  problems: [
+    // T1 통계적 문제해결 과정
+    { id: 'm1-11-01', t: 'T1', lv: 1, q: '통계적 문제해결 과정의 순서로 옳은 것은?', ch: ['자료 수집 → 문제 설정 → 결과 해석 → 자료 분석', '문제 설정 → 자료 수집 → 자료 분석 → 결과 해석', '자료 분석 → 자료 수집 → 문제 설정 → 결과 해석', '문제 설정 → 자료 분석 → 자료 수집 → 결과 해석', '결과 해석 → 문제 설정 → 자료 수집 → 자료 분석'], a: 1,
+      hint: ['무엇을 알고 싶은지부터', '자료를 모아야 분석할 수 있어요.', '해석은 맨 마지막'], sol: ['① 문제 설정 → ② 계획·자료 수집 → ③ 자료 분석 → ④ 결과 해석'] },
+    { id: 'm1-11-02', t: 'T1', lv: 1, q: '지민이의 탐구 활동이다. 「자료 분석」 단계에 해당하는 것은?\n㉠ 반 친구 30명에게 하루 운동 시간을 묻는다.\n㉡ 「우리 반 학생들은 하루에 몇 분 운동할까?」를 정한다.\n㉢ 히스토그램을 그리고 중앙값을 구한다.\n㉣ 「절반 이상이 30분보다 적게 운동한다」고 결론 내린다.', ch: ['㉠', '㉡', '㉢', '㉣'], a: 2,
+      hint: ['㉡ 은 문제 설정', '㉠ 은 자료 수집', '표·그래프·대푯값은?'], sol: ['㉡ 문제 설정 → ㉠ 자료 수집 → ㉢ 자료 분석 → ㉣ 결과 해석', '자료 분석은 ㉢'] },
+    { id: 'm1-11-03', t: 'T1', lv: 2, q: '「결과 해석」 단계에서 하는 일로 가장 알맞은 것은?', ch: ['조사할 대상을 정한다.', '설문 문항을 만든다.', '도수분포표를 만든다.', '분석 결과로 탐구 문제에 답하고 새 질문을 찾는다.', '통계적 탐구 문제를 정한다.'], a: 3,
+      hint: ['대상·문항은 계획 단계', '도수분포표는 분석 단계', '마지막 단계에서는?'], sol: ['①②⑤ 는 문제 설정·계획, ③ 은 자료 분석', '결과 해석: 탐구 문제에 답하고 새 질문을 찾는다 → ④'] },
+    { id: 'm1-11-04', t: 'T1', lv: 2, ms: true, q: '통계적 문제해결 과정에 대한 설명으로 옳은 것을 모두 고르시오.', ch: ['결과를 해석한 뒤 새 질문이 생기면 과정을 다시 시작할 수 있다.', '자료 분석 단계에서는 계산기나 스프레드시트를 쓸 수 없다.', '자료 수집 계획에는 조사 대상과 방법이 들어간다.', '결론은 자료를 모으기 전에 미리 정해 둔다.', '같은 탐구 문제라도 모은 자료에 따라 결론이 달라질 수 있다.'], a: [0, 2, 4],
+      hint: ['공학 도구는 분석을 돕는 도구', '결론은 자료를 본 뒤에', '과정은 돌고 돌아요.'], sol: ['② 공학 도구를 쓸 수 있다 (✗)', '④ 결론은 자료를 분석한 뒤에 내린다 (✗)', '옳은 것은 ①, ③, ⑤'] },
+    // T2 통계적 탐구 문제 만들기
+    { id: 'm1-11-05', t: 'T2', lv: 1, q: '통계적 탐구 문제로 알맞은 것은?', ch: ['우리 학교의 개교 연도는 언제인가?', '민수의 키는 몇 cm 인가?', '1시간은 몇 분인가?', '우리 반 학생들은 한 달에 책을 몇 권 정도 읽을까?', '서울은 우리나라의 수도인가?'], a: 3,
+      hint: ['답이 사람마다 다를까?', '자료를 모아야 답할 수 있나?', '값이 하나로 정해진 질문은 제외'], sol: ['①②③⑤ 는 답이 하나로 정해진 사실 질문', '④ 는 반 학생마다 값이 달라 자료를 모아야 답할 수 있다.'] },
+    { id: 'm1-11-06', t: 'T2', lv: 1, q: '통계적 탐구 문제가 아닌 것은?', ch: ['우리 반 학생들의 통학 시간은 어느 정도일까?', '오늘 우리 반의 결석생은 몇 명인가?', '1학년과 3학년 중 수면 시간이 더 긴 학년은?', '우리 학교 학생들이 가장 좋아하는 운동은?', '우리 동네의 하루 기온은 계절에 따라 어떻게 달라질까?'], a: 1,
+      hint: ['여러 값을 모아 분포를 보는 질문인가?', '한 번 세면 끝나는 질문은?', '결석생 수는 값 하나'], sol: ['② 는 출석부를 한 번 보면 답이 하나로 정해진다.', '나머지는 여러 자료를 모아 분포·대푯값으로 답한다.'] },
+    { id: 'm1-11-07', t: 'T2', lv: 2, q: '「학생들은 스마트폰을 많이 쓴다.」를 통계적 탐구 문제로 가장 알맞게 고친 것은?', ch: ['학생들은 스마트폰을 많이 쓸까?', '스마트폰은 언제 발명되었을까?', '우리 학교 1학년 학생들의 하루 스마트폰 사용 시간은 어떻게 분포되어 있을까?', '내 스마트폰 사용 시간은 몇 분일까?', '스마트폰은 좋은 물건일까?'], a: 2,
+      hint: ['대상이 분명한가?', '「많이」 대신 잴 수 있는 말', '여러 사람의 자료가 필요한가?'], sol: ['① 대상과 「많이」가 애매하다. ④ 는 나 한 사람의 값', '③ 은 대상(우리 학교 1학년)과 변량(하루 사용 시간)이 분명하다.'] },
+    { id: 'm1-11-08', t: 'T2', lv: 2, ms: true, q: '좋은 통계적 탐구 문제의 조건으로 옳은 것을 모두 고르시오.', ch: ['답을 찾으려면 자료를 모아야 한다.', '조사 대상이 분명하다.', '답이 한 가지 값으로 바로 정해진다.', '자료의 값이 대상마다 다를 수 있다.', '조사 내용이 애매해도 괜찮다.'], a: [0, 1, 3],
+      hint: ['변이성', '대상과 내용이 분명해야', '값이 하나면 통계가 필요 없어요.'], sol: ['③ 값이 하나로 정해지면 통계적 탐구 문제가 아니다 (✗)', '⑤ 조사 내용이 분명해야 한다 (✗)', '옳은 것은 ①, ②, ④'] },
+    // T3 자료 수집 계획
+    { id: 'm1-11-09', t: 'T3', lv: 1, q: '「우리 학교 학생들이 가장 좋아하는 급식 메뉴」를 알아보려고 한다. 자료를 모으는 방법으로 가장 알맞은 것은?', ch: ['설문 조사', '실험', '키·몸무게 측정', '날씨 기록 찾기', '종이비행기 날리기'], a: 0,
+      hint: ['좋아하는 것 = 생각', '생각은 물어봐야', '여러 사람에게 묻는 방법'], sol: ['좋아하는 것(생각·의견)은 설문 조사로 모은다 → ①'] },
+    { id: 'm1-11-10', t: 'T3', lv: 1, q: '하루 운동 시간을 묻는 설문 문항으로 가장 알맞은 것은?', ch: ['운동을 별로 안 하시죠?', '지난주 7일 동안 30분 이상 운동한 날은 며칠입니까? (0~7일)', '건강을 위해 운동을 많이 해야 한다고 생각하지 않나요?', '운동 좋아해요?', '운동을 꽤 하는 편인가요?'], a: 1,
+      hint: ['답을 유도하지 않는가?', '기간과 단위가 분명한가?', '「별로」「꽤」는 애매해요.'], sol: ['①③ 은 답을 한쪽으로 유도하고, ④⑤ 는 기준이 애매하다.', '② 는 기간(지난주 7일)과 기준(30분 이상)이 분명하다.'] },
+    { id: 'm1-11-11', t: 'T3', lv: 2, q: '「우리 학교 학생들의 하루 운동 시간」을 조사하려고 한다. 조사할 학생을 고르는 방법으로 가장 알맞은 것은?', ch: ['축구부 학생들에게만 묻는다.', '점심시간에 운동장에서 만난 학생들에게만 묻는다.', '친한 친구들에게만 묻는다.', '학원 버스를 기다리는 학생들에게만 묻는다.', '각 학년 각 반에서 고르게 학생을 뽑아 묻는다.'], a: 4,
+      hint: ['결과가 한쪽으로 치우치면?', '운동장에 있는 학생은 운동을 많이 할 가능성', '학교 전체를 대표하려면'], sol: ['①②③④ 는 특정 집단만 조사해 결과가 치우친다.', '학교 전체를 알려면 학년·반에서 고르게 뽑는다 → ⑤'] },
+    { id: 'm1-11-12', t: 'T3', lv: 2, q: '전교생 600명(1학년 180명, 2학년 210명, 3학년 210명) 중 60명을 뽑아 조사하려고 한다. 학년별 학생 수의 비율에 맞추어 뽑을 때, 1학년에서는 몇 명을 뽑아야 하는가?', a: 18,
+      hint: ['60명은 600명의 몇 분의 1?', '1/10', '180 × 1/10'], sol: ['60 ÷ 600 = 1/10 씩 뽑는다.', '1학년: 180 × 1/10 = 18 (명)'] },
+    // T4 분석 방법 고르기
+    { id: 'm1-11-13', t: 'T4', lv: 1, q: '학생 수가 다른 두 학교의 통학 시간 분포를 비교하려고 한다. 가장 알맞은 방법은?', ch: ['두 학교 도수분포표의 도수를 그대로 비교한다.', '두 학교의 상대도수의 분포를 나타낸 그래프를 비교한다.', '두 학교의 가장 큰 값만 비교한다.', '두 학교의 학생 수를 비교한다.', '한 학교의 줄기와 잎 그림만 그린다.'], a: 1,
+      hint: ['학생 수가 다르면 도수는?', '비율로 바꿔야', '상대도수'], sol: ['도수의 총합이 다르면 도수로 비교하기 어렵다.', '상대도수의 분포를 나타낸 그래프로 비교한다 → ②'] },
+    { id: 'm1-11-14', t: 'T4', lv: 1, q: '9명의 일주일 용돈(천 원)을 조사한 자료이다. 이 자료의 대푯값으로 가장 알맞은 값을 구하시오.\n3, 4, 4, 5, 5, 5, 6, 7, 40', a: 5,
+      hint: ['40 은 극단적인 값', '극단적인 값이 있으면 중앙값', '9개 → 5번째'], sol: ['40 때문에 평균(약 8.8)이 대부분의 값보다 크다 → 중앙값이 알맞다.', '크기순 5번째 값 = 5 (최빈값도 5)'] },
+    { id: 'm1-11-15', t: 'T4', lv: 2, q: '반 학생들에게 가장 좋아하는 계절을 조사하였다. 이 자료의 대푯값으로 알맞은 것은?', ch: ['평균', '중앙값', '최빈값', '가장 큰 값', '변량의 총합'], a: 2,
+      hint: ['계절은 수인가요?', '수가 아니면 평균·중앙값을 못 구해요.', '가장 많이 나온 것'], sol: ['계절은 수가 아니므로 평균·중앙값을 구할 수 없다.', '가장 많이 고른 계절 = 최빈값'] },
+    { id: 'm1-11-16', t: 'T4', lv: 2, q: '하루 7시간 이상 자는 학생이 A반은 25명 중 10명, B반은 40명 중 14명이다. 두 반 중 그 비율이 더 높은 반의 상대도수를 구하시오.', a: 0.4,
+      hint: ['반마다 상대도수', 'A: 10 ÷ 25', 'B: 14 ÷ 40'], sol: ['A반 10 ÷ 25 = 0.4, B반 14 ÷ 40 = 0.35', '더 높은 쪽은 A반, 0.4 (도수는 B반이 많지만 비율은 A반이 높다)'], miss: '도수 14 > 10 만 보고 B반이라고 하는 실수' },
+    // T5 결과 해석과 결론
+    { id: 'm1-11-17', t: 'T5', lv: 1, q: '그림은 어느 중학교 1학년과 3학년 학생들의 하루 수면 시간에 대한 상대도수의 분포를 나타낸 그래프이다. 1학년이 120명일 때, 1학년에서 수면 시간이 8시간 이상인 학생은 몇 명인가?', a: 72, fig: MA_SLP,
+      hint: ['1학년(실선)의 8~9, 9~10 계급', '0.35 + 0.25 = 0.6', '120 × 0.6'], sol: ['1학년 8시간 이상의 상대도수 = 0.35 + 0.25 = 0.6', '120 × 0.6 = 72 (명)'] },
+    { id: 'm1-11-18', t: 'T5', lv: 1, q: '그림의 그래프에서 알 수 있는 것으로 가장 알맞은 것은?', ch: ['3학년이 1학년보다 대체로 수면 시간이 짧다.', '1학년 학생 수가 3학년보다 많다.', '3학년은 모두 7시간보다 적게 잔다.', '1학년의 수면 시간은 모두 같다.', '두 학년의 수면 시간 분포는 똑같다.'], a: 0, fig: MA_SLP,
+      hint: ['어느 그래프가 왼쪽에 치우쳤나?', '상대도수 그래프로 학생 수를 알 수 있나?', '「모두」는 조심'], sol: ['3학년(점선)이 왼쪽으로 치우쳐 대체로 수면 시간이 짧다 → ①', '② 학생 수는 알 수 없다. ③ 3학년도 7시간 이상이 0.55 이다.'] },
+    { id: 'm1-11-19', t: 'T5', lv: 2, q: '그림의 그래프에서 3학년이 140명일 때, 3학년에서 수면 시간이 7시간 미만인 학생은 몇 명인가?', a: 63, fig: MA_SLP,
+      hint: ['3학년(점선)의 5~6, 6~7 계급', '0.15 + 0.3 = 0.45', '140 × 0.45'], sol: ['3학년 7시간 미만 상대도수 = 0.15 + 0.3 = 0.45', '140 × 0.45 = 63 (명)'] },
+    { id: 'm1-11-20', t: 'T5', lv: 2, q: '우리 반 30명을 조사하였더니 70% 가 아침밥을 먹었다. 그래서 「우리나라 중학생의 70% 가 아침밥을 먹는다」고 결론 내렸다. 이 결론의 가장 큰 문제점은?', ch: ['백분율 계산이 틀렸다.', '조사한 대상보다 넓은 집단으로 결론을 넓혔다.', '조사한 학생이 너무 많다.', '최빈값을 구하지 않았다.', '그래프를 그리지 않았다.'], a: 1,
+      hint: ['누구를 조사했나?', '결론은 누구에 대한 것?', '자료가 말해 주는 범위'], sol: ['조사 대상은 「우리 반」인데 결론은 「우리나라 중학생」으로 넓혔다 → ②', '「우리 반 학생의 70% 가 아침밥을 먹는다」가 알맞은 결론'] },
+    // 심화 21~23
+    { id: 'm1-11-21', t: 'T4', lv: 3, q: '어느 모둠 7명의 한 달 독서량(권)이 다음과 같다. 이 자료의 평균과 중앙값의 차를 구하시오.\n1, 2, 3, 3, 4, 5, 24', a: 3,
+      hint: ['총합 = 42', '평균 = 6', '중앙값 = 4번째'], sol: ['평균 = 42 ÷ 7 = 6, 중앙값 = 3', '차 = 3 (24 때문에 평균이 커졌다 → 대푯값은 중앙값이 알맞다)'] },
+    { id: 'm1-11-22', t: 'T5', lv: 3, lim: 360, q: '그림의 그래프에서 1학년은 120명, 3학년은 140명이다. 수면 시간이 7시간 이상 8시간 미만인 학생은 3학년이 1학년보다 몇 명 더 많은가?', a: 12, fig: MA_SLP,
+      hint: ['1학년 7~8: 0.25', '3학년 7~8: 0.3', '각각 도수로 바꿔 빼요.'], sol: ['1학년: 120 × 0.25 = 30, 3학년: 140 × 0.3 = 42', '42 − 30 = 12 (명)'] },
+    { id: 'm1-11-23', t: 'T3', lv: 3, q: '전교생 600명 중 1학년은 240명이다. 학년별 학생 수의 비율에 맞추어 일부 학생을 뽑았더니 1학년에서 18명이 뽑혔다. 뽑은 학생은 모두 몇 명인가?', a: 45,
+      hint: ['1학년의 비율 = 240/600', '= 0.4', '18 ÷ 0.4'], sol: ['1학년은 전체의 240 ÷ 600 = 0.4', '뽑은 학생 수 × 0.4 = 18 → 45 (명)'] },
+    // 서술형 24~25
+    { id: 'm1-11-24', t: 'T4', lv: 3, sv: true, lim: 420, q: '두 동아리 회원의 하루 연습 시간(분)이다. 각 동아리의 대푯값으로 중앙값을 쓰려고 한다. 그 까닭을 쓰고, 두 중앙값의 차를 풀이 과정과 함께 구하시오.\nA 동아리: 10, 20, 20, 30, 40, 200\nB 동아리: 25, 30, 30, 35, 40', a: 5,
+      hint: ['A 의 200 은?', 'A: 6개 → (20 + 30)/2', 'B: 5개 → 3번째'], sol: ['A 에 극단적인 값 200 이 있어 평균보다 중앙값이 자료를 잘 대표한다.', 'A 의 중앙값 = (20 + 30)/2 = 25, B 의 중앙값 = 30', '차 = 30 − 25 = 5 (분)'],
+      rb: [['극단적인 값 때문에 중앙값을 쓴다고 설명했다', 1], ['두 중앙값을 각각 구했다', 2]] },
+    { id: 'm1-11-25', t: 'T5', lv: 3, sv: true, lim: 420, q: 'A중학교 학생 200명 중 40명, B중학교 학생 300명 중 54명이 동아리 활동에 「매우 만족」이라고 답하였다. 「매우 만족」의 비율을 무엇으로 비교해야 하는지 쓰고, 두 학교의 상대도수의 차를 풀이 과정과 함께 구하시오.', a: 0.02,
+      hint: ['학생 수가 다르면?', 'A: 40 ÷ 200', 'B: 54 ÷ 300'], sol: ['학생 수가 다르므로 도수가 아닌 상대도수로 비교한다.', 'A: 40 ÷ 200 = 0.2, B: 54 ÷ 300 = 0.18', '차 = 0.02 (도수는 B 가 많지만 비율은 A 가 높다)'],
+      rb: [['상대도수로 비교해야 함을 설명했다', 1], ['두 학교의 상대도수를 구했다', 2]] },
+    // 스페셜 26~28
+    { id: 'm1-11-26', t: 'T5', lv: 3, sp: true, lim: 300, q: '서연이의 탐구 과정이다. 가장 크게 잘못된 단계는?\n① 문제: 「우리 학교 1학년 학생들의 하루 수면 시간은 어떻게 분포되어 있을까?」\n② 수집: 1학년 각 반에서 5명씩 고르게 뽑아 설문하였다.\n③ 분석: 히스토그램을 그리고 평균과 중앙값을 구하였다.\n④ 결론: 「우리나라 모든 중학생은 7시간 이상 잔다.」', ch: ['①', '②', '③', '④'], a: 3,
+      hint: ['①②③ 은 알맞게 했나요?', '결론의 대상은?', '「모든」이 맞나요?'], sol: ['① 대상·내용이 분명, ② 고르게 뽑음, ③ 알맞은 분석', '④ 조사 대상(우리 학교 1학년)보다 넓게, 그리고 「모든」으로 단정했다.'] },
+    { id: 'm1-11-27', t: 'T4', lv: 3, sp: true, lim: 300, q: '스프레드시트의 A1~A8 칸에 자료 5, 9, 4, 8, 6, 7, 9, 8 을 입력하였다. =AVERAGE(A1:A8) 의 결과와 =MEDIAN(A1:A8) 의 결과의 합을 구하시오.', a: 14.5,
+      hint: ['AVERAGE = 평균, MEDIAN = 중앙값', '총합 56 → 평균 7', '크기순 4, 5, 6, 7, 8, 8, 9, 9'], sol: ['평균 = 56 ÷ 8 = 7', '중앙값 = (7 + 8)/2 = 7.5', '합 = 14.5'] },
+    { id: 'm1-11-28', t: 'T5', lv: 3, sp: true, sv: true, lim: 600, q: '체험 학습 장소를 조사하였더니 「놀이공원」을 고른 학생의 상대도수가 A반(24명)은 0.5, B반(36명)은 0.25 였다. 두 반을 합친 60명에서 「놀이공원」을 고른 학생의 상대도수를 풀이 과정과 함께 구하시오.', a: 0.35,
+      hint: ['상대도수끼리 평균 내면 안 돼요.', 'A: 24 × 0.5, B: 36 × 0.25', '(12 + 9) ÷ 60'], sol: ['A반 12명, B반 9명이 놀이공원을 골랐다.', '합친 상대도수 = 21 ÷ 60 = 0.35'],
+      rb: [['두 반의 도수를 구했다', 2], ['합친 상대도수를 구했다', 1]], miss: '(0.5 + 0.25) ÷ 2 = 0.375 로 계산하는 실수' },
+  ],
+};
+MA_UNITS.find((u) => u.id === 'm1-11').ready = true;
+
 /* ============ 중학 수학 — 손글씨 풀이장(메모장) ============
    손가락으로 써도 펜처럼: ① 펜 끝 띄우기(쓰이는 점이 손가락보다 위, 펜촉 표시가 따라다님) ② 선 다듬기·속도에 따른 굵기
    ③ 확대 쓰기 창(아래 큰 칸에 크게 쓰면 위 종이에 작게 들어감, 줄 끝에서 옆·다음 줄로) ④ 한 손가락 = 쓰기, 두 손가락 = 종이 위아래로 옮기기
@@ -2343,7 +2449,7 @@ function maPadThumb(canvas, strokes, w = 240, h = 120) {
    기록 S.ma = { q: {문제 id: {n 푼 횟수, ok 마지막 정답, f 첫 도전 정답, at, box, due}}, tm: {유형 키: [최근 결과 1/0]}, seen: {개념 키: 날짜},
                  days: {날짜: {n, ok, done}}, cur: 단원 id, teach: 가르치는 사람 모드 } → 서버 private/{uid}.state.maq·madays·maseen, 요약 ma
    풀이장 그림은 이 기기에만(localStorage 'ma-pads', 최근 40문제). */
-const MA_NAV = [['home', '홈'], ['roadmap', '단원'], ['mawrong', '오답노트'], ['analysis', '분석'], ['cloud', '내 정보']];
+const MA_NAV = [['home', '홈'], ['roadmap', '단원'], ['mawrong', '오답노트'], ['analysis', '분석'], ['share', '모임방'], ['cloud', '내 정보']];   // 모임방(2026-12-28): 성경과 같은 방·대화·초대(room.js)
 const MA_LV = { 1: '기본', 2: '실력', 3: '심화' };
 const maS = () => { S.ma = S.ma || {}; const m = S.ma; m.q = m.q || {}; m.tm = m.tm || {}; m.tt = m.tt || {}; m.seen = m.seen || {}; m.days = m.days || {}; return m; };
 /* 풀이 시간(2026-12-23): 문제마다 목표 시간(초) = p.lim 또는 난이도별(기본 1분 30초 · 실력 3분 · 심화 5분).
@@ -2542,7 +2648,7 @@ function maSummary() {
     pct: total ? Math.round((ids.length / total) * 100) : 0, unit: maCurUnit(), streak: maStreak() };
 }
 // 서버 저장용(cloud.js 가 부름)
-function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt, matb: [m.tb || '', m.tbAt || 0] }; }   // matb: 내 교과서 [id, 바꾼 때]
+function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt, matb: [m.tb || '', m.tbAt || 0], maex: m.ex || {} }; }   // matb: 내 교과서 [id, 바꾼 때]
 function maMerge(st) {   // 다른 기기 기록 합치기: 문제마다 더 나중(at) 것
   if (!st) return false;
   const m = maS(); let ch = false;
@@ -2550,6 +2656,7 @@ function maMerge(st) {   // 다른 기기 기록 합치기: 문제마다 더 나
   Object.entries(st.madays || {}).forEach(([d, v]) => { const c = m.days[d]; if (!c || (v.n || 0) > (c.n || 0)) { m.days[d] = v; ch = true; } });
   Object.entries(st.maseen || {}).forEach(([k, v]) => { if (!m.seen[k]) { m.seen[k] = v; ch = true; } });
   if (Array.isArray(st.matb) && (st.matb[1] || 0) > (m.tbAt || 0)) { if (st.matb[0]) m.tb = st.matb[0]; else delete m.tb; m.tbAt = st.matb[1]; ch = true; }
+  Object.entries(st.maex || {}).forEach(([k, v]) => { if (!Array.isArray(v)) return; const h = (m.ex = m.ex || {})[k] = m.ex[k] || [], at = new Set(h.map((x) => x.at)); v.forEach((x) => { if (x && !at.has(x.at)) { h.push(x); ch = true; } }); h.sort((a, b) => a.at - b.at); if (h.length > 10) h.splice(0, h.length - 10); });   // 평가 기록
   Object.entries(st.matt || {}).forEach(([k, v]) => { if (!m.tt[k] || (v.length > m.tt[k].length)) { m.tt[k] = v; ch = true; } });
   Object.entries(st.matm || {}).forEach(([k, v]) => { if (!m.tm[k] || (v.length > m.tm[k].length)) { m.tm[k] = v; ch = true; } });
   return ch;
@@ -2688,6 +2795,17 @@ const MA_GEN = {
         ? { t: 'T7', lv: 1, q: `도수의 총합이 ${tot} 인 자료에서 어떤 계급의 도수가 ${d} 일 때, 이 계급의 상대도수를 구하시오.`, a: r, hint: ['상대도수 = 도수 ÷ 총합', `${d} ÷ ${tot}`, '소수로'], sol: [`${d} ÷ ${tot} = ${r}`] }
         : { t: 'T7', lv: 1, q: `도수의 총합이 ${tot} 이고 어떤 계급의 상대도수가 ${r} 일 때, 이 계급의 도수를 구하시오.`, a: d, hint: ['도수 = 총합 × 상대도수', `${tot} × ${r}`, '계산해요.'], sol: [`${tot} × ${r} = ${d}`] }; },
   },
+  'm1-11': {   // 2026-12-28
+    T3: () => { const k = maPick([5, 10, 20]), g = [maRnd(6, 12), maRnd(6, 12), maRnd(6, 12)].map((x) => x * k * 2), N = g[0] + g[1] + g[2], i = maRnd(0, 2);
+      const s = N / k / 2 % 2 ? N / k : N / k / 2;   // 뽑는 수: 학년마다 자연수가 되게
+      const r = s / N, a = g[i] * r;
+      return { t: 'T3', lv: 2, q: `전교생 ${N}명(1학년 ${g[0]}명, 2학년 ${g[1]}명, 3학년 ${g[2]}명) 중 ${s}명을 학년별 학생 수의 비율에 맞추어 뽑으려고 한다. ${i + 1}학년에서는 몇 명을 뽑아야 하는가?`, a,
+        hint: [`${s}명은 ${N}명의 몇 분의 몇?`, `${i + 1}학년 × ${s}/${N}`, '약분해서 계산'], sol: [`${g[i]} × ${s}/${N} = ${a} (명)`] }; },
+    T4: () => { let A, a, B, b; do { A = maPick([20, 25, 40, 50]); B = maPick([20, 25, 40, 50]); a = maRnd(2, A - 2); b = maRnd(2, B - 2); } while (A === B || a / A === b / B || String(a / A).length > 5 || String(b / B).length > 5);
+      const hi = Math.max(a / A, b / B);
+      return { t: 'T4', lv: 2, q: `어떤 조건을 만족하는 학생이 A반은 ${A}명 중 ${a}명, B반은 ${B}명 중 ${b}명이다. 두 반 중 그 비율이 더 높은 반의 상대도수를 구하시오.`, a: hi,
+        hint: ['반마다 상대도수 = 도수 ÷ 총합', `A: ${a} ÷ ${A}`, `B: ${b} ÷ ${B}`], sol: [`A반 ${a / A}, B반 ${b / B}`, `더 높은 상대도수 = ${hi}`] }; },
+  },
 };
 const maNz = (m) => { const v = maRnd(1, m); return Math.random() < 0.5 ? -v : v; };
 const maSg = (n) => `(${n > 0 ? '+' : ''}${n})`;
@@ -2771,6 +2889,7 @@ app.addEventListener('click', (e) => {
     const notOk = ps.filter((p) => !(q[p.id] && q[p.id].ok)); maSolve(a === 'sp' ? ps : (notOk.length ? notOk : ps).slice(0, a === 'sv' ? 2 : 5), { title: { sp: '⭐ 스페셜', sv: '서술형', hard: '심화 문제' }[a], back: () => renderMaUnit(x) }); }
   else if (a === 'redo') { const p = maById(x); if (p) maSolve([p], { title: '다시 풀기', back: () => go('mawrong') }); }
   else if (a === 'cur') { maS().cur = x; save(); go('home'); }
+  else if (a === 'exam') maExamStart(x);
 });
 function maStartToday() {
   const T = maToday();
@@ -2795,8 +2914,9 @@ function renderMaRoadmap() {
     return `<button type="button" class="ma-u${st ? '' : ' lock'}${u.id === cur ? ' cur' : ''}" ${st ? `data-ma="unit:${u.id}"` : 'disabled'}><span class="n">${u.n}</span><span class="t"><b>${esc(u.name)}</b><small>${esc(u.area)}${st ? ` · ${st.done}/${st.total}문제` : ' · 준비 중'}</small></span>${st ? `<i style="--p:${st.pct}"></i>` : '🔒'}</button>`; };
   const tb = maTb(), pick = `<label class="ma-tbpick"><span>📚 내 교과서</span><select id="ma-tb"><option value="">고르지 않음 (앱 단원 순서)</option>${MA_TB.map((t) => `<option value="${t.id}"${t.id === maS().tb ? ' selected' : ''}>${esc(t.pub)} (${esc(t.au)}) · ${t.u.length}대단원</option>`).join('')}</select></label>`;
   const g1 = tb ? tb.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(tb.n[k])}</h4><div class="ma-ulist">${ids.map((id) => btn(maUnit(id))).join('')}</div></div>`).join('')
-    : `<div class="ma-ulist">${MA_UNITS.filter((u) => u.g === 1).map(btn).join('')}</div>`;
-  app.innerHTML = `<section class="ma-units">${pick}<h3>중1${tb ? ` · ${esc(tb.pub)} 교과서` : ''}</h3>${g1}${[2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map(btn).join('')}</div>`).join('')}
+    : [1, 2].map((sm) => `<h4 class="ma-sem">${sm}학기</h4><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === 1 && (u.n <= 5) === (sm === 1)).map(btn).join('')}</div><div class="ma-exl">${MA_EXAMS.filter((E) => E.sem === sm).map(maExamBtn).join('')}</div>`).join('');
+  const exAll = `<h4 class="ma-sem">${tb ? '📝 중1 평가' : '중1 전체'}</h4><div class="ma-exl">${MA_EXAMS.filter((E) => E.g === 1 && (tb || !E.sem)).map(maExamBtn).join('')}</div>`;
+  app.innerHTML = `<section class="ma-units">${pick}<h3>중1${tb ? ` · ${esc(tb.pub)} 교과서` : ''}</h3>${g1}${exAll}${[2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map(btn).join('')}</div>`).join('')}
   <p class="muted small">${tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 중2·3 은 아직 앱 단원 순서예요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
@@ -2911,25 +3031,27 @@ function maShow() {
   if (MS.pad) { maPadSave(MS.prevId, MS.pad.strokes()); MS.pad.destroy(); MS.pad = null; }
   MS.prevId = p.id; MS.sec = 0; MS.lim = maLim(p); MS.secFirst = null;
   el.classList.toggle('hasfig', !!p.fig);
-  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span><span class="ms-tm" id="ms-tm" title="풀이 시간 / 목표 시간">⏱ 0:00 / ${maClock(maLim(p))}</span><button type="button" class="ms-rot" aria-label="가로 보기">⟳ 가로</button><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
+  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="그만 풀기">←</button><b>${esc(MS.title || '문제 풀기')}</b><span>${MS.i + 1} / ${MS.list.length}</span>${MS.exam ? `<span class="ms-tm" id="ms-tm" title="남은 시간">⏱ ${maClock(MS.left)}</span>` : `<span class="ms-tm" id="ms-tm" title="풀이 시간 / 목표 시간">⏱ 0:00 / ${maClock(maLim(p))}</span>`}<button type="button" class="ms-rot" aria-label="가로 보기">⟳ 가로</button><button type="button" class="ms-fold" aria-label="문제 접기">문제 ▴</button></div>
     <div class="ms-body"><section class="ms-q">
       <div class="ms-meta">${p.rv ? `<span class="rv">🔁 복습 · ${(MA_UNITS.find((x) => x.id === p.u) || {}).n || ''}단원 · 전에 틀린 문제</span>` : ''}<span>${esc(maTypeName(p.u, p.t))}</span><span class="lv lv${p.lv}">${MA_LV[p.lv]}</span>${p.sp ? '<span class="sp">⭐ 스페셜</span>' : ''}${p.sv ? '<span class="sv">✍️ 서술형</span>' : ''}${p.gen ? '<span>숫자 바꿈</span>' : ''}</div>
       <div class="ms-text">${maFmt(p.q)}</div>${p.ms ? `<p class="ms-msn">☑️ 알맞은 것을 <b>모두</b> 고르세요 · 정답 ${p.a.length}개</p>` : ''}${maFig(p.fig)}${p.sv ? '<p class="ms-svn">풀이장에 풀이 과정을 쓰고, 최종 답을 입력하면 모범 답안과 채점 기준이 나와요.</p>' : ''}
       ${p.ch ? `<div class="ms-ch">${p.ch.map((c, i) => `<button type="button" data-ch="${i}"><span class="no">${'①②③④⑤'[i]}</span><span class="tx">${maFmt(c)}</span></button>`).join('')}</div>`
         : `<button type="button" class="ms-ans" id="ms-ans">${p.sv ? '최종 답' : '답'} <b id="ms-val">입력</b></button>`}
       <div class="ms-hints"></div><div class="ms-res"></div>
-      <div class="ms-act"><button type="button" class="ms-hint">💡 힌트</button>${p.ch ? '<button type="button" class="ms-ok" disabled>확인</button>' : ''}</div>
+      ${MS.exam ? maExamNavHTML() : ''}
+      <div class="ms-act">${MS.exam ? `<button type="button" class="ms-hint" hidden></button>${p.ch ? '<button type="button" class="ms-ok" hidden></button>' : ''}<button type="button" class="ms-prev"${MS.i ? '' : ' disabled'}>‹ 이전</button><button type="button" class="ms-next">${MS.i >= MS.list.length - 1 ? '제출하기' : '다음 ›'}</button>` : `<button type="button" class="ms-hint">💡 힌트</button>${p.ch ? '<button type="button" class="ms-ok" disabled>확인</button>' : ''}`}</div>
     </section><section class="ms-pad"></section></div>
     <div class="ms-kp" hidden><div class="ms-kpv"><span id="ms-kpv"></span><button type="button" data-k="close" aria-label="닫기">⌄</button></div>
       <div class="ms-keys">${(maPiOn(p) ? ['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '.', '−', '0', '+', 'π'] : ['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '.', '−', '0']).map((k) => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="ok" class="ok${maPiOn(p) ? ' wide' : ''}">확인</button></div></div>`;
   MS.pad = maPad(el.querySelector('.ms-pad'), { strokes: (maPads()[p.id] || {}).s || [] });
-  el.querySelector('.ms-x').onclick = () => maClose();
+  el.querySelector('.ms-x').onclick = async () => { if (MS.exam && !(await askConfirm('평가를 그만둘까요?\n지금까지 적은 답은 채점되지 않아요.', { ok: '그만두기', no: '계속 풀기' }))) return; maClose(); };
   maRotWire(el, () => MS && MS.pad);
+  if (MS.exam) maExamWire(el, p);
   el.querySelector('.ms-fold').onclick = (e) => { el.classList.toggle('fold'); e.target.textContent = el.classList.contains('fold') ? '문제 ▾' : '문제 ▴'; setTimeout(() => MS && MS.pad && MS.pad.resize(), 30); };
   el.querySelector('.ms-hint').onclick = () => maHint();
   el.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => { if (MS.done) return; const i = +b.dataset.ch;
-    if (p.ms) { const s = new Set(MS.pick || []); s.has(i) ? s.delete(i) : s.add(i); MS.pick = [...s]; b.classList.toggle('on', s.has(i)); el.querySelector('.ms-ok').disabled = !s.size; return; }
-    MS.pick = i; el.querySelectorAll('[data-ch]').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('.ms-ok').disabled = false; }; });
+    if (p.ms) { const s = new Set(MS.pick || []); s.has(i) ? s.delete(i) : s.add(i); MS.pick = [...s]; b.classList.toggle('on', s.has(i)); el.querySelector('.ms-ok').disabled = !s.size; if (MS.exam) maExamSave(); return; }
+    MS.pick = i; el.querySelectorAll('[data-ch]').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('.ms-ok').disabled = false; if (MS.exam) maExamSave(); }; });
   const ok = el.querySelector('.ms-ok'); if (ok) ok.onclick = () => maCheck();
   const ans = el.querySelector('#ms-ans'); if (ans) ans.onclick = () => { if (!MS.done) maKeypad(true); };
   el.querySelector('.ms-kp').addEventListener('click', (e) => {
@@ -2960,6 +3082,7 @@ function maHint() {
   el.querySelector('.ms-hint').disabled = MS.hints >= p.hint.length;
 }
 function maTick() {   // 1초마다: 화면이 보이고 아직 안 끝난 문제만
+  if (MS && MS.exam && !MS.over && !document.hidden) return maExamTick();
   if (!MS || MS.done || MS.list[MS.i]?.id === 'free' || document.hidden) return;
   MS.sec++; const t = document.getElementById('ms-tm'); if (!t) return;
   t.textContent = `⏱ ${maClock(MS.sec)} / ${maClock(MS.lim)}`; t.classList.toggle('near', MS.sec >= MS.lim * 0.8 && MS.sec <= MS.lim); t.classList.toggle('over', MS.sec > MS.lim);
@@ -2973,6 +3096,7 @@ function maTimeDone(p, ok) {   // 문제가 끝났을 때: 그날 시간 합, �
 }
 function maCheck() {
   const p = MS.list[MS.i], el = document.querySelector('.ma-solve');
+  if (MS.exam) return maExamSave();
   if (MS.secFirst == null) MS.secFirst = MS.sec;
   if (p.sv) return maSvGrade(p);
   const right = p.ms ? maChOk(p, MS.pick) : p.ch ? MS.pick === p.a : maSame(MS.input, p.a);
@@ -3091,6 +3215,121 @@ function maFinish() {
   el.querySelector('#ms-home').onclick = () => maClose();
 }
 
+/* ---- 평가(2026-12-28): 중간평가·학기평가·종합평가 ----
+   시험처럼: 힌트 없이 모든 문제에 답을 적고(이전·다음·번호로 오가며 고칠 수 있음) 「제출하기」로 한꺼번에 채점.
+   문제는 그 범위 단원의 문제 은행에서 매번 새로 뽑는다(단원별 유형 수에 비례, 기본 3 : 실력 5 : 심화 2 정도, 안 푼 문제 먼저). 서술형·스페셜은 빼고, 심화는 시험지처럼 뒤로.
+   배점 기본 3 · 실력 4 · 심화 5 → 100점으로 환산. 채점 결과는 보통 풀이와 같이 기록(틀린 문제는 오답노트). 기록 maS().ex[평가 id] = [{at, sc, n, ok, sec}] 최근 10번 → 서버 maex.
+   학기 구분은 2022 개정 교과서의 흔한 배치(1학기 1~5단원: 수와 연산·변화와 관계, 2학기 6~11단원: 도형과 측정·자료와 가능성). */
+const MA_EXAMS = [
+  { id: 'g1-1m', g: 1, sem: 1, name: '1학기 중간평가', units: ['m1-01', 'm1-02', 'm1-03'], n: 20, min: 45 },
+  { id: 'g1-1f', g: 1, sem: 1, name: '1학기 학기평가', units: ['m1-01', 'm1-02', 'm1-03', 'm1-04', 'm1-05'], n: 25, min: 45 },
+  { id: 'g1-2m', g: 1, sem: 2, name: '2학기 중간평가', units: ['m1-06', 'm1-07', 'm1-08'], n: 20, min: 45 },
+  { id: 'g1-2f', g: 1, sem: 2, name: '2학기 학기평가', units: ['m1-06', 'm1-07', 'm1-08', 'm1-09', 'm1-10', 'm1-11'], n: 25, min: 45 },
+  { id: 'g1-all', g: 1, sem: 0, name: '중1 종합평가', units: ['m1-01', 'm1-02', 'm1-03', 'm1-04', 'm1-05', 'm1-06', 'm1-07', 'm1-08', 'm1-09', 'm1-10', 'm1-11'], n: 30, min: 60 },
+];
+const MA_EXPT = { 1: 3, 2: 4, 3: 5 };
+const MA_EXLV = [1, 2, 2, 1, 2, 3, 2, 1, 2, 3];   // 기본 3 · 실력 5 · 심화 2
+const maExam = (id) => MA_EXAMS.find((E) => E.id === id);
+const maExamOk = (E) => E.units.every((u) => (maUnit(u) || {}).ready && maC(u));
+const maExamRange = (E) => { const a = maUnit(E.units[0]).n, b = maUnit(E.units[E.units.length - 1]).n; return a === b ? `${a}단원` : `${a}~${b}단원`; };
+const maExamHist = (id) => ((maS().ex || {})[id] || []);
+function maExamBtn(E) {
+  const ok = maExamOk(E), h = maExamHist(E.id), best = h.length ? Math.max(...h.map((x) => x.sc)) : null;
+  return `<button type="button" class="ma-ex${ok ? '' : ' lock'}${E.sem ? '' : ' all'}" ${ok ? `data-ma="exam:${E.id}"` : 'disabled'}><span class="ic">${E.sem ? '📝' : '🏆'}</span><span class="t"><b>${esc(E.name)}</b><small>${maExamRange(E)} · ${E.n}문제 · ${E.min}분${ok ? '' : ' · 단원 준비 중'}</small></span>${best != null ? `<em>${best}점<small>${h.length}회</small></em>` : ok ? '<em class="new">도전</em>' : '🔒'}</button>`;
+}
+function maExamPick(E) {
+  const q = maS().q, out = [];
+  const tw = E.units.map((u) => maC(u).types.length), T = tw.reduce((a, b) => a + b, 0);
+  const raw = tw.map((w) => (E.n * w) / T), qs = raw.map(Math.floor);
+  raw.map((x, i) => [x - qs[i], i]).sort((a, b) => b[0] - a[0]).slice(0, E.n - qs.reduce((a, b) => a + b, 0)).forEach(([, i]) => qs[i]++);
+  E.units.forEach((u, k) => {
+    const ps = shuffle(maC(u).problems.filter((p) => !p.sv && !p.sp).map((p) => ({ ...p, u }))), types = shuffle(maC(u).types.map((t) => t[0])), used = new Set();
+    for (let i = 0; i < qs[k]; i++) {
+      const t = types[i % types.length], lv = MA_EXLV[out.length % MA_EXLV.length];
+      const cand = (f) => ps.filter((p) => !used.has(p.id) && f(p));
+      let c = cand((p) => p.t === t && p.lv === lv); if (!c.length) c = cand((p) => p.t === t); if (!c.length) c = cand((p) => p.lv === lv); if (!c.length) c = cand(() => true);
+      if (!c.length) break;
+      const a1 = c.filter((p) => !q[p.id]), a2 = c.filter((p) => !(q[p.id] && q[p.id].ok)), p = (a1.length ? a1 : a2.length ? a2 : c)[0];
+      used.add(p.id); out.push(p);
+    }
+  });
+  return out.sort((a, b) => (a.lv === 3) - (b.lv === 3) || E.units.indexOf(a.u) - E.units.indexOf(b.u) || a.lv - b.lv);
+}
+async function maExamStart(id) {
+  const E = maExam(id); if (!E || !maExamOk(E)) return;
+  const h = maExamHist(id);
+  if (!(await askConfirm(`${E.name} (${maExamRange(E)})\n\n${E.n}문제 · ${E.min}분 · 100점 만점\n힌트 없이 모두 푼 뒤 「제출하기」를 누르면 한꺼번에 채점해요.\n이전·다음·번호로 오가며 답을 고칠 수 있어요.${h.length ? `\n\n지난 기록: ${h.slice(-3).map((x) => x.sc + '점').join(' → ')}` : ''}`, { ok: '시작하기', no: '취소' }))) return;
+  const list = maExamPick(E);
+  maSolve(list, { title: E.name, exam: E, ans: [], esec: [], left: E.min * 60, used: 0, back: () => go('roadmap') });
+}
+function maExamNavHTML() {
+  return `<div class="ms-exnav">${MS.list.map((_, i) => `<button type="button" data-ex="${i}" class="${i === MS.i ? 'cur' : ''}${MS.ans[i] != null ? ' on' : ''}">${i + 1}</button>`).join('')}</div>`;
+}
+function maExamWire(el, p) {
+  const a = MS.ans[MS.i];   // 전에 적은 답 되살리기
+  if (a != null) {
+    if (p.ch) { MS.pick = Array.isArray(a) ? [...a] : a; el.querySelectorAll('[data-ch]').forEach((b) => b.classList.toggle('on', Array.isArray(a) ? a.includes(+b.dataset.ch) : +b.dataset.ch === a)); }
+    else { MS.input = a; const v = el.querySelector('#ms-val'); if (v) v.innerHTML = maFmt(a); }
+  }
+  const go2 = (i) => { if (i < 0 || i >= MS.list.length) return; MS.i = i; maShow(); };
+  el.querySelector('.ms-prev').onclick = () => go2(MS.i - 1);
+  el.querySelector('.ms-next').onclick = () => (MS.i >= MS.list.length - 1 ? maExamSubmit() : go2(MS.i + 1));
+  el.querySelectorAll('[data-ex]').forEach((b) => { b.onclick = () => go2(+b.dataset.ex); });
+}
+function maExamSave() {
+  const p = MS.list[MS.i], el = document.querySelector('.ma-solve');
+  const v = p.ch ? (p.ms ? (MS.pick && MS.pick.length ? [...MS.pick].sort() : null) : MS.pick) : (maVal(MS.input) != null ? MS.input : null);
+  MS.ans[MS.i] = v;
+  const b = el && el.querySelector(`[data-ex="${MS.i}"]`); if (b) b.classList.toggle('on', v != null);
+  if (!p.ch && v != null) toast('답을 적었어요', 'good');
+}
+function maExamTick() {
+  MS.left--; MS.used++; MS.esec[MS.i] = (MS.esec[MS.i] || 0) + 1;
+  const t = document.getElementById('ms-tm'); if (t) { t.textContent = `⏱ ${maClock(Math.max(0, MS.left))}`; t.classList.toggle('near', MS.left <= 300 && MS.left > 0); t.classList.toggle('over', MS.left <= 0); }
+  if (MS.left === 300) toast('5분 남았어요');
+  if (MS.left <= 0) { toast('시간이 끝나 제출했어요'); maExamSubmit(true); }
+}
+async function maExamSubmit(auto) {
+  if (!MS || !MS.exam || MS.over) return;
+  const left = MS.list.filter((_, i) => MS.ans[i] == null).length;
+  if (!auto && !(await askConfirm(left ? `아직 답을 적지 않은 문제가 ${left}개 있어요.\n그래도 제출할까요?` : '제출하고 채점할까요?', { ok: '제출하기', no: '더 풀기' }))) return;
+  if (!MS || MS.over) return;
+  MS.over = true;
+  if (MS.pad) { maPadSave(MS.list[MS.i]?.id, MS.pad.strokes()); MS.pad.destroy(); MS.pad = null; }
+  const E = MS.exam, by = {}; let pts = 0, tot = 0;
+  const rs = MS.list.map((p, i) => {
+    const a = MS.ans[i], right = a == null ? false : p.ms ? maChOk(p, a) : p.ch ? a === p.a : maSame(a, p.a), w = MA_EXPT[p.lv] || 4;
+    tot += w; if (right) pts += w;
+    MS.secFirst = MS.esec[i] || 0; MS.sec = MS.secFirst; maRecord(p, right);
+    const b = by[p.u] = by[p.u] || { n: 0, ok: 0 }; b.n++; if (right) b.ok++;
+    return right;
+  });
+  const sc = Math.round((100 * pts) / tot), ok = rs.filter(Boolean).length, n = rs.length;
+  const m = maS(), h = (m.ex = m.ex || {})[E.id] = m.ex[E.id] || [];
+  const prev = h.length ? Math.max(...h.map((x) => x.sc)) : null;
+  h.push({ at: Date.now(), sc, n, ok, sec: MS.used }); if (h.length > 10) h.splice(0, h.length - 10);
+  const d = m.days[todayStr()] = m.days[todayStr()] || { n: 0, ok: 0 }; d.sec = (d.sec || 0) + MS.used;
+  save(); maSyncSoon(true);
+  if (typeof sfx === 'function') sfx(sc >= 60 ? 'ma-yes' : 'ma-no');
+  if (sc >= 80 && typeof bamOnce === 'function') bamOnce(`ma:ex:${E.id}:${todayStr()}`, 5);
+  const wrong = MS.list.filter((_, i) => !rs[i]);
+  const msg = sc >= 90 ? '아주 잘했어요! 이 범위는 자신 있게 넘어가도 돼요 🎉' : sc >= 70 ? '좋아요. 아래에서 정답률이 낮은 단원만 다시 보면 돼요.' : sc >= 50 ? '절반은 넘었어요. 정답률이 낮은 단원의 개념부터 다시 봐요.' : '개념을 다시 보고 단원별 문제부터 차근차근 풀어 봐요.';
+  const el = document.querySelector('.ma-solve'); el.className = 'ma-solve'; document.body.classList.remove('ma-rot');
+  el.innerHTML = `<div class="ms-top"><button type="button" class="ms-x" aria-label="닫기">←</button><b>${esc(E.name)} 결과</b><span></span></div>
+    <div class="ms-end ma-exr"><div class="ms-endc">
+      <small>${esc(E.name)} · ${maExamRange(E)}</small>
+      <div class="ex-sc">${sc}<i>점</i></div>
+      <p>${n}문제 중 ${ok}개 정답 · 걸린 시간 ${maClock(MS.used)}${prev != null ? ` · ${sc > prev ? `최고 기록 ${prev}점 → <b class="up">${sc}점</b>` : `최고 ${prev}점`}` : ''}</p>
+      <p class="muted">${msg}</p>
+      <table class="ma-tbl ex-by"><thead><tr><th>단원</th><th>맞힌 문제</th><th>정답률</th></tr></thead><tbody>${E.units.filter((u) => by[u]).map((u) => { const b = by[u], r = Math.round((100 * b.ok) / b.n); return `<tr class="${r < 60 ? 'low' : ''}"><td>${maUnit(u).n}. ${esc(maUnit(u).name)}</td><td>${b.ok} / ${b.n}</td><td>${r}%</td></tr>`; }).join('')}</tbody></table>
+      <div class="ex-grid">${rs.map((r, i) => `<span class="${r ? 'o' : 'x'}">${i + 1}</span>`).join('')}</div>
+      ${wrong.length ? `<p class="muted small">틀린 ${wrong.length}문제는 오답노트에 넣었어요.</p><button type="button" class="ma-go" id="ex-redo">틀린 문제 풀이 보며 다시 풀기</button>` : ''}
+      <button type="button" class="ma-sub" id="ex-done">확인</button></div></div>`;
+  const done = () => maClose(() => go('roadmap'));
+  el.querySelector('.ms-x').onclick = done; el.querySelector('#ex-done').onclick = done;
+  const rd = el.querySelector('#ex-redo'); if (rd) rd.onclick = () => maSolve(wrong.map((p) => ({ ...p })), { title: `${E.name} 오답`, back: () => go('roadmap') });
+}
+
 /* ---- 풀이장 연습(문제 없이) ---- */
 function maPadFree() {
   document.querySelector('.ma-solve')?.remove();
@@ -3101,4 +3340,280 @@ function maPadFree() {
   MS = { pad, list: [{ id: 'free' }], i: 0, back: () => go('home') };
   maRotWire(el, () => pad);
   el.querySelector('.ms-x').onclick = () => { try { localStorage.setItem('ma-pads', JSON.stringify({ ...maPads(), free: { s: pad.strokes(), at: Date.now() } })); } catch (e) { /* 무시 */ } pad.destroy(); MS = null; el.remove(); document.body.classList.remove('ma-solving', 'ma-rot'); go('home'); };
+}
+
+/* ============ 모임방 대화·초대 (매일 성경·중학 수학 공용, 2026-12-28 bi-extra.js 에서 옮김) ============
+ * 방은 과목에 속하고(rooms/{코드}.subject), 지금 페이지 과목의 방만 지켜본다. ROOM_SJ = 모임방이 있는 과목. */
+const ROOM_SJ = (sj) => sj === 'bi' || sj === 'ma';
+const roomSjNow = () => ROOM_SJ(curSubject());
+/* ============ 모임방 대화 (2026-12-22 1단계: 앱 안 채팅) ============
+ * rooms/{코드}/msgs/{id} = { uid, name, text, at(서버 시각) }. 방 멤버만 읽고 쓴다(Firestore 규칙, src/FIREBASE-SETUP.md).
+ * 화면을 열어 둔 동안 onSnapshot 으로 바로 보이고, 내가 들어간 (지금 과목) 방마다 최근 글을 지켜보며 안 읽은 수를 아래 메뉴 「모임방」에 띄운다.
+ * 읽은 곳은 이 기기 S.chatSeen[코드] = 마지막으로 본 글 시각(ms). 휴대폰 알림(앱이 꺼져 있을 때)은 2단계. */
+const CHAT = { watch: {}, unread: {}, last: {}, open: null };
+const chatSeen = () => (S.chatSeen = S.chatSeen || {});
+const chatMs = (d) => { const t = d.at; return t && t.toMillis ? t.toMillis() : (typeof t === 'number' ? t : Date.now()); };
+const chatMuted = (code) => !!(S.chatMute && S.chatMute[code]);
+// 알림을 눌렀는데 앱이 이미 열려 있으면 sw.js 가 주소를 알려 준다 → 그 방으로
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => {
+  const d = e.data || {}; if (d.type !== 'open' || !d.url) return;
+  const h = String(d.url).match(/#chat=([A-Z0-9]{6})$/); if (!h || !roomSjNow()) return;
+  if (CLOUD.rooms && CLOUD.rooms[h[1]]) renderBiChat(h[1]); else history.replaceState(null, '', '#chat=' + h[1]);   // 로그인 확인 뒤 chatWatch 가 연다
+});
+const chatBiRooms = () => (typeof myRooms === 'function' ? myRooms(curSubject()) : []);
+
+function chatWatch() {
+  if (typeof CLOUD === 'undefined' || !CLOUD.db || !CLOUD.user || !roomSjNow()) return;
+  const want = new Set(chatBiRooms());
+  for (const k of Object.keys(CHAT.watch)) if (!want.has(k)) { CHAT.watch[k](); delete CHAT.watch[k]; delete CHAT.unread[k]; }
+  for (const k of want) {
+    if (CHAT.watch[k]) continue;
+    CHAT.watch[k] = CLOUD.db.collection(`rooms/${k}/msgs`).orderBy('at', 'desc').limit(30).onSnapshot((snap) => {
+      const me = CLOUD.user && CLOUD.user.uid, seen = chatSeen()[k] || 0; let n = 0, last = 0;
+      snap.forEach((d) => { const x = d.data({ serverTimestamps: 'estimate' }), t = chatMs(x); last = Math.max(last, t); if (x.uid !== me && t > seen) n++; });
+      CHAT.last[k] = last;
+      CHAT.unread[k] = CHAT.open === k ? 0 : n;
+      chatBadges();
+    }, () => { /* 방이 없어졌거나 규칙이 아직 없음 */ });
+  }
+  chatBadges();
+  const h = location.hash.match(/^#chat=([A-Z0-9]{6})$/);   // 알림을 눌러 들어온 경우(2단계에서 씀)
+  if (h && want.has(h[1])) { history.replaceState(null, '', location.pathname + location.search); renderBiChat(h[1]); }
+}
+function chatReset() { Object.values(CHAT.watch).forEach((f) => f()); CHAT.watch = {}; CHAT.unread = {}; chatStop(); chatBadges(); }
+function chatBadges() {
+  const tot = Object.values(CHAT.unread).reduce((a, b) => a + b, 0);
+  const nb = document.querySelector('nav button[data-view="share"]');
+  if (nb) { let e = nb.querySelector('.nav-badge'); if (!e) { e = document.createElement('span'); e.className = 'nav-badge'; nb.appendChild(e); } e.textContent = tot > 99 ? '99+' : tot; e.hidden = !tot; }
+  document.querySelectorAll('[data-bix^="chat:"]').forEach((b) => { const n = CHAT.unread[b.dataset.bix.slice(5)] || 0; const s = b.querySelector('em'); if (s) { s.textContent = n > 99 ? '99+' : n; s.hidden = !n; } });
+}
+// 모임방 목록 한 줄에 붙는 대화 버튼 (cloud.js drawRooms 가 부른다)
+// 「모임방」 탭을 누르면: 대화방을 열어 둔 채 다른 탭에 갔던 경우 그 대화방으로 (ko.js koShare 가 부른다)
+function chatResume() {
+  const k = CHAT.resume;
+  if (!k || !CLOUD.user || !(CLOUD.rooms && CLOUD.rooms[k])) { CHAT.resume = null; return false; }
+  renderBiChat(k); return true;
+}
+function chatBtnHTML(k) { const n = CHAT.unread[k] || 0; return `<button class="icon ch-open" data-bix="chat:${k}">💬 대화<em${n ? '' : ' hidden'}>${n}</em></button>`; }
+
+const chatTime = (t) => { const d = new Date(t), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const chatDay = (t) => { const d = new Date(t); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
+function chatAv(m) {
+  const nm = (m && m.name) || '?', ini = esc([...nm.trim()][0] || '?');
+  const src = m && typeof m.av === 'string' && (/^data:image\/jpeg;base64,/.test(m.av) || /^https:\/\//.test(m.av)) ? m.av : '';
+  return `<span class="ch-av"><i>${ini}</i>${src ? `<img src="${esc(src)}" alt="" onerror="this.remove()">` : ''}</span>`;
+}
+
+let chatUnsub = null, chatMemUnsub = null, chatVis = null;
+function chatStop() {
+  if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+  if (chatMemUnsub) { chatMemUnsub(); chatMemUnsub = null; }
+  if (chatVis) { document.removeEventListener('visibilitychange', chatVis); chatVis = null; }
+  CHAT.open = null; document.body.classList.remove('ch-typing', 'ch-open');
+  if (window.visualViewport) { window.visualViewport.onresize = null; window.visualViewport.onscroll = null; }
+  window.onresize = null;
+}
+async function renderBiChat(code) {
+  const tk = ++viewToken; stopRec(); hideTip(); session = null; if (typeof biTimerStop === 'function') biTimerStop(); chatStop();
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
+  const name = (CLOUD.rooms && CLOUD.rooms[code]) || code;
+  app.innerHTML = `<section class="panel bi-chat"><div class="det-head"><button class="back-btn" data-bix="chatback" aria-label="돌아가기" title="돌아가기">←</button><h2>💬 ${esc(name)} <small class="muted" id="ch-cnt"></small></h2><button type="button" class="ch-bell" id="ch-bell" data-bix="chatmute:${code}" aria-label="이 방 알림" title="이 방 알림">${chatMuted(code) ? '🔕' : '🔔'}</button></div>
+    ${curSubject() === 'bi' && typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'ch-push') : ''}
+    <div class="ch-list" id="ch-list"><p class="muted">대화를 불러오는 중…</p></div>
+    <form class="ch-form" id="ch-form"><textarea id="ch-in" rows="1" maxlength="500" placeholder="메시지 입력" enterkeyhint="send"></textarea><button type="submit" class="ch-send" id="ch-send" aria-label="보내기" title="보내기" disabled>↑</button></form>
+    <p class="build-msg" id="ch-msg"></p></section>`;
+  if (curSubject() === 'bi' && typeof pushWire === 'function') { pushWire(app); if (typeof pushRefresh === 'function') pushRefresh('bi'); }
+  if (!CLOUD.user || !CLOUD.db) { document.getElementById('ch-list').innerHTML = '<p class="muted">로그인하면 방 사람들과 대화할 수 있어요.</p>'; return; }
+  CHAT.open = code; CHAT.unread[code] = 0; chatBadges();
+  const list = document.getElementById('ch-list'), inp = document.getElementById('ch-in'), form = document.getElementById('ch-form');
+  // 대화 화면은 화면에 고정: 머리 아래부터 아래 메뉴(입력 중이면 키보드) 위까지. 글이 많아지면 목록 안에서만 스크롤
+  window.scrollTo(0, 0);
+  const sec = app.querySelector('.bi-chat');
+  const topBase = Math.max(0, app.getBoundingClientRect().top);
+  document.body.classList.add('ch-open');
+  const mo = new MutationObserver(() => { if (!sec.isConnected) { mo.disconnect(); if (CHAT.open === code) chatStop(); else document.body.classList.remove('ch-open'); } });   // 다른 화면으로 가면 고정을 푼다
+  mo.observe(app, { childList: true });
+  const fit = () => {
+    if (!sec.isConnected) return;
+    const vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight, off = vv ? vv.offsetTop : 0;
+    const nav = document.body.classList.contains('ch-typing') ? 0 : ((document.querySelector('header nav') || {}).offsetHeight || 0);
+    sec.style.top = (off + topBase) + 'px';
+    sec.style.height = Math.max(220, vh - topBase - nav - 6) + 'px';
+  };
+  CHAT.resume = code;   // 다른 탭에 갔다가 「모임방」으로 돌아오면 이 대화방을 다시 연다
+  let members = {}, msgsNow = null, first = true;
+  // 방 멤버(이름·사진·읽은 곳 chatRead)를 실시간으로: 누가 읽으면 안 읽은 수가 바로 줄어든다
+  chatMemUnsub = CLOUD.db.collection(`rooms/${code}/members`).onSnapshot((ms) => {
+    if (tk !== viewToken) return;
+    members = {}; ms.forEach((d) => { members[d.id] = d.data(); });
+    const c = document.getElementById('ch-cnt'); if (c) c.textContent = Object.keys(members).length ? `${Object.keys(members).length}명` : '';
+    if (msgsNow) draw(msgsNow);
+  }, () => { /* 읽지 못해도 글은 보인다 */ });
+  // 내가 읽은 곳을 방 멤버 문서에 남긴다(화면을 보고 있을 때만)
+  let readSent = 0;
+  const markRead = () => {
+    if (!msgsNow || !msgsNow.length || document.visibilityState !== 'visible' || CHAT.open !== code) return;
+    const last = msgsNow[msgsNow.length - 1].t, me = CLOUD.user.uid, mine = members[me];
+    if (last <= Math.max(readSent, (mine && mine.chatRead) || 0)) return;
+    readSent = last; if (mine) mine.chatRead = last;
+    CLOUD.db.doc(`rooms/${code}/members/${me}`).set({ chatRead: last }, { merge: true }).catch(() => { readSent = 0; });
+  };
+  chatVis = () => { if (document.visibilityState === 'visible') { markRead(); if (msgsNow) draw(msgsNow); } };
+  document.addEventListener('visibilitychange', chatVis);
+  const unreadOf = (m) => { let n = 0; for (const [uid, v] of Object.entries(members)) if (uid !== m.uid && ((v && v.chatRead) || 0) < m.t) n++; return n; };
+  const draw = (msgs) => {
+    msgsNow = msgs;
+    const me = CLOUD.user.uid, nearEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+    let html = '', prevDay = '', prevUid = '';
+    msgs.forEach((m, i) => {
+      const day = chatDay(m.t), nx = msgs[i + 1];
+      if (day !== prevDay) { html += `<div class="ch-day"><span>${day}</span></div>`; prevDay = day; prevUid = ''; }
+      const mine = m.uid === me, head = !mine && m.uid !== prevUid;
+      const showT = !nx || nx.uid !== m.uid || chatTime(nx.t) !== chatTime(m.t) || chatDay(nx.t) !== day;
+      const who = members[m.uid] || { name: m.name };
+      html += `<div class="ch-row${mine ? ' me' : ''}${head ? ' head' : ''}">${mine ? '' : head ? chatAv(who) : '<span class="ch-av sp"></span>'}<div class="ch-col">${head ? `<small class="ch-nm">${esc(who.name || m.name || '-')}</small>` : ''}<div class="ch-line"><div class="ch-bub"${mine ? ` data-bix="chatdel:${m.id}"` : ''}>${esc(m.text)}</div>${(() => { const n = unreadOf(m); return n || showT ? `<div class="ch-meta">${n ? `<b class="ch-unr">${n}</b>` : ''}${showT ? `<time>${chatTime(m.t)}</time>` : ''}</div>` : ''; })()}</div></div></div>`;
+      prevUid = m.uid;
+    });
+    list.innerHTML = html || `<p class="muted ch-empty">아직 대화가 없어요. ${curSubject() === 'ma' ? '오늘 푼 문제 이야기로' : '오늘 읽은 말씀 이야기로'} 먼저 인사해 보세요 🙂</p>`;
+    if (first || nearEnd) list.scrollTop = list.scrollHeight;
+    first = false;
+    const last = msgs.length ? msgs[msgs.length - 1].t : 0;
+    if (last > (chatSeen()[code] || 0)) { chatSeen()[code] = last; save(); }
+    markRead();
+  };
+  chatUnsub = CLOUD.db.collection(`rooms/${code}/msgs`).orderBy('at', 'desc').limit(200).onSnapshot((snap) => {
+    if (tk !== viewToken) { chatStop(); return; }
+    const msgs = []; snap.forEach((d) => { const x = d.data({ serverTimestamps: 'estimate' }); msgs.push({ id: d.id, uid: x.uid, name: x.name, text: String(x.text || ''), t: chatMs(x) }); });
+    draw(msgs.reverse());
+  }, (e) => { if (tk === viewToken) list.innerHTML = `<p class="build-msg bad">${esc(/permission/i.test(String(e && (e.code || e.message))) ? '대화를 열 수 없어요. 관리자가 Firebase 보안 규칙에 「모임방 대화」를 추가해야 해요.' : cloudErrText(e))}</p>`; });
+  const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(110, inp.scrollHeight) + 'px'; document.getElementById('ch-send').disabled = !inp.value.trim(); fit(); };
+  inp.addEventListener('input', grow);
+  inp.addEventListener('focus', () => { document.body.classList.add('ch-typing'); setTimeout(() => { fit(); list.scrollTop = list.scrollHeight; }, 250); });
+  inp.addEventListener('blur', () => { setTimeout(() => { document.body.classList.remove('ch-typing'); fit(); }, 150); });
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); form.requestSubmit(); } });
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const text = inp.value.trim(); if (!text) return;
+    const btn = document.getElementById('ch-send'); btn.disabled = true;
+    const u = CLOUD.user;
+    try {
+      await CLOUD.db.collection(`rooms/${code}/msgs`).add({ uid: u.uid, name: (u.displayName || (u.email || '').split('@')[0]).slice(0, 40), text: text.slice(0, 500), at: firebase.firestore.FieldValue.serverTimestamp() });
+      inp.value = ''; grow(); list.scrollTop = list.scrollHeight;
+    } catch (err) { const m = document.getElementById('ch-msg'); if (m) { m.className = 'build-msg bad'; m.textContent = /permission/i.test(String(err && (err.code || err.message))) ? '보내지 못했어요. 이 방 멤버인지, 보안 규칙이 추가되었는지 확인해 주세요.' : cloudErrText(err); } }
+    btn.disabled = !inp.value.trim(); inp.focus();
+  };
+  if (window.visualViewport) { window.visualViewport.onresize = fit; window.visualViewport.onscroll = fit; }
+  window.onresize = fit;
+  fit(); list.scrollTop = list.scrollHeight;
+}
+app.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-bix]'); if (!el || !roomSjNow()) return;
+  const s = el.dataset.bix;
+  if (s.startsWith('chat:')) return renderBiChat(s.slice(5));
+  if (s === 'chatback') { chatStop(); CHAT.resume = null; return go('share'); }
+  if (s.startsWith('chatmute:')) {   // 이 방 휴대폰 알림 켜기/끄기 → private/{uid}.chatMute[코드] (알림 서버가 읽는다)
+    const code = s.slice(9), m = !chatMuted(code);
+    (S.chatMute = S.chatMute || {})[code] = m; save();
+    el.textContent = m ? '🔕' : '🔔';
+    toast(m ? '이 방 알림을 껐어요' : '이 방 알림을 켰어요', 'good');
+    try { await CLOUD.db.doc(`private/${CLOUD.user.uid}`).set({ chatMute: { [code]: m } }, { merge: true }); } catch (err) { toast(cloudErrText(err), 'bad'); }
+    return;
+  }
+  if (s.startsWith('chatdel:')) {
+    const code = CHAT.open; if (!code) return;
+    if (!(await askConfirm('이 메시지를 지울까요?'))) return;
+    try { await CLOUD.db.doc(`rooms/${code}/msgs/${s.slice(8)}`).delete(); } catch (err) { toast(cloudErrText(err), 'bad'); }
+  }
+});
+// 다른 화면으로 가면 대화 듣기를 끊는다(안 읽은 수 지켜보기는 계속)
+document.addEventListener('click', (e) => { const b = e.target.closest('nav button[data-view]'); if (b && CHAT.open) chatStop(); }, true);
+
+/* ============ 모임방 초대 (2026-12-23) ============
+ * 「초대」 → 같은 과목 사용자 목록(dir/bi/members, 이름·사진) → 누르면 invites/{그 사람}/items/{방 코드} = {from, fromName, room, subject, at}.
+ * 받은 사람은 앱(매일 성경)을 열어 두면 바로 초대 창이 뜨고, 수락하면 코드 입력 없이 그 방에 들어간다. 거절하면 초대를 지운다.
+ * 앱이 꺼져 있을 때의 휴대폰 알림은 대화 알림과 함께 2단계. */
+async function roomInvitePick(code, sj) {
+  if (!CLOUD.user || !CLOUD.db) return;
+  const room = (CLOUD.rooms && CLOUD.rooms[code]) || code;
+  const inRoom = new Set(((CLOUD.cache && CLOUD.cache['room:' + code]) || []).map((r) => r.id));
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal inv-pick" role="dialog" aria-modal="true"><h4>➕ 「${esc(room)}」에 초대하기</h4>
+    <input type="search" class="inv-q" placeholder="이름으로 찾기" autocomplete="off">
+    <div class="inv-list"><p class="muted">사용자 목록을 불러오는 중…</p></div>
+    <p class="muted small">${esc(subjName(sj))}을(를) 쓰는 사람 가운데 초대 받기를 켠 사람만 보여요. 누르면 초대가 가고, 상대가 수락하면 이 방에 들어와요.</p>
+    <div class="row"><button type="button" data-x>닫기</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.querySelector('[data-x]').onclick = close;
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  const box = ov.querySelector('.inv-list'), q = ov.querySelector('.inv-q');
+  let users = [];
+  try {
+    const snap = await CLOUD.db.collection(`dir/${sj}/members`).get();
+    snap.forEach((d) => { if (d.id !== CLOUD.user.uid) users.push({ id: d.id, ...d.data() }); });
+    users.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
+  } catch (e) { box.innerHTML = `<p class="build-msg bad">${esc(/permission/i.test(String(e && (e.code || e.message))) ? '초대 목록을 열 수 없어요. 관리자가 Firebase 보안 규칙에 「모임방 초대」를 추가해야 해요.' : cloudErrText(e))}</p>`; return; }
+  const sent = new Set();
+  const draw = () => {
+    const t = q.value.trim().toLowerCase(), xs = users.filter((u) => !t || String(u.name || '').toLowerCase().includes(t));
+    box.innerHTML = xs.length ? xs.map((u) => {
+      const st = inRoom.has(u.id) ? '참여 중' : sent.has(u.id) ? '초대함' : '';
+      return `<button type="button" class="inv-u" data-u="${esc(u.id)}"${st ? ' disabled' : ''}>${chatAv(u)}<b>${esc(u.name || '-')}</b>${st ? `<small>${st}</small>` : '<i>초대</i>'}</button>`;
+    }).join('') : `<p class="muted">${users.length ? '찾는 이름이 없어요.' : '아직 초대할 수 있는 사용자가 없어요.'}</p>`;
+    box.querySelectorAll('.inv-u:not([disabled])').forEach((b) => {
+      b.onclick = async () => {
+        const u = users.find((x) => x.id === b.dataset.u); if (!u) return;
+        if (!(await askConfirm(`${u.name || '이 사용자'}님을 「${room}」에 초대할까요?`))) return;
+        b.disabled = true;
+        try {
+          const me = CLOUD.user;
+          await CLOUD.db.doc(`invites/${u.id}/items/${code}`).set({ from: me.uid, fromName: (me.displayName || (me.email || '').split('@')[0]).slice(0, 40), room: String(room).slice(0, 40), subject: sj, at: firebase.firestore.FieldValue.serverTimestamp() });
+          sent.add(u.id); toast(`${u.name || ''}님에게 초대를 보냈어요`, 'good'); draw();
+        } catch (e) { b.disabled = false; toast(/permission/i.test(String(e && (e.code || e.message))) ? '이미 초대했거나(상대가 아직 답하지 않음) 보낼 수 없어요.' : cloudErrText(e), 'bad'); }
+      };
+    });
+  };
+  q.addEventListener('input', draw);
+  draw();
+}
+
+const INV = { unsub: null, uid: null, shown: new Set(), queue: [], open: false };
+function inviteWatch() {
+  const u = typeof CLOUD !== 'undefined' && CLOUD.user;
+  if (INV.unsub && (!u || INV.uid !== u.uid)) { INV.unsub(); INV.unsub = null; INV.uid = null; INV.queue = []; }
+  if (!u || !CLOUD.db || INV.unsub || !roomSjNow()) return;
+  INV.uid = u.uid;
+  INV.unsub = CLOUD.db.collection(`invites/${u.uid}/items`).onSnapshot((snap) => {
+    snap.forEach((d) => { const x = d.data() || {}; if ((x.subject || 'bi') !== curSubject() || INV.shown.has(d.id)) return; INV.shown.add(d.id); INV.queue.push({ code: d.id, ...x }); });
+    inviteNext();
+  }, () => { /* 규칙이 아직 없음 */ });
+}
+function inviteNext() {
+  if (INV.open || !INV.queue.length) return;
+  const iv = INV.queue.shift(), code = iv.code;
+  const del = () => CLOUD.db.doc(`invites/${INV.uid}/items/${code}`).delete().catch(() => {});
+  if (CLOUD.rooms && CLOUD.rooms[code]) { del(); return inviteNext(); }   // 이미 들어간 방
+  INV.open = true;
+  const ov = document.createElement('div'); ov.className = 'modal-ov';
+  ov.innerHTML = `<div class="modal inv-ask" role="dialog" aria-modal="true"><div class="inv-ic">📨</div><h4>모임방 초대</h4>
+    <p><b></b>님이 <b></b> 모임방에 초대했어요.</p><p class="muted small">수락하면 코드 입력 없이 바로 들어가요.</p>
+    <div class="row inv-btns"><button type="button" data-no>거절</button><button type="button" data-later>나중에</button><button type="button" class="primary" data-ok>수락</button></div></div>`;
+  const bs = ov.querySelectorAll('p b'); bs[0].textContent = iv.fromName || '누군가'; bs[1].textContent = `「${iv.room || code}」`;
+  const done = () => { ov.remove(); INV.open = false; setTimeout(inviteNext, 300); };
+  ov.querySelector('[data-no]').onclick = () => { del(); done(); };
+  ov.querySelector('[data-later]').onclick = () => done();   // 다음에 앱을 열면 다시 뜬다
+  ov.querySelector('[data-ok]').onclick = async () => {
+    const ok = ov.querySelector('[data-ok]'); ok.disabled = true; ok.textContent = '들어가는 중…';
+    try {
+      const snap = await CLOUD.db.doc(`rooms/${code}`).get();
+      if (!snap.exists) { del(); toast('없어진 모임방이에요', 'bad'); return done(); }
+      const name = snap.data().name || iv.room || code;
+      await cloudJoinRoom(code, name, curSubject());
+      await del();
+      CLOUD.scope = 'room:' + code; CLOUD.cache = {};
+      toast(`「${name}」 모임방에 들어왔어요`, 'good');
+      done(); go('share');
+    } catch (e) { ok.disabled = false; ok.textContent = '수락'; toast(cloudErrText(e), 'bad'); }
+  };
+  document.body.appendChild(ov);
 }

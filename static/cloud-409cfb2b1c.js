@@ -203,7 +203,7 @@ const SUBJ_ADAPTER = {
     row: (r, i) => { const u = r.updated && r.updated.toDate ? r.updated.toDate() : null;
       return `<td>${i + 1}</td><td class="rk-nm">${rkAv(r)}${esc(r.name || '-')}</td><td>${Math.round(r.pct || 0)}%</td><td>${r.days ?? 0}일</td><td>${r.streak ?? 0}일</td><td>${u ? `${u.getMonth() + 1}/${u.getDate()}` : '-'}</td>`; },
   },
-  ma: {   // 중학 수학: 전체 순위 없음(규칙에 subjrank/ma 가 없다), 모임방도 아직 없음
+  ma: {   // 중학 수학: 전체 순위 없음(규칙에 subjrank/ma 가 없다), 모임방(rooms, subject 'ma')만 — 2026-12-28
     live: true, levelScope: false, roomsOnly: true,
     summary: () => (typeof maSummary === 'function' ? maSummary() : {}),
     hero: (sm) => `<div class="stats-row ko-one">${statBox((sm.pct ?? 0) + '%', '진척률')}${statBox(sm.solved ?? 0, '푼 문제')}${statBox(sm.rate == null ? '-' : sm.rate + '%', '첫 도전 정답률')}${statBox(sm.streak ?? 0, '연속 학습일')}</div>`,
@@ -245,8 +245,8 @@ async function cloudPush(event) {
       // 순위 문서가 없는 과목(roomsOnly: 성경·중학 수학)은 쓰지 않는다. 한 과목이 실패해도 아래 기록 저장은 계속(2026-12-23: subjrank/ma 쓰기가 규칙에 막혀 수학 기록 전체가 안 올라가던 문제)
       if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && !adapterOf(sj).roomsOnly && !S.rankHide && canSummarize(sj)) { try { await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), updated: ts }); } catch (e) { CLOUD.rankErr = e; } }
     }
-    if (subs.includes('bi') && otherOn()) {   // 모임방 초대 목록(같은 과목 사용자끼리 이름·사진만)
-      try { if (S.inviteHide) await CLOUD.db.doc(`dir/bi/members/${u.uid}`).delete(); else await CLOUD.db.doc(`dir/bi/members/${u.uid}`).set({ name, av: avatarPub(u), updated: ts }); } catch (e) { /* 규칙이 아직 없으면 건너뜀 */ }
+    for (const dj of ['bi', 'ma']) if (subs.includes(dj) && (dj === 'ma' || otherOn())) {   // 모임방 초대 목록(같은 과목 사용자끼리 이름·사진만): 성경·중학 수학
+      try { if (S.inviteHide) await CLOUD.db.doc(`dir/${dj}/members/${u.uid}`).delete(); else await CLOUD.db.doc(`dir/${dj}/members/${u.uid}`).set({ name, av: avatarPub(u), updated: ts }); } catch (e) { /* 규칙이 아직 없으면 건너뜀 */ }
     }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
     const prof = S.profile || {};
@@ -804,7 +804,7 @@ async function renderCloudIn(tk) {
   const myName = u.displayName || u.email, sjn = subjName(sj);
   const isPw = ((u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password') === 'password';
   if (!AD.sorts.some((x) => x[0] === CLOUD.sort)) CLOUD.sort = AD.sorts[0][0];
-  const part = sj === 'ko' || sj === 'tp' || sj === 'zh' || sj === 'bi' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 성경: '모임방' 탭(방만, 전체 순위 없음)   // 중국어·한국사·TOPIK은 '내 정보'와 '나눔방'을 나눈다
+  const part = sj === 'ko' || sj === 'tp' || sj === 'zh' || sj === 'bi' || sj === 'ma' ? (CLOUD.shareNow ? 'share' : 'me') : 'all';   // 성경: '모임방' 탭(방만, 전체 순위 없음)   // 중국어·한국사·TOPIK은 '내 정보'와 '나눔방'을 나눈다
   const $$ = (id) => document.getElementById(id) || {};
   const koTxt = typeof KO_PTS !== 'undefined' ? KO_PTS : null;
   const secHero = `<section class="panel">
@@ -822,7 +822,7 @@ async function renderCloudIn(tk) {
   const secSound = `<section class="panel"><h2>소리</h2>
     <label class="subj-field"><span><input type="checkbox" id="sfx-on"${sfxOn() ? ' checked' : ''}> 효과음 켜기 (${curSubject() === 'ma' ? '정답 딩동댕 · 오답 땡' : '정답 야호 · 오답 우우'})</span></label>
     ${soundHelpHTML()}</section>
-  ${sj === 'bi' ? `<section class="panel"><h2>모임방 초대</h2>
+  ${sj === 'bi' || sj === 'ma' ? `<section class="panel"><h2>모임방 초대</h2>
     <label class="subj-field"><span><input type="checkbox" id="inv-hide"${S.inviteHide ? ' checked' : ''}> 다른 사용자의 「초대」 목록에 내 이름을 보이지 않기</span></label>
     <p class="muted">체크하면 초대를 받을 수 없어요. 코드로는 여전히 모임방에 들어갈 수 있어요.</p></section>` : ''}
   <section class="panel"><h2>순위표 공개</h2>
@@ -852,7 +852,7 @@ async function renderCloudIn(tk) {
   const secRoomsBi = `<section class="panel rmf-wrap"><h2>모임방 현황 <small class="muted">· ${esc(sjn)}</small></h2>
     <div id="rmf-pick" class="rmf-pick"></div><div id="rmf-frame"></div></section>`;
   const secRoom = `<section class="panel${AD.roomsOnly ? ' rmf-add' : ''}" id="rm-panel"><h2>${AD.roomsOnly ? '새 모임방' : '방'} <small class="muted">· ${esc(sjn)}</small></h2>
-    <p class="hint">${AD.roomsOnly ? '함께 읽을 사람들과 모임방을 만들거나, 받은 코드 6자리로 들어가요. 방 안에서 「초대」로 사람을 부를 수도 있어요.' : `${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.`}</p>
+    <p class="hint">${AD.roomsOnly ? `${sj === 'ma' ? '함께 공부할' : '함께 읽을'} 사람들과 모임방을 만들거나, 받은 코드 6자리로 들어가요. 방 안에서 「초대」로 사람을 부를 수도 있어요.` : `${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.`}</p>
     <div class="cl-inline"><input id="rm-name" maxlength="20" placeholder="새 방 이름"><button id="rm-new" class="primary">방 만들기</button></div>
     <div class="cl-inline"><input id="rm-code" maxlength="6" placeholder="방 코드 6자리" autocapitalize="characters"><button id="rm-join">들어가기</button></div>
     <p class="build-msg" id="rm-msg"></p>
@@ -968,7 +968,7 @@ function drawRooms(tk) {
   const box = document.getElementById('rm-list'); if (!box) return;
   const ks = myRooms(curSubject());
   box.innerHTML = ks.length ? ks.map((k) => `<div class="room-row"><b>${esc(CLOUD.rooms[k])}</b><span class="room-code">${k}</span>
-    ${roomSubj(k) === 'bi' && typeof chatBtnHTML === 'function' ? chatBtnHTML(k) : ''}<button class="icon" data-copy="${k}">코드 복사</button><button class="icon" data-leave="${k}">나가기</button></div>`).join('') : '<p class="muted">아직 들어간 방이 없습니다.</p>';
+    ${(roomSubj(k) === 'bi' || roomSubj(k) === 'ma') && typeof chatBtnHTML === 'function' ? chatBtnHTML(k) : ''}<button class="icon" data-copy="${k}">코드 복사</button><button class="icon" data-leave="${k}">나가기</button></div>`).join('') : '<p class="muted">아직 들어간 방이 없습니다.</p>';
   if (typeof chatWatch === 'function') chatWatch();
   box.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('코드를 복사했습니다', 'good'); } catch (e) { toast('코드: ' + b.dataset.copy); } }; });
   box.querySelectorAll('[data-leave]').forEach((b) => {
@@ -1043,7 +1043,7 @@ async function loadBoard(tk) {
   try {
     CLOUD.cache = CLOUD.cache || {};
     const isRoom = scope.startsWith('room:');
-    if (AD.roomsOnly && !isRoom) { box.innerHTML = '<p class="muted">모임방을 만들거나 코드로 들어가면 여기에 서로의 읽기 현황이 보여요.</p>'; const me = document.getElementById('rk-me'); if (me) me.textContent = ''; return; }
+    if (AD.roomsOnly && !isRoom) { box.innerHTML = `<p class="muted">모임방을 만들거나 코드로 들어가면 여기에 서로의 ${sj === 'ma' ? '학습' : '읽기'} 현황이 보여요.</p>`; const me = document.getElementById('rk-me'); if (me) me.textContent = ''; return; }
     const key = isRoom ? scope : 'all';
     if (!CLOUD.cache[key]) {
       const snap = await CLOUD.db.collection(isRoom ? `rooms/${scope.slice(5)}/members` : rankCol(sj)).get();

@@ -1379,10 +1379,10 @@ async function openStampLesson(w, d, key) {
    학습·미션 도중이면 그 학습을 시작한 화면으로 돌아가며, 중단 여부를 먼저 묻는다. */
 const NAV = { stack: [], replay: false };
 function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
-  if (curSubject() === 'bi' && typeof chatResume === 'function' && chatResume()) return;   // 매일 성경: 열어 두었던 대화방으로
+  if ((curSubject() === 'bi' || curSubject() === 'ma') && typeof chatResume === 'function' && chatResume()) return;   // 매일 성경·중학 수학: 열어 두었던 대화방으로
   CLOUD.wantShare = true;
   go('cloud');
-  let n = 0; const t = curSubject() === 'bi' ? 0 : setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
+  let n = 0; const t = curSubject() === 'bi' || curSubject() === 'ma' ? 0 : setInterval(() => { const el = document.getElementById('rm-panel'); if (el) { clearInterval(t); el.scrollIntoView({ behavior: 'smooth' }); } else if (++n > 30) clearInterval(t); }, 150);
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
 }
 const NAV_PAGES = { renderHome: 'home', renderRoadmap: 'roadmap', renderStats: 'stats', renderRecordings: 'recs', renderCloud: 'cloud', renderPre: 'pre',
