@@ -2393,3 +2393,24 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ex-sv .ms-rub label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; } .ex-sv .ms-rub em { margin-left: auto; font-style: normal; color: #5a6475; white-space: nowrap; }
 .ex-sv .ex-svs { margin: 4px 0 0; text-align: right; font-weight: 700; color: #24364f; }
 .ex-grid .sv { outline: 2px dashed #b9c7e6; outline-offset: -2px; }
+/* 중학수학 ○× 빠른 점검(2026-12-28) */
+.ma-ox { display: grid; gap: 12px; padding-bottom: 20px; }
+.ox-top { display: flex; align-items: center; gap: 8px; } .ox-top b { flex: 1; font-size: 16px; color: #24364f; } .ox-top span { color: #6b778a; font-size: 14px; }
+.ox-bar { height: 6px; border-radius: 3px; background: #e8ecf3; overflow: hidden; } .ox-bar i { display: block; height: 100%; background: var(--ma2); transition: width .3s; }
+.ox-card { background: #fff; border-radius: 16px; border: 1px solid #e3e7ef; padding: 22px 18px; min-height: 130px; display: grid; align-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(36,54,79,.06); }
+.ox-card small { color: #7a8597; font-size: 12.5px; } .ox-card p { margin: 0; font-size: 19px; line-height: 1.6; font-weight: 600; color: #1d2433; }
+.ox-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ox-btns button { padding: 14px 0 10px; border-radius: 16px; border: 2px solid #e3e7ef; background: #fff; font-size: 44px; line-height: 1; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 3px 0 #e3e7ef; }
+.ox-btns button small { font-size: 13px; font-weight: 500; color: #6b778a; }
+.ox-btns .o { color: #2b5fd9; } .ox-btns .x { color: #d2453b; }
+.ox-btns button.pick { border-color: #9aa6b8; } .ox-btns button.ans { background: #eef7f1; border-color: #2f9e5b; box-shadow: 0 3px 0 #b9e0c8; }
+.ox-btns button:disabled { opacity: 1; } .ox-btns button:disabled:not(.ans) { opacity: .5; }
+.ox-fb { display: grid; gap: 10px; } .ox-fb .ms-r p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; }
+.ox-score { text-align: center; font-size: 22px; color: #5a6475; } .ox-score b { font-size: 56px; color: #24364f; } .ox-score small { display: block; font-size: 13px; }
+.ma-ox.end h3 { margin: 6px 0 0; font-size: 15px; }
+.ox-wrong { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ox-wrong li { display: flex; gap: 10px; background: #fff; border: 1px solid #e3e7ef; border-radius: 12px; padding: 10px 12px; }
+.ox-wrong li > span { flex: none; font-size: 22px; font-weight: 700; line-height: 1.2; } .ox-wrong .o { color: #2b5fd9; } .ox-wrong .x { color: #d2453b; }
+.ox-wrong p { margin: 0 0 3px; font-size: 14.5px; line-height: 1.5; } .ox-wrong small { color: #5a6475; font-size: 13px; line-height: 1.5; }
+.ma-ex.ox { border-color: #c9b6ef; background: #f8f5ff; } .ma-oxb { margin-bottom: 8px; }
+.ox-wrong li > span { display: flex; flex-direction: column; align-items: center; } .ox-wrong li > span small { font-size: 10.5px; font-weight: 500; color: #7a8597; }

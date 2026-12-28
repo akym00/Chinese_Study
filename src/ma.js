@@ -203,13 +203,14 @@ function maSummary() {
     pct: total ? Math.round((ids.length / total) * 100) : 0, unit: maCurUnit(), streak: maStreak() };
 }
 // 서버 저장용(cloud.js 가 부름)
-function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt, matb: [m.tb || '', m.tbAt || 0], maex: m.ex || {} }; }   // matb: 내 교과서 [id, 바꾼 때]
+function maState() { const m = maS(); return { maq: m.q, madays: m.days, maseen: m.seen, matm: m.tm, matt: m.tt, matb: [m.tb || '', m.tbAt || 0], maex: m.ex || {}, maox: m.ox || {} }; }   // matb: 내 교과서 [id, 바꾼 때]
 function maMerge(st) {   // 다른 기기 기록 합치기: 문제마다 더 나중(at) 것
   if (!st) return false;
   const m = maS(); let ch = false;
   Object.entries(st.maq || {}).forEach(([id, v]) => { const c = m.q[id]; if (!c || (v.at || 0) > (c.at || 0)) { m.q[id] = v; ch = true; } });
   Object.entries(st.madays || {}).forEach(([d, v]) => { const c = m.days[d]; if (!c || (v.n || 0) > (c.n || 0)) { m.days[d] = v; ch = true; } });
   Object.entries(st.maseen || {}).forEach(([k, v]) => { if (!m.seen[k]) { m.seen[k] = v; ch = true; } });
+  Object.entries(st.maox || {}).forEach(([k, v]) => { if (!Array.isArray(v)) return; const h = (m.ox = m.ox || {})[k] = m.ox[k] || [], at = new Set(h.map((x) => x.at)); v.forEach((x) => { if (x && !at.has(x.at)) { h.push(x); ch = true; } }); h.sort((a, b) => a.at - b.at); if (h.length > 5) h.splice(0, h.length - 5); });   // ○× 점검 기록
   if (Array.isArray(st.matb) && (st.matb[1] || 0) > (m.tbAt || 0)) { if (st.matb[0]) m.tb = st.matb[0]; else delete m.tb; m.tbAt = st.matb[1]; ch = true; }
   Object.entries(st.maex || {}).forEach(([k, v]) => { if (!Array.isArray(v)) return; const h = (m.ex = m.ex || {})[k] = m.ex[k] || [], at = new Set(h.map((x) => x.at)); v.forEach((x) => { if (x && !at.has(x.at)) { h.push(x); ch = true; } }); h.sort((a, b) => a.at - b.at); if (h.length > 10) h.splice(0, h.length - 10); });   // 평가 기록
   Object.entries(st.matt || {}).forEach(([k, v]) => { if (!m.tt[k] || (v.length > m.tt[k].length)) { m.tt[k] = v; ch = true; } });
@@ -424,6 +425,7 @@ function renderMaHome() {
     ${todayHTML}
     ${due ? `<button type="button" class="ma-due" data-ma="review">🔁 오늘 복습할 문제 <b>${due}개</b> ›</button>` : ''}
     <div class="stats-row ko-one"><div class="stat"><b>${sm.streak}</b>연속 학습일</div><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.rate == null ? '-' : sm.rate + '%'}</b>첫 도전 정답률</div></div>
+    ${MA_OX[u] ? `<button type="button" class="ma-row" data-ma="ox:${u}">⚡ <span><b>○× 빠른 점검</b><small>${U.n}단원 개념 10문장 · 1~2분${(() => { const h = (maS().ox || {})[u] || []; return h.length ? ` · 지난번 ${h[h.length - 1].ok}/${h[h.length - 1].n}` : ''; })()}</small></span>›</button>` : ''}
     <button type="button" class="ma-row" data-ma="pad">✍️ <span><b>풀이장 연습</b><small>손가락으로 펜처럼 써 보세요 · 가로로 돌리면 더 넓어요</small></span>›</button>
     <label class="ma-teach"><input type="checkbox" id="ma-teach" ${maS().teach ? 'checked' : ''}> 👩‍🏫 가르치는 사람 모드 <small>개념·풀이에 「가르치는 요령」을 함께 보여요</small></label>
   </section>`;
@@ -445,6 +447,7 @@ app.addEventListener('click', (e) => {
   else if (a === 'redo') { const p = maById(x); if (p) maSolve([p], { title: '다시 풀기', back: () => go('mawrong') }); }
   else if (a === 'cur') { maS().cur = x; save(); go('home'); }
   else if (a === 'exam') maExamStart(x);
+  else if (a === 'ox') renderMaOX(x);
 });
 function maStartToday() {
   const T = maToday();
@@ -470,7 +473,7 @@ function renderMaRoadmap() {
   const tb = maTb(), pick = `<label class="ma-tbpick"><span>📚 내 교과서</span><select id="ma-tb"><option value="">고르지 않음 (앱 단원 순서)</option>${MA_TB.map((t) => `<option value="${t.id}"${t.id === maS().tb ? ' selected' : ''}>${esc(t.pub)} (${esc(t.au)}) · ${t.u.length}대단원</option>`).join('')}</select></label>`;
   const g1 = tb ? tb.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(tb.n[k])}</h4><div class="ma-ulist">${ids.map((id) => btn(maUnit(id))).join('')}</div></div>`).join('')
     : [1, 2].map((sm) => `<h4 class="ma-sem">${sm}학기</h4><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === 1 && (u.n <= 5) === (sm === 1)).map(btn).join('')}</div><div class="ma-exl">${MA_EXAMS.filter((E) => E.sem === sm).map(maExamBtn).join('')}</div>`).join('');
-  const exAll = `<h4 class="ma-sem">${tb ? '📝 중1 평가' : '중1 전체'}</h4><div class="ma-exl">${MA_EXAMS.filter((E) => E.g === 1 && (tb || !E.sem)).map(maExamBtn).join('')}</div>`;
+  const exAll = `<h4 class="ma-sem">${tb ? '📝 중1 평가' : '중1 전체'}</h4><div class="ma-exl">${MA_EXAMS.filter((E) => E.g === 1 && (tb || !E.sem)).map(maExamBtn).join('')}<button type="button" class="ma-ex ox" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검</b><small>1~11단원 개념 문장 15개 섞어서 · 2~3분</small></span><em class="new">점검</em></button></div>`;
   app.innerHTML = `<section class="ma-units">${pick}<h3>중1${tb ? ` · ${esc(tb.pub)} 교과서` : ''}</h3>${g1}${exAll}${[2, 3].map((g) => `<h3>중${g}</h3><div class="ma-ulist">${MA_UNITS.filter((u) => u.g === g).map(btn).join('')}</div>`).join('')}
   <p class="muted small">${tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 중2·3 은 아직 앱 단원 순서예요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
@@ -485,6 +488,7 @@ function renderMaUnit(u) {
       return `<button type="button" data-ma="type:${u}:${t}"><span class="ms ms${ms}">${MA_MS[ms]}</span><b>${esc(nm)}</b><small>${ok}/${ps.length}${MA_GEN[u] && MA_GEN[u][t] ? ' · 숫자 바꿔 연습' : ''}</small></button>`; }).join('')}</div>
     <h3>🔥 도전</h3><div class="ma-chal">${(() => { const hs = C.problems.filter((p) => p.lv === 3 && !p.sv && !p.sp), ss = C.problems.filter((p) => p.sv && !p.sp), sp = C.problems.filter((p) => p.sp), ok = (a) => a.filter((p) => q[p.id] && q[p.id].ok).length;
       return `<button type="button" data-ma="hard:${u}"><b>🔥 심화 문제</b><small>시험 고난도 · ${ok(hs)}/${hs.length} · 5문제씩</small></button><button type="button" data-ma="sv:${u}"><b>✍️ 서술형</b><small>풀이 과정 채점 · ${ok(ss)}/${ss.length} · 2문제씩</small></button>${sp.length ? `<button type="button" class="spb" data-ma="sp:${u}"><b>⭐ 스페셜</b><small>이 단원 최고 난도 · ${ok(sp)}/${sp.length}</small></button>` : ''}`; })()}</div>
+    ${MA_OX[u] ? `<button type="button" class="ma-sub ma-oxb" data-ma="ox:${u}">⚡ ○× 빠른 점검 (개념 10문장 · 1~2분)</button>` : ''}
     <button type="button" class="ma-go" data-ma="unitall:${u}">📝 단원 평가 (10문제 섞어서)</button>
     ${maCurUnit() !== u ? `<button type="button" class="ma-sub" data-ma="cur:${u}">이 단원을 「오늘의 15분」으로</button>` : ''}
   </section>`;
@@ -928,6 +932,56 @@ function maExamResult() {
   const done = () => maClose(() => go('roadmap'));
   el.querySelector('.ms-x').onclick = done; el.querySelector('#ex-done').onclick = done;
   const rd = el.querySelector('#ex-redo'); if (rd) rd.onclick = () => maSolve(wrong.map((p) => ({ ...p })), { title: `${E.name} 오답`, back: () => go('roadmap') });
+}
+
+/* ---- ○× 빠른 점검(2026-12-28) ----
+   단원의 개념 문장(MA_OX) 10개(중1 전체는 15개)를 섞어 ○/× 로 답한다. 누르면 바로 맞음·틀림과 까닭, 「다음」.
+   끝나면 점수와 틀린 문장, 그 개념으로 가는 버튼. 문제 기록(q)과 따로: maS().ox[단원 또는 'all'] = [{at, ok, n, sec}] 최근 5번 → 서버 maox. */
+let MOX = null;
+function renderMaOX(u) {
+  ++viewToken; hideTip(); session = null; maNav();
+  const units = u === 'all' ? MA_UNITS.filter((x) => x.g === 1 && x.ready && MA_OX[x.id]).map((x) => x.id) : [u];
+  let pool = units.flatMap((id) => (MA_OX[id] || []).map((x) => ({ u: id, c: x[0], a: x[1], s: x[2], why: x[3] })));
+  if (u === 'all') { const by = units.map((id) => shuffle(pool.filter((x) => x.u === id))); pool = []; for (let k = 0; pool.length < 15 && k < 20; k++) by.forEach((L) => { if (L[k] && pool.length < 15) pool.push(L[k]); }); pool = shuffle(pool); }
+  else pool = shuffle(pool).slice(0, 10);
+  MOX = { u, list: pool, i: 0, res: [], t0: Date.now(), tk: viewToken };
+  maOXShow();
+}
+function maOXShow() {
+  const M = MOX, x = M.list[M.i], U = maUnit(x.u);
+  app.innerHTML = `<section class="ma-ox"><div class="ox-top"><button type="button" class="back-btn" id="ox-x" aria-label="그만하기">←</button><b>⚡ ○× 빠른 점검${M.u === 'all' ? ' · 중1 전체' : ` · ${U.n}단원`}</b><span>${M.i + 1} / ${M.list.length}</span></div>
+    <div class="ox-bar"><i style="width:${(M.i / M.list.length) * 100}%"></i></div>
+    <div class="ox-card"><small>${M.u === 'all' ? `${U.n}단원 · ` : ''}${esc((maC(x.u).concepts.find((c) => c.id === x.c) || {}).title || '')}</small><p>${maFmt(x.s)}</p></div>
+    <div class="ox-btns"><button type="button" class="o" data-ox="1">○<small>맞다</small></button><button type="button" class="x" data-ox="0">×<small>틀리다</small></button></div>
+    <div class="ox-fb" id="ox-fb"></div></section>`;
+  app.querySelector('#ox-x').onclick = () => { MOX = null; M.u === 'all' ? go('roadmap') : renderMaUnit(M.u); };
+  app.querySelectorAll('[data-ox]').forEach((b) => { b.onclick = () => {
+    if (M.res.length > M.i) return;
+    const pick = +b.dataset.ox, ok = pick === x.a; M.res.push(ok);
+    if (typeof sfx === 'function') sfx(ok ? 'ma-yes' : 'ma-no');
+    app.querySelectorAll('[data-ox]').forEach((y) => { y.disabled = true; y.classList.toggle('pick', y === b); y.classList.toggle('ans', +y.dataset.ox === x.a); });
+    const last = M.i >= M.list.length - 1;
+    app.querySelector('#ox-fb').innerHTML = `<div class="ms-r ${ok ? 'ok' : 'no'}"><b>${ok ? '⭕ 정답!' : `✗ 정답은 ${x.a ? '○' : '×'}`}</b><p>${maFmt(x.why)}</p></div><button type="button" class="ma-go" id="ox-next">${last ? '결과 보기' : '다음 ›'}</button>`;
+    app.querySelector('#ox-next').onclick = () => { if (last) maOXEnd(); else { M.i++; maOXShow(); } };
+  }; });
+}
+function maOXEnd() {
+  const M = MOX, n = M.list.length, ok = M.res.filter(Boolean).length, sec = Math.round((Date.now() - M.t0) / 1000);
+  const m = maS(), h = (m.ox = m.ox || {})[M.u] = m.ox[M.u] || []; h.push({ at: Date.now(), ok, n, sec }); if (h.length > 5) h.splice(0, h.length - 5);
+  save(); if (typeof maSyncSoon === 'function') maSyncSoon();
+  if (ok === n && typeof bamOnce === 'function') bamOnce(`ma:ox:${M.u}:${todayStr()}`, 2);
+  const wrong = M.list.filter((_, i) => !M.res[i]);
+  const cs = []; wrong.forEach((x) => { if (!cs.some((c) => c.u === x.u && c.c === x.c)) cs.push(x); });
+  app.innerHTML = `<section class="ma-ox end"><div class="ox-top"><button type="button" class="back-btn" id="ox-x" aria-label="닫기">←</button><b>⚡ ○× 빠른 점검 결과</b><span></span></div>
+    <div class="ox-score"><b>${ok}</b> / ${n}<small>걸린 시간 ${maClock(sec)}</small></div>
+    <p class="muted">${ok === n ? '개념이 탄탄해요! 🎉 문제 풀이로 넘어가요.' : ok >= n * 0.7 ? '거의 다 알고 있어요. 틀린 문장의 개념만 한 번 더 봐요.' : '헷갈리는 개념이 있어요. 아래 개념부터 다시 읽고 풀어 봐요.'}</p>
+    ${wrong.length ? `<h3>✗ 틀린 문장</h3><ul class="ox-wrong">${wrong.map((x) => `<li><span class="${x.a ? 'o' : 'x'}">${x.a ? '○' : '×'}<small>정답</small></span><div><p>${maFmt(x.s)}</p><small>${maFmt(x.why)}</small></div></li>`).join('')}</ul>
+      <h3>📘 다시 볼 개념</h3><div class="ma-clist">${cs.map((x) => `<button type="button" data-ma="concept:${x.u}:${x.c}"><span>${maUnit(x.u).n}</span>${esc((maC(x.u).concepts.find((c) => c.id === x.c) || {}).title || '')}</button>`).join('')}</div>` : ''}
+    <button type="button" class="ma-go" data-ma="ox:${M.u}">⚡ 다시 점검하기</button>
+    <button type="button" class="ma-sub" id="ox-done">${M.u === 'all' ? '단원 목록으로' : '단원으로 돌아가기'}</button></section>`;
+  const back = () => (M.u === 'all' ? go('roadmap') : renderMaUnit(M.u));
+  app.querySelector('#ox-x').onclick = back; app.querySelector('#ox-done').onclick = back;
+  MOX = null;
 }
 
 /* ---- 풀이장 연습(문제 없이) ---- */
