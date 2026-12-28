@@ -3978,7 +3978,8 @@ function go(view) {
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
   document.body.classList.toggle('ko-khaki', curSubject() === 'ko');   // 한국사: 모든 탭 카키 배경
   document.body.classList.toggle('zh-ink', curSubject() === 'zh');
-  document.body.classList.toggle('ma-page', curSubject() === 'ma');     // 중국어: 도장 수첩(한지·먹·인주) 색
+  document.body.classList.toggle('ma-page', curSubject() === 'ma');     // 중학수학: 연하늘 모눈 공책
+  document.body.classList.toggle('bi-page', curSubject() === 'bi');     // 매일 성경: 은은한 새벽빛 리넨
   ({ home: renderHome, roadmap: renderRoadmap, stats: renderStats, recs: renderRecordings, cloud: () => renderCloud(), pre: renderPre,
     analysis: () => (curSubject() === 'bi' ? renderBiAnalysis() : curSubject() === 'ma' ? renderMaAnalysis() : renderKoAnalysis()), mawrong: () => renderMaWrong(), birec: () => renderBiRecords(), exam: () => (curSubject() === 'tp' ? renderTpExam() : renderKoExam()), study: () => (curSubject() === 'tp' ? renderTpStudy() : renderKoStudy()), share: () => (curSubject() === 'tp' ? tpShare() : koShare()) })[view]();
 }
