@@ -1,24 +1,50 @@
 /* 한국사 '분석' 탭 — 푼 문제·정답·정답률을 오늘/7일/월/연도/급수/시대/분야/시간대로 본다.
    기록: S.ko.days[YYYY-MM-DD] = { n 푼 횟수, ok 정답 횟수, f 첫 시도 수, fo 첫 시도 정답 수, bam 얻은 밤부, hint 힌트 수, m 미션 수, mp 만점 미션 수,
             lv:{급수:[n,ok]}, era:{시대:[n,ok]}, sys:{분야:[n,ok]}, h:{시:[n,ok]} }.  (이 탭을 넣은 날부터 쌓인다. 그 전 기록은 문제별 누적만 있다.)
-   서버 state.kodays 로 백업·합치기(날짜별로 더 많이 푼 쪽을 살림). */
+   서버 state.kodays(날짜별 합계: 분석·공부 알림이 읽음) + state.kodd(기기별 몫).
+   기기별로 합치기(2026-12-28): 예전엔 같은 날짜에 두 기기 기록이 있으면 「더 많이 푼 쪽」만 남겨, 두 기기를 열어 둔 채 번갈아 풀면 한쪽 몫이 빠졌다.
+   이제 S.ko.dd[날짜][기기 id] = 그 기기에서 푼 몫, S.ko.days[날짜] = 기기 몫의 합. 합칠 때 기기마다 더 많이 푼 쪽을 살리고 다시 더한다.
+   기기 id 는 localStorage 'ko-dev'. 이 고침 전에 쌓인 날짜 합계는 'old' 몫으로 옮긴다(그 몫은 예전처럼 큰 쪽). */
 const koDays = () => { S.ko = S.ko || { q: {} }; return (S.ko.days = S.ko.days || {}); };
+const koDD = () => { S.ko = S.ko || { q: {} }; return (S.ko.dd = S.ko.dd || {}); };
+let koDevId = null;
+function koDev() {
+  if (koDevId) return koDevId;
+  try { koDevId = localStorage.getItem('ko-dev'); if (!koDevId) { koDevId = 'd' + Math.random().toString(36).slice(2, 9); localStorage.setItem('ko-dev', koDevId); } } catch (e) { koDevId = koDevId || 'd' + Math.random().toString(36).slice(2, 9); }
+  return koDevId;
+}
+const koDayNew = () => ({ n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} });
+function koDayParts(key) {   // 그날의 기기별 몫(없으면 예전 합계를 'old' 로 옮김)
+  const dd = koDD(), d = koDays();
+  if (!dd[key]) dd[key] = d[key] && d[key].n ? { old: d[key] } : {};
+  return dd[key];
+}
+function koDayTotal(key) { const P = koDD()[key]; if (!P) return; const t = kaSum(Object.values(P)), d = koDays(); if (t.n || d[key]) d[key] = t; }
+function koDayMine(key) { const P = koDayParts(key), me = koDev(); return (P[me] = P[me] || koDayNew()); }
 function koLog(Q, ok, first, gain, secs, over) {
   if (!Q) return;
-  const d = koDays(), key = todayStr(), e = (d[key] = d[key] || { n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} });
+  const key = todayStr(), firstOfDay = !(koDays()[key] && koDays()[key].n), e = koDayMine(key);
   const add = (o, k) => { if (!k && k !== 0) return; const a = (o[k] = o[k] || [0, 0]); a[0]++; if (ok) a[1]++; };
-  const firstOfDay = !e.n;
   e.n++; if (ok) e.ok++; if (first) { e.f++; if (ok) e.fo++; }
   e.bam = (e.bam || 0) + (gain || 0);
   if (secs != null && secs >= 0) { const sc = Math.min(secs, 600); e.tt = (e.tt || 0) + sc; e.tn = (e.tn || 0) + 1; if (over) e.ot = (e.ot || 0) + 1; if (ok) { e.ct = (e.ct || 0) + sc; e.cn = (e.cn || 0) + 1; } else { e.wt = (e.wt || 0) + sc; e.wn = (e.wn || 0) + 1; } if (Q.level) { e.lvt = e.lvt || {}; const a = (e.lvt[Q.level] = e.lvt[Q.level] || [0, 0]); a[0] += sc; a[1]++; } }
   if (firstOfDay && typeof streakPay === 'function') { const sp = streakPay('ko'); if (sp) { e.bam += sp; setTimeout(() => toast(`🔥 ${streakToday('ko').n}일 연속 학습! 보너스 ${sp}${BAM.name}`, 'good'), 600); } }
   add(e.lv, Q.level); add(e.era, Q.era); add(e.sys, Q.system); add(e.h, new Date().getHours());
+  koDayTotal(key);
 }
-function koLogExtra(f, v) { const d = koDays(), key = todayStr(), e = (d[key] = d[key] || { n: 0, ok: 0, f: 0, fo: 0, bam: 0, hint: 0, m: 0, mp: 0, lv: {}, era: {}, sys: {}, h: {} }); e[f] = (e[f] || 0) + v; }
-function koMergeDays(remote) {
-  if (!remote || typeof remote !== 'object') return false;
-  const d = koDays(); let ch = false;
-  Object.entries(remote).forEach(([k, r]) => { if (!r || typeof r.n !== 'number') return; if (!d[k] || (d[k].n || 0) < r.n) { d[k] = r; ch = true; } });
+function koLogExtra(f, v) { const key = todayStr(), e = koDayMine(key); e[f] = (e[f] || 0) + v; koDayTotal(key); }
+function koMergeDays(remote, remoteDD) {
+  const d = koDays(), dd = koDD(); let ch = false;
+  if (remoteDD && typeof remoteDD === 'object') Object.entries(remoteDD).forEach(([k, parts]) => {
+    if (!parts || typeof parts !== 'object') return;
+    let c = false;
+    Object.entries(parts).forEach(([dev, r]) => { if (!r || typeof r.n !== 'number') return; const P = koDayParts(k), m = P[dev]; if (!m || (m.n || 0) < r.n || ((m.n || 0) === r.n && (m.bam || 0) < (r.bam || 0))) { P[dev] = r; c = true; } });
+    if (c) { koDayTotal(k); ch = true; }
+  });
+  if (remote && typeof remote === 'object') Object.entries(remote).forEach(([k, r]) => {   // 기기별 몫이 없는 날(예전 기록·아직 안 고친 기기): 예전처럼 큰 쪽
+    if (!r || typeof r.n !== 'number' || (remoteDD && remoteDD[k])) return;
+    if (!d[k] || (d[k].n || 0) < r.n) { dd[k] = { old: r }; d[k] = r; ch = true; }
+  });
   return ch;
 }
 
