@@ -115,6 +115,10 @@ function maFig(f) {
     (f.txt || []).forEach(([x, y, t]) => { g += txt(x, y, t, 'middle', '#1d2433', 13); });
     return `<svg class="ma-fig" viewBox="0 -14 ${W} ${H + 30}" role="img" aria-label="도형">${g}</svg>`;
   }
+  if (f.k === 'tbl') {   // 표(2026-12-28, 10단원): head 머리 칸[], rows [[칸…]], note 아래 작은 글(줄기와 잎의 「0|3 은 3권」 등), stem: true 면 줄기와 잎 모양(잎 칸 왼쪽 정렬·세로줄)
+    const cell = (c) => esc(String(c)).replace(/-/g, '−');
+    return `<div class="ma-tblw"><table class="ma-tbl${f.stem ? ' stem' : ''}"><thead><tr>${f.head.map((h) => `<th>${cell(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map((r) => `<tr>${r.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>${f.note ? `<small>${cell(f.note)}</small>` : ''}</div>`;
+  }
   if (f.k === 'hist') {   // 히스토그램·도수분포다각형(2026-12-28): x0 첫 계급의 시작, w 계급의 크기, f 도수[], ym·yd 세로 끝·간격, bars(기본 true)·poly, f2 둘째 다각형(점선), names [첫째, 둘째], xl·yl, tx [[계급 번호, 글]], torn [시작 x, 끝 x, 찢긴 높이]
     const n = f.f.length, H = 200, L = 40, B = 172, R = W - 16, T = 16, x1 = f.x0 + f.w * (n + (f.poly || f.f2 ? 1 : 0)), xs = f.poly || f.f2 ? f.x0 - f.w : f.x0;
     const X = (x) => L + 8 + ((x - xs) / (x1 - xs)) * (R - L - 8), Y = (y) => B - (y / f.ym) * (B - T); let g = '';
@@ -126,7 +130,7 @@ function maFig(f) {
     (f.tx || []).forEach(([i, t]) => { g += txt((X(f.x0 + i * f.w) + X(f.x0 + (i + 1) * f.w)) / 2, B - 10, t, 'middle', '#c2551b', 13); });
     if (f.torn) { const [a, b, h] = f.torn, xa = X(a), xb = X(b), yb = Y(h); let d = `M${xa} ${T - 6}L${xb} ${T - 6}L${xb} ${yb}`; const k = 8; for (let i = 1; i <= k; i++) d += `L${(xb - (xb - xa) * i / k).toFixed(1)} ${(yb + (i % 2 ? 9 : -5)).toFixed(1)}`; g += `<path d="${d}Z" fill="#fff" stroke="#b9c1cf" stroke-width="1"/>`; }
     for (let i = 0; i <= n; i++) { const x = f.x0 + i * f.w; g += txt(X(x), B + 14, Math.round(x * 100) / 100, 'middle', '#5a6475', 10); }
-    g += `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#1d2433"/><line x1="${L}" y1="${B}" x2="${L}" y2="${T - 6}" stroke="#1d2433"/>` + txt(L - 5, B + 14, '0', 'end', '#1d2433', 10);
+    g += `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#1d2433"/><line x1="${L}" y1="${B}" x2="${L}" y2="${T - 6}" stroke="#1d2433"/>` + txt(L - 5, B + 4, '0', 'end', '#5a6475', 10);   // 세로축 0 은 축 옆에(가로 첫 눈금 0 과 헷갈리지 않게)
     g += txt(R, B + 28, f.xl || '', 'end', '#1d2433', 11) + txt(L - 4, T - 9, f.yl || '(명)', 'start', '#1d2433', 11);
     if (f.names) g += `<rect x="${R - 120}" y="${T - 2}" width="120" height="20" rx="4" fill="#fff" stroke="#d6dbe4"/><line x1="${R - 114}" y1="${T + 8}" x2="${R - 96}" y2="${T + 8}" stroke="#2b5fd9" stroke-width="2"/>` + txt(R - 92, T + 12, f.names[0], 'start', '#1d2433', 10) + `<line x1="${R - 58}" y1="${T + 8}" x2="${R - 40}" y2="${T + 8}" stroke="#e9822f" stroke-width="2" stroke-dasharray="5 3"/>` + txt(R - 36, T + 12, f.names[1], 'start', '#1d2433', 10);
     return `<svg class="ma-fig" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="그래프">${g}</svg>`;
@@ -333,6 +337,17 @@ const MA_GEN = {
       return k
         ? { t: 'T8', lv: 1, q: `반지름의 길이가 ${r} cm 인 구의 부피를 구하시오. (단위 cm³)`, a: `${(4 * r ** 3) / 3}π`, hint: ['구의 부피 = (4/3)πr³', `r³ = ${r ** 3}`, `4/3 × ${r ** 3}π`], sol: [`4/3 × π × ${r ** 3} = ${(4 * r ** 3) / 3}π (cm³)`] }
         : { t: 'T8', lv: 1, q: `반지름의 길이가 ${r} cm 인 구의 겉넓이를 구하시오. (단위 cm²)`, a: `${4 * r * r}π`, hint: ['구의 겉넓이 = 4πr²', `r² = ${r * r}`, `4 × ${r * r}π`], sol: [`4π × ${r * r} = ${4 * r * r}π (cm²)`] }; },
+  },
+  'm1-10': {   // 2026-12-28
+    T1: () => { const n = maPick([5, 6, 7, 8]); let v; do { v = Array.from({ length: n }, () => maRnd(2, 20)); } while (v.reduce((a, b) => a + b, 0) % n);
+      const k = maRnd(0, 1), s = [...v].sort((a, b) => a - b), med = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2, tot = v.reduce((a, b) => a + b, 0);
+      return k
+        ? { t: 'T1', lv: 1, q: `다음 자료의 평균을 구하시오.\n${v.join(', ')}`, a: tot / n, hint: ['평균 = 총합 ÷ 개수', `총합 = ${tot}`, `개수 = ${n}`], sol: [`${tot} ÷ ${n} = ${tot / n}`] }
+        : { t: 'T1', lv: 1, q: `다음 자료의 중앙값을 구하시오.\n${v.join(', ')}`, a: med, hint: ['먼저 크기순으로', s.join(', '), n % 2 ? '개수가 홀수 → 한가운데' : '개수가 짝수 → 가운데 두 값의 평균'], sol: [`크기순: ${s.join(', ')}`, `중앙값 = ${med}`] }; },
+    T7: () => { const tot = maPick([20, 25, 40, 50]), d = maRnd(1, tot / 2), r = Math.round((d / tot) * 1000) / 1000, k = maRnd(0, 1);
+      return k
+        ? { t: 'T7', lv: 1, q: `도수의 총합이 ${tot} 인 자료에서 어떤 계급의 도수가 ${d} 일 때, 이 계급의 상대도수를 구하시오.`, a: r, hint: ['상대도수 = 도수 ÷ 총합', `${d} ÷ ${tot}`, '소수로'], sol: [`${d} ÷ ${tot} = ${r}`] }
+        : { t: 'T7', lv: 1, q: `도수의 총합이 ${tot} 이고 어떤 계급의 상대도수가 ${r} 일 때, 이 계급의 도수를 구하시오.`, a: d, hint: ['도수 = 총합 × 상대도수', `${tot} × ${r}`, '계산해요.'], sol: [`${tot} × ${r} = ${d}`] }; },
   },
 };
 const maNz = (m) => { const v = maRnd(1, m); return Math.random() < 0.5 ? -v : v; };

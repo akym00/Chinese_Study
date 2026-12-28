@@ -262,11 +262,52 @@ Object.assign(SPCH_EXTRA, {
   'm1-09-42': 12 * 5 / 3 + '개',
   'm1-09-45': (() => { const V = 2 * (25 - 9) + 2 * 5 * 5 + 2 * 3 * 5; return V + 'π cm²'; })(),
 });
+// 10단원 자료의 정리와 해석 (2026-12-28): 그림의 자료(fig)에서 다시 계산
+const PB = (id) => Object.values(MA_CONTENT).flatMap((C) => C.problems).find((q) => q.id === id);
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, sum = (a) => a.reduce((x, y) => x + y, 0);
+const median = (a) => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const modes = (a) => { const c = {}; a.forEach((x) => (c[x] = (c[x] || 0) + 1)); const mx = Math.max(...Object.values(c)); return mx < 2 ? [] : Object.keys(c).filter((k) => c[k] === mx).map(Number); };
+const slData = (f) => f.rows.flatMap(([st, lv]) => lv.split(' ').map((l) => +st * 10 + +l));
+const ftF = (f, A) => f.rows.slice(0, -1).map((r) => (r[1] === 'A' ? A : +r[1]));
+const ftA = (f) => { const tot = +f.rows[f.rows.length - 1][1]; return tot - sum(f.rows.slice(0, -1).map((r) => (r[1] === 'A' ? 0 : +r[1]))); };
+const r2 = (x) => Math.round(x * 1e9) / 1e9;
+Object.assign(EXP, (() => { const SL = slData(PB('m1-10-09').fig), FT = PB('m1-10-13').fig, A = ftA(FT), ft = ftF(FT, A), HI = PB('m1-10-17').fig.f, PO = PB('m1-10-21').fig, RG = PB('m1-10-29').fig;
+  const cumFrom = (f, k, rev) => { const g = rev ? [...f].reverse() : f; let c = 0; for (const v of g) { c += v; if (c >= k) return v; } };
+  return {
+    'm1-10-01': mean([4, 7, 9, 6, 8, 5, 10, 7]), 'm1-10-02': median([12, 7, 15, 9, 11, 20]), 'm1-10-03': modes([240, 250, 245, 250, 235, 250, 245, 260])[0],
+    'm1-10-04': median([8, 11 * 5 - (8 + 12 + 15 + 10), 12, 15, 10]), 'm1-10-06': range(5, 9).find((x) => median([3, 5, x, 9, 10, 12]) === 8),
+    'm1-10-07': range(1, 30).find((a) => a !== 7 && modes([a, 4, 7, 7, 9, 10]).join() === '7' && mean([a, 4, 7, 7, 9, 10]) === 7),
+    'm1-10-09': SL.length, 'm1-10-10': (() => { const c = {}; SL.forEach((x) => (c[Math.floor(x / 10)] = (c[Math.floor(x / 10)] || 0) + 1)); return +Object.keys(c).sort((a, b) => c[b] - c[a])[0]; })(),
+    'm1-10-11': [...SL].sort((a, b) => b - a)[4], 'm1-10-12': median(SL) + modes(SL)[0],
+    'm1-10-13': A, 'm1-10-14': ft[3] + ft[4], 'm1-10-15': cumFrom(ft, 10), 'm1-10-16': (ft[0] + ft[1]) / sum(ft) * 100,
+    'm1-10-17': sum(HI), 'm1-10-18': 5 * sum(HI), 'm1-10-19': cumFrom(HI, 8, true),
+    'm1-10-20': (() => { const f = PB('m1-10-20').fig.f; return (32 - (f[0] + f[1] + f[4] + f[5])) / 2; })(),
+    'm1-10-21': sum(PO.f), 'm1-10-23': PO.w * sum(PO.f), 'm1-10-24': (PO.f[3] + PO.f[4]) / sum(PO.f) * 100,
+    'm1-10-25': 6 / 40, 'm1-10-26': 32 * 0.25, 'm1-10-27': r2((4 / 0.1) * 0.35),
+    'm1-10-29': r2(40 * RG.f[2]), 'm1-10-31': r2(40 * (RG.f2[0] + RG.f2[1])), 'm1-10-32': r2(40 * RG.f[1] + 20 * RG.f2[1]),
+    'm1-10-33': (() => { const S = new Set(); for (const a of range(1, 30)) for (const b of range(1, 30)) for (const c of range(1, 30)) for (const d of range(1, 30)) for (const e of range(1, 30)) { const v = [a, b, c, d, e]; if (a <= b && b <= c && c <= d && d <= e && sum(v) === 30 && median(v) === 7 && modes(v).join() === '8') S.add(a); } return sum([...S]); })(),
+    'm1-10-34': (30 - (2 + 10 + 3)) * 3 / 5, 'm1-10-35': (() => { const f = PB('m1-10-35').fig.f; return f[3] === 40 - (f[0] + f[1] + f[2] + (40 * 0.4 - f[5]) + f[5]) && sum(f) === 40 ? f[3] : NaN; })(),
+    'm1-10-36': (() => { const x = 4 / 3, y = 5 / 2; for (let k = 1; k < 100; k++) if (Number.isInteger(r2(x * k)) && Number.isInteger(r2(y * k))) { const a = r2(x * k), b = r2(y * k), g = gcd(a, b); return a / g + b / g; } })(),
+    'm1-10-37': (() => { const f = PB('m1-10-37').fig.f, t = sum(f) * 0.2; let c = 0, s = 0; for (const v of f) { if (c >= t) break; c += v; s += v; } return c === t ? s : NaN; })(),
+    'm1-10-38': 72 * 6 - 70 * 5, 'm1-10-39': (ft[1] + ft[2]) / sum(ft) * 100, 'm1-10-40': r2(6 / 25 - 8 / 40), 'm1-10-41': r2(120 / 4 * 0.3),
+    'm1-10-43': (() => { for (const a of range(1, 30)) for (const b of range(a + 1, 30)) { const v = [4, 9, a, 6, 11, b, 7]; if (mean(v) === 7 && median(v) === 7 && modes(v).join() === '9') return b - a; } })(),
+    'm1-10-44': r2((20 * 0.3 + 30 * 0.2) / 50),
+    'm1-10-46': (() => { const f = PB('m1-10-46').fig.f, T = 3 / 0.075; const x = (T - (f[0] + f[1] + f[4] + f[5])) / 3; return f[0] + f[1] === 3 && sum(f) === T && f[2] === x ? 2 * x : NaN; })(),
+  }; })());
+Object.assign(SPCH_EXTRA, {
+  'm1-10-05': (() => { const v = [210, 230, 230, 240, 250, 980]; return Math.abs(mean(v) - median(v)) > 100 ? '중앙값' : '?'; })(),
+  'm1-10-22': (() => { const f = PB('m1-10-22').fig, i = f.f.indexOf(Math.max(...f.f)); return `${f.x0 + i * f.w}시간 이상 ${f.x0 + (i + 1) * f.w}시간 미만`; })(),
+  'm1-10-30': (() => { const f = PB('m1-10-30').fig, a = f.f[4] + f.f[5], b = f.f2[4] + f.f2[5]; return a > b ? '1반' : '2반'; })(),
+  'm1-10-42': String((7 * 10 - (13 - 3)) / 10),
+  'm1-10-45': (() => { const f = PB('m1-10-45').fig; let h = 0, p = 0; f.f.forEach((v) => (h += v * f.w)); const pts = [0, ...f.f, 0]; for (let i = 0; i + 1 < pts.length; i++) p += (pts[i] + pts[i + 1]) / 2 * f.w; return Math.abs(h - p) < 1e-9 ? 'S₁ = S₂' : '?'; })(),
+});
 // 모두 고르기 정답(번호, 0부터): 보기마다 참/거짓을 따로 적어 둔다
 const MS = {
   'm1-09-04': [true, false, poly.frus(5)[2] === 2 * 5, false, poly.frus(5)[0] === 5 + 1].flatMap((v, i) => (v ? [i] : [])),
   'm1-09-07': [true, true, PLATO[6][2] === PLATO[8][2], PLATO[4][1] === 6, 60 * 6 < 360].flatMap((v, i) => (!v ? [i] : [])),
   'm1-09-11': [true, false, false, true, false].flatMap((v, i) => (v ? [i] : [])),
+  'm1-10-08': [true, modes([1, 1, 2, 2]).length === 1, true, [1, 2, 3, 4].includes(median([1, 2, 3, 4])), false].flatMap((v, i) => (v ? [i] : [])),
+  'm1-10-28': [true, true, false, false, false].flatMap((v, i) => (v ? [i] : [])),
 };
 let bad = 0, n = 0;
 for (const [id, v] of Object.entries({ ...SPCH, ...SPCH_EXTRA })) { n++; const p = Object.values(MA_CONTENT).flatMap((C) => C.problems).find((q) => q.id === id);
