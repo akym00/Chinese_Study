@@ -2078,6 +2078,7 @@ body.ma-page { --ma: #24364f; --ma2: #e9822f; --ma-bg: #f5f7fb; }
 .ms.ms1 { background: #fff1e4; color: #b8621d; } .ms.ms2 { background: #e5f1ff; color: #2457c5; } .ms.ms3 { background: #e3f6ea; color: #1d7a45; }
 .ma-concept h2 { margin: 0; color: var(--ma); }
 .ma-cbody { margin: 0; padding: 14px 14px 14px 30px; background: #fff; border: 1px solid #e3e7ef; border-radius: 14px; display: grid; gap: 8px; font-size: 16.5px; line-height: 1.55; }
+.ma-cbody li.sub { margin: -4px 0 0 18px; list-style: circle; font-size: 15.5px; color: #4a5568; }   /* 「- 」로 시작하는 본문 줄 = 바로 위 항목의 설명 */
 .ma-ex { padding: 12px 14px; border-radius: 12px; background: #eef3fb; font-size: 16px; } .ma-ex b { color: var(--ma); margin-right: 6px; }
 .ma-miss { padding: 10px 12px; border-radius: 12px; background: #fff6ee; color: #7a3d0c; font-size: 15px; } .ma-miss p { margin: 4px 0 0; }
 .ma-tip { padding: 10px 12px; border-radius: 12px; background: #eef8f1; color: #1d5a35; font-size: 15px; } .ma-tip p { margin: 4px 0 0; }

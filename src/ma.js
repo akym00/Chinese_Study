@@ -499,7 +499,7 @@ function renderMaConcept(u, cid, then) {
   maS().seen[maTK(u, cid)] = maS().seen[maTK(u, cid)] || todayStr(); save();
   app.innerHTML = `<section class="ma-concept">
     <small class="muted">${esc(maUnit(u).name)} · 개념 ${i + 1}/${C.concepts.length}</small><h2>📘 ${esc(c.title)}</h2>
-    <ul class="ma-cbody">${c.body.map((l) => `<li>${maFmt(l).replace(/&lt;(\/?)b&gt;/g, '<$1b>')}</li>`).join('')}</ul>
+    <ul class="ma-cbody">${c.body.map((l) => { const sub = l.startsWith('- '); return `<li${sub ? ' class="sub"' : ''}>${maFmt(sub ? l.slice(2) : l).replace(/&lt;(\/?)b&gt;/g, '<$1b>')}</li>`; }).join('')}</ul>
     <div class="ma-ex"><b>예</b> ${maFmt(c.ex)}</div>${maFig(c.fig)}
     <div class="ma-miss"><b>⚠️ 자주 틀리는 곳</b><p>${maFmt(c.miss)}</p></div>
     ${maS().teach && c.tip ? `<div class="ma-tip"><b>👩‍🏫 가르치는 요령</b><p>${maFmt(c.tip)}</p></div>` : ''}
