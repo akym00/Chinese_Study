@@ -3410,8 +3410,8 @@ function kaHeatSvg() {
 function kaHandiSvg() {
   const N = KO_HD_N, base = KO_HD_BASE / KO_HD_N;
   const l = Object.entries((S.ko && S.ko.q) || {}).filter(([id, r]) => r && r.ht && typeof r.hs === 'number' && koById(id)).sort((a, b) => a[1].ht - b[1].ht);
-  if (!l.length) return '<p class="ka-empty">문제를 처음 풀 때마다 핸디가 기록돼요. 한 문제를 풀면 여기에 흐름이 생겨요.</p>';
-  const all = l.map((_, i) => { const w = l.slice(Math.max(0, i - N + 1), i + 1); return Math.round(w.reduce((a, [, r]) => a + r.hs, 0) + (N - w.length) * base); });
+  if (!l.length) return '<p class="ka-empty">아직 핸디 기록이 없어요. 핸디는 <b>처음 푸는 문제</b>만 셉니다(예전에 풀었던 문제·오답 노트 다시 풀기는 빼요). 새 문제를 풀면 70점에서 시작하는 흐름이 생겨요.</p>';
+  const all = [KO_HD_BASE].concat(l.map((_, i) => { const w = l.slice(Math.max(0, i - N + 1), i + 1); return Math.round(w.reduce((a, [, r]) => a + r.hs, 0) + (N - w.length) * base); }));   // 맨 앞은 시작점 70
   const v = all.slice(-30), off = all.length - v.length, W = 340, H = 170, L = 30, R = 10, T = 12, Bt = 22;
   const lo = Math.min(40, ...v), hi = Math.max(100, ...v), mn = Math.floor(lo / 10) * 10, mx = Math.ceil(hi / 10) * 10;
   const y = (x) => T + (H - T - Bt) * (1 - (x - mn) / (mx - mn)), x = (i) => L + (v.length === 1 ? (W - L - R) / 2 : ((W - L - R) * i) / (v.length - 1));
@@ -3421,10 +3421,10 @@ function kaHandiSvg() {
   for (let g = mn; g <= mx; g += 20) s += `<text x="${L - 4}" y="${y(g) + 3}" text-anchor="end" class="ka-ax">${g}</text>`;
   s += `<path d="${v.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ')}" class="ka-line"/>`;
   v.forEach((p, i) => { const c = p >= 80 ? 'ka-hdpu' : p <= 60 ? 'ka-hdpd' : 'ka-dot'; s += `<circle cx="${x(i)}" cy="${y(p)}" r="${i === v.length - 1 ? 4 : 2.6}" class="${c}"/>`; });
-  const lb = (i, an) => `<text x="${x(i)}" y="${H - 6}" text-anchor="${an}" class="ka-lb">${off + i + 1}번째</text>`;
+  const lb = (i, an) => `<text x="${x(i)}" y="${H - 6}" text-anchor="${an}" class="ka-lb">${off + i ? `${off + i}번째` : '시작'}</text>`;
   s += lb(0, v.length > 1 ? 'start' : 'middle') + (v.length > 1 ? lb(v.length - 1, 'end') : '');
   const h = koHandi(), best = Math.max(...all), worst = Math.min(...all);
-  return s + `</svg><p class="ka-pick"><b>지금 ${h.pts}점 ${koHdArrow(h.sh)}</b> · 다음 문제 ${h.target}급 중심 · 최고 ${best} · 최저 ${worst}<br><small class="muted">처음 푼 문제 ${all.length}개 기준 · 가운데 띠(61~79점)는 내 급수 문제 구간</small></p>`;
+  return s + `</svg><p class="ka-pick"><b>지금 ${h.pts}점 ${koHdArrow(h.sh)}</b> · 다음 문제 ${h.target}급 중심 · 최고 ${best} · 최저 ${worst}<br><small class="muted">처음 푼 문제 ${l.length}개 기준(다시 푼 문제는 빼요) · 가운데 띠(61~79점)는 내 급수 문제 구간</small></p>`;
 }
 function renderKoAnalysis() {
   koCtx = 'analysis'; ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
