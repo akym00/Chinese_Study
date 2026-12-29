@@ -149,6 +149,26 @@ function kaHeatSvg() {
   }
   return s + '</svg>';
 }
+// 핸디 흐름(2026-12-29 사용자 요청): 처음 푼 문제 순서대로, 그 문제까지의 최근 10문제 점수(빈칸 7점)를 선으로. 최근 30번만
+function kaHandiSvg() {
+  const N = KO_HD_N, base = KO_HD_BASE / KO_HD_N;
+  const l = Object.entries((S.ko && S.ko.q) || {}).filter(([id, r]) => r && r.ht && typeof r.hs === 'number' && koById(id)).sort((a, b) => a[1].ht - b[1].ht);
+  if (!l.length) return '<p class="ka-empty">문제를 처음 풀 때마다 핸디가 기록돼요. 한 문제를 풀면 여기에 흐름이 생겨요.</p>';
+  const all = l.map((_, i) => { const w = l.slice(Math.max(0, i - N + 1), i + 1); return Math.round(w.reduce((a, [, r]) => a + r.hs, 0) + (N - w.length) * base); });
+  const v = all.slice(-30), off = all.length - v.length, W = 340, H = 170, L = 30, R = 10, T = 12, Bt = 22;
+  const lo = Math.min(40, ...v), hi = Math.max(100, ...v), mn = Math.floor(lo / 10) * 10, mx = Math.ceil(hi / 10) * 10;
+  const y = (x) => T + (H - T - Bt) * (1 - (x - mn) / (mx - mn)), x = (i) => L + (v.length === 1 ? (W - L - R) / 2 : ((W - L - R) * i) / (v.length - 1));
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="ka-svg" role="img" aria-label="핸디 점수 흐름">`;
+  s += `<rect x="${L}" y="${y(79.5)}" width="${W - L - R}" height="${y(60.5) - y(79.5)}" class="ka-hdzone"/>`;
+  [[90, '▲2'], [80, '▲1'], [60, '▼1'], [50, '▼2']].forEach(([g, t]) => { if (g < mn || g > mx) return; s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" class="ka-grid ${g > 70 ? 'ka-hdup' : 'ka-hddn'}"/><text x="${W - R}" y="${y(g) - 2}" text-anchor="end" class="ka-ax">${t}</text>`; });
+  for (let g = mn; g <= mx; g += 20) s += `<text x="${L - 4}" y="${y(g) + 3}" text-anchor="end" class="ka-ax">${g}</text>`;
+  s += `<path d="${v.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ')}" class="ka-line"/>`;
+  v.forEach((p, i) => { const c = p >= 80 ? 'ka-hdpu' : p <= 60 ? 'ka-hdpd' : 'ka-dot'; s += `<circle cx="${x(i)}" cy="${y(p)}" r="${i === v.length - 1 ? 4 : 2.6}" class="${c}"/>`; });
+  const lb = (i, an) => `<text x="${x(i)}" y="${H - 6}" text-anchor="${an}" class="ka-lb">${off + i + 1}번째</text>`;
+  s += lb(0, v.length > 1 ? 'start' : 'middle') + (v.length > 1 ? lb(v.length - 1, 'end') : '');
+  const h = koHandi(), best = Math.max(...all), worst = Math.min(...all);
+  return s + `</svg><p class="ka-pick"><b>지금 ${h.pts}점 ${koHdArrow(h.sh)}</b> · 다음 문제 ${h.target}급 중심 · 최고 ${best} · 최저 ${worst}<br><small class="muted">처음 푼 문제 ${all.length}개 기준 · 가운데 띠(61~79점)는 내 급수 문제 구간</small></p>`;
+}
 function renderKoAnalysis() {
   koCtx = 'analysis'; ++viewToken; stopRec(); hideTip(); session = null; koBack = null;
   const D = koDays(), t = todayStr(), bs = kaBuckets();
@@ -209,6 +229,7 @@ function renderKoAnalysis() {
       <div class="ka-goal"><div class="ka-gbar"><i style="width:${gp}%"></i></div><b>${todayAgg.n} / ${goal}</b></div>
       <div class="ka-chips sm">${chips(goal, [[5, '5'], [10, '10'], [20, '20'], [30, '30'], [50, '50']], 'g')}</div>
       <div class="ka-sub"><span>🔥 연속 학습 <b>${st.cur}일</b></span><span>🏆 최장 <b>${st.best}일</b></span><span>📆 학습한 날 <b>${st.days}일</b></span></div></section>
+    <section class="panel ka-card"><div class="ka-title"><b>🎯 핸디 흐름</b><small>최근 30번 · 기간 버튼과 상관없음 <button type="button" class="ko-hdhelp" data-ko="hdhelp" aria-label="핸디 설명">?</button></small></div>${kaHandiSvg()}</section>
     ${kaP === 'all' ? '' : `<section class="panel ka-card"><div class="ka-title"><b>📈 추이</b><small>${kaP === 'today' ? '시간대별' : kaP === 'week' ? '요일·일자별' : kaP === 'month' ? '최근 12개월' : '연도별'} · 막대를 누르면 아래 분석이 바뀌어요</small></div>
       <div class="ka-chips sm">${chips(kaM, kaP === 'today' ? [['n', '푼·정답'], ['rate', '정답률']] : [['n', '푼·정답'], ['rate', '정답률'], ['first', '첫 시도'], ['bam', '밤부'], ['time', '풀이 시간']], 'm')}</div>
       ${kaBarsSvg(bs, kaP === 'today' ? -1 : sel)}

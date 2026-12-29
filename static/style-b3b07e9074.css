@@ -2461,3 +2461,8 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ko-hdar.up { color: #2f7d32; font-weight: 700; } .ko-hdar.dn { color: #c0392b; font-weight: 700; }
 .ko-hdhelp { width: 20px; height: 20px; min-height: 0; padding: 0; border-radius: 50%; font-size: .75rem; line-height: 1; margin-left: 4px; vertical-align: middle; }
 .ko-hdline b { font-size: 1rem; color: var(--text); }
+/* 분석 탭 핸디 흐름 */
+.ka-hdzone { fill: rgba(61,111,216,.08); }
+.ka-hdup { stroke: #2f7d32; stroke-dasharray: 3 3; opacity: .6; } .ka-hddn { stroke: #c0392b; stroke-dasharray: 3 3; opacity: .6; }
+.ka-hdpu { fill: #2f7d32; } .ka-hdpd { fill: #c0392b; }
+.ka-title .ko-hdhelp { width: 18px; height: 18px; font-size: .7rem; }
