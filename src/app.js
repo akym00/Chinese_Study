@@ -704,7 +704,7 @@ function pandaSVG(mood = 'happy', part = 'full') {
   return flat(`<svg class="panda full" viewBox="10 10 180 180" role="img" aria-label="판다">${defs}${body}${head}${sparkle}</svg>`);
 }
 
-/* ============ 효과음: 정답 '야호!' / 오답 '우우~' ============
+/* ============ 효과음: 정답 '야호!'(중국어·한국사·수학은 딩동댕) / 오답 '우우~'(수학은 땡) ============
    sfx/yaho.mp3, sfx/uu.mp3 파일이 있으면 그 소리(성우 녹음 등)를 쓰고, 없으면 기기 음성(TTS)+간단한 효과음으로 대신한다. 내 정보에서 끌 수 있다. */
 const sfxOn = () => { try { return localStorage.getItem('cn-sfx2') !== '0'; } catch (e) { return true; } };   // 녹음 파일(sfx/*.mp3) 사용. 내 정보에서 끌 수 있다
 const sfxSet = (on) => { try { localStorage.setItem('cn-sfx2', on ? '1' : '0'); } catch (e) { /* 무시 */ } };
@@ -758,6 +758,9 @@ function sfx(kind) {
   if (!sfxOn()) return;
   if (sfxMissing[kind]) return;
   let fell = false; const fb = () => { if (!fell) { fell = true; sfxMissing[kind] = 1; } };   // 파일이 없으면 조용히 넘어감(합성음은 쓰지 않음)
+  const sj = typeof curSubject === 'function' ? curSubject() : '';
+  if (kind === 'yes' && (sj === 'zh' || sj === 'ko')) kind = 'ma-yes';   // 2026-12-29 사용자 요청: 중국어·한국사도 정답은 딩동댕(오답은 우우 그대로)
+  if (sfxMissing[kind]) return;
   const src = { yes: 'sfx/yaho.mp3', no: 'sfx/uu.mp3', 'ma-yes': 'sfx/ma-ok.mp3', 'ma-no': 'sfx/ma-no.mp3' }[kind] || 'sfx/uu.mp3';   // ma-*: 중학수학 딩동댕·땡(scripts/make_math_sfx.py 로 만든 종소리)
   try { const a = new Audio(src); a.onerror = fb; const p = a.play(); if (p && p.catch) p.catch(fb); } catch (e) { fb(); }
 }
