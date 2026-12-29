@@ -3345,8 +3345,10 @@ function kaQAgg() {   // 전체: 문제별 누적(이 탭 이전 기록 포함)�
     put('lv', Q.level); put('era', Q.era); put('sys', Q.system); });
   return a;
 }
+// 그래프 가로 = 실제 카드 안쪽 폭(px). 예전엔 340 고정이라 PC 처럼 넓은 화면에서 글자까지 2배로 커졌다(2026-12-29 고침)
+const kaW = () => { const a = document.getElementById('app'); const w = a && a.clientWidth ? a.clientWidth - 58 : 340; return Math.max(300, Math.min(760, Math.round(w))); };
 function kaBarsSvg(bs, sel) {
-  const W = 340, H = 176, L = 30, R = 8, T = 16, Bt = 34, cw = (W - L - R) / bs.length, bw = Math.max(3, Math.min(26, cw * 0.62));
+  const W = kaW(), H = 176, L = 30, R = 8, T = 16, Bt = 34, cw = (W - L - R) / bs.length, bw = Math.max(3, Math.min(26, cw * 0.62));
   const avgT = (a) => (a.tn ? Math.round(a.tt / a.tn) : null);
   const val = (b) => (kaM === 'time' ? avgT(b.a) : kaM === 'rate' ? kaPct(b.a.ok, b.a.n) : kaM === 'first' ? kaPct(b.a.fo, b.a.f) : kaM === 'bam' ? b.a.bam : b.a.n);
   const isPct = kaM === 'rate' || kaM === 'first';
@@ -3412,7 +3414,7 @@ function kaHandiSvg() {
   const l = Object.entries((S.ko && S.ko.q) || {}).filter(([id, r]) => r && r.ht && typeof r.hs === 'number' && koById(id)).sort((a, b) => a[1].ht - b[1].ht);
   if (!l.length) return '<p class="ka-empty">아직 핸디 기록이 없어요. 핸디는 <b>처음 푸는 문제</b>만 셉니다(예전에 풀었던 문제·오답 노트 다시 풀기는 빼요). 새 문제를 풀면 70점에서 시작하는 흐름이 생겨요.</p>';
   const all = [KO_HD_BASE].concat(l.map((_, i) => { const w = l.slice(Math.max(0, i - N + 1), i + 1); return Math.round(w.reduce((a, [, r]) => a + r.hs, 0) + (N - w.length) * base); }));   // 맨 앞은 시작점 70
-  const v = all.slice(-30), off = all.length - v.length, W = 340, H = 170, L = 30, R = 10, T = 12, Bt = 22;
+  const v = all.slice(-30), off = all.length - v.length, W = kaW(), H = 170, L = 30, R = 10, T = 12, Bt = 22;
   const lo = Math.min(40, ...v), hi = Math.max(100, ...v), mn = Math.floor(lo / 10) * 10, mx = Math.ceil(hi / 10) * 10;
   const y = (x) => T + (H - T - Bt) * (1 - (x - mn) / (mx - mn)), x = (i) => L + (v.length === 1 ? (W - L - R) / 2 : ((W - L - R) * i) / (v.length - 1));
   let s = `<svg viewBox="0 0 ${W} ${H}" class="ka-svg" role="img" aria-label="핸디 점수 흐름">`;

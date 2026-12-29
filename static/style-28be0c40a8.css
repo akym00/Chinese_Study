@@ -950,9 +950,9 @@ rect.ka-t-hi, circle.ka-t-hi { fill: var(--k-hi); stroke: none; } rect.ka-t-mid 
 circle.ka-rv.ka-t-hi { stroke: var(--k-hi); fill: none; } circle.ka-rv.ka-t-mid { stroke: var(--k-mid); fill: none; } circle.ka-rv.ka-t-lo { stroke: var(--k-lo); fill: none; } circle.ka-rv.ka-t-na { stroke: var(--k-mu); fill: none; }
 .ka-svg { width: 100%; height: auto; display: block; }
 .ka-grid { stroke: var(--k-line); stroke-dasharray: 3 3; stroke-width: 1; }
-.ka-ax, .ka-sb { fill: var(--k-mu); font-size: 9px; }
-.ka-lb { fill: var(--k-mu); font-size: 11px; } .ka-lb.on { fill: var(--k-tx); font-weight: 700; }
-.ka-val { fill: var(--k-tx); font-size: 9px; }
+.ka-ax, .ka-sb { fill: var(--k-mu); font-size: 10px; }
+.ka-lb { fill: var(--k-mu); font-size: 10.5px; } .ka-lb.on { fill: var(--k-tx); font-weight: 700; }
+.ka-val { fill: var(--k-tx); font-size: 9.5px; }
 .ka-b-n { fill: var(--k-n); background: var(--k-n); } .ka-b-ok { fill: var(--k-ok); background: var(--k-ok); }
 .ka-bar { cursor: pointer; } .ka-bar.on rect:not([fill="transparent"]) { filter: brightness(.82); } .ka-bar.on .ka-lb { text-decoration: underline; }
 .ka-line { fill: none; stroke: var(--k-am); stroke-width: 2; stroke-linejoin: round; } .ka-dot { fill: var(--k-am); }
