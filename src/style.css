@@ -2436,3 +2436,8 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .bam-cos summary b{flex:1}.bam-cos summary small{color:var(--muted,#777);font-size:.85rem}.bam-cos summary::after{content:'▼';font-size:.7em;color:var(--muted,#888)}.bam-cos[open] summary::after{content:'▲'}
 .bam-cos .bam-row{padding-top:0;border-top:0}
 .strat-sub p>span b{display:inline;min-width:0;color:inherit}
+
+/* ○× 빠른 점검 완료 표시(2026-12-29) */
+.ma-oxdone { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #e3f4e8; color: #1f7a3d; font-size: 12px; font-weight: 700; vertical-align: 1px; }
+.ma-oxdone.full { background: #1f9d55; color: #fff; }
+.ma-row.oxdone, .ma-oxb.oxdone { border-color: #9fd6b0 !important; background: #f3fbf5 !important; }

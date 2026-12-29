@@ -454,7 +454,7 @@ function renderMaHome() {
     ${todayHTML}
     ${due ? `<button type="button" class="ma-due" data-ma="review">🔁 오늘 복습할 문제 <b>${due}개</b> ›</button>` : ''}
     <div class="stats-row ko-one"><div class="stat"><b>${sm.streak}</b>연속 학습일</div><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.rate == null ? '-' : sm.rate + '%'}</b>첫 도전 정답률</div></div>
-    ${MA_OX[u] ? `<button type="button" class="ma-row" data-ma="ox:${u}">⚡ <span><b>○× 빠른 점검</b><small>${U.n}단원 개념 10문장 · 1~2분${(() => { const h = (maS().ox || {})[u] || []; return h.length ? ` · 지난번 ${h[h.length - 1].ok}/${h[h.length - 1].n}` : ''; })()}</small></span>›</button>` : ''}
+    ${MA_OX[u] ? `<button type="button" class="ma-row${maOxDone(u) ? ' oxdone' : ''}" data-ma="ox:${u}">⚡ <span><b>○× 빠른 점검 ${maOxTag(u)}</b><small>${U.n}단원 개념 10문장 · 1~2분${(() => { const h = (maS().ox || {})[u] || []; return h.length ? ` · 지난번 ${h[h.length - 1].ok}/${h[h.length - 1].n}` : ''; })()}</small></span>›</button>` : ''}
     <button type="button" class="ma-row" data-ma="pad">✍️ <span><b>풀이장 연습</b><small>손가락으로 펜처럼 써 보세요 · 가로로 돌리면 더 넓어요</small></span>›</button>
     <label class="ma-teach"><input type="checkbox" id="ma-teach" ${maS().teach ? 'checked' : ''}> 👩‍🏫 가르치는 사람 모드 <small>개념·풀이에 「가르치는 요령」을 함께 보여요</small></label>
   </section>`;
@@ -497,6 +497,9 @@ function maPracticeType(u, t) {
 
 /* ---- 단원 ---- */
 let maRmG = null;   // 단원 탭에서 고른 학년
+// ○× 빠른 점검을 한 번이라도 마쳤는지(2026-12-29 사용자 요청: 완료 표시). 최고 점수가 만점이면 「만점」
+function maOxDone(u) { const h = (maS().ox || {})[u] || []; if (!h.length) return null; const best = h.reduce((a, x) => (x.ok / x.n > a.ok / a.n ? x : a), h[0]); return { best, last: h[h.length - 1], times: h.length, full: best.ok === best.n }; }
+const maOxTag = (u) => { const d = maOxDone(u); return d ? `<span class="ma-oxdone${d.full ? ' full' : ''}">✅ ${d.full ? '만점' : '완료'} ${d.best.ok}/${d.best.n}</span>` : ''; };
 function renderMaRoadmap() {
   ++viewToken; hideTip(); session = null; maNav();
   const cur = maCurUnit();
@@ -513,7 +516,7 @@ function renderMaRoadmap() {
   if (g === 1) {
     body = tb ? tb.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(tb.n[k])}</h4>${list(ids.map((id) => maUnit(id)))}</div>`).join('')
       : [1, 2].map((sm) => `<h4 class="ma-sem">${sm}학기</h4>${list(MA_UNITS.filter((u) => u.g === 1 && (u.n <= 5) === (sm === 1)))}`).join('');
-    body += `<h4 class="ma-sem">중1 마무리</h4><div class="ma-ulist">${MA_EXAMS.filter((E) => E.g === 1 && !E.sem).map((E) => maExamBtn(E, true)).join('')}<button type="button" class="ma-exc ox sch" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검</b><small>1~11단원 개념 15문장 · 2~3분</small></span><em>›</em></button></div>`;
+    body += `<h4 class="ma-sem">중1 마무리</h4><div class="ma-ulist">${MA_EXAMS.filter((E) => E.g === 1 && !E.sem).map((E) => maExamBtn(E, true)).join('')}<button type="button" class="ma-exc ox sch" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검 ${maOxTag('all')}</b><small>1~11단원 개념 15문장 · 2~3분${maOxDone('all') ? ` · ${maOxDone('all').times}번 함` : ''}</small></span><em>›</em></button></div>`;
   } else body = list(MA_UNITS.filter((u) => u.g === g));
   app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${g === 1 && tb ? ` · ${esc(tb.pub)} 교과서` : ''} 학습 순서</h3>${body}
   <p class="muted small">${g !== 1 ? '중2·3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.' : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
@@ -529,7 +532,7 @@ function renderMaUnit(u) {
       return `<button type="button" data-ma="type:${u}:${t}"><span class="ms ms${ms}">${MA_MS[ms]}</span><b>${esc(nm)}</b><small>${ok}/${ps.length}${MA_GEN[u] && MA_GEN[u][t] ? ' · 숫자 바꿔 연습' : ''}</small></button>`; }).join('')}</div>
     <h3>🔥 도전</h3><div class="ma-chal">${(() => { const hs = C.problems.filter((p) => p.lv === 3 && !p.sv && !p.sp && !p.rs), ss = C.problems.filter((p) => p.sv && !p.sp), sp = C.problems.filter((p) => p.sp), ok = (a) => a.filter((p) => q[p.id] && q[p.id].ok).length;
       return `<button type="button" data-ma="hard:${u}"><b>🔥 심화 문제</b><small>시험 고난도 · ${ok(hs)}/${hs.length} · 5문제씩</small></button><button type="button" data-ma="sv:${u}"><b>✍️ 서술형</b><small>풀이 과정 채점 · ${ok(ss)}/${ss.length} · 2문제씩</small></button>${sp.length ? `<button type="button" class="spb" data-ma="sp:${u}"><b>⭐ 스페셜</b><small>이 단원 최고 난도 · ${ok(sp)}/${sp.length}</small></button>` : ''}`; })()}</div>
-    ${MA_OX[u] ? `<button type="button" class="ma-sub ma-oxb" data-ma="ox:${u}">⚡ ○× 빠른 점검 (개념 10문장 · 1~2분)</button>` : ''}
+    ${MA_OX[u] ? `<button type="button" class="ma-sub ma-oxb${maOxDone(u) ? ' oxdone' : ''}" data-ma="ox:${u}">⚡ ○× 빠른 점검 (개념 10문장 · 1~2분) ${maOxTag(u)}</button>` : ''}
     <button type="button" class="ma-go" data-ma="unitall:${u}">📝 단원 평가 (10문제 섞어서)</button>
     ${maCurUnit() !== u ? `<button type="button" class="ma-sub" data-ma="cur:${u}">이 단원을 「오늘의 15분」으로</button>` : ''}
   </section>`;

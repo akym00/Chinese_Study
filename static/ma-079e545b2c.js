@@ -2522,6 +2522,59 @@ MA_CONTENT['m1-05'].problems.push(
     hint: ['먼저 a 와 k 를 구해요: a = 12, k = 3', 'A(2, 6), B(4, 3) 을 감싸는 직사각형 O(0,0)~(4, 6)', '직사각형에서 바깥 삼각형 세 개를 빼요.'], sol: ['a = 12, B(4, 3)', '직사각형 4 × 6 = 24', '바깥 삼각형: 2×6÷2 = 6, 2×3÷2 = 3, 4×3÷2 = 6', '24 − 6 − 3 − 6 = 9'] },
 );
 
+// ===== 6단원 예비 문제 (2026-12-29): rs: true = 실력 길에서만. 유형마다 실력 2 + 심화 1, 새로 만듦.
+MA_CONTENT['m1-06'].problems.push(
+  { id: 'm1-06-r01', rs: true, t: 'T1', lv: 2, q: '칠각뿔에서 교점의 개수를 a, 교선의 개수를 b 라 할 때, a + b 의 값을 구하시오.', a: 22,
+    hint: ['교점 = 꼭짓점, 교선 = 모서리', '칠각뿔의 꼭짓점: 밑면 7개 + 위 1개', '모서리: 밑면 7개 + 옆 7개'], sol: ['교점 a = 7 + 1 = 8', '교선 b = 7 + 7 = 14', 'a + b = 22'], miss: '뿔의 꼭짓점(맨 위 점)을 빼먹는 실수' },
+  { id: 'm1-06-r02', rs: true, t: 'T1', lv: 2, q: '어떤 각기둥의 교선의 개수가 24 일 때, 이 각기둥의 교점의 개수를 구하시오.', a: 16,
+    hint: ['n각기둥의 모서리 = 3n', '3n = 24', '꼭짓점 = 2n'], sol: ['n각기둥의 교선 = 3n = 24 → n = 8', '팔각기둥의 교점 = 2 × 8 = 16'] },
+  { id: 'm1-06-r03', rs: true, t: 'T1', lv: 3, q: '어떤 각뿔의 교점의 개수와 교선의 개수의 합이 31 일 때, 이 각뿔의 면의 개수를 구하시오.', a: 11,
+    hint: ['n각뿔: 교점 n + 1, 교선 2n', '(n + 1) + 2n = 31', '면 = 밑면 1 + 옆면 n'], sol: ['n각뿔의 교점 n + 1, 교선 2n', '3n + 1 = 31 → n = 10', '십각뿔의 면 = 10 + 1 = 11'], miss: '면의 개수를 n 으로만 답하는 실수 (밑면 빠짐)' },
+  { id: 'm1-06-r04', rs: true, t: 'T2', lv: 2, q: '한 직선 위에 다섯 점 A, B, C, D, E 가 차례로 있다. 이 중 두 점을 양 끝으로 하는 서로 다른 선분은 모두 몇 개인가?', a: 10,
+    hint: ['선분은 두 점을 고르면 하나씩 생겨요.', 'AB 와 BA 는 같은 선분', '5 × 4 ÷ 2'], sol: ['다섯 점에서 두 점을 고르는 방법: 5 × 4 ÷ 2 = 10', '한 직선 위에 있어도 선분은 서로 달라요 → 10개'], miss: '한 직선 위라서 선분도 1개라고 하는 실수 (직선만 1개)' },
+  { id: 'm1-06-r05', rs: true, t: 'T2', lv: 2, q: '한 직선 위에 다섯 점 A, B, C, D, E 가 차례로 있다. 이 중 두 점을 이어 만들 수 있는 서로 다른 반직선은 모두 몇 개인가?', a: 8,
+    hint: ['같은 점에서 같은 방향으로 나가면 같은 반직선', '양 끝 점 A, E 에서는 한 방향씩', '가운데 B, C, D 에서는 두 방향씩'], sol: ['A 에서 오른쪽 1개, E 에서 왼쪽 1개', 'B, C, D 에서 각각 양쪽 2개씩 → 6개', '1 + 1 + 6 = 8'], miss: 'AB, AC 를 서로 다른 반직선으로 세는 실수' },
+  { id: 'm1-06-r06', rs: true, t: 'T2', lv: 3, q: '원 위에 6개의 점이 있다. 이 중 두 점을 지나는 서로 다른 직선의 개수를 a, 반직선의 개수를 b, 선분의 개수를 c 라 할 때, a + b + c 의 값을 구하시오.', a: 60,
+    hint: ['원 위의 점은 어느 세 점도 한 직선 위에 있지 않아요.', '직선 = 선분 = 두 점 고르기', '반직선은 방향이 두 가지'], sol: ['직선 a = 6 × 5 ÷ 2 = 15', '선분 c = 15', '반직선 b = 15 × 2 = 30', 'a + b + c = 60'] },
+  { id: 'm1-06-r07', rs: true, t: 'T3', lv: 2, q: '선분 AB 의 길이가 24 cm 이고 점 M 은 선분 AB 의 중점, 점 N 은 선분 MB 의 중점이다. 선분 AN 의 길이는 몇 cm 인가?', a: 18,
+    hint: ['AM = MB = 12', 'MN = 6', 'AN = AM + MN'], sol: ['AM = MB = 24 ÷ 2 = 12', 'MN = 12 ÷ 2 = 6', 'AN = 12 + 6 = 18 (cm)'] },
+  { id: 'm1-06-r08', rs: true, t: 'T3', lv: 2, q: '세 점 A, B, C 가 이 순서로 한 직선 위에 있고, AB 의 길이는 BC 의 길이의 2배이다. AC = 27 cm 일 때, 선분 AB 의 길이는 몇 cm 인가?', a: 18,
+    hint: ['BC = x 로 놓으면 AB = 2x', 'AC = AB + BC = 3x', '3x = 27'], sol: ['BC = x, AB = 2x', '3x = 27 → x = 9', 'AB = 18 (cm)'] },
+  { id: 'm1-06-r09', rs: true, t: 'T3', lv: 3, q: '선분 AB 위의 두 점 C, D 가 선분 AB 를 삼등분하고(A, C, D, B 순서), 점 M 은 선분 AC 의 중점, 점 N 은 선분 DB 의 중점이다. MN = 20 cm 일 때, 선분 AB 의 길이는 몇 cm 인가?', a: 30,
+    hint: ['AB = 6k 로 놓으면 AC = CD = DB = 2k', 'MC = k, DN = k', 'MN = k + 2k + k'], sol: ['AB = 6k 라 하면 AC = CD = DB = 2k', 'MN = MC + CD + DN = k + 2k + k = 4k = 20 → k = 5', 'AB = 6 × 5 = 30 (cm)'], tip: '길이를 6k 처럼 나누기 쉬운 수로 놓는 법을 보여 주세요.' },
+  { id: 'm1-06-r10', rs: true, t: 'T4', lv: 2, q: '∠AOB 가 평각이고 두 반직선 OC, OD 가 그 안쪽에 A 쪽부터 차례로 있다. ∠AOC = (x + 20)°, ∠COD = 2x°, ∠DOB = x° 일 때, x 의 값을 구하시오.', a: 40,
+    hint: ['평각 = 180°', '세 각의 합이 180°', '4x + 20 = 180'], sol: ['(x + 20) + 2x + x = 180', '4x + 20 = 180 → x = 40'] },
+  { id: 'm1-06-r11', rs: true, t: 'T4', lv: 2, q: '시계가 4시 20분을 가리킬 때, 시침과 분침이 이루는 각 중 작은 쪽 각의 크기는 몇 도인가?', a: 10,
+    hint: ['분침: 1분에 6°, 시침: 1분에 0.5°', '12시 방향에서 분침 120°', '시침 = 4 × 30 + 20 × 0.5'], sol: ['분침: 20 × 6 = 120°', '시침: 4 × 30 + 20 × 0.5 = 130°', '130 − 120 = 10°'], miss: '시침이 4 에 그대로 있다고 보고 0° 라고 하는 실수' },
+  { id: 'm1-06-r12', rs: true, t: 'T4', lv: 3, q: '∠AOB 가 평각이고 두 반직선 OC, OD 가 그 안쪽에 A 쪽부터 차례로 있으며 ∠AOC : ∠COD : ∠DOB = 2 : 3 : 4 이다. 반직선 OE 가 ∠AOC 를, 반직선 OF 가 ∠DOB 를 각각 이등분할 때, ∠EOF 의 크기는 몇 도인가?', a: 120,
+    hint: ['180° 를 2 : 3 : 4 로 나눠요: 9 등분 중 한 칸은 20°', '∠AOC = 40°, ∠COD = 60°, ∠DOB = 80°', '∠EOF = ∠EOC + ∠COD + ∠DOF'], sol: ['한 칸 = 180 ÷ 9 = 20° → 40°, 60°, 80°', '∠EOC = 20°, ∠DOF = 40°', '∠EOF = 20 + 60 + 40 = 120°'] },
+  { id: 'm1-06-r13', rs: true, t: 'T5', lv: 2, q: '두 직선이 한 점에서 만날 때 생기는 맞꼭지각의 크기가 각각 (3x − 20)°, (x + 40)° 이다. 이 맞꼭지각 한 개의 크기는 몇 도인가?', a: 70,
+    hint: ['맞꼭지각은 크기가 같아요.', '3x − 20 = x + 40', 'x 를 구한 뒤 각에 넣어요.'], sol: ['3x − 20 = x + 40 → x = 30', '각 = 30 + 40 = 70°'], miss: 'x = 30 을 그대로 답하는 실수' },
+  { id: 'm1-06-r14', rs: true, t: 'T5', lv: 2, q: '두 직선이 한 점에서 만날 때 생기는 네 각 중 하나가 (2x + 10)° 이고, 그 각과 이웃한 각이 (x + 20)° 이다. 이웃한 각과 맞꼭지각을 이루는 각의 크기는 몇 도인가?', a: 70,
+    hint: ['이웃한 두 각의 합은 180°', '3x + 30 = 180', '맞꼭지각은 크기가 같아요.'], sol: ['(2x + 10) + (x + 20) = 180 → x = 50', '이웃한 각 = 50 + 20 = 70°', '그 맞꼭지각도 70°'] },
+  { id: 'm1-06-r15', rs: true, t: 'T5', lv: 3, q: '다섯 직선이 한 점에서 만날 때 생기는 맞꼭지각은 모두 몇 쌍인가?', a: 20,
+    hint: ['두 직선마다 맞꼭지각이 2쌍', '다섯 직선 중 두 직선을 고르는 방법: 10', '10 × 2'], sol: ['두 직선을 고르는 방법 5 × 4 ÷ 2 = 10', '두 직선마다 맞꼭지각 2쌍 → 10 × 2 = 20쌍'], tip: '세 직선 6쌍, 네 직선 12쌍에서 규칙 n(n − 1) 을 찾게 하세요.' },
+  { id: 'm1-06-r16', rs: true, t: 'T6', lv: 2, q: '좌표평면 위의 점 P(4, −7) 과 x축 사이의 거리를 a, y축 사이의 거리를 b 라 할 때, a × b 의 값을 구하시오.', a: 28,
+    hint: ['x축까지의 거리 = |y좌표|', 'y축까지의 거리 = |x좌표|', 'a = 7, b = 4'], sol: ['a = |−7| = 7', 'b = |4| = 4', 'a × b = 28'], miss: 'x축까지의 거리를 x좌표로 생각하는 실수' },
+  { id: 'm1-06-r17', rs: true, t: 'T6', lv: 2, q: '두 직선 AB, CD 가 점 O 에서 수직으로 만난다. 반직선 OE 가 ∠BOD 의 안쪽에 있고 ∠EOD = 2∠BOE 일 때, ∠AOE 의 크기는 몇 도인가?', a: 150,
+    hint: ['∠BOD = 90°', '∠BOE = x 라 하면 3x = 90', '∠AOE = 180° − ∠BOE'], sol: ['∠BOE + ∠EOD = 90°, ∠BOE = x 라 하면 3x = 90 → x = 30°', 'A, O, B 는 한 직선 위 → ∠AOE = 180 − 30 = 150°'] },
+  { id: 'm1-06-r18', rs: true, t: 'T6', lv: 3, q: '좌표평면 위의 세 점 A(−3, 2), B(5, 2), C(1, −4) 에서 점 C 에서 직선 AB 에 내린 수선의 발을 H 라 할 때, 선분 CH 의 길이와 삼각형 ABC 의 넓이의 합을 구하시오.', a: 30,
+    hint: ['직선 AB 는 y = 2 인 가로선', 'H(1, 2), CH = 2 − (−4)', '넓이 = AB × CH ÷ 2'], sol: ['AB 는 x축에 평행 → H(1, 2), CH = 6', 'AB = 5 − (−3) = 8', '넓이 = 8 × 6 ÷ 2 = 24', '6 + 24 = 30'] },
+  { id: 'm1-06-r19', rs: true, t: 'T7', lv: 2, q: '그림의 직육면체에서 모서리 CG 와 꼬인 위치에 있는 모서리는 모두 몇 개인가?', a: 4, fig: MA_CUBEF,
+    hint: ['CG 와 만나는 모서리: BC, CD, FG, GH', '평행한 모서리: AE, BF, DH', '12 − 1 − 4 − 3'], sol: ['만나는 모서리 4개, 평행한 모서리 3개', '꼬인 위치: 12 − 1 − 4 − 3 = 4개 (AB, AD, EF, EH)'] },
+  { id: 'm1-06-r20', rs: true, t: 'T7', lv: 2, q: '그림의 직육면체에서 면 BFGC 와 평행한 모서리의 개수를 a, 면 BFGC 와 수직인 모서리의 개수를 b 라 할 때, a + b 의 값을 구하시오.', a: 8, fig: MA_CUBEF,
+    hint: ['면 BFGC 와 마주 보는 면은 AEHD', '마주 보는 면의 모서리는 모두 평행', '수직인 모서리: 면을 뚫고 지나는 방향'], sol: ['평행: AE, EH, HD, DA → a = 4', '수직: AB, DC, EF, HG → b = 4', 'a + b = 8'] },
+  { id: 'm1-06-r21', rs: true, t: 'T7', lv: 3, q: '오각기둥에서 한 옆모서리와 꼬인 위치에 있는 모서리는 모두 몇 개인가?', a: 6,
+    hint: ['오각기둥의 모서리 = 15', '한 옆모서리와 만나는 모서리: 위 2 + 아래 2', '평행한 모서리: 나머지 옆모서리 4'], sol: ['모서리 15개 중 자신 1', '만나는 모서리 4개(위·아래 밑면에서 2개씩)', '평행한 모서리 4개(다른 옆모서리)', '꼬인 위치: 15 − 1 − 4 − 4 = 6'], miss: '밑면의 모서리를 모두 꼬인 위치로 세는 실수 (끝점에서 만나는 2개씩 빼야 해요)' },
+  { id: 'm1-06-r22', rs: true, t: 'T8', lv: 2, q: '평행한 두 직선 l, m 이 직선 n 과 만나서 생기는 동위각의 크기가 각각 (4x − 15)°, (2x + 25)° 이다. 이 동위각 한 개의 크기는 몇 도인가?', a: 65,
+    hint: ['평행선의 동위각은 크기가 같아요.', '4x − 15 = 2x + 25', 'x = 20'], sol: ['4x − 15 = 2x + 25 → x = 20', '각 = 4 × 20 − 15 = 65°'] },
+  { id: 'm1-06-r23', rs: true, t: 'T8', lv: 2, q: '평행한 두 직선 l, m 이 직선 n 과 만난다. l, m 사이에서 n 의 같은 쪽에 있는 두 각의 크기가 (3x + 5)°, (2x + 25)° 일 때, x 의 값을 구하시오.', a: 30,
+    hint: ['한 각의 엇각을 생각해 봐요.', '그 엇각과 다른 각은 평각을 이뤄요.', '두 각의 합 = 180°'], sol: ['한 각의 엇각과 다른 각이 이웃해 한 직선을 이루므로 두 각의 합은 180°', '5x + 30 = 180 → x = 30'], miss: '두 각이 같다고 놓는 실수 (엇각이 아니라 같은 쪽 각)' },
+  { id: 'm1-06-r24', rs: true, t: 'T8', lv: 3, q: '그림에서 l ∥ m 일 때, ∠x 의 크기는 몇 도인가?', a: 85,
+    fig: { k: 'geo', h: 175, P: { _l1: [10, 30], _l2: [290, 30], _m1: [10, 150], _m2: [290, 150], A: [70, 30], P: [141.5, 90], B: [37.6, 150], _a: [200, 30], _b: [200, 150] }, lab: { A: 'n', P: 'e', B: 's' }, line: [['_l1', '_l2'], ['_m1', '_m2']], seg: [['A', 'P'], ['P', 'B']], ang: [['_a', 'A', 'P', '50°'], ['A', 'P', 'B', 'x'], ['P', 'B', '_b', '35°']], txt: [[285, 23, 'l'], [285, 143, 'm']] },
+    hint: ['꺾인 점 P 를 지나고 l 에 평행한 직선을 그어요.', '∠x 가 두 각으로 나뉘어요.', '각각 엇각: 50°, 35°'], sol: ['점 P 를 지나고 l(∥ m) 에 평행한 직선을 긋는다.', '∠x = 50° + 35° (엇각 두 개)', '∠x = 85°'] },
+);
+
 /* ============ 중학 수학 — 손글씨 풀이장(메모장) ============
    손가락으로 써도 펜처럼: ① 펜 끝 띄우기(쓰이는 점이 손가락보다 위, 펜촉 표시가 따라다님) ② 선 다듬기·속도에 따른 굵기
    ③ 확대 쓰기 창(아래 큰 칸에 크게 쓰면 위 종이에 작게 들어감, 줄 끝에서 옆·다음 줄로) ④ 한 손가락 = 쓰기, 두 손가락 = 종이 위아래로 옮기기
@@ -3211,7 +3264,7 @@ function renderMaHome() {
     ${todayHTML}
     ${due ? `<button type="button" class="ma-due" data-ma="review">🔁 오늘 복습할 문제 <b>${due}개</b> ›</button>` : ''}
     <div class="stats-row ko-one"><div class="stat"><b>${sm.streak}</b>연속 학습일</div><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.rate == null ? '-' : sm.rate + '%'}</b>첫 도전 정답률</div></div>
-    ${MA_OX[u] ? `<button type="button" class="ma-row" data-ma="ox:${u}">⚡ <span><b>○× 빠른 점검</b><small>${U.n}단원 개념 10문장 · 1~2분${(() => { const h = (maS().ox || {})[u] || []; return h.length ? ` · 지난번 ${h[h.length - 1].ok}/${h[h.length - 1].n}` : ''; })()}</small></span>›</button>` : ''}
+    ${MA_OX[u] ? `<button type="button" class="ma-row${maOxDone(u) ? ' oxdone' : ''}" data-ma="ox:${u}">⚡ <span><b>○× 빠른 점검 ${maOxTag(u)}</b><small>${U.n}단원 개념 10문장 · 1~2분${(() => { const h = (maS().ox || {})[u] || []; return h.length ? ` · 지난번 ${h[h.length - 1].ok}/${h[h.length - 1].n}` : ''; })()}</small></span>›</button>` : ''}
     <button type="button" class="ma-row" data-ma="pad">✍️ <span><b>풀이장 연습</b><small>손가락으로 펜처럼 써 보세요 · 가로로 돌리면 더 넓어요</small></span>›</button>
     <label class="ma-teach"><input type="checkbox" id="ma-teach" ${maS().teach ? 'checked' : ''}> 👩‍🏫 가르치는 사람 모드 <small>개념·풀이에 「가르치는 요령」을 함께 보여요</small></label>
   </section>`;
@@ -3254,6 +3307,9 @@ function maPracticeType(u, t) {
 
 /* ---- 단원 ---- */
 let maRmG = null;   // 단원 탭에서 고른 학년
+// ○× 빠른 점검을 한 번이라도 마쳤는지(2026-12-29 사용자 요청: 완료 표시). 최고 점수가 만점이면 「만점」
+function maOxDone(u) { const h = (maS().ox || {})[u] || []; if (!h.length) return null; const best = h.reduce((a, x) => (x.ok / x.n > a.ok / a.n ? x : a), h[0]); return { best, last: h[h.length - 1], times: h.length, full: best.ok === best.n }; }
+const maOxTag = (u) => { const d = maOxDone(u); return d ? `<span class="ma-oxdone${d.full ? ' full' : ''}">✅ ${d.full ? '만점' : '완료'} ${d.best.ok}/${d.best.n}</span>` : ''; };
 function renderMaRoadmap() {
   ++viewToken; hideTip(); session = null; maNav();
   const cur = maCurUnit();
@@ -3270,7 +3326,7 @@ function renderMaRoadmap() {
   if (g === 1) {
     body = tb ? tb.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(tb.n[k])}</h4>${list(ids.map((id) => maUnit(id)))}</div>`).join('')
       : [1, 2].map((sm) => `<h4 class="ma-sem">${sm}학기</h4>${list(MA_UNITS.filter((u) => u.g === 1 && (u.n <= 5) === (sm === 1)))}`).join('');
-    body += `<h4 class="ma-sem">중1 마무리</h4><div class="ma-ulist">${MA_EXAMS.filter((E) => E.g === 1 && !E.sem).map((E) => maExamBtn(E, true)).join('')}<button type="button" class="ma-exc ox sch" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검</b><small>1~11단원 개념 15문장 · 2~3분</small></span><em>›</em></button></div>`;
+    body += `<h4 class="ma-sem">중1 마무리</h4><div class="ma-ulist">${MA_EXAMS.filter((E) => E.g === 1 && !E.sem).map((E) => maExamBtn(E, true)).join('')}<button type="button" class="ma-exc ox sch" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검 ${maOxTag('all')}</b><small>1~11단원 개념 15문장 · 2~3분${maOxDone('all') ? ` · ${maOxDone('all').times}번 함` : ''}</small></span><em>›</em></button></div>`;
   } else body = list(MA_UNITS.filter((u) => u.g === g));
   app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${g === 1 && tb ? ` · ${esc(tb.pub)} 교과서` : ''} 학습 순서</h3>${body}
   <p class="muted small">${g !== 1 ? '중2·3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.' : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
@@ -3286,7 +3342,7 @@ function renderMaUnit(u) {
       return `<button type="button" data-ma="type:${u}:${t}"><span class="ms ms${ms}">${MA_MS[ms]}</span><b>${esc(nm)}</b><small>${ok}/${ps.length}${MA_GEN[u] && MA_GEN[u][t] ? ' · 숫자 바꿔 연습' : ''}</small></button>`; }).join('')}</div>
     <h3>🔥 도전</h3><div class="ma-chal">${(() => { const hs = C.problems.filter((p) => p.lv === 3 && !p.sv && !p.sp && !p.rs), ss = C.problems.filter((p) => p.sv && !p.sp), sp = C.problems.filter((p) => p.sp), ok = (a) => a.filter((p) => q[p.id] && q[p.id].ok).length;
       return `<button type="button" data-ma="hard:${u}"><b>🔥 심화 문제</b><small>시험 고난도 · ${ok(hs)}/${hs.length} · 5문제씩</small></button><button type="button" data-ma="sv:${u}"><b>✍️ 서술형</b><small>풀이 과정 채점 · ${ok(ss)}/${ss.length} · 2문제씩</small></button>${sp.length ? `<button type="button" class="spb" data-ma="sp:${u}"><b>⭐ 스페셜</b><small>이 단원 최고 난도 · ${ok(sp)}/${sp.length}</small></button>` : ''}`; })()}</div>
-    ${MA_OX[u] ? `<button type="button" class="ma-sub ma-oxb" data-ma="ox:${u}">⚡ ○× 빠른 점검 (개념 10문장 · 1~2분)</button>` : ''}
+    ${MA_OX[u] ? `<button type="button" class="ma-sub ma-oxb${maOxDone(u) ? ' oxdone' : ''}" data-ma="ox:${u}">⚡ ○× 빠른 점검 (개념 10문장 · 1~2분) ${maOxTag(u)}</button>` : ''}
     <button type="button" class="ma-go" data-ma="unitall:${u}">📝 단원 평가 (10문제 섞어서)</button>
     ${maCurUnit() !== u ? `<button type="button" class="ma-sub" data-ma="cur:${u}">이 단원을 「오늘의 15분」으로</button>` : ''}
   </section>`;
