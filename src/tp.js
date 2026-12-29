@@ -66,7 +66,7 @@ function tpQuestionHtml(Q) {
     <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : `<button type="button" class="ko-hint" data-tp="hint">💡 ${esc(tpUi('hint'))}</button>`}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(tpT(Q.hint) || ['영역: ' + Q.area, Q.topic ? '주제: ' + Q.topic : '', Q.kind ? '유형: ' + Q.kind : ''].filter(Boolean).join(' · '))}</p>
     ${Q.audio ? `<div class="tp-listen"><button type="button" class="chip on" data-tp="say:1">🔊 ${esc(tpUi('listen'))}</button><button type="button" class="chip" data-tp="say:0.6">🐢 ${esc(tpUi('slow'))}</button></div>${done ? `<p class="muted small tp-script">📝 ${esc(Q.audio)}</p>` : ''}` : ''}
-    ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
+    ${Q.source ? `<blockquote class="ko-src">${typeof koSrcHTML === 'function' ? koSrcHTML(Q.source) : esc(Q.source)}</blockquote>` : ''}
     ${(Q.docs || []).map(tpDocHtml).join('')}
     ${Q.img ? tpFigHtml(Q.img) : ''}${(Q.imgs || []).map(tpFigHtml).join('')}
     <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-tp="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${tpCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>

@@ -2492,6 +2492,16 @@ koStudyAdd("현대", { id: "p-hy", name: "현대의 정치·경제·전쟁", sub
    - 기록: S.ko.q[문제id] = { pick, ok, firstOk, tries, unlocked }  →  서버 private/{uid}.ko, subjrank/ko/members, events(kind: ko / koexp) */
 const KO_PTS = { tryPts: 4, okPts: 10, explainCost: 4, retryPts: 4, hintCost: 2 };   // 심화 급수(1~3급) 기준
 const KO_PTS_BASIC = { tryPts: 2, okPts: 5, retryPts: 2, hintCost: 1 };   // 기본 급수(4~6급): 심화의 절반 — 정답 5, 오답 2(비율 동일)
+
+// 자료(source)의 (가)·(나)·㉠·① 같은 보기는 한 줄에 하나씩, 길면 글머리 뒤로 들여 써서 다음 줄로 이어지게(2026-12-29 사용자 요청)
+const KO_ITEM_RE = /^\s*(\([가-하A-Za-z]\)|[㉠-㉭]|[①-⑳]|[ㄱ-ㅎ]\.)\s*/;
+function koSrcHTML(src) {
+  const lines = String(src).split('\n').map((t) => t.trim()).filter(Boolean);
+  if (lines.length > 1 && lines.every((t) => KO_ITEM_RE.test(t))) {
+    return `<div class="ko-items">${lines.map((t) => { const m = t.match(KO_ITEM_RE); return `<div class="ko-it"><b>${esc(m[1])}</b><span>${esc(t.slice(m[0].length))}</span></div>`; }).join('')}</div>`;
+  }
+  return lines.map((t) => esc(t)).join('<br>');
+}
 function koPts(Q) { return (Q && Q.level >= 4) ? { ...KO_PTS, ...KO_PTS_BASIC } : KO_PTS; }   // retryPts: 처음에 틀린 문제를 다시 풀어 맞혔을 때(문제당 한 번)
 const koById = (id) => KO_QUESTIONS.find((q) => q.id === id);
 const koRec = (id) => { const k = (S.ko = S.ko || { q: {} }); k.q = k.q || {}; return (k.q[id] = k.q[id] || { pick: null, ok: false, tries: 0, unlocked: false }); };
@@ -2593,7 +2603,7 @@ function koQuestionHtml(Q) {
   return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLv(Q.level).tier)}</span>` : ''}<span class="ko-tier">${done && Q.system ? esc(Q.system) : ''}</span><span class="ko-bamwrap"><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span>${koMis ? '' : '<button type="button" class="ko-refresh" data-ko="refresh" aria-label="다른 문제로" title="다른 문제로">↻</button>'}</span></div>${koClockHtml(Q, done)}
     <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : `<button type="button" class="ko-hint" data-ko="hint">💡 힌트${S.ko && S.ko.q && S.ko.q[Q.id] && S.ko.q[Q.id].hint ? '' : ` <small>${BAM.icon}${koPts(Q).hintCost}</small>`}</button>`}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(Q.hint || ['시대: ' + Q.era, Q.system ? '분야: ' + Q.system : '', Q.world ? '관련: ' + Q.world : ''].filter(Boolean).join(' · '))}</p>
-    ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
+    ${Q.source ? `<blockquote class="ko-src">${koSrcHTML(Q.source)}</blockquote>` : ''}
     ${(Q.docs || []).map(koDocHtml).join('')}
     ${Q.img ? koFigHtml(Q.img) : ''}${(Q.imgs || []).map(koFigHtml).join('')}
     <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${koCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
@@ -3834,7 +3844,7 @@ function tpQuestionHtml(Q) {
     <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : `<button type="button" class="ko-hint" data-tp="hint">💡 ${esc(tpUi('hint'))}</button>`}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(tpT(Q.hint) || ['영역: ' + Q.area, Q.topic ? '주제: ' + Q.topic : '', Q.kind ? '유형: ' + Q.kind : ''].filter(Boolean).join(' · '))}</p>
     ${Q.audio ? `<div class="tp-listen"><button type="button" class="chip on" data-tp="say:1">🔊 ${esc(tpUi('listen'))}</button><button type="button" class="chip" data-tp="say:0.6">🐢 ${esc(tpUi('slow'))}</button></div>${done ? `<p class="muted small tp-script">📝 ${esc(Q.audio)}</p>` : ''}` : ''}
-    ${Q.source ? `<blockquote class="ko-src">${esc(Q.source)}</blockquote>` : ''}
+    ${Q.source ? `<blockquote class="ko-src">${typeof koSrcHTML === 'function' ? koSrcHTML(Q.source) : esc(Q.source)}</blockquote>` : ''}
     ${(Q.docs || []).map(tpDocHtml).join('')}
     ${Q.img ? tpFigHtml(Q.img) : ''}${(Q.imgs || []).map(tpFigHtml).join('')}
     <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-tp="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${tpCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>

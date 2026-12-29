@@ -2447,3 +2447,9 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .rmf-invst { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe6; font-size: 13.5px; color: #5a6475; }
 .rmf-invst b.on { color: #1f7a3d; } .rmf-invst b.off { color: #b45309; }
 .rmf-invst .linklike { background: none; border: 0; padding: 0 2px; color: #3d6fd8; text-decoration: underline; font-size: 13.5px; cursor: pointer; }
+
+/* 자료의 (가)·(나) 보기: 한 줄에 하나, 넘치면 글머리 뒤로 들여 씀(2026-12-29) */
+.ko-items { display: flex; flex-direction: column; gap: 6px; }
+.ko-it { display: flex; gap: .45em; align-items: baseline; }
+.ko-it > b { flex: none; font-weight: 700; }
+.ko-it > span { flex: 1; min-width: 0; }
