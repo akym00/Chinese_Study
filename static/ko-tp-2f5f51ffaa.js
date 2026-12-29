@@ -5016,6 +5016,7 @@ app.addEventListener('click', (e) => {
   if (k === 'eq') {
     const [id, kk] = v.split('.'), E = biEraById(id); if (!E || biEq()[id] != null) return;
     biEq()[id] = +kk; save();
+    if (typeof sfx === 'function') sfx(+kk === E.quiz.a ? 'yes' : 'no');   // 딩동댕 / 땡 (2026-12-29 모든 문제 효과음 통일)
     if (+kk === E.quiz.a && typeof bamOnce === 'function') { const g = bamOnce('bi:era:' + id, 3); if (g && typeof toast === 'function') toast(`맞았어요! 🎋 +${g}`, 'good'); }
     return renderBiEra(id);
   }
