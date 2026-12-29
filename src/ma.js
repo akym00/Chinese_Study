@@ -17,7 +17,9 @@ const maUnit = (id) => MA_UNITS.find((u) => u.id === id);
 // 내 교과서(2026-12-28): maS().tb = MA_TB id. maTbOf(u) → {tb, k(대단원 번호), name, label: '미래엔 Ⅲ. 문자와 식'} 또는 null(고르지 않았거나 그 학년 목차가 없음)
 const maTb = () => (typeof MA_TB !== 'undefined' && MA_TB.find((t) => t.id === maS().tb)) || null;
 const maTbG = (t, g) => (!t ? null : g === 1 ? t : t['g' + g] || null);   // 학년별 대단원 {u, n} (중2 는 t.g2)
-function maTbOf(u) { const t = maTb(), G = maTbG(t, +String(u).charAt(1)); if (!G) return null; const k = G.u.findIndex((g) => g.includes(u)); return k < 0 ? null : { tb: t, k, name: G.n[k], label: `${t.pub} ${MA_ROMAN[k]}. ${G.n[k]}` }; }
+function maTbOf(u) { const t = maTb(), G = maTbG(t, +String(u).charAt(1)); if (!G) return null; const ks = G.u.map((g, i) => (g.includes(u) ? i : -1)).filter((i) => i >= 0), k = ks[0]; if (!ks.length) return null;
+  const name = ks.map((i) => G.n[i]).join(' · ');   // 두 대단원에 걸치는 단원(동아 중2 6단원): 「Ⅴ·Ⅵ. 삼각형의 성질 · 사각형의 성질」
+  return { tb: t, k, name, label: `${t.pub} ${ks.map((i) => MA_ROMAN[i]).join('·')}. ${name}` }; }
 const maC = (uid) => MA_CONTENT[uid];
 const maTypeName = (uid, t) => ((maC(uid).types.find((x) => x[0] === t) || [])[1] || t);
 const maTypeConcept = (uid, t) => (maC(uid).types.find((x) => x[0] === t) || [])[2];
@@ -610,7 +612,7 @@ function renderMaRoadmap() {
   } else if (maTbG(tb, g)) { const G = maTbG(tb, g); body = G.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(G.n[k])}</h4>${list(ids.map((id) => maUnit(id)))}</div>`).join(''); }
   else body = list(MA_UNITS.filter((u) => u.g === g));
   app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${maTbG(tb, g) ? ` · ${esc(tb.pub)} 교과서` : ''} 학습 순서</h3>${body}
-  <p class="muted small">${g !== 1 ? (g === 2 ? (maTbG(tb, 2) ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 중2 는 1~6단원부터 차례로 채우는 중이에요.' : `중2 는 1~6단원부터 차례로 채우는 중이에요. 중2 교과서 묶음은 비상교육·미래엔(황선욱)만 있어요${tb ? `(${esc(tb.pub)} 교과서는 앱 단원 순서로 보여요)` : ''}.`) : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
+  <p class="muted small">${g !== 1 ? (g === 2 ? (maTbG(tb, 2) ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 중2 는 1~6단원부터 차례로 채우는 중이에요.' : `중2 는 1~6단원부터 차례로 채우는 중이에요. 중2 교과서 묶음은 비상교육·미래엔(황선욱)·동아출판만 있어요${tb ? `(${esc(tb.pub)} 교과서는 앱 단원 순서로 보여요)` : ''}.`) : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
 function renderMaUnit(u) {

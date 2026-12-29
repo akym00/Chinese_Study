@@ -40,7 +40,7 @@ const MA_UNITS = [
 //  6대단원형은 중단원 이름이 앱 단원과 같고, 8대단원형은 중단원이 없다. 문자와 식+일차방정식, 기본 도형+작도와 합동은 모든 교과서가 한 대단원으로 묶는다.
 const MA_TB6 = [['m1-01', 'm1-02'], ['m1-03', 'm1-04'], ['m1-05'], ['m1-06', 'm1-07'], ['m1-08', 'm1-09'], ['m1-10', 'm1-11']];
 const MA_TB8 = [['m1-01'], ['m1-02'], ['m1-03', 'm1-04'], ['m1-05'], ['m1-06', 'm1-07'], ['m1-08'], ['m1-09'], ['m1-10', 'm1-11']];
-// 2026-12-30: 중2 대단원은 g2 {u, n} (사용자가 준 목차: 비상교육, 미래엔 황선욱). 없으면 중2 는 앱 단원 순서.
+// 2026-12-30: 중2 대단원은 g2 {u, n} (사용자가 준 목차: 비상교육, 미래엔 황선욱, 동아출판). 한 앱 단원이 두 대단원에 걸치면 두 묶음에 모두 넣는다. 없으면 중2 는 앱 단원 순서.
 const MA_TB = [
   { id: 'kyohak', pub: '교학사', au: '김창동', u: MA_TB6, n: ['수와 연산', '문자와 식', '그래프와 비례 관계', '기본 도형과 작도', '평면도형과 입체도형', '자료와 가능성'] },
   { id: 'chunjae-k', pub: '천재교과서', au: '김화경', u: MA_TB6, n: ['수와 연산', '문자와 식', '좌표평면과 그래프', '도형의 기초', '도형의 성질', '통계'] },
@@ -51,7 +51,8 @@ const MA_TB = [
   { id: 'mirae', pub: '미래엔', au: '황선욱', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자와 식', '좌표평면과 그래프', '기본 도형과 작도', '평면도형의 성질', '입체도형의 성질', '자료의 정리와 해석'],
     g2: { u: [['m2-01'], ['m2-02'], ['m2-03'], ['m2-04'], ['m2-05'], ['m2-06'], ['m2-07', 'm2-08'], ['m2-09']], n: ['유리수와 순환소수', '식의 계산', '일차부등식', '연립일차방정식', '일차함수', '삼각형과 사각형의 성질', '도형의 닮음과 피타고라스 정리', '경우의 수와 확률'] } },
   { id: 'ybm', pub: 'YBM', au: '류희찬', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자와 식', '좌표평면과 그래프', '도형의 기초', '평면도형', '입체도형', '자료의 정리와 해석'] },
-  { id: 'donga', pub: '동아출판', au: '강옥기', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자의 사용과 식', '좌표평면과 그래프', '기본 도형과 작도', '평면도형의 성질', '입체도형의 성질', '자료의 정리와 해석'] },
+  { id: 'donga', pub: '동아출판', au: '강옥기', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자의 사용과 식', '좌표평면과 그래프', '기본 도형과 작도', '평면도형의 성질', '입체도형의 성질', '자료의 정리와 해석'],
+    g2: { u: [['m2-01'], ['m2-02'], ['m2-03', 'm2-04'], ['m2-05'], ['m2-06'], ['m2-06'], ['m2-07', 'm2-08'], ['m2-09']], n: ['유리수와 순환소수', '식의 계산', '부등식과 연립방정식', '일차함수와 그래프', '삼각형의 성질', '사각형의 성질', '도형의 닮음과 피타고라스 정리', '경우의 수와 확률'] } },   // 앱 6단원이 교과서 5·6 두 대단원에 걸친다
   { id: 'jihak', pub: '지학사', au: '장경윤', u: MA_TB8, n: ['소인수분해', '정수와 유리수', '문자와 식', '좌표평면과 그래프', '기본 도형', '평면도형의 성질', '입체도형의 성질', '자료와 문제 해결'] },
 ];
 const MA_ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ'];
@@ -4712,7 +4713,9 @@ const maUnit = (id) => MA_UNITS.find((u) => u.id === id);
 // 내 교과서(2026-12-28): maS().tb = MA_TB id. maTbOf(u) → {tb, k(대단원 번호), name, label: '미래엔 Ⅲ. 문자와 식'} 또는 null(고르지 않았거나 그 학년 목차가 없음)
 const maTb = () => (typeof MA_TB !== 'undefined' && MA_TB.find((t) => t.id === maS().tb)) || null;
 const maTbG = (t, g) => (!t ? null : g === 1 ? t : t['g' + g] || null);   // 학년별 대단원 {u, n} (중2 는 t.g2)
-function maTbOf(u) { const t = maTb(), G = maTbG(t, +String(u).charAt(1)); if (!G) return null; const k = G.u.findIndex((g) => g.includes(u)); return k < 0 ? null : { tb: t, k, name: G.n[k], label: `${t.pub} ${MA_ROMAN[k]}. ${G.n[k]}` }; }
+function maTbOf(u) { const t = maTb(), G = maTbG(t, +String(u).charAt(1)); if (!G) return null; const ks = G.u.map((g, i) => (g.includes(u) ? i : -1)).filter((i) => i >= 0), k = ks[0]; if (!ks.length) return null;
+  const name = ks.map((i) => G.n[i]).join(' · ');   // 두 대단원에 걸치는 단원(동아 중2 6단원): 「Ⅴ·Ⅵ. 삼각형의 성질 · 사각형의 성질」
+  return { tb: t, k, name, label: `${t.pub} ${ks.map((i) => MA_ROMAN[i]).join('·')}. ${name}` }; }
 const maC = (uid) => MA_CONTENT[uid];
 const maTypeName = (uid, t) => ((maC(uid).types.find((x) => x[0] === t) || [])[1] || t);
 const maTypeConcept = (uid, t) => (maC(uid).types.find((x) => x[0] === t) || [])[2];
@@ -5305,7 +5308,7 @@ function renderMaRoadmap() {
   } else if (maTbG(tb, g)) { const G = maTbG(tb, g); body = G.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(G.n[k])}</h4>${list(ids.map((id) => maUnit(id)))}</div>`).join(''); }
   else body = list(MA_UNITS.filter((u) => u.g === g));
   app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${maTbG(tb, g) ? ` · ${esc(tb.pub)} 교과서` : ''} 학습 순서</h3>${body}
-  <p class="muted small">${g !== 1 ? (g === 2 ? (maTbG(tb, 2) ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 중2 는 1~6단원부터 차례로 채우는 중이에요.' : `중2 는 1~6단원부터 차례로 채우는 중이에요. 중2 교과서 묶음은 비상교육·미래엔(황선욱)만 있어요${tb ? `(${esc(tb.pub)} 교과서는 앱 단원 순서로 보여요)` : ''}.`) : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
+  <p class="muted small">${g !== 1 ? (g === 2 ? (maTbG(tb, 2) ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 중2 는 1~6단원부터 차례로 채우는 중이에요.' : `중2 는 1~6단원부터 차례로 채우는 중이에요. 중2 교과서 묶음은 비상교육·미래엔(황선욱)·동아출판만 있어요${tb ? `(${esc(tb.pub)} 교과서는 앱 단원 순서로 보여요)` : ''}.`) : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
 function renderMaUnit(u) {
