@@ -312,6 +312,21 @@ Object.assign(SPCH_EXTRA, {
   'm1-10-45': (() => { const f = PB('m1-10-45').fig; let h = 0, p = 0; f.f.forEach((v) => (h += v * f.w)); const pts = [0, ...f.f, 0]; for (let i = 0; i + 1 < pts.length; i++) p += (pts[i] + pts[i + 1]) / 2 * f.w; return Math.abs(h - p) < 1e-9 ? 'S₁ = S₂' : '?'; })(),
 });
 // 단원 통합 고난도(평가 전용, 2026-12-28): 따로 다시 계산
+// 1단원 예비 문제(rs)
+const isP1 = (n) => n > 1 && range(2, n - 1).every((d) => n % d);
+const nDiv1 = (n) => range(1, n).filter((d) => n % d === 0).length;
+Object.assign(EXP, {
+  'm1-01-r01': range(40, 60).filter(isP1).length, 'm1-01-r02': Math.max(...range(1, 50).filter(isP1)) + 2, 'm1-01-r03': range(2, 15).filter((p) => isP1(p) && isP1(30 - p)).length,
+  'm1-01-r04': 8 * 9, 'm1-01-r05': Math.log(625) / Math.log(5) + Math.log2(128), 'm1-01-r06': (() => { let d = 1; for (let i = 0; i < 50; i++) d = (d * 7) % 10; return d; })(),
+  'm1-01-r07': [2, 3, 5, 7, 11, 13].filter((p) => 330 % p === 0).reduce((a, b) => a + b, 0), 'm1-01-r08': 3 + 2 + 1, 'm1-01-r09': (() => { let c = 0; for (let n = 1; n <= 10; n++) { let x = n; while (x % 2 === 0) { x /= 2; c++; } } return c; })(),
+  'm1-01-r10': nDiv1(4 * 3 * 25), 'm1-01-r11': range(1, 72).filter((d) => 72 % d === 0 && d % 3 === 0).length,
+  'm1-01-r12': Math.min(...range(1, 3000).filter((n) => nDiv1(n) === 12 && (() => { let a = 0, b = 0, x = n; while (x % 2 === 0) { x /= 2; a++; } while (x % 3 === 0) { x /= 3; b++; } return x === 1 && a > b && b >= 1; })())),
+  'm1-01-r13': range(1, 100).find((x) => Number.isInteger(Math.sqrt(75 * x))), 'm1-01-r14': range(1, 200).find((x) => 200 % x === 0 && Number.isInteger(Math.sqrt(200 / x))),
+  'm1-01-r15': Math.max(...range(10, 99).filter((x) => Number.isInteger(Math.sqrt(4 * 27 * 5 * x)))),
+  'm1-01-r16': gcd(48, 72), 'm1-01-r17': nDiv1(gcd(8 * 9 * 5, 4 * 3 * 25)), 'm1-01-r18': range(10, 99).filter((a) => gcd(a, 42) === 14).length,
+  'm1-01-r19': lcm(lcm(15, 20), 30), 'm1-01-r20': lcm(12, 126), 'm1-01-r21': 540 / 6,
+  'm1-01-r22': 90 / gcd(54, 90), 'm1-01-r23': (lcm(18, 12) / 18) * (lcm(18, 12) / 12), 'm1-01-r24': Math.max(...range(100, 999).filter((n) => [6, 8, 10].every((d) => (n + 2) % d === 0))),
+});
 // 4단원 예비 문제(rs)
 Object.assign(EXP, {
   'm1-04-r01': (() => { const b = 2, a = range(-20, 20).find((a) => -2 * a + 5 === -3); return a + b; })(),
