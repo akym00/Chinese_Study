@@ -65,6 +65,9 @@ function maFig(f) {
     const step = f.step || 1;
     for (let v = f.min; v <= f.max + 1e-9; v += step) { const x = sx(v); g += `<line x1="${x}" y1="27" x2="${x}" y2="37" stroke="#1d2433"/>`; if (!f.nolab || v === 0) g += txt(x, 52, Math.round(v * 100) / 100, 'middle', '#5a6475', 11); }
     (f.pts || []).forEach(([v, n]) => { const x = sx(v); g += `<circle cx="${x}" cy="32" r="4.5" fill="#e9822f"/>` + txt(x, 18, n, 'middle', '#c2551b', 13); });
+    // 2026-12-30 중2 3단원: sol [[값, 'l'|'r', 1(●포함)|0(○)]] 부등식의 해 — 수직선 위 굵은 선 + 끝 화살표
+    (f.sol || []).forEach(([v, d, cl]) => { const x = sx(v), e = d === 'l' ? 10 : W - 10, y = 14;
+      g += `<path d="M${x} 32V${y}H${e}" fill="none" stroke="#2b5fd9" stroke-width="2.4"/><path d="M${e} ${y}l${d === 'l' ? 7 : -7} -4v8z" fill="#2b5fd9"/><circle cx="${x}" cy="32" r="5" fill="${cl ? '#2b5fd9' : '#fff'}" stroke="#2b5fd9" stroke-width="2"/>`; });
     return `<svg class="ma-fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="수직선">${g}</svg>`;
   }
   if (f.k === 'plane') {
