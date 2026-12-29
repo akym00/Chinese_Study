@@ -30,6 +30,7 @@ const maTK = (u, t) => `${u}:${t}`;
 function maFmt(s) {
   return esc(String(s)).replace(/-/g, '−')
     .replace(/\^\(([^()]+)\)/g, '<sup>$1</sup>')   // 2026-12-29 중2: a^(m+n)
+    .replace(/\(([0-9a-z +−^.]+)\)\/(\(([0-9a-z +−^.]+)\)|(?:(?:\d+|[a-z])(?:\^(?:\d+|[a-z]))?)+)/g, (m, n, d, d2) => `<span class="mfr"><i>${n}</i><i>${d2 || d}</i></span>`)   // 2026-12-30: (x − 1)/2 도 위아래 분수
     .replace(/((?:(?:\d+|[a-z])(?:\^(?:\d+|[a-z]))?)+)\/((?:(?:\d+|[a-z])(?:\^(?:\d+|[a-z]))?)+)/g, '<span class="mfr"><i>$1</i><i>$2</i></span>')   // x^2y/3 처럼 지수 뒤 문자도 분자로
     .replace(/\^(\d+|[a-z]|□)/g, '<sup>$1</sup>').replace(/ \* /g, ' × ')
     .replace(/\[(\d+|[a-z])\]/g, (m, d) => (d.length === 1 ? `<span class="mrd">${d}</span>` : `<span class="mrd">${d[0]}</span>${d.slice(1, -1)}<span class="mrd">${d.slice(-1)}</span>`));   // 순환소수 0.1[23]: 순환마디 처음·끝 숫자 위에 점
@@ -401,6 +402,32 @@ const MA_GEN = {
       return { t: 'T7', lv: 2, q: `${cf(k)}x(${cf(p1)}x${sg(q1)}y)${m < 0 ? ' − ' + cf(-m) : ' + ' + cf(m)}x(${cf(p2)}x${sg(q2)}y) 를 간단히 했을 때, x^2 의 계수와 xy 의 계수의 합을 구하시오.`, a,
         hint: ['분배법칙으로 각각 전개해요.', `x^2 의 계수: ${k} × ${p1} + (${m}) × ${p2}`, `xy 의 계수: ${k} × ${q1} + (${m}) × ${q2}`], sol: [`x^2 의 계수 ${X}, xy 의 계수 ${Y}`, `합 ${a}`] }; },
   },
+  'm2-03': {   // 2026-12-30 중2 3단원
+    T3: () => { let a, b, c, d; do { a = maNz(6); c = maNz(6); b = maRnd(-12, 12); d = maRnd(-12, 12); } while (a === c || (d - b) % (a - c) !== 0);
+      const k = (d - b) / (a - c), gt = a - c > 0, ans = gt ? k + 1 : k - 1, sg = (v) => (v < 0 ? ` − ${-v}` : v ? ` + ${v}` : ''), cf = (v) => (v === 1 ? '' : v === -1 ? '-' : v);
+      return { t: 'T3', lv: 2, q: `부등식 ${cf(a)}x${sg(b)} > ${cf(c)}x${sg(d)} 를 만족하는 ${gt ? '가장 작은' : '가장 큰'} 정수 x 를 구하시오.`, a: ans,
+        hint: ['x 항은 좌변, 수는 우변으로 옮겨요.', `${a - c}x > ${d - b}`, a - c < 0 ? '음수로 나누면 방향이 바뀌어요.' : '양수로 나누면 방향은 그대로'], sol: [`${a - c}x > ${d - b} → x ${gt ? '>' : '<'} ${k}`, `${gt ? '가장 작은' : '가장 큰'} 정수 ${ans}`] }; },
+    T6: () => { const a = maRnd(2, 5), b = maRnd(1, 9), k = maRnd(3, 9), c = a * k + b + maRnd(0, a - 1), n = Math.floor((c - b) / a);
+      return { t: 'T6', lv: 2, q: `부등식 ${a}x + ${b} ≤ ${c} 를 만족하는 자연수 x 의 개수를 구하시오.`, a: n,
+        hint: [`${a}x ≤ ${c - b}`, `x ≤ ${c - b}/${a}`, '1 부터 세요.'], sol: [`x ≤ ${c - b}/${a}`, `자연수 1 ~ ${n} → ${n}개`] }; },
+    T7: () => { const p1 = maPick([500, 600, 700, 800]), p2 = p1 + maPick([200, 300, 400, 500]), n = maRnd(10, 20), y = maRnd(2, n - 2), M = p1 * n + (p2 - p1) * y + maRnd(0, p2 - p1 - 1);
+      const ans = Math.floor((M - p1 * n) / (p2 - p1));
+      return { t: 'T7', lv: 2, q: `한 개에 ${p1}원인 공책과 ${p2}원인 볼펜을 합하여 ${n}개 사려고 한다. 전체 값이 ${M}원 이하가 되게 하려면 볼펜은 최대 몇 개까지 살 수 있는지 구하시오.`, a: ans,
+        hint: [`볼펜 x 개, 공책 (${n} − x) 개`, `${p1}(${n} − x) + ${p2}x ≤ ${M}`, `${p2 - p1}x ≤ ${M - p1 * n}`], sol: [`${p2 - p1}x ≤ ${M - p1 * n} → x ≤ ${(M - p1 * n) / (p2 - p1)}`, `최대 ${ans}개`] }; },
+  },
+  'm2-04': {   // 2026-12-30 중2 4단원
+    T3: () => { let a, b, c, d, x, y; do { a = maRnd(2, 7); b = maNz(6); c = maRnd(2, 7); d = maNz(6); x = maNz(5); y = maNz(5); } while (a * d - b * c === 0 || Math.abs(b) === Math.abs(d));
+      const e = a * x + b * y, f = c * x + d * y, sg = (v) => (v < 0 ? ` − ${v === -1 ? '' : -v}y` : ` + ${v === 1 ? '' : v}y`), k = maPick([0, 1]);
+      return { t: 'T3', lv: 2, q: `연립방정식 {${a}x${sg(b)} = ${e}, ${c}x${sg(d)} = ${f}} 를 풀어 ${k ? 'x − y' : 'x + y'} 의 값을 구하시오.`, a: k ? x - y : x + y,
+        hint: ['한 미지수의 계수의 절댓값을 같게 맞춰요.', `x 를 없애려면 첫째 × ${c}, 둘째 × ${a}`, '하나를 구해 대입'], sol: [`x = ${x}, y = ${y}`, `${k ? 'x − y' : 'x + y'} = ${k ? x - y : x + y}`] }; },
+    T4: () => { let m, n, a, b, x; do { m = maNz(4); n = maRnd(-6, 6); a = maRnd(1, 5); b = maNz(4); x = maNz(5); } while (a + b * m === 0);
+      const y = m * x + n, c = a * x + b * y, sg = (v) => (v < 0 ? ` − ${-v}` : v ? ` + ${v}` : ''), cf = (v) => (v === 1 ? '' : v === -1 ? '-' : v);
+      return { t: 'T4', lv: 2, q: `연립방정식 {y = ${cf(m)}x${sg(n)}, ${cf(a)}x ${b < 0 ? '−' : '+'} ${cf(Math.abs(b))}y = ${c}} 를 풀어 x + y 의 값을 구하시오.`, a: x + y,
+        hint: [`y 자리에 (${cf(m)}x${sg(n)}) 을 넣어요.`, '괄호를 풀어 x 만의 식으로', `x = ${x}`], sol: [`x = ${x}, y = ${y}`, `x + y = ${x + y}`] }; },
+    T7: () => { const n = maRnd(12, 30), r = maRnd(2, n - 2), legs = 2 * (n - r) + 4 * r;
+      return { t: 'T7', lv: 2, q: `닭과 토끼가 모두 ${n}마리이고 다리 수의 합이 ${legs}개이다. 토끼는 몇 마리인지 구하시오.`, a: r,
+        hint: ['닭 x, 토끼 y', `x + y = ${n}, 2x + 4y = ${legs}`, '첫째 × 2 를 빼요.'], sol: [`2y = ${legs - 2 * n} → y = ${r}`, `토끼 ${r}마리`] }; },
+  },
   'm1-11': {   // 2026-12-28
     T3: () => { const k = maPick([5, 10, 20]), g = [maRnd(6, 12), maRnd(6, 12), maRnd(6, 12)].map((x) => x * k * 2), N = g[0] + g[1] + g[2], i = maRnd(0, 2);
       const s = N / k / 2 % 2 ? N / k : N / k / 2;   // 뽑는 수: 학년마다 자연수가 되게
@@ -549,7 +576,7 @@ function renderMaRoadmap() {
     body += `<h4 class="ma-sem">중1 마무리</h4><div class="ma-ulist">${MA_EXAMS.filter((E) => E.g === 1 && !E.sem).map((E) => maExamBtn(E, true)).join('')}<button type="button" class="ma-exc ox sch" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검 ${maOxTag('all')}</b><small>1~11단원 개념 15문장 · 2~3분${maOxDone('all') ? ` · ${maOxDone('all').times}번 함` : ''}</small></span><em>›</em></button></div>`;
   } else body = list(MA_UNITS.filter((u) => u.g === g));
   app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${g === 1 && tb ? ` · ${esc(tb.pub)} 교과서` : ''} 학습 순서</h3>${body}
-  <p class="muted small">${g !== 1 ? (g === 2 ? '중2 는 1·2단원부터 차례로 채우는 중이에요. 교과서별 묶음은 중1만 있어요.' : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
+  <p class="muted small">${g !== 1 ? (g === 2 ? '중2 는 1~4단원부터 차례로 채우는 중이에요. 교과서별 묶음은 중1만 있어요.' : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
 function renderMaUnit(u) {
