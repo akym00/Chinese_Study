@@ -2441,3 +2441,8 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ma-oxdone { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #e3f4e8; color: #1f7a3d; font-size: 12px; font-weight: 700; vertical-align: 1px; }
 .ma-oxdone.full { background: #1f9d55; color: #fff; }
 .ma-row.oxdone, .ma-oxb.oxdone { border-color: #9fd6b0 !important; background: #f3fbf5 !important; }
+
+/* 모임방 탭: 초대 목록 내 이름 표시(2026-12-29) */
+.rmf-invst { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe6; font-size: 13.5px; color: #5a6475; }
+.rmf-invst b.on { color: #1f7a3d; } .rmf-invst b.off { color: #b45309; }
+.rmf-invst .linklike { background: none; border: 0; padding: 0 2px; color: #3d6fd8; text-decoration: underline; font-size: 13.5px; cursor: pointer; }

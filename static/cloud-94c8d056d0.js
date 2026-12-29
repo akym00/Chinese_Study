@@ -850,7 +850,8 @@ async function renderCloudIn(tk) {
     <div id="cl-board"><p class="muted">불러오는 중…</p></div>
   </section>`;
   const secRoomsBi = `<section class="panel rmf-wrap"><h2>모임방 현황 <small class="muted">· ${esc(sjn)}</small></h2>${sj === 'ma' && typeof pushHomeHtml === 'function' ? pushHomeHtml('ma', 'ch-push') : ''}
-    <div id="rmf-pick" class="rmf-pick"></div><div id="rmf-frame"></div></section>`;
+    <div id="rmf-pick" class="rmf-pick"></div><div id="rmf-frame"></div>
+    <p class="rmf-invst" id="rmf-invst"></p></section>`;
   const secRoom = `<section class="panel${AD.roomsOnly ? ' rmf-add' : ''}" id="rm-panel"><h2>${AD.roomsOnly ? '새 모임방' : '방'} <small class="muted">· ${esc(sjn)}</small></h2>
     <p class="hint">${AD.roomsOnly ? `${sj === 'ma' ? '함께 공부할' : '함께 읽을'} 사람들과 모임방을 만들거나, 받은 코드 6자리로 들어가요. 방 안에서 「초대」로 사람을 부를 수도 있어요.` : `${esc(sjn)} 방입니다. 방에 들어간 사람끼리만 서로의 ${sj === 'zh' ? '점검 점수와 진척' : '학습 결과'}을 볼 수 있습니다. 방을 만들면 나오는 코드를 친구에게 알려 주세요.`}</p>
     <div class="cl-inline"><input id="rm-name" maxlength="20" placeholder="새 방 이름"><button id="rm-new" class="primary">방 만들기</button></div>
@@ -987,7 +988,20 @@ function drawRooms(tk) {
 }
 
 // 모임방(매일 성경): 고르기 상자 → 고른 방의 프레임(코드·대화·초대·나가기 + 사람별 현황)
+// 모임방 탭: 초대 목록에 내 이름이 보이는지 한 줄로 보여 주고 바로 바꾸기(2026-12-29 사용자 요청, 설정 칸은 내 정보에 그대로)
+function drawInvState() {
+  const el = document.getElementById('rmf-invst'); if (!el) return;
+  el.innerHTML = `📨 초대 목록에 내 이름: <b class="${S.inviteHide ? 'off' : 'on'}">${S.inviteHide ? '숨김 · 초대를 받을 수 없어요' : '보임 · 초대를 받을 수 있어요'}</b> <button type="button" class="linklike" id="rmf-invtg">바꾸기</button>`;
+  el.querySelector('#rmf-invtg').onclick = async () => {
+    const hide = !S.inviteHide;
+    if (!(await askConfirm(hide ? '다른 사용자의 초대 목록에서 내 이름을 숨길까요?\n숨기면 초대를 받을 수 없어요. 코드로는 여전히 모임방에 들어갈 수 있어요.' : '다른 사용자의 초대 목록에 내 이름을 다시 보이게 할까요?', { ok: hide ? '숨기기' : '보이기', no: '취소' }))) return;
+    S.inviteHide = hide; save(); drawInvState();
+    try { await cloudPush(null); } catch (e) { /* 다음 동기화 때 반영 */ }
+    toast(hide ? '초대 목록에서 내 이름을 뺐어요' : '초대 목록에 다시 보여요', 'good');
+  };
+}
 function drawRoomFrame(tk) {
+  drawInvState();
   const pick = document.getElementById('rmf-pick'), fr = document.getElementById('rmf-frame'); if (!pick || !fr) return;
   const sj = curSubject(), AD = adapterOf(sj), ks = myRooms(sj);
   if (typeof chatWatch === 'function') chatWatch();
