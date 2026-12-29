@@ -29,8 +29,10 @@ const maTK = (u, t) => `${u}:${t}`;
 // 분수 a/b → 위아래 분수(숫자·영문자만, 앞의 −는 밖에). 답 문자열의 - 는 −
 function maFmt(s) {
   return esc(String(s)).replace(/-/g, '−')
-    .replace(/([0-9a-z]+(?:\^\d+)?)\/([0-9a-z]+(?:\^\d+)?)/g, '<span class="mfr"><i>$1</i><i>$2</i></span>')
-    .replace(/\^(\d+|[a-z])/g, '<sup>$1</sup>').replace(/ \* /g, ' × ');
+    .replace(/\^\(([^()]+)\)/g, '<sup>$1</sup>')   // 2026-12-29 중2: a^(m+n)
+    .replace(/((?:(?:\d+|[a-z])(?:\^(?:\d+|[a-z]))?)+)\/((?:(?:\d+|[a-z])(?:\^(?:\d+|[a-z]))?)+)/g, '<span class="mfr"><i>$1</i><i>$2</i></span>')   // x^2y/3 처럼 지수 뒤 문자도 분자로
+    .replace(/\^(\d+|[a-z]|□)/g, '<sup>$1</sup>').replace(/ \* /g, ' × ')
+    .replace(/\[(\d+|[a-z])\]/g, (m, d) => (d.length === 1 ? `<span class="mrd">${d}</span>` : `<span class="mrd">${d[0]}</span>${d.slice(1, -1)}<span class="mrd">${d.slice(-1)}</span>`));   // 순환소수 0.1[23]: 순환마디 처음·끝 숫자 위에 점
 }
 // 답 비교: 정수·소수·분수(−3/4) 모두 값으로. 기약분수가 아니어도 값이 같으면 정답
 function maNum(v) {
@@ -371,6 +373,34 @@ const MA_GEN = {
         ? { t: 'T7', lv: 1, q: `도수의 총합이 ${tot} 인 자료에서 어떤 계급의 도수가 ${d} 일 때, 이 계급의 상대도수를 구하시오.`, a: r, hint: ['상대도수 = 도수 ÷ 총합', `${d} ÷ ${tot}`, '소수로'], sol: [`${d} ÷ ${tot} = ${r}`] }
         : { t: 'T7', lv: 1, q: `도수의 총합이 ${tot} 이고 어떤 계급의 상대도수가 ${r} 일 때, 이 계급의 도수를 구하시오.`, a: d, hint: ['도수 = 총합 × 상대도수', `${tot} × ${r}`, '계산해요.'], sol: [`${tot} × ${r} = ${d}`] }; },
   },
+  'm2-01': {   // 2026-12-29 중2 1단원
+    T3: () => { let m, k, d, a; do { m = maPick([3, 7, 9, 11, 13]); d = maPick([2, 4, 5, 8, 10, 20]) * m; k = maRnd(1, 30); a = m / maGcd(k, m); } while (a === 1 || maGcd(k, d) === d);
+      return { t: 'T3', lv: 2, q: `${k}/${d} × a 를 소수로 나타내면 유한소수가 된다. a 의 값이 될 수 있는 가장 작은 자연수를 구하시오.`, a,
+        hint: [`${d} 를 소인수분해 해 보세요.`, '2·5 이외의 소인수를 찾아요.', `분자 ${k} 와 약분되는 것은 빼요.`], sol: [`${d} 에 2·5 이외의 소인수 ${m} 이 있다`, `분자와 약분하고 남는 ${a} 을 없애야 하므로 가장 작은 a = ${a}`] }; },
+    T5: () => { const [x, y] = maPick([[1, 7], [2, 7], [3, 7], [5, 7], [1, 13], [4, 13], [7, 11], [2, 27], [5, 37]]); let r = x, ds = ''; const seen = {}; while (seen[r] == null) { seen[r] = ds.length; r *= 10; ds += Math.floor(r / y); r %= y; }
+      const blk = ds, n = maRnd(20, 99), i = (n - 1) % blk.length, a = +blk[i];
+      return { t: 'T5', lv: 2, q: `분수 ${x}/${y} = 0.[${blk}] 이다. 소수점 아래 ${n} 번째 자리 숫자를 구하시오.`, a,
+        hint: [`순환마디 ${blk} 의 숫자는 ${blk.length}개`, `${n} 을 ${blk.length} 로 나눈 나머지`, '나머지가 0 이면 마지막 숫자'], sol: [`${n} = ${blk.length} × ${Math.floor((n - 1) / blk.length)} + ${i + 1}`, `순환마디의 ${i + 1} 번째 숫자 ${a}`] }; },
+    T7: () => { const nr = Math.random() < 0.5 ? '' : String(maRnd(1, 9)); let rp; do { rp = String(maRnd(1, 2) === 1 ? maRnd(1, 9) : maRnd(10, 98)); } while (rp === '9' || rp === '99' || (rp.length === 2 && rp[0] === rp[1]));
+      const top = Number(nr + rp) - Number(nr || 0), bot = Number('9'.repeat(rp.length) + '0'.repeat(nr.length)), g = maGcd(top, bot), a = `${top / g}/${bot / g}`;
+      return { t: 'T7', lv: 2, q: `순환소수 0.${nr}[${rp}] 을 기약분수로 나타내시오.`, a,
+        hint: [`순환마디 숫자 ${rp.length}개 → 9 를 ${rp.length}개`, nr ? '순환하지 않는 숫자 1개 → 0 을 1개' : '순환하지 않는 숫자가 없어요.', nr ? `분자: ${nr + rp} − ${nr}` : `분자: ${rp}`], sol: [`0.${nr}[${rp}] = ${top}/${bot}`, `= ${a}`] }; },
+  },
+  'm2-02': {   // 2026-12-29 중2 2단원
+    T1: () => { const m = maRnd(2, 6), x = maRnd(2, 8), k = maRnd(1, 3), b = maPick(['a', 'x', '2', '3']);
+      const q = k === 1 ? `${b}^${m} × ${b}^□ = ${b}^${m + x}` : `(${b}^${m})^${k} × ${b}^□ = ${b}^${m * k + x}`;
+      return { t: 'T1', lv: 1, q: `${q} 일 때, □ 안에 알맞은 자연수를 구하시오.`, a: x,
+        hint: ['밑이 같은 수의 곱은 지수끼리 더해요.', k === 1 ? `${m} + □ = ${m + x}` : `(${b}^${m})^${k} = ${b}^${m * k}`, '□ 를 구해요.'], sol: [k === 1 ? `${m} + □ = ${m + x}` : `${m * k} + □ = ${m * k + x}`, `□ = ${x}`] }; },
+    T4: () => { const c1 = maNz(4), c2 = maNz(5), a1 = maRnd(1, 3), b1 = maRnd(1, 3), a2 = maRnd(1, 3), b2 = maRnd(0, 2);
+      const mt = (c, a, b) => `${c === 1 ? '' : c === -1 ? '-' : c}x${a > 1 ? '^' + a : ''}${b ? 'y' + (b > 1 ? '^' + b : '') : ''}`;
+      const C = c1 * c2, P = a1 + a2, Q = b1 + b2, a = C + P + Q;
+      return { t: 'T4', lv: 2, q: `(${mt(c1, a1, b1)}) × (${mt(c2, a2, b2)}) 를 간단히 하면 Ax^b y^c 이다. A + b + c 의 값을 구하시오.`, a,
+        hint: ['계수끼리 곱해요.', '같은 문자끼리 지수를 더해요.', `A = ${c1} × ${c2}`], sol: [`계수 ${C}, x^${P}, y^${Q}`, `A + b + c = ${C} + ${P} + ${Q} = ${a}`] }; },
+    T7: () => { const k = maNz(4), p1 = maNz(5), q1 = maNz(5), m = maNz(3), p2 = maNz(4), q2 = maNz(4);
+      const X = k * p1 + m * p2, Y = k * q1 + m * q2, cf = (v) => (v === 1 ? '' : v === -1 ? '-' : v), sg = (v) => (v < 0 ? ` − ${cf(-v)}` : ` + ${cf(v)}`), a = X + Y;
+      return { t: 'T7', lv: 2, q: `${cf(k)}x(${cf(p1)}x${sg(q1)}y)${m < 0 ? ' − ' + cf(-m) : ' + ' + cf(m)}x(${cf(p2)}x${sg(q2)}y) 를 간단히 했을 때, x^2 의 계수와 xy 의 계수의 합을 구하시오.`, a,
+        hint: ['분배법칙으로 각각 전개해요.', `x^2 의 계수: ${k} × ${p1} + (${m}) × ${p2}`, `xy 의 계수: ${k} × ${q1} + (${m}) × ${q2}`], sol: [`x^2 의 계수 ${X}, xy 의 계수 ${Y}`, `합 ${a}`] }; },
+  },
   'm1-11': {   // 2026-12-28
     T3: () => { const k = maPick([5, 10, 20]), g = [maRnd(6, 12), maRnd(6, 12), maRnd(6, 12)].map((x) => x * k * 2), N = g[0] + g[1] + g[2], i = maRnd(0, 2);
       const s = N / k / 2 % 2 ? N / k : N / k / 2;   // 뽑는 수: 학년마다 자연수가 되게
@@ -519,7 +549,7 @@ function renderMaRoadmap() {
     body += `<h4 class="ma-sem">중1 마무리</h4><div class="ma-ulist">${MA_EXAMS.filter((E) => E.g === 1 && !E.sem).map((E) => maExamBtn(E, true)).join('')}<button type="button" class="ma-exc ox sch" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검 ${maOxTag('all')}</b><small>1~11단원 개념 15문장 · 2~3분${maOxDone('all') ? ` · ${maOxDone('all').times}번 함` : ''}</small></span><em>›</em></button></div>`;
   } else body = list(MA_UNITS.filter((u) => u.g === g));
   app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${g === 1 && tb ? ` · ${esc(tb.pub)} 교과서` : ''} 학습 순서</h3>${body}
-  <p class="muted small">${g !== 1 ? '중2·3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.' : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
+  <p class="muted small">${g !== 1 ? (g === 2 ? '중2 는 1·2단원부터 차례로 채우는 중이에요. 교과서별 묶음은 중1만 있어요.' : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
 function renderMaUnit(u) {
