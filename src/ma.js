@@ -52,7 +52,7 @@ function maPiVal(v) {
 const maVal = (v) => maPiVal(v) || (maNum(v) == null ? null : { r: maNum(v), p: 0 });
 const maSame = (a, b) => { const x = maVal(a), y = maVal(b); return !!x && !!y && isFinite(x.r) && Math.abs(x.r - y.r) < 1e-9 && Math.abs(x.p - y.p) < 1e-9; };
 const maPiOn = (p) => !!(p && ((MA_CONTENT[p.u] || {}).pi || String(p.a).includes('π')));   // π·+ 단추를 보일 단원(답에 π 가 없는 문제에도 보여 답을 드러내지 않게)
-/* 그림(문제·개념의 fig): {k:'line', min, max, pts:[[값, '이름']]} 수직선 · {k:'plane', r, pts:[[x, y, '이름']], f:['ax' 계수 | {inv:a}], poly:[[x,y]…]} 좌표평면
+/* 그림(문제·개념의 fig): {k:'line', min, max, pts:[[값, '이름']]} 수직선 · {k:'plane', r, pts:[[x, y, '이름']], f:['ax' 계수 | {inv:a} | {l:[a, b], c 색, dash} | {vx} | {hy}], poly:[[x,y]…]} 좌표평면
    · {k:'graph', xs:[x축 눈금 끝, 간격], ys:[…], xl, yl, pts:[[x,y]…]} 1사분면 꺾은선(시간-거리 등) */
 function maFig(f) {
   if (!f) return '';
@@ -73,8 +73,12 @@ function maFig(f) {
     (f.f || []).forEach((fn) => {
       let d = '';
       if (typeof fn === 'number') { const x1 = Math.max(-r, -r / Math.abs(fn || 1)), x2 = -x1; d = `M${X(x1)} ${Y(fn * x1)}L${X(x2)} ${Y(fn * x2)}`; }
+      // 2026-12-30 중2 5단원: {l: [a, b]} y = ax + b · {vx: k} x = k · {hy: k} y = k (상자 안으로 잘라 그림)
+      else if (fn.l) { const [A, B] = fn.l; let lo = -r, hi = r; if (A) { const p1 = (-r - B) / A, p2 = (r - B) / A; lo = Math.max(lo, Math.min(p1, p2)); hi = Math.min(hi, Math.max(p1, p2)); } d = lo < hi ? `M${X(lo).toFixed(1)} ${Y(A * lo + B).toFixed(1)}L${X(hi).toFixed(1)} ${Y(A * hi + B).toFixed(1)}` : ''; }
+      else if (fn.vx != null) d = `M${X(fn.vx)} ${Y(-r)}L${X(fn.vx)} ${Y(r)}`;
+      else if (fn.hy != null) d = `M${X(-r)} ${Y(fn.hy)}L${X(r)} ${Y(fn.hy)}`;
       else for (const sg of [-1, 1]) { let first = true; for (let x = Math.abs(fn.inv) / r; x <= r + 1e-9; x += 0.05) { const xx = sg * x, yy = fn.inv / xx; if (Math.abs(yy) > r) continue; d += `${first ? 'M' : 'L'}${X(xx).toFixed(1)} ${Y(yy).toFixed(1)}`; first = false; } }
-      g += `<path d="${d}" fill="none" stroke="#2b5fd9" stroke-width="2"/>`;
+      g += `<path d="${d}" fill="none" stroke="${fn.c || '#2b5fd9'}" stroke-width="2"${fn.dash ? ' stroke-dasharray="5 4"' : ''}/>`;
     });
     if (f.poly) g += `<polygon points="${f.poly.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="rgba(233,130,47,.15)" stroke="#e9822f" stroke-width="1.5"/>`;
     (f.pts || []).forEach(([x, y, n]) => { g += `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#e9822f"/>` + (n ? txt(X(x) + 7, Y(y) - 6, n, 'start', '#c2551b', 13) : ''); });
@@ -428,6 +432,34 @@ const MA_GEN = {
       return { t: 'T7', lv: 2, q: `닭과 토끼가 모두 ${n}마리이고 다리 수의 합이 ${legs}개이다. 토끼는 몇 마리인지 구하시오.`, a: r,
         hint: ['닭 x, 토끼 y', `x + y = ${n}, 2x + 4y = ${legs}`, '첫째 × 2 를 빼요.'], sol: [`2y = ${legs - 2 * n} → y = ${r}`, `토끼 ${r}마리`] }; },
   },
+  'm2-05': {   // 2026-12-30 중2 5단원
+    T3: () => { const p = maNz(5), a = maPick([1, 2, 3, -1, -2, -3]), b = -a * p, sg = (v) => (v < 0 ? ` − ${-v}` : ` + ${v}`), cf = (v) => (v === 1 ? '' : v === -1 ? '-' : v);
+      return { t: 'T3', lv: 1, q: `일차함수 y = ${cf(a)}x${sg(b)} 의 그래프의 x절편과 y절편의 합을 구하시오.`, a: p + b,
+        hint: ['x절편: y = 0 을 넣어요.', 'y절편: x = 0 을 넣어요.', `x절편 ${p}`], sol: [`x절편 ${p}, y절편 ${b}`, `합 ${p + b}`] }; },
+    T4: () => { let x1, x2; do { x1 = maRnd(-5, 5); x2 = maRnd(-5, 5); } while (x1 === x2); const m = maNz(4), c = maRnd(-5, 5), y1 = m * x1 + c, y2 = m * x2 + c;
+      return { t: 'T4', lv: 1, q: `두 점 (${x1}, ${y1}), (${x2}, ${y2}) 를 지나는 직선의 기울기를 구하시오.`, a: m,
+        hint: ['(y 의 증가량)/(x 의 증가량)', `(${y2} − (${y1}))/(${x2} − (${x1}))`, `${y2 - y1} ÷ ${x2 - x1}`], sol: [`기울기 = ${y2 - y1}/${x2 - x1} = ${m}`] }; },
+    T6: () => { const m = maNz(4), b = maRnd(-6, 6), p = maNz(4), q = m * p + b, k = maNz(5), sg = (v) => (v < 0 ? ` − ${-v}` : ` + ${v}`);
+      return { t: 'T6', lv: 2, q: `기울기가 ${m} 이고 점 (${p}, ${q}) 를 지나는 일차함수의 그래프가 점 (${k}, t) 를 지날 때, t 의 값을 구하시오.`, a: m * k + b,
+        hint: [`y = ${m === 1 ? '' : m === -1 ? '−' : m}x + b`, `${q} = ${m * p} + b`, `b = ${b}`], sol: [`y = ${m === 1 ? '' : m === -1 ? '−' : m}x${b ? sg(b) : ''}`, `t = ${m * k + b}`] }; },
+  },
+  'm2-06': {   // 2026-12-30 중2 6단원
+    T1: () => { const a = maPick([20, 30, 36, 40, 44, 50, 56, 60, 64, 70, 76, 80, 84, 90, 100, 110, 120]), k = maPick([0, 1]);
+      return k ? { t: 'T1', lv: 1, q: `AB = AC 인 이등변삼각형 ABC 에서 ∠A = ${a}° 일 때, ∠B 의 크기를 구하시오.`, a: (180 - a) / 2,
+        hint: ['두 밑각의 크기는 같아요.', `∠B + ∠C = ${180 - a}°`, '÷ 2'], sol: [`∠B = (180 − ${a})/2 = ${(180 - a) / 2}°`] }
+        : { t: 'T1', lv: 1, q: `AB = AC 인 이등변삼각형 ABC 에서 ∠B = ${(180 - a) / 2}° 일 때, ∠A 의 크기를 구하시오.`, a,
+        hint: [`∠C = ∠B = ${(180 - a) / 2}°`, '세 각의 합 180°', `180 − ${180 - a}`], sol: [`∠A = ${a}°`] }; },
+    T5: () => { const a = maPick([20, 30, 40, 44, 50, 52, 60, 64, 70, 76, 80, 90, 100, 110, 120]), k = maPick([0, 1]);
+      return k ? { t: 'T5', lv: 2, q: `△ABC 의 내심을 I 라 할 때, ∠A = ${a}° 이면 ∠BIC 의 크기를 구하시오.`, a: 90 + a / 2,
+        hint: ['∠BIC = 90° + ∠A/2', `${a}/2 = ${a / 2}`, `90 + ${a / 2}`], sol: [`∠BIC = ${90 + a / 2}°`] }
+        : { t: 'T5', lv: 2, q: `△ABC 의 내심을 I 라 할 때, ∠BIC = ${90 + a / 2}° 이면 ∠A 의 크기를 구하시오.`, a,
+        hint: ['∠BIC = 90° + ∠A/2', `${90 + a / 2} − 90 = ${a / 2}`, '× 2'], sol: [`∠A = ${a}°`] }; },
+    T6: () => { const a = maRnd(5, 15), b = maRnd(5, 15), k = maPick([0, 1]);
+      return k ? { t: 'T6', lv: 1, q: `평행사변형 ABCD 에서 AB = ${a}cm, BC = ${b}cm 일 때, 둘레의 길이를 구하시오.`, a: 2 * (a + b),
+        hint: ['대변의 길이가 같아요.', `CD = ${a}, DA = ${b}`, `2 × (${a} + ${b})`], sol: [`둘레 = ${2 * (a + b)}cm`] }
+        : { t: 'T6', lv: 1, q: `평행사변형 ABCD 에서 ∠A = ${10 * a}° 일 때, ∠B 의 크기를 구하시오.`, a: 180 - 10 * a,
+        hint: ['이웃한 두 각의 합은 180°', `∠A + ∠B = 180°`, `180 − ${10 * a}`], sol: [`∠B = ${180 - 10 * a}°`] }; },
+  },
   'm1-11': {   // 2026-12-28
     T3: () => { const k = maPick([5, 10, 20]), g = [maRnd(6, 12), maRnd(6, 12), maRnd(6, 12)].map((x) => x * k * 2), N = g[0] + g[1] + g[2], i = maRnd(0, 2);
       const s = N / k / 2 % 2 ? N / k : N / k / 2;   // 뽑는 수: 학년마다 자연수가 되게
@@ -576,7 +608,7 @@ function renderMaRoadmap() {
     body += `<h4 class="ma-sem">중1 마무리</h4><div class="ma-ulist">${MA_EXAMS.filter((E) => E.g === 1 && !E.sem).map((E) => maExamBtn(E, true)).join('')}<button type="button" class="ma-exc ox sch" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검 ${maOxTag('all')}</b><small>1~11단원 개념 15문장 · 2~3분${maOxDone('all') ? ` · ${maOxDone('all').times}번 함` : ''}</small></span><em>›</em></button></div>`;
   } else body = list(MA_UNITS.filter((u) => u.g === g));
   app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${g === 1 && tb ? ` · ${esc(tb.pub)} 교과서` : ''} 학습 순서</h3>${body}
-  <p class="muted small">${g !== 1 ? (g === 2 ? '중2 는 1~4단원부터 차례로 채우는 중이에요. 교과서별 묶음은 중1만 있어요.' : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
+  <p class="muted small">${g !== 1 ? (g === 2 ? '중2 는 1~6단원부터 차례로 채우는 중이에요. 교과서별 묶음은 중1만 있어요.' : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
 function renderMaUnit(u) {
