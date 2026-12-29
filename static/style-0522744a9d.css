@@ -2026,6 +2026,7 @@ body.ch-typing.navbot header nav { display: none; }
 .bi-chat .det-head { align-items: center; }
 .ch-bell { margin-left: auto; border: 0; background: transparent !important; font-size: 22px; padding: 4px 8px; box-shadow: none !important; }
 .ch-push { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }   /* 2026-12-29: PC 에서 문장과 끄기 버튼 사이 간격 */
+.ch-push button { padding: 4px 12px; min-height: 0; font-size: .88rem; line-height: 1.3; border-radius: 8px; }   /* 버튼 높이 낮춤 */
 /* 대화 화면 고정(2026-12-23): 화면 밖으로 길어지지 않고 목록 안에서만 스크롤 */
 body.ch-open { overflow: hidden; }
 body.ch-open .bi-chat { position: fixed; left: 0; right: 0; max-width: 728px; margin: 0 auto; display: flex; flex-direction: column; box-sizing: border-box; z-index: 40; }
