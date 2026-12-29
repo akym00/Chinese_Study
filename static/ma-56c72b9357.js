@@ -5309,7 +5309,7 @@ function renderMaRoadmap() {
     body += `<h4 class="ma-sem">중1 마무리</h4><div class="ma-ulist">${MA_EXAMS.filter((E) => E.g === 1 && !E.sem).map((E) => maExamBtn(E, true)).join('')}<button type="button" class="ma-exc ox sch" data-ma="ox:all"><span class="ic">⚡</span><span class="t"><b>중1 ○× 빠른 점검 ${maOxTag('all')}</b><small>1~11단원 개념 15문장 · 2~3분${maOxDone('all') ? ` · ${maOxDone('all').times}번 함` : ''}</small></span><em>›</em></button></div>`;
   } else if (maTbG(tb, g)) { const G = maTbG(tb, g); body = G.u.map((ids, k) => `<div class="ma-tbg"><h4>${MA_ROMAN[k]}. ${esc(G.n[k])}</h4>${list(ids.map((id) => maUnit(id)))}</div>`).join(''); }
   else body = list(MA_UNITS.filter((u) => u.g === g));
-  app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${maTbG(tb, g) ? ` · ${esc(tb.pub)} 교과서` : ''} 학습 순서</h3>${body}
+  app.innerHTML = `<section class="ma-units">${tabs}${pick}<h3>중${g}${maTbG(tb, g) ? ` · ${esc(tb.pub)}${/교과서$/.test(tb.pub) ? '' : ' 교과서'}` : ''} 학습 순서</h3>${body}
   <p class="muted small">${g !== 1 ? (g === 2 ? (maTbG(tb, 2) ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 중2 는 1~6단원부터 차례로 채우는 중이에요.' : `중2 는 1~6단원부터 차례로 채우는 중이에요. 중2 교과서 묶음은 비상교육·미래엔(황선욱)·동아출판·천재교과서만 있어요${tb ? `(${esc(tb.pub)} 교과서는 앱 단원 순서로 보여요)` : ''}.`) : '중3 단원은 준비 중이에요. 교과서별 묶음은 중1만 있어요.') : tb ? '교과서 대단원 아래에 이 앱의 단원을 묶어 보여 줘요. 내용은 같고, 앱은 하루 15분에 맞게 조금 더 잘게 나눴어요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.' : '2022 개정 교육과정의 중학교 단원 순서예요. 위에서 학교 교과서를 고르면 그 교과서의 대단원으로 묶어 보여 줘요. 📝 평가는 범위가 끝나는 단원 바로 다음에 있어요.'}</p></section>`;
   app.querySelector('#ma-tb').onchange = (e) => { maS().tb = e.target.value || undefined; if (!maS().tb) delete maS().tb; maS().tbAt = Date.now(); save(); if (typeof maSyncSoon === 'function') maSyncSoon(); renderMaRoadmap(); };
 }
