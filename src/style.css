@@ -2453,3 +2453,11 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ko-it { display: flex; gap: .45em; align-items: baseline; }
 .ko-it > b { flex: none; font-weight: 700; }
 .ko-it > span { flex: 1; min-width: 0; }
+/* 한국사 핸디(2026-12-29) */
+.ko-expl:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.ko-expl:disabled small { font-size: .78rem; }
+.ko-hdchip { font-size: .78rem; padding: 2px 8px; min-height: 0; margin-left: 4px; cursor: pointer; }
+.ko-hdline { margin: 6px 0 0; }
+.ko-hdar.up { color: #2f7d32; font-weight: 700; } .ko-hdar.dn { color: #c0392b; font-weight: 700; }
+.ko-hdhelp { width: 20px; height: 20px; min-height: 0; padding: 0; border-radius: 50%; font-size: .75rem; line-height: 1; margin-left: 4px; vertical-align: middle; }
+.ko-hdline b { font-size: 1rem; color: var(--text); }

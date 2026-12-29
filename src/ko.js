@@ -114,14 +114,14 @@ function koQuestionHtml(Q) {
   const r = koRec(Q.id), done = r.tries > 0 && koShowRes;
   const cls = (i) => (!done ? '' : r.ok && i === Q.answer ? ' right' : !r.ok && i === r.pick ? ' wrong' : r.ok ? ' dim' : '');
   const links = done ? `<div class="ko-links"><span class="muted small">이어서 더 보기</span>${[['era', Q.era], ['person', Q.person], ['system', Q.system], ['world', Q.world], ['level', Q.level ? koLvFull(Q.level) : null]].filter(([, t]) => t).map(([a, t]) => `<button type="button" class="chip" data-ko="cell:${a}|${esc(t)}">${esc(KO_AXES.find((x) => x.id === a).name.replace('별', ''))} · ${esc(t)}</button>`).join('')}</div>` : '';
-  return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLv(Q.level).tier)}</span>` : ''}<span class="ko-tier">${done && Q.system ? esc(Q.system) : ''}</span><span class="ko-bamwrap"><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span>${koMis ? '' : '<button type="button" class="ko-refresh" data-ko="refresh" aria-label="다른 문제로" title="다른 문제로">↻</button>'}</span></div>${koClockHtml(Q, done)}
+  return `<div class="ko-top">${done ? `<span class="chip on">${esc(koTitleOf(Q))}</span>` : ''}${Q.level ? `<span class="chip ko-lvchip"><b class="ko-lvg">${Q.level}급</b><i class="ko-vbar"></i>${esc(koLv(Q.level).tier)}</span>` : ''}${(() => { const h = koHandi(); return `<button type="button" class="chip ko-hdchip" data-ko="hdhelp" title="핸디(최근 ${KO_HD_N}문제 점수)">🎯${h.pts} ${koHdArrow(h.sh)}</button>`; })()}<span class="ko-tier">${done && Q.system ? esc(Q.system) : ''}</span><span class="ko-bamwrap"><span class="ko-bam" id="ko-bam">${BAM.icon} ${B().bal}</span>${koMis ? '' : '<button type="button" class="ko-refresh" data-ko="refresh" aria-label="다른 문제로" title="다른 문제로">↻</button>'}</span></div>${koClockHtml(Q, done)}
     <div class="ko-qrow"><h3 class="ko-q">${esc(Q.q)}</h3>${done ? '' : `<button type="button" class="ko-hint" data-ko="hint">💡 힌트${S.ko && S.ko.q && S.ko.q[Q.id] && S.ko.q[Q.id].hint ? '' : ` <small>${BAM.icon}${koPts(Q).hintCost}</small>`}</button>`}</div>
     <p class="ko-hintbox" id="ko-hintbox" hidden>💡 ${esc(Q.hint || ['시대: ' + Q.era, Q.system ? '분야: ' + Q.system : '', Q.world ? '관련: ' + Q.world : ''].filter(Boolean).join(' · '))}</p>
     ${Q.source ? `<blockquote class="ko-src">${koSrcHTML(Q.source)}</blockquote>` : ''}
     ${(Q.docs || []).map(koDocHtml).join('')}
     ${Q.img ? koFigHtml(Q.img) : ''}${(Q.imgs || []).map(koFigHtml).join('')}
     <ol class="ko-choices">${Q.choices.map((c, i) => `<li><button type="button" class="ko-ch${cls(i)}" data-ko="pick:${i}" ${r.ok ? 'disabled' : ''}><span>${koCirc[i]}</span>${esc(c)}</button></li>`).join('')}</ol>
-    <button type="button" class="ko-expl" data-ko="expl">代替不可 Sean 先生의 名文解說</button>
+    ${r.tries > 0 ? '<button type="button" class="ko-expl" data-ko="expl">代替不可 Sean 先生의 名文解說</button>' : '<button type="button" class="ko-expl" disabled>代替不可 Sean 先生의 名文解說 <small>(답을 고른 뒤 열려요)</small></button>'}
     ${links}`;
 }
 // 지금 문제를 그린다. 홈에서 열었으면(koBack 없음) 아래에 추천·요약을, 다른 곳에서 열었으면 '←' 를 붙인다.
@@ -135,6 +135,23 @@ function koDrawQuestion() {
   koClockStart();
   window.scrollTo(0, 0);
 }
+// ---- 핸디(2026-12-29 사용자 요청): 최근 처음 푼 10문제 점수로 다음 문제의 급수를 올리고 내린다(급수·품계와는 별개) ----
+// 문제당: 맞히면 내 급수 기준 10점(한 단계 어려운 문제 +1, 쉬운 문제 −1), 틀리면 0, 힌트 −1, 시간 초과 −2, 최저 0.
+// 70점 기준 80↑ 한 단계 위·90↑ 두 단계 위 / 60↓ 한 단계 아래·50↓ 두 단계 아래 / 61~79 내 급수. 10문제가 안 되면 빈칸은 7점으로 친다.
+const KO_HD_N = 10, KO_HD_BASE = 70;
+const koHdScore = (Q, r, my) => (r.firstOk ? Math.max(0, 10 + (my - Q.level) - (r.hint ? 1 : 0) - (r.over ? 2 : 0)) : 0);
+const koHdList = () => Object.entries((S.ko && S.ko.q) || {}).filter(([id, r]) => r && r.ht && typeof r.hs === 'number' && koById(id)).sort((a, b) => b[1].ht - a[1].ht).slice(0, KO_HD_N);
+function koHandi() {
+  const l = koHdList(), pts = Math.round(l.reduce((a, [, r]) => a + r.hs, 0) + (KO_HD_N - l.length) * (KO_HD_BASE / KO_HD_N));
+  const sh = pts >= 90 ? 2 : pts >= 80 ? 1 : pts <= 50 ? -2 : pts <= 60 ? -1 : 0, my = koMyLevel();
+  return { pts, sh, n: l.length, my, target: Math.min(6, Math.max(1, my - sh)) };   // 급수 숫자가 작을수록 어려움
+}
+const koHdArrow = (sh) => (sh > 0 ? `▲${sh}` : sh < 0 ? `▼${-sh}` : '＝');
+const koHdRank = (q, t) => Math.abs(q.level - t) * 2 + (q.level > t ? 1 : 0);   // 핸디 급수 → 바로 위(어려운) → 바로 아래 → …
+function koHdHelp() {
+  const h = koHandi();
+  askConfirm(`🎯 핸디 ${h.pts}점 (${koHdArrow(h.sh)})\n최근 처음 푼 ${KO_HD_N}문제의 점수예요${h.n < KO_HD_N ? ` (아직 ${h.n}문제라 나머지는 7점씩으로 계산)` : ''}.\n\n· 맞히면 내 급수 문제 10점, 한 급수 어려운 문제마다 +1, 쉬운 문제마다 −1\n· 틀리면 0점, 힌트를 보면 −1, 시간을 넘기면 −2 (최저 0점)\n· 80점 이상 한 단계·90점 이상 두 단계 어려운 문제로\n· 60점 이하 한 단계·50점 이하 두 단계 쉬운 문제로\n· 61~79점은 내 급수 문제(없으면 바로 위 급수)\n\n지금 다음 문제는 ${koLvFull(h.target)} 중심이에요. 급수·품계는 맞힌 문제 수로 따로 올라요.`, { ok: '확인', no: '닫기' });
+}
 function koHomePick() {   // 오늘의 문제: 정답을 못 맞힌 첫 문제(안 풀었거나 틀린 것). 다 맞혔으면 첫 문제
   const q = KO_QUESTIONS.find((x) => koState(x.id) !== 'ok') || KO_QUESTIONS[0];
   return q.id;
@@ -142,8 +159,8 @@ function koHomePick() {   // 오늘의 문제: 정답을 못 맞힌 첫 문제(�
 let koEntryDone = false;
 const KO_CREST = `<svg role="img" viewBox="0 0 200 200" aria-label="쌍학 흉배"><defs><g id="kh-cloud"><path d="M0 0c-6-1-8-9 0-10 2-8 14-8 16 0 8-1 11 8 4 10z" fill="none" stroke="#8fb0a6" stroke-width="1.8" stroke-linecap="round"/></g><g id="kh-crane" stroke-linecap="round" stroke-linejoin="round"> <path d="M-6-4C-14-34 10-56 42-54 28-44 20-26 14-4z" fill="#f1ead2"/> <path d="M42-54C34-52 26-50 20-44 30-46 38-48 42-54z" fill="#2f3b46"/> <path d="M-6 2C-34-8-52 8-62 26-40 16-22 14 6 8z" fill="#d9d1b4"/> <path d="M-62 26C-56 20-50 16-44 14-50 20-56 24-62 26z" fill="#2f3b46"/> <ellipse cx="6" cy="0" rx="22" ry="7.5" fill="#f1ead2" transform="rotate(-12 6 0)"/> <path d="M24-4C36-8 38-20 40-30" fill="none" stroke="#f1ead2" stroke-width="4.5"/> <circle cx="42" cy="-32" r="4.2" fill="#f1ead2"/><path d="M40-36a4 4 0 0 1 4 0" stroke="#c9605a" stroke-width="2.6" fill="none"/> <path d="M45-31l11 3-11 1.5z" fill="#e1b85e"/> <path d="M-14 4L-56 18M-12 7L-52 26" stroke="#e1b85e" stroke-width="2" fill="none"/></g></defs><g transform="translate(66 106) scale(.66)"><use href="#kh-crane"/></g><g transform="translate(136 146) scale(-.66 .66)"><use href="#kh-crane"/></g><use href="#kh-cloud" transform="translate(28 150)"/><use href="#kh-cloud" transform="translate(140 160) scale(1.1)"/><use href="#kh-cloud" transform="translate(88 170) scale(.8)"/><use href="#kh-cloud" transform="translate(30 60) scale(.8)"/><use href="#kh-cloud" transform="translate(150 50) scale(.9)"/><circle cx="100" cy="36" r="9" fill="none" stroke="#e1b85e" stroke-width="2"/></svg>`;
 function koStartMine() {   // 시작하기: 내 급수와 같은 급수의 아직 못 맞힌 문제부터(없으면 가장 가까운 급수)
-  const my = koMyLevel(), open = KO_QUESTIONS.filter((q) => koState(q.id) !== 'ok'), pool = open.length ? open : KO_QUESTIONS;
-  const d = Math.min(...pool.map((q) => Math.abs(q.level - my))), c = pool.filter((q) => Math.abs(q.level - my) === d);
+  const my = koHandi().target, open = KO_QUESTIONS.filter((q) => koState(q.id) !== 'ok'), pool = open.length ? open : KO_QUESTIONS;   // 핸디 급수 기준
+  const d = Math.min(...pool.map((q) => koHdRank(q, my))), c = pool.filter((q) => koHdRank(q, my) === d);
   const q = c[Math.floor(Math.random() * c.length)];
   koCtx = 'home'; koPlan = null; koBack = { v: 'home' }; koShowRes = !!koRec(q.id).ok; koCur = q.id; koDrawQuestion();
 }
@@ -230,7 +247,8 @@ function koHomeExtra() {
   KO_AXES.forEach((A) => koCells(A.id).forEach((c) => { const st = koStat(c.list); if (st.bad > 0 && (!weak || st.bad > weak.st.bad)) weak = { axis: A, tag: c.tag, st }; }));
   const lvHtml = `<div class="ko-lvcard">${koAvatar(my, 84)}<div class="ko-lvtxt"><small>내 급수</small><b>${esc(koLvName(my))}</b><span class="muted small">${esc(koLvFull(my) + ' · ' + koLv(my).tier)}</span></div>
     <p class="muted small ko-lvdesc">${esc(koLv(my).desc)}</p>
-    <p class="muted small ko-lvnext">${nl ? `다음 ${esc(koLvFull(nextG))}: 맞힌 문제 ${koOkAll()}/${koNeedFor(nextG)}개 (전체 ${KO_QUESTIONS.length}문제의 ${6 - nextG}/6)` : '최고 급수에 올랐어요!'}</p></div>`;
+    <p class="muted small ko-lvnext">${nl ? `다음 ${esc(koLvFull(nextG))}: 맞힌 문제 ${koOkAll()}/${koNeedFor(nextG)}개 (전체 ${KO_QUESTIONS.length}문제의 ${6 - nextG}/6)` : '최고 급수에 올랐어요!'}</p>
+    ${(() => { const h = koHandi(); return `<p class="small ko-hdline">🎯 핸디 <b>${h.pts}</b> <span class="ko-hdar ${h.sh > 0 ? 'up' : h.sh < 0 ? 'dn' : ''}">${koHdArrow(h.sh)}</span> · 다음 문제는 <b>${h.target}급</b> 중심 <button type="button" class="ko-hdhelp" data-ko="hdhelp" aria-label="핸디 설명">?</button></p>`; })()}</div>`;
   return `<section class="panel"><h2>내 한국사</h2>${lvHtml}
     <div class="stats-row"><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>첫 도전 정답률</div></div>
     ${wn ? `<p class="hint">오답 노트 <button type="button" class="chip" data-ko="wrong:1">틀린 문제 ${wn}개 다시 풀기</button></p>` : ''}
@@ -340,6 +358,7 @@ function koClick(str) {
   if (k === 'misquit') return koMissionBlock(() => renderKoHome());
   if (k === 'entry') { document.querySelectorAll('.ko-entry').forEach((e) => e.remove()); return v === 'free' ? koStartMine() : koMisMsg(+v); }
     if (k === 'expl') return koExplain();
+    if (k === 'hdhelp') return koHdHelp();
   if (k === 'era') { koEra = v; return renderKoExam(); }
   if (k === 'lv') { koLvF = +v; return renderKoExam(); }
   if (k === 'axis') { koAxis = v; return renderKoExam(); }
@@ -392,10 +411,10 @@ function koMakePlan() {   // 문제를 연 시점의 카테고리(칸·시대·�
   }
   return null;
 }
-function koNextIn(plan) {   // 아직 못 맞힌 문제 중, 내 급수와 같거나 쉬운 것을 쉬운 순서로 먼저
-  const my = koMyLevel();
+function koNextIn(plan) {   // 아직 못 맞힌 문제 중, 핸디 급수에 가까운 것부터(같은 거리면 어려운 쪽 먼저)
+  const t = koHandi().target;
   return plan.ids.map(koById).filter((q) => q && q.id !== koCur && koState(q.id) !== 'ok')
-    .sort((a, b) => (a.level >= my ? 0 : 1) - (b.level >= my ? 0 : 1) || b.level - a.level);
+    .sort((a, b) => koHdRank(a, t) - koHdRank(b, t));
 }
 function koGoTo(q) { koCur = q.id; koShowRes = !!koRec(q.id).ok; /* 예전에 틀렸던 문제도 새 문제처럼 연다 */ koDrawQuestion(); }
 function koNext() {
@@ -405,15 +424,15 @@ function koNext() {
   koGoTo(list[0]);
 }
 function koAskPlan(done) {
-  const Q = koById(koCur), my = koMyLevel(), same = KO_QUESTIONS.filter((q) => q.era === Q.era).map((q) => q.id), mine = KO_QUESTIONS.filter((q) => q.level >= my).map((q) => q.id);
+  const Q = koById(koCur), my = koHandi().target, same = KO_QUESTIONS.filter((q) => q.era === Q.era).map((q) => q.id), mine = KO_QUESTIONS.map((q) => q.id);
   const ov = document.createElement('div'); ov.className = 'modal-ov ko-result';
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h4>${done ? '다음엔 어떻게 풀까요?' : '다음 문제는 어떻게 고를까요?'}</h4><p class="hint">고른 카테고리가 없어서 여쭤봐요.</p>
-    <div class="ko-btns col ko-pickn"><button type="button" class="primary" data-p="era">① 지금 문제의 시대(${esc(Q.era)})에서 계속</button><button type="button" data-p="pick">② 직접 문제를 고를래요</button><button type="button" data-p="mine">③ 내 급수 문제를 풀래요</button><button type="button" data-p="x">그만 풀기</button></div></div>`;
+    <div class="ko-btns col ko-pickn"><button type="button" class="primary" data-p="era">① 지금 문제의 시대(${esc(Q.era)})에서 계속</button><button type="button" data-p="pick">② 직접 문제를 고를래요</button><button type="button" data-p="mine">③ 내 핸디에 맞는 문제(${my}급 중심)</button><button type="button" data-p="x">그만 풀기</button></div></div>`;
   const go2 = (plan) => { const l = koNextIn(plan); if (!l.length) { toast('풀 수 있는 문제가 없어요. 다른 방식을 골라 보세요.', 'bad'); return; } ov.remove(); koPlan = plan; koGoTo(l[0]); };
   ov.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => {
     const p = b.dataset.p;
     if (p === 'era') return go2({ ids: same, name: Q.era });
-    if (p === 'mine') return go2({ ids: mine, name: '내 급수' });
+    if (p === 'mine') return go2({ ids: mine, name: '핸디 문제' });
     ov.remove(); if (p === 'pick') { koPlan = null; koWrongF = false; koEra = 'all'; koLvF = 0; return go('exam'); }
   }; });
   ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
@@ -529,10 +548,11 @@ function koPick(i, passed) {
   const Q = koById(koCur), r = koRec(Q.id); if (r.ok) return;
   const first = r.tries === 0, lvBefore = koMyLevel();
   r.pick = i; r.tries++; r.ok = i === Q.answer;
-  if (first) r.firstOk = r.ok;   // 처음 시도에서 맞혔는지: 이 문제에서 받을 수 있는 밤부의 상한이 여기서 정해진다(맞히면 5개, 틀리면 3개)
+  if (first) { r.firstOk = r.ok; r.ht = Date.now(); }   // 처음 시도에서 맞혔는지: 이 문제에서 받을 수 있는 밤부의 상한이 여기서 정해진다(맞히면 5개, 틀리면 3개)
   const secs = koQT && koQT.id === Q.id ? (Date.now() - koQT.t0) / 1000 : null; koQT = null;
   const lim = koLimit(Q), over = !koMis && secs != null && secs > lim;   // 자유 풀이에서 제한 시간을 넘김
   r.over = over;
+  if (first) r.hs = koHdScore(Q, r, lvBefore);   // 핸디 점수(처음 푼 때만)
   let g = 0;
   if (over) { /* 시간 초과: 이 시도의 밤부는 없음 */ }
   else if (first) { const P = koPts(Q); g += bamOnce('ko:' + Q.id + ':try', P.tryPts); if (r.ok) g += bamOnce('ko:' + Q.id + ':ok', P.okPts - P.tryPts); }
@@ -573,6 +593,7 @@ function koShowExplain(Q, fresh) {
 }
 async function koExplain() {
   const Q = koById(koCur), r = koRec(Q.id);
+  if (!r.tries) return void toast('명문해설은 답을 고른 뒤에 볼 수 있어요', 'warn');
   if (r.unlocked) return koShowExplain(Q, false);
   const have = B().bal;
   if (have < KO_PTS.explainCost) {
@@ -594,9 +615,9 @@ function koMerge(remote) {
   Object.entries(remote).forEach(([id, r]) => {
     if (!koById(id) || !r) return;
     const m = S.ko.q[id];
-    if (!m) { S.ko.q[id] = { pick: r.pick ?? null, ok: !!r.ok, firstOk: r.firstOk, tries: r.tries || 0, unlocked: !!r.unlocked }; changed = true; return; }
-    const n = { pick: (r.tries || 0) > (m.tries || 0) ? r.pick : m.pick, ok: !!(m.ok || r.ok), firstOk: m.firstOk || r.firstOk, tries: Math.max(m.tries || 0, r.tries || 0), unlocked: !!(m.unlocked || r.unlocked) };
-    if (n.ok !== !!m.ok || n.tries !== (m.tries || 0) || n.unlocked !== !!m.unlocked || n.firstOk !== m.firstOk) { S.ko.q[id] = n; changed = true; }
+    if (!m) { S.ko.q[id] = { pick: r.pick ?? null, ok: !!r.ok, firstOk: r.firstOk, tries: r.tries || 0, unlocked: !!r.unlocked, ...(r.ht ? { ht: r.ht, hs: r.hs, hint: r.hint, over: r.over } : {}) }; changed = true; return; }
+    const n = { pick: (r.tries || 0) > (m.tries || 0) ? r.pick : m.pick, ok: !!(m.ok || r.ok), firstOk: m.firstOk || r.firstOk, tries: Math.max(m.tries || 0, r.tries || 0), unlocked: !!(m.unlocked || r.unlocked), ...(m.ht ? { ht: m.ht, hs: m.hs } : r.ht ? { ht: r.ht, hs: r.hs } : {}), ...(m.hint ? { hint: m.hint } : {}), ...(m.over != null ? { over: m.over } : {}) };
+    if (n.ok !== !!m.ok || n.tries !== (m.tries || 0) || n.unlocked !== !!m.unlocked || n.firstOk !== m.firstOk || n.ht !== m.ht) { S.ko.q[id] = n; changed = true; }
   });
   return changed;
 }
