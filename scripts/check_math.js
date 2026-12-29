@@ -466,6 +466,81 @@ Object.assign(EXP, {
   'm1-11-r10': [2, 3, 3, 4, 4, 4, 5, 6, 50][4], 'm1-11-r11': Math.max(12 / 30, 11 / 25), 'm1-11-r12': (8 * 10 - 38) / 7,
   'm1-11-r13': Math.round(160 * 0.35 * 1e9) / 1e9, 'm1-11-r15': Math.round((250 * 0.24 - 200 * 0.27) * 1e9) / 1e9,
 });
+
+// 중2 1단원 유리수와 순환소수 (2026-12-29): 순환소수는 rd(정수, 비순환, 순환마디) 로 값을 다시 만들고, 자릿수는 긴 나눗셈으로 센다
+const rd = (I, nr, r) => Number(I) + (Number(nr + r) - Number(nr || 0)) / (Number('9'.repeat(r.length) + '0'.repeat(nr.length)));
+const dg = (a, b, n) => { let x = a % b, d = 0; for (let i = 0; i < n; i++) { x *= 10; d = Math.floor(x / b); x %= b; } return d; };
+const dsum = (a, b, n) => range(1, n).reduce((s, i) => s + dg(a, b, i), 0);
+const fin = (a, b) => { const g = gcd(a, b); let d = b / g; while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5; return d === 1; };
+const minA = (a, b) => range(1, 10000).find((k) => fin(a * k, b));
+Object.assign(EXP, {
+  'm2-01-03': [2 / 3, 1.25, rd(0, '', '6')].length, 'm2-01-04': 7 / 40, 'm2-01-07': range(1, 11).filter((n) => fin(n, 12)).length,
+  'm2-01-09': minA(7, 60), 'm2-01-10': range(10, 99).find((x) => fin(x, 84)), 'm2-01-11': range(1, 100).filter((n) => fin(13 * n, 120)).length,
+  'm2-01-12': (() => { const a = range(1, 999).find((a) => fin(a, 150) && a / gcd(a, 150) === 7); return a + 150 / gcd(a, 150); })(),
+  'm2-01-17': '142857'.length, 'm2-01-18': dg(2, 7, 20), 'm2-01-20': dsum(3, 7, 50),
+  'm2-01-21': rd(0, '', '7'), 'm2-01-23': rd(0, '2', '5'), 'm2-01-24': rd(0, '1', '36'), 'm2-01-25': rd(0, '', '27'), 'm2-01-26': rd(2, '', '3'),
+  'm2-01-27': rd(0, '', '5') + rd(0, '', '4'), 'm2-01-28': rd(0, '', '4') / rd(0, '', '6'), 'm2-01-32': rd(0, '1', '6') / rd(0, '0', '1'),
+  'm2-01-33': Math.max(...range(10, 99).filter((a) => fin(a, 140) && 140 % a === 0).map((a) => a + 140 / a)), 'm2-01-34': dg(2, 13, 100),
+  'm2-01-35': range(1, 9).find((a) => near(rd(0, '', String(a)) - rd(0, '0', String(a)), 0.4)), 'm2-01-37': range(1, 29).filter((n) => fin(n, 30)).length,
+  'm2-01-38': rd(1, '2', '4'), 'm2-01-39': range(1, 179).filter((n) => fin(n, 180) && n / gcd(n, 180) === 1).reduce((a, b) => a + b, 0),
+  'm2-01-40': range(1, 100).find((n) => dsum(4, 7, n) >= 100), 'm2-01-41': rd(0, '', '36') + rd(0, '1', '2'),
+  'm2-01-43': (() => { const x = 0.2 / (rd(0, '', '3') - 0.3); return x * rd(0, '', '3'); })(), 'm2-01-44': dsum(1, 41, 53),
+  'm2-01-46': range(10, 99).filter((a) => fin(7 * a, 48) && fin(11 * a, 90)).length,
+  'm2-01-r01': [[3, 8], [4, 15], [7, 25], [5, 6], [9, 12]].filter(([a, b]) => !fin(a, b)).length, 'm2-01-r02': String(11 / 16).split('.')[1].length,
+  'm2-01-r03': 3 + 8, 'm2-01-r05': range(1, 59).filter((n) => fin(n, 60)).length, 'm2-01-r06': range(1, 9).filter((a) => fin(3, 2 * a)).length,
+  'm2-01-r07': minA(11, 150), 'm2-01-r08': range(100, 999).find((a) => fin(a, 210)), 'm2-01-r09': range(1, 9999).find((n) => fin(5 * n, 42) && fin(13 * n, 66)),
+  'm2-01-r13': dg(5, 13, 40), 'm2-01-r14': +('2' + '34'.repeat(20))[24], 'm2-01-r15': range(1, 30).reduce((s, i) => s + +'1234'[(i - 1) % 4], 0),
+  'm2-01-r16': rd(0, '', '81'), 'm2-01-r18': rd(0, '3', '27'), 'm2-01-r19': rd(1, '', '6') * rd(0, '', '3'), 'm2-01-r20': rd(0, '1', '2') + rd(0, '', '3'),
+  'm2-01-r21': Math.max(...range(1, 9).filter((x) => range(1, 9).some((y) => near(rd(0, '', String(x)) * 1.5, rd(0, '', String(y)))))),
+  'm2-01-r24': (() => { const v = rd(0, '4', '6'); const b = 15, a = 7; return near(1 / v, b / a) ? a + b : NaN; })(),
+});
+// 중2 2단원 식의 계산: 단항식은 [계수, x 지수, y 지수], 다항식은 x·y 에 수를 넣어 계수를 다시 구함
+const mono = (...ms) => ms.reduce(([c, a, b], [d, e, f]) => [c * d, a + e, b + f], [1, 0, 0]);
+const mpow = ([c, a, b], n) => [c ** n, a * n, b * n];
+const mdiv = ([c, a, b], [d, e, f]) => [c / d, a - e, b - f];
+const msum = (m) => m.reduce((s, v) => s + v, 0);
+const lin2 = (f) => [f(1, 0) - f(0, 0), f(0, 1) - f(0, 0), f(0, 0)];   // ax + by + c
+const quad = (f) => { const c = f(0), a = (f(1) + f(-1)) / 2 - c, b = (f(1) - f(-1)) / 2; return [a, b, c]; };
+Object.assign(EXP, {
+  'm2-02-03': 10 - 3, 'm2-02-04': 11 - 3 * 2, 'm2-02-08': 2 * 2 + 3 * 2, 'm2-02-09': Math.log2(4 ** 3), 'm2-02-10': String(2 ** 5 * 5 ** 3).length,
+  'm2-02-11': Math.round(Math.log(3 ** 7 / 3) / Math.log(3)), 'm2-02-12': String(BigInt(2) ** 10n * 5n ** 12n).length,
+  'm2-02-15': msum(mono(mpow([-3, 2, 1], 2), [2, 1, 3])), 'm2-02-19': msum(mono(mdiv([8, 3, 2], [2, 1, 1]), [3, 0, 1])),
+  'm2-02-20': msum(mono(mdiv(mpow([-2, 2, 1], 3), [4, 4, 2]), mpow([1, 1, 1], 2))),
+  'm2-02-23': (() => { const q = quad((x) => (x * x - 3 * x + 2) - (2 * x * x + x - 5)); return q[0] + q[2]; })(),
+  'm2-02-30': (() => { const x = 2, y = -1; return (x * x * y - 3 * x * y * y) / (x * y); })(),
+  'm2-02-31': (() => { const P = (x, y) => (x + y) + (2 * x - 3 * y), R = (x, y) => P(x, y) + 2 * x - 3 * y; const [a, b] = lin2(R); return a - b; })(),
+  'm2-02-33': range(1, 20).find((x) => 3 * (x + 1) === 2 * 2 * x), 'm2-02-34': Number((2n ** 20n) % 10n),
+  'm2-02-35': msum(mono(mono([2, -1, 1], [3, 2, 1]), [3, 2, 1])), 
+  'm2-02-37': (() => { const x = 3, A = x * x - 2 * x, B = 3 * x + 1; return 2 * A - (A - B); })(),
+  'm2-02-38': (() => { const a = 2, b = -1; return (-2 * a * a * b) ** 3 * 3 * a * b * b / (-6 * a ** 5 * b ** 3); })(),
+  'm2-02-39': (() => { const f = (x) => 2 * x * x - (3 * x - (x * x - (2 * x - 1))); return f(1); })(),
+  'm2-02-40': (() => { const x = 1, y = -2; return (6 * x * x * y - 4 * x * y * y) / (2 * x * y) + 2 * (x - 3 * y); })(),
+  'm2-02-41': (() => { const a = 3, b = 5; return (2 * a + 3 * b - b) * (4 * a + 2 * a) - (2 * a + 3 * b) * 4 * a; })(),
+  'm2-02-43': (() => { const s = String(2n ** 20n * 5n ** 23n); return s.length + [...s].reduce((t, c) => t + +c, 0); })(),
+  'm2-02-44': (() => { for (let a = 1; a < 10; a++) for (let b = 1; b < 10; b++) for (let c = 1; c < 10; c++) { const m = mono(mpow([a, 3, b], 2), [2, c, 1]); if (m[0] === 18 && m[1] === 7 && m[2] === 5) return a + b + c; } })(),
+  'm2-02-46': (() => { const a = 1, b = 2, L = 2 * a, W = b, H = 3 * a * b; return 2 * (L * W + W * H + H * L); })(),
+  'm2-02-r01': 10 - 2 - 3, 'm2-02-r02': (14 - 2) / 3, 'm2-02-r03': range(1, 20).find((x) => x + 2 * x === 12), 'm2-02-r05': 4 + 6 + 2,
+  'm2-02-r06': (() => { const b = 9 / 3; return 12 / b + b; })(), 'm2-02-r07': Math.round(Math.log(9 ** 4) / Math.log(3)), 'm2-02-r08': String(4 ** 5 * 5 ** 8).length,
+  'm2-02-r09': Math.round(Math.log(5 ** 12 / 5) / Math.log(5)), 'm2-02-r10': msum(mono(mpow([-1, 2, 1], 3), [4, 1, 2])), 'm2-02-r11': msum(mono([2, 1, 1], mpow([-3, 2, 0], 2))),
+  'm2-02-r12': range(1, 20).find((a) => 8 * 3 === 24 && 3 * a + 2 === 11), 'm2-02-r13': msum(mdiv([15, 4, 3], [5, 2, 1])), 'm2-02-r14': (() => { const m = mono(mdiv([4, 3, 0], mpow([2, 1, 0], 2)), [3, 1, 0]); return m[0] + m[1]; })(),
+  'm2-02-r15': msum(mdiv([8, 3, 5], [-2, 1, 2])), 'm2-02-r16': msum(lin2((a, b) => (5 * a - 2 * b + 1) - (3 * a + b - 4))),
+  'm2-02-r17': msum(quad((x) => (2 * x * x + x - 3) - 2 * (-x * x + 4 * x + 1))), 'm2-02-r18': (() => { const [a, b] = lin2((x, y) => (x - y) / 2 - (2 * x - 3 * y) / 3); return a + b; })(),
+  'm2-02-r19': (() => { const q = quad((x) => -x * (2 * x - 5) + 3 * x * (x - 1)); return q[0] + q[1]; })(),
+  'm2-02-r20': (() => { const f = (x, y) => (9 * x * x * y - 6 * x * y * y) / (-3 * x * y); const [a, b] = lin2((x, y) => f(x + 1, y + 1) - f(1, 1)); return a + b; })(),
+  'm2-02-r21': (() => { const a = 7; return (12 * a ** 3 - 8 * a * a) / (4 * a * a) - 2 * (a - 1); })(), 'm2-02-r22': msum([4 * 3 / 2, 2, 1]),
+  'm2-02-r23': (() => { const x = -1, y = 2; return (6 * x * x * y + 3 * x * y * y) / (3 * x * y); })(),
+  'm2-02-r24': msum(quad((x) => (3 * x * x + x - 2) - 2 * (x * x - 3 * x + 1))),
+});
+Object.assign(SPCH, {
+  'm2-01-42': `${range(2, 30).filter((n) => fin(1, n)).length}개`,
+  'm2-02-42': '8a^3',
+  'm2-02-45': (() => { const A = (x, y) => 2 * x - y, B = (x, y) => x + 3 * y, f = (x, y) => 3 * A(x, y) - (2 * B(x, y) - (A(x, y) - B(x, y))); return `${f(1, 0)}x − ${-f(0, 1)}y`; })(),
+});
+EXP['m2-02-28'] = (() => { const f = (x, y) => (8 * x * x * y - 4 * x * y * y) / (-2 * x * y) - (3 * x * x - 6 * x * y) / (3 * x); const [a, b] = lin2((x, y) => f(x + 1, y + 1) - f(1, 1)); return a + b; })();
+EXP['m2-01-36'] = (() => { const top = Math.round(rd(0, '', '57') * 33), bot = 15; return near(rd(0, '4', '6'), 7 / bot) && near(rd(0, '', '57'), top / 33) ? top / bot : NaN; })();
+EXP['m2-01-19'] = +('4' + '27'.repeat(20))[29];
+EXP['m2-02-36'] = (() => { const A = (x, y) => (4 * x ** 3 * y - 6 * x * x * y * y) / (-2 * x * y); const a = A(1, 0.000001), b = (A(1, 1) - A(1, 0.000001)) / (1 - 0.000001); return Math.round((a + b) * 1e4) / 1e4; })();
+EXP['m2-02-27'] = (() => { const f = (x, y) => -3 * x * (x - 2 * y) + 2 * x * (4 * x + y); return f(1, 0) + (f(1, 1) - f(1, 0)); })();
 const MIXEXP = {
   'm1-x-01': (() => { const a = range(-5, 3).sort((x, y) => Math.abs(y) - Math.abs(x))[0], b = gcd(24, 36); return a * a + 2 * a * b - b; })(),
   'm1-x-02': (() => { const n = range(1, 20).find((n) => ndiv(2 ** n * 3 * 25) === 24); return 3 * n - 2 * (n - 4); })(),
