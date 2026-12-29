@@ -3395,9 +3395,11 @@ function kaStreaks() {
   ks.forEach((x) => { run = prev && addDays(prev, 1) === x ? run + 1 : 1; best = Math.max(best, run); prev = x; });
   return { cur, best, days: ks.length };
 }
+const kaHeatWk = () => Math.max(16, Math.min(53, Math.floor((kaW() - 18) / 18)));
 function kaHeatSvg() {
-  const D = koDays(), t = todayStr(), dow = (new Date(t + 'T00:00:00').getDay() + 6) % 7, WK = 16;   // 월요일 시작
-  const start = addDays(t, -(dow + (WK - 1) * 7)); const cell = 15, gap = 3, L = 18;
+  const cell = 15, gap = 3, L = 18, WK = kaHeatWk();   // 칸 크기는 그대로, 넓은 화면에선 더 많은 주를 보여 준다(2026-12-29)
+  const D = koDays(), t = todayStr(), dow = (new Date(t + 'T00:00:00').getDay() + 6) % 7;   // 월요일 시작
+  const start = addDays(t, -(dow + (WK - 1) * 7));
   let s = `<svg viewBox="0 0 ${L + WK * (cell + gap)} ${7 * (cell + gap) + 14}" class="ka-svg ka-heat">`;
   ['월', '', '수', '', '금', '', '일'].forEach((c, i) => { if (c) s += `<text x="0" y="${14 + i * (cell + gap) + 11}" class="ka-ax">${c}</text>`; });
   for (let w = 0; w < WK; w++) for (let d = 0; d < 7; d++) {
@@ -3498,7 +3500,7 @@ function renderKoAnalysis() {
     <section class="panel ka-card"><div class="ka-title"><b>🧩 기준별 분석</b><small>${esc(label)}</small></div>
       <div class="ka-chips sm">${chips(kaDim, [['lv', '급수별'], ['era', '시대별'], ['sys', '분야별']], 'd')}</div>
       ${(main[kaDim] && Object.keys(main[kaDim]).length) ? `<div class="ka-rows">${kaDimRows(main, kaDim)}</div><div class="ka-legend"><i class="ka-b-n"></i>푼 문제 <i class="ka-b-ok"></i>정답 · 오른쪽: 푼/정답(급수별은 평균 풀이 초), 정답률</div>` : '<p class="ka-empty">이 기간에는 아직 기록이 없어요.</p>'}</section>
-    <section class="panel ka-card"><div class="ka-title"><b>🗓️ 학습 달력</b><small>최근 16주 · 기간 버튼과 상관없음</small></div>
+    <section class="panel ka-card"><div class="ka-title"><b>🗓️ 학습 달력</b><small>최근 ${kaHeatWk()}주 · 기간 버튼과 상관없음</small></div>
       <div class="ka-scroll">${kaHeatSvg()}</div>
       <p class="ka-pick">${kaHeat ? `<b>${kaDate(kaHeat)}</b> · 푼 ${(D[kaHeat] || {}).n || 0} · 정답 ${(D[kaHeat] || {}).ok || 0}` : '칸을 누르면 그날의 기록이 보여요'}</p>
       <div class="ka-legend">적음 <i class="ka-h1"></i><i class="ka-h2"></i><i class="ka-h3"></i><i class="ka-h4"></i> 많음</div></section>
