@@ -302,6 +302,20 @@ function koMergeRead(remote) {
 const koEraObj = (e) => KO_STUDY.find((x) => x.era === e);
 const koNodeObj = (e, n) => { const E = koEraObj(e); return E && E.nodes.find((x) => x.id === n); };
 const koReadN = (N) => N.items.filter((i) => koRead(i.id)).length;
+// 한국사 연표(KO_TIMELINE, ko-study.js · 2026-12-30): 학습 탭 맨 아래 상자, 시대 화면 아래에 접힌 채로. 펼친 시대는 다시 그려도 열린 채로 둔다.
+const koTlOpen = new Set();
+function koItemPath(id) { for (const E of KO_STUDY) for (const N of E.nodes) if (N.items.some((i) => i.id === id)) return `st:${esc(E.era)}|${N.id}|${id}`; return ''; }
+function koTimelineEra(era, label) {
+  const T = (typeof KO_TIMELINE !== 'undefined' ? KO_TIMELINE : []).find((t) => t.era === era); if (!T) return '';
+  const key = (label ? 'e:' : 'a:') + era;
+  return `<details class="ko-tl" data-tl="${esc(key)}"${koTlOpen.has(key) ? ' open' : ''}><summary><b>${esc(label || era)}</b><small>${esc(T.range)} · ${T.ev.length}건</small></summary><ol class="ko-tl-list">${T.ev.map(([y, t, id]) => {
+    const go = id && koItemPath(id);
+    return `<li>${go ? `<button type="button" class="ko-tl-ev" data-ko="${go}">` : '<div class="ko-tl-ev">'}<span class="y">${esc(y)}</span><span class="t">${esc(t)}</span>${go ? '<span class="go">›</span></button>' : '</div>'}</li>`; }).join('')}</ol></details>`;
+}
+function koTimelineBox() {
+  if (typeof KO_TIMELINE === 'undefined') return '';
+  return `<section class="panel ko-tl-box"><h2>📜 한국사 연표</h2><p class="hint">시대를 누르면 연표가 펼쳐져요. › 표시가 있는 사건을 누르면 그 학습 내용으로 가요.</p>${KO_TIMELINE.map((t) => koTimelineEra(t.era)).join('')}</section>`;
+}
 function renderKoStudy() { koStudyAt({}); }
 function koStudyAt(p) {   // p: {} 시대 목록 · {era} 인물 목록 · {era,node} 업적 목록 · {era,node,item} 상세
   ++viewToken; stopRec(); hideTip(); session = null; koBack = null; koCtx = 'study';
@@ -311,11 +325,11 @@ function koStudyAt(p) {   // p: {} 시대 목록 · {era} 인물 목록 · {era,
   if (!p.era) {
     h = `<section class="panel"><h2>한국사 학습</h2><p class="hint">시대를 고르고 → 인물(또는 주제)을 고르고 → 업적을 눌러 자세히 읽어요. 읽은 곳은 ✓로 표시돼요.</p>
       <ul class="ko-list">${KO_STUDY.map((E) => { const its = E.nodes.reduce((s, N) => s + N.items.length, 0), rd = E.nodes.reduce((s, N) => s + koReadN(N), 0);
-        return `<li><button type="button" class="ko-row" data-ko="st:${esc(E.era)}"><span class="ko-st ${its && rd === its ? 'ok' : 'new'}">${its && rd === its ? '✓' : '·'}</span><span class="ko-rt"><b>${esc(E.era)}</b><small>${its ? `${E.nodes.length}개 항목 · 읽은 ${rd}/${its}` : esc(E.note || '준비 중')}</small></span></button></li>`; }).join('')}</ul></section>`;
+        return `<li><button type="button" class="ko-row" data-ko="st:${esc(E.era)}"><span class="ko-st ${its && rd === its ? 'ok' : 'new'}">${its && rd === its ? '✓' : '·'}</span><span class="ko-rt"><b>${esc(E.era)}</b><small>${its ? `${E.nodes.length}개 항목 · 읽은 ${rd}/${its}` : esc(E.note || '준비 중')}</small></span></button></li>`; }).join('')}</ul></section>${koTimelineBox()}`;
   } else if (!p.node) {
     const E = koEraObj(p.era);
     h = `<section class="panel"><div class="det-head">${back('st:', '시대 목록으로')}<h2>${esc(E.era)}</h2></div>${E.note ? `<p class="hint">${esc(E.note)}</p>` : ''}
-      ${E.nodes.length ? `<ul class="ko-list">${E.nodes.map((N) => { const rd = koReadN(N); return `<li><button type="button" class="ko-row" data-ko="st:${esc(E.era)}|${N.id}"><span class="ko-st ${rd === N.items.length ? 'ok' : 'new'}">${rd === N.items.length ? '✓' : '·'}</span><span class="ko-rt"><b>${esc(N.name)}</b><small>${esc(N.sub)} · 읽은 ${rd}/${N.items.length}</small></span></button></li>`; }).join('')}</ul>` : '<p class="muted">이 시대 내용은 준비 중이에요.</p>'}</section>`;
+      ${E.nodes.length ? `<ul class="ko-list">${E.nodes.map((N) => { const rd = koReadN(N); return `<li><button type="button" class="ko-row" data-ko="st:${esc(E.era)}|${N.id}"><span class="ko-st ${rd === N.items.length ? 'ok' : 'new'}">${rd === N.items.length ? '✓' : '·'}</span><span class="ko-rt"><b>${esc(N.name)}</b><small>${esc(N.sub)} · 읽은 ${rd}/${N.items.length}</small></span></button></li>`; }).join('')}</ul>` : '<p class="muted">이 시대 내용은 준비 중이에요.</p>'}${koTimelineEra(E.era, '📜 이 시대 연표')}</section>`;
   } else if (!p.item) {
     const N = koNodeObj(p.era, p.node);
     h = `<section class="panel"><div class="det-head">${back('st:' + esc(p.era), esc(p.era) + '로')}<h2>${esc(N.name)}</h2></div><p class="muted small">${esc(p.era)} · ${esc(N.sub)}</p><p>${esc(N.intro)}</p>
@@ -333,6 +347,7 @@ function koStudyAt(p) {   // p: {} 시대 목록 · {era} 인물 목록 · {era,
       <div class="row ko-pn">${pv ? `<button type="button" data-ko="st:${esc(p.era)}|${N.id}|${pv.id}">← ${esc(pv.title)}</button>` : '<span></span>'}${nx ? `<button type="button" class="primary" data-ko="st:${esc(p.era)}|${N.id}|${nx.id}">${esc(nx.title)} →</button>` : ''}</div></section>`;
   }
   app.innerHTML = h; window.scrollTo(0, 0);
+  app.querySelectorAll('details.ko-tl').forEach((d) => d.addEventListener('toggle', () => { if (d.open) koTlOpen.add(d.dataset.tl); else koTlOpen.delete(d.dataset.tl); }));
 }
 let koSt = {};
 function renderKoCell(axisId, tag) {
