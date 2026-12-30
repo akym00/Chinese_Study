@@ -2640,3 +2640,11 @@ body.ko-khaki .ka-h0{fill:#e6dfc6}
 body.ko-khaki .panel table th, body.ko-khaki .panel table td{border-color:var(--line)}
 body.ko-khaki .panel table tr{border-bottom:1px solid var(--line)}
 body.ko-khaki .panel details{border-color:var(--line)}
+/* 학습 항목 화면: 읽을 내용(요약·본문·핵심어·연표 위치)을 한 상자에 담는다 (2026-12-30) */
+body.ko-khaki .ko-read{background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 1px 3px rgba(60,50,20,.08);padding:14px 16px 12px;margin-top:4px}
+body.ko-khaki .ko-read .ko-sum{margin-top:0}
+body.ko-khaki .ko-read .ko-keys{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+body.ko-khaki .ko-read .ko-keys .chip{background:var(--soft);border-color:var(--edge);color:var(--text)}
+body.ko-khaki .ko-read .ko-tl-wp{margin:10px 0 0}
+body.ko-khaki .ko-study .ko-list{margin-top:6px}
+body.ko-khaki .ko-intro p{margin:0;line-height:1.75}
