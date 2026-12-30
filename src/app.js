@@ -2287,6 +2287,17 @@ async function stepHsk(st, next) {
     document.getElementById('hk-clk-t').textContent = `⏱ ${grFmt(t)} / ${grFmt(limit)}${over ? ' · 시간 초과' : ''}`;
   };
   const startTimer = () => { clearInterval(timer); paint(); timer = setInterval(paint, 250); };
+  // 단어 배열(order): 데이터의 words 가 정답 순서로 적혀 있는 문제가 많아(2026-12-30 확인 29/36) 화면에 낼 때 섞는다.
+  // 문제마다 한 번만 섞어 x._w 에 두고(다시 그려도 같은 순서), 섞은 순서가 정답 문장과 같으면 다시 섞는다.
+  const hskOrderWords = (x) => {
+    if (x._w) return x._w;
+    const w = [...(x.q.words || [])], ans = String((x.q.opts || [])[0] || '').replace(/[。？！?!.，,\s]/g, '');
+    for (let t = 0; t < 20; t++) {
+      for (let k = w.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [w[k], w[j]] = [w[j], w[k]]; }
+      if (w.length < 2 || w.join('') !== ans) break;
+    }
+    return (x._w = w);
+  };
   const show = () => {
     const x = qs[i], { q, opts } = x;
     window.__hskQ = q;   // (테스트·점검용)
@@ -2300,7 +2311,7 @@ async function stepHsk(st, next) {
           : q.type === 'reply'
             ? `<p class="hint">알맞은 대답을 고르세요.</p><div class="hanzi hsk-pass">${lines(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`
             : q.type === 'order'
-              ? `<p class="hint">단어를 알맞게 배열한 문장을 고르세요.</p><div class="hsk-words">${(q.words || []).map((w2) => `<span>${esc(w2)}</span>`).join('')}</div>${q.ko ? `<div class="ko">${esc(q.ko)}</div>` : ''}`
+              ? `<p class="hint">단어를 알맞게 배열한 문장을 고르세요.</p><div class="hsk-words">${hskOrderWords(x).map((w2) => `<span>${esc(w2)}</span>`).join('')}</div>${q.ko ? `<div class="ko">${esc(q.ko)}</div>` : ''}`
               : q.type === 'error'
                 ? `<p class="hint">문법에 맞는 문장을 고르세요.</p><div class="ko big">${esc(q.ko)}</div>`
                 : q.type === 'cloze'
