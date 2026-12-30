@@ -682,6 +682,7 @@ Object.assign(EXP, {   // 2026-12-30 보충
   'm2-05-54': 3 * (4 / 2), 'm2-05-55': range(-10, 10).find((a) => a * -1 - 1 * 3 === 0),
   'm2-06-47': 180 - 70, 'm2-06-48': (() => { const x = range(-20, 20).find((x) => 3 * x - 1 === x + 7); return 3 * x - 1; })(), 'm2-06-50': range(-20, 20).find((x) => 2 * x + 1 === 3 * x - 2),
 });
+Object.assign(EXP, { 'm1-06-56': (() => { const a = 180 - 72, f = 180 - a; return f; })() });   // 2026-12-30 중1 보충
 const MIXEXP = {
   'm1-x-01': (() => { const a = range(-5, 3).sort((x, y) => Math.abs(y) - Math.abs(x))[0], b = gcd(24, 36); return a * a + 2 * a * b - b; })(),
   'm1-x-02': (() => { const n = range(1, 20).find((n) => ndiv(2 ** n * 3 * 25) === 24); return 3 * n - 2 * (n - 4); })(),
