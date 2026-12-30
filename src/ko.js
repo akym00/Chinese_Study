@@ -369,7 +369,7 @@ function koStudyAt(p = {}) {   // p: {} 시대 목록 · {era} 인물 목록 · 
       ${E.nodes.length ? `<ul class="ko-list">${E.nodes.map((N) => { const rd = koReadN(N); return `<li><button type="button" class="ko-row" data-ko="st:${esc(E.era)}|${N.id}"><span class="ko-st ${rd === N.items.length ? 'ok' : 'new'}">${rd === N.items.length ? '✓' : ''}</span><span class="ko-rt"><b>${esc(N.name)}</b><small>${esc(N.sub)} · 항목 ${N.items.length}개 · 읽음 ${rd}</small></span></button></li>`; }).join('')}</ul>` : '<p class="muted">이 시대 내용은 준비 중이에요.</p>'}</section>`;
   } else if (!p.item) {
     const N = koNodeObj(p.era, p.node);
-    h = `<section class="panel" data-depth="3"${koEraCss(p.era)}><div class="det-head">${back('st:' + esc(p.era), esc(p.era) + '로')}<h2>${esc(N.name)}</h2></div><p class="ko-crumb">${esc(p.era)} · ${esc(N.sub)}</p><p>${esc(N.intro)}</p>
+    h = `<section class="panel" data-depth="3"${koEraCss(p.era)}><div class="det-head">${back('st:' + esc(p.era), esc(p.era) + '로')}<h2>${esc(N.name)}</h2></div><p class="ko-crumb">${esc(p.era)} · ${esc(N.sub)}</p><div class="ko-read ko-intro"><p>${esc(N.intro)}</p></div>
       <h3 class="sub-h">주요 정책·업적</h3>
       <ul class="ko-list">${N.items.map((I) => `<li><button type="button" class="ko-row" data-ko="st:${esc(p.era)}|${N.id}|${I.id}"><span class="ko-st ${koRead(I.id) ? 'ok' : 'new'}">${koRead(I.id) ? '✓' : ''}</span><span class="ko-rt"><b>${esc(I.title)}</b><small>${esc(I.sum)}</small></span></button></li>`).join('')}</ul></section>`;
   } else {
@@ -379,9 +379,9 @@ function koStudyAt(p = {}) {   // p: {} 시대 목록 · {era} 인물 목록 · 
     const tlE = koTlOfItem(I.id);
     h = `<section class="panel ko-study" data-depth="4"${koEraCss(p.era)}><div class="det-head">${p.from ? back('tl:' + p.from, '연표로') : back('st:' + esc(p.era) + '|' + N.id, esc(N.name) + '의 업적 목록으로')}<h2>${esc(I.title)}</h2></div>
       <p class="ko-crumb">${esc(p.era)} › ${esc(N.name)} › ${idx + 1}/${N.items.length}</p>
-      <p class="ko-sum"><b>${esc(I.sum)}</b></p>${I.body.map((t) => `<p>${esc(t)}</p>`).join('')}
+      <div class="ko-read"><p class="ko-sum"><b>${esc(I.sum)}</b></p><div class="ko-body">${I.body.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
       <div class="chips ko-keys"><span class="ko-keys-l">핵심어</span>${I.keys.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
-      ${tlE ? `<p><button type="button" class="ko-tl-where" data-ko="tl:${tlE.id}">📜 연표에서 위치 보기 <small>${esc(tlE.y)}</small></button></p>` : ''}
+      ${tlE ? `<p class="ko-tl-wp"><button type="button" class="ko-tl-where" data-ko="tl:${tlE.id}">📜 연표에서 위치 보기 <small>${esc(tlE.y)}</small></button></p>` : ''}</div>
       ${qs.length ? `<h3 class="sub-h">관련 문제 풀어보기</h3><ul class="ko-list">${qs.map(koRow).join('')}</ul>` : ''}
       <div class="row ko-pn">${pv ? `<button type="button" data-ko="st:${esc(p.era)}|${N.id}|${pv.id}${p.from ? '|' + p.from : ''}">← ${esc(pv.title)}</button>` : '<span></span>'}${nx ? `<button type="button" class="primary" data-ko="st:${esc(p.era)}|${N.id}|${nx.id}${p.from ? '|' + p.from : ''}">${esc(nx.title)} →</button>` : ''}</div></section>`;
   }
