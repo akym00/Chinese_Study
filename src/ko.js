@@ -347,7 +347,7 @@ function koTimelineView() {
       return `<section class="ko-tl-sec"><div class="ko-tl-era"><b>${esc(T.era)}</b><small>${esc(T.range)}</small></div>${koTlSide && KO_TL_COLS[T.era] ? koTlSideHTML(T.era, evs) : `<ol class="ko-tl-list">${evs.map((e) => `<li id="tlev-${e.id}">${koTlEvHTML(e)}</li>`).join('')}</ol>`}</section>`; }).join('')}`;
 }
 function renderKoStudy() { koStudyAt({}); }
-function koStudyAt(p) {   // p: {} 시대 목록 · {era} 인물 목록 · {era,node} 업적 목록 · {era,node,item} 상세
+function koStudyAt(p = {}) {   // p: {} 시대 목록 · {era} 인물 목록 · {era,node} 업적 목록 · {era,node,item} 상세
   ++viewToken; stopRec(); hideTip(); session = null; koBack = null; koCtx = 'study';
   koSt = p;
   const back = (to, label) => `<button class="back-btn" data-ko="${to}" aria-label="${label}" title="${label}">←</button>`;
@@ -379,10 +379,13 @@ function koStudyAt(p) {   // p: {} 시대 목록 · {era} 인물 목록 · {era,
       <div class="chips ko-keys">${I.keys.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
       ${tlE ? `<p><button type="button" class="ko-tl-where" data-ko="tl:${tlE.id}">📜 연표에서 위치 보기 <small>${esc(tlE.y)}</small></button></p>` : ''}
       ${qs.length ? `<h3 class="sub-h">관련 문제 풀어보기</h3><ul class="ko-list">${qs.map(koRow).join('')}</ul>` : ''}
-      <div class="row ko-pn">${pv ? `<button type="button" data-ko="st:${esc(p.era)}|${N.id}|${pv.id}">← ${esc(pv.title)}</button>` : '<span></span>'}${nx ? `<button type="button" class="primary" data-ko="st:${esc(p.era)}|${N.id}|${nx.id}">${esc(nx.title)} →</button>` : ''}</div></section>`;
+      <div class="row ko-pn">${pv ? `<button type="button" data-ko="st:${esc(p.era)}|${N.id}|${pv.id}${p.from ? '|' + p.from : ''}">← ${esc(pv.title)}</button>` : '<span></span>'}${nx ? `<button type="button" class="primary" data-ko="st:${esc(p.era)}|${N.id}|${nx.id}${p.from ? '|' + p.from : ''}">${esc(nx.title)} →</button>` : ''}</div></section>`;
   }
   app.innerHTML = h; window.scrollTo(0, 0);
-  if (!p.era && koStudyMode === 'time' && koTlFocus) { const el = document.getElementById('tlev-' + koTlFocus) || app.querySelector('.ko-tl-ev.focus'); if (el) el.scrollIntoView({ block: 'center' }); }
+  if (!p.era && koStudyMode === 'time' && koTlFocus) {   // ↩(이전 화면)은 다시 그린 뒤 맨 위로 올리므로 다음 틀에서 한 번 더 맞춘다
+    const tk = viewToken, toFocus = () => { if (tk !== viewToken) return; const el = document.getElementById('tlev-' + koTlFocus) || app.querySelector('.ko-tl-ev.focus'); if (el) el.scrollIntoView({ block: 'center' }); };
+    toFocus(); setTimeout(toFocus, 0);
+  }
 }
 let koSt = {};
 function renderKoCell(axisId, tag) {
@@ -421,7 +424,7 @@ function koClick(str) {
   if (k === 'tlside') { koTlSide = v === '1'; try { localStorage.setItem('ko-tl-side', koTlSide ? '1' : '0'); } catch (e) { /* 무시 */ } return koStudyAt({}); }
   if (k === 'tl') { koStudyMode = 'time'; koTlFocus = v || null; return koStudyAt({}); }
   if (k === 'tlgo') { const e = koTlFlat().find((x) => x.id === v), path = e && koItemPath(e.item); if (!path) return; koTlFocus = v; const [era, node, item] = path.split('|'); return koStudyAt({ era, node, item, from: v }); }
-  if (k === 'st') { const [e, n, it] = v.split('|'); return koStudyAt(e ? (n ? (it ? { era: e, node: n, item: it } : { era: e, node: n }) : { era: e }) : {}); }
+  if (k === 'st') { const [e, n, it, fr] = v.split('|'); return koStudyAt(e ? (n ? (it ? { era: e, node: n, item: it, ...(fr ? { from: fr } : {}) } : { era: e, node: n }) : { era: e }) : {}); }
   if (k === 'study') return go('study');
   if (k === 'cell') { const j = v.indexOf('|'); return renderKoCell(v.slice(0, j), v.slice(j + 1)); }
   if (k === 'open') {

@@ -1411,11 +1411,11 @@ function koShare() {   // 나눔방: 순위·방 화면(내 정보와 분리)
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === 'share'));
 }
 const NAV_PAGES = { renderHome: 'home', renderRoadmap: 'roadmap', renderStats: 'stats', renderRecordings: 'recs', renderCloud: 'cloud', renderPre: 'pre',
-  renderKoHome: 'home', renderKoExam: 'exam', renderKoStudy: 'study', renderKoAnalysis: 'analysis', renderTpHome: 'home', renderTpExam: 'exam', renderTpStudy: 'study',
+  renderKoHome: 'home', renderKoExam: 'exam', renderKoStudy: 'study', koStudyAt: 'study', renderKoAnalysis: 'analysis', renderTpHome: 'home', renderTpExam: 'exam', renderTpStudy: 'study',
   renderWeek: null, renderPreLesson: null, renderStatDetail: null, renderStartPick: null,
   renderBiDay: null, renderBiRecords: 'birec', renderBiNotes: 'birec', renderBiEra: null, renderBiChat: 'share',
   renderMaRoadmap: 'roadmap', renderMaUnit: null, renderMaConcept: null, renderMaWrong: 'mawrong', renderMaAnalysis: 'analysis' };   // 매일 성경: 홈에서 바로 연 읽기 화면에도 되돌아가기 버튼
-function navArgs(a) { return a.filter((x) => ['string', 'number', 'boolean'].includes(typeof x)); }
+function navArgs(a, n) { return a.filter((x) => ['string', 'number', 'boolean'].includes(typeof x) || (n === 'koStudyAt' && x && Object.getPrototypeOf(x) === Object.prototype)).map((x) => (typeof x === 'object' ? { ...x } : x)); }   // 한국사 학습 화면은 {era,node,item} 객체로 되돌아간다
 function navBusy() { try { return !!(session || (typeof koMis !== 'undefined' && koMis)); } catch (e) { return false; } }
 function navSync() {
   const b = document.getElementById('nav-back'); if (!b) return;
@@ -1451,12 +1451,12 @@ function navInit() {
   Object.keys(NAV_PAGES).forEach((n) => {
     const f = window[n]; if (typeof f !== 'function') return;
     window[n] = function (...a) {
-      if (!NAV.replay) {
-        const args = navArgs(a), last = NAV.stack[NAV.stack.length - 1];
+      if (!NAV.replay && !NAV.depth) {   // 한 화면을 그리는 안에서 부른 다른 화면 함수(renderKoStudy → koStudyAt 등)는 따로 쌓지 않는다
+        const args = navArgs(a, n), last = NAV.stack[NAV.stack.length - 1];
         if (!(last && last.n === n && JSON.stringify(last.a) === JSON.stringify(args))) NAV.stack.push({ n, a: args });
         if (NAV.stack.length > 40) NAV.stack.shift();
       }
-      const r = f.apply(this, a); navSync(); return r;
+      NAV.depth = (NAV.depth || 0) + 1; let r; try { r = f.apply(this, a); } finally { NAV.depth--; } navSync(); return r;
     };
   });
   const cs = window.chooseSubject;
