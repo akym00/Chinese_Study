@@ -1728,3 +1728,54 @@ koStudyLink('nb07', ["ko-0298"]);
 koStudyLink('jc10', ["ko-0300"]);
 koStudyLink('jl03', ["ko-0300"]);
 koStudyLink('gi2', ["ko-0300"]);
+
+// ===== 학습 항목 보강 2 (2026-12-30): 문제 ko-0301~0325 와 함께 =====
+(() => {
+  const m = {};
+  KO_STUDY.forEach((E) => E.nodes.forEach((N) => N.items.forEach((I) => { m[I.id] = I; })));
+  const add = (id, paras, keys) => {
+    const I = m[id]; if (!I) { console.warn('보강 2: 항목 없음', id); return; }
+    I.body = [...I.body, ...paras]; keys.forEach((k) => { if (!I.keys.includes(k)) I.keys.push(k); });
+  };
+  add('k11', ['2009년 미륵사지 석탑을 고치던 중 사리를 모신 그릇과 금판(사리봉영기)이 나왔는데, 639년 좌평 사택적덕의 딸인 백제 왕후가 절을 세웠다는 내용이 적혀 있었습니다. 정림사지 5층 석탑에는 백제를 멸망시킨 당 장수 소정방이 그 공을 새긴 글이 남아 있습니다.'], ['사리봉영기', '사택적덕', '소정방']);
+  add('dj4', ['선왕은 대조영의 동생 대야발의 후손으로, 말갈 여러 부족을 복속하고 요동 지역까지 세력을 넓혔으며, 5경 15부 62주의 지방 제도를 갖추었습니다.'], ['대야발', '5경 15부 62주']);
+  add('gvn2', ['중서문하성의 낭사와 어사대의 관원을 함께 대간이라 불렀습니다. 대간은 왕의 잘못을 지적하는 간쟁, 잘못된 왕명을 되돌려 보내는 봉박, 관리 임명과 법령 제정에 동의하는 서경을 맡아 왕권과 신하의 권력을 견제했습니다.'], ['낭사', '대간', '간쟁·봉박·서경']);
+  add('p17', ['기사환국은 숙종이 희빈 장씨가 낳은 아들을 원자로 정하려 하자 서인이 반대하면서 일어났습니다. 남인이 정권을 잡고 인현 왕후가 폐위되었으나, 갑술환국 때 서인이 다시 집권하며 인현 왕후가 복위했습니다.'], ['희빈 장씨', '인현 왕후']);
+  add('jl07', ['수령의 자문에 응하던 향회는 점차 수령이 세금을 거둘 때 의견을 묻는 기구로 바뀌었습니다.'], ['향회']);
+})();
+
+// 보강 문제 2 연결 (2026-12-30, ko-0301~0325)
+koStudyLink('ij07', ["ko-0301"]);
+koStudyLink('gr13', ["ko-0302"]);
+koStudyLink('lg2', ["ko-0302"]);
+koStudyLink('gr04', ["ko-0303"]);
+koStudyLink('gr02', ["ko-0303", "ko-0314"]);
+koStudyLink('jl11', ["ko-0304"]);
+koStudyLink('p17', ["ko-0305"]);
+koStudyLink('gh18', ["ko-0306"]);
+koStudyLink('hd10', ["ko-0307"]);
+koStudyLink('e2', ["ko-0307"]);
+koStudyLink('k16', ["ko-0308"]);
+koStudyLink('nb05', ["ko-0309"]);
+koStudyLink('gh04', ["ko-0310"]);
+koStudyLink('ij09', ["ko-0311"]);
+koStudyLink('hd07', ["ko-0312"]);
+koStudyLink('gh10', ["ko-0313"]);
+koStudyLink('gjo6', ["ko-0313"]);
+koStudyLink('gj5', ["ko-0314"]);
+koStudyLink('jc08', ["ko-0315"]);
+koStudyLink('jl10', ["ko-0316"]);
+koStudyLink('jj1', ["ko-0316"]);
+koStudyLink('gh11', ["ko-0317"]);
+koStudyLink('gh15', ["ko-0317"]);
+koStudyLink('ij04', ["ko-0318"]);
+koStudyLink('hd14', ["ko-0319"]);
+koStudyLink('z28', ["ko-0319"]);
+koStudyLink('k11', ["ko-0320"]);
+koStudyLink('dj4', ["ko-0321"]);
+koStudyLink('dj2', ["ko-0321"]);
+koStudyLink('gvn2', ["ko-0322"]);
+koStudyLink('jl07', ["ko-0323"]);
+koStudyLink('hd02', ["ko-0324"]);
+koStudyLink('hd03', ["ko-0324"]);
+koStudyLink('ij10', ["ko-0325"]);
