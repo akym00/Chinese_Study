@@ -486,6 +486,9 @@ function rollback(d){
       let acc = x.account;
       if (!acc){ const accs = uniq(S.holdings.filter(h => (h.name === CASH_NAME || h.cat === '현금') && h.investor === x.investor).map(h => h.account)); if (accs.length === 1) acc = accs[0]; }   // 계좌 모르는 배당: 그 투자자의 예수금 계좌가 하나뿐이면 거기로
       const c = cash(acc, x.investor); c.cost = Math.round(c.cost - x.profit); C.inc += x.profit; K.inc += x.profit;
+    } else if (x.type === 'split'){   // 분할·병합 되돌리기: 그 전 수량으로, 단주 정산금은 예수금에서 빼고 매도로 셈
+      const h = stock(x.account, x.name, x); h.qty = round6(h.qty - x.qtyAfter + x.qtyBefore);
+      if (x.cash){ const c = cash(x.account, x.investor); c.cost = Math.round(c.cost - x.cash); C.sell += x.cash; K.sell += x.cash; (F[x.name] ||= { buy:0, sell:0, cat:x.cat || h.cat }).sell += x.cash; }
     } else if (x.type === 'val'){
       const h = byId(x.hid), cashRow = isCash(h) || x.cat === '현금' || x.name === CASH_NAME;
       if (x.before === null){ if (h) H.splice(H.indexOf(h), 1); if (cashRow){ C.fix += x.after || 0; K.fix += x.after || 0; } else C.add += x.after || 0; }
@@ -796,7 +799,7 @@ function vTradeInput(){
     $('#fName').placeholder = m === 'sell' ? '보유 종목 선택 또는 이름으로 찾기' : '보유 종목 선택 또는 새 종목 입력';
     $('#lAmt').textContent = m==='inc' ? '받은 금액 (세후)' : m==='sell' ? '금액 (매입금액 + 손익)' : '금액 (매수 총액)';
     fillAccounts(); refreshRecent(); };
-  segs.forEach(b => b.onclick = () => { if (b.dataset.m === 'asset' || b.dataset.m === 'xfer'){ INMODE = b.dataset.m; vInput(); } else setMode(b.dataset.m); });
+  segs.forEach(b => b.onclick = () => { if (['asset','xfer','split'].includes(b.dataset.m)){ INMODE = b.dataset.m; vInput(); } else setMode(b.dataset.m); });
   function refreshRecent(){
     $('#recentIn').innerHTML = [...S.trades.filter(t=>!t.legacy).map(t=>({...t,_k:'t'})), ...S.profits.filter(p=>!p.legacy && p.kind!=='매매').map(p=>({...p,_k:'p'}))]
       .sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5).map(itemHTML).join('') || '<p class="muted">아직 없음</p>';
@@ -892,6 +895,13 @@ async function bumpItem(side, delta, date){          // side: {account, investor
   await DB.put('holdings', h);
 }
 async function applyMove(m, dir = 1){
+  if (m.type === 'split'){   // 액면분할·병합(2026-12-30): 수량만 바뀌고 매입금액은 그대로, 단주 정산금은 예수금으로
+    const h = holdingById(m.hid) || findHolding(m.account, m.name);
+    if (h){ h.qty = round6(h.qty + (m.qtyAfter - m.qtyBefore) * dir); h.date = m.date; if (h.qty <= 0) await DB.del('holdings', h.id); else await DB.put('holdings', h); }
+    else if (dir === -1) toast('지금 잔고에 그 종목이 없어 수량은 그대로 둡니다');
+    if (m.cash) await addCash(m.account, m.investor, m.cash * dir, m.date);
+    return;
+  }
   if (m.type === 'val'){
     const before = dir === 1 ? m.before : m.after, after = dir === 1 ? m.after : m.before;
     const h = holdingById(m.hid);
@@ -903,8 +913,9 @@ async function applyMove(m, dir = 1){
   if (m.from) await bumpItem(m.from, -m.amount * dir, m.date);
   if (m.to) await bumpItem(m.to, m.amount * dir, m.date);
 }
-const MOVE_NAME = { val:'평가', xfer:'이체', in:'입금', out:'출금' };
+const MOVE_NAME = { val:'평가', xfer:'이체', in:'입금', out:'출금', split:'분할·병합' };
 function moveHTML(m){
+  if (m.type === 'split') return `<div class="it"><span class="tag">${m.rNew > m.rOld ? '분할' : '병합'}</span><div class="m"><div class="n" style="white-space:normal">${esc(m.name)} · ${m.rOld}주 → ${m.rNew}주</div><div class="muted">${m.date} · ${esc(accLabel(m.account))} · ${esc(m.investor||'')}${m.memo?' · '+esc(m.memo):''}</div></div><div class="r"><b>${won(m.qtyBefore)}주 → ${won(m.qtyAfter)}주</b>${m.cash ? `<div class="muted">단주 정산 ${won(m.cash)}원</div>` : ''}</div></div>`;
   const tag = m.type === 'val' ? (m.before === null ? '신규' : m.after === null ? '처분' : '평가') : MOVE_NAME[m.type];
   const side = s => s ? `${esc(accLabel(s.account))}${s.name ? ' ' + esc(s.name) : ''}` : '';
   const title = m.type === 'val' ? esc(m.name) : m.type === 'xfer' ? `${side(m.from)} → ${side(m.to)}` : m.type === 'in' ? `외부 → ${side(m.to)}` : `${side(m.from)} → 외부`;
@@ -1013,10 +1024,50 @@ function vXferForm(){
     await DB.put('moves', m); await applyMove(m, 1); toast('저장했습니다'); vInput();
   };
 }
+/* 액면분할·병합 (2026-12-30 사용자 요청): 기존 r주 → 새 n주. 새 수량 = 내림(지금 수량 × n / r), 남는 단주는 회사가 현금으로 주므로 그 금액을 예수금에 넣을 수 있다.
+   매입금액(원금)은 그대로, 평균단가만 바뀐다. 기록은 moves(type 'split')에 남아 「자산 변동」 되돌리기와 기록 삭제가 함께 맞는다. */
+function vSplitForm(){
+  const stocks = S.holdings.filter(h => ['주식','펀드'].includes(h.cat) && h.qty > 0).sort((a,b) => String(a.name).localeCompare(String(b.name),'ko'));
+  app.innerHTML = segHTML() + `
+  <div class="card">
+    <p class="muted" style="margin:0 0 10px">액면병합(예: 5주 → 1주)이나 액면분할(예: 1주 → 10주)로 주식 수가 바뀐 날 입력하세요. 매입금액은 그대로 두고 수량만 바꿉니다.</p>
+    <label class="f">날짜<input type="date" id="sDate" value="${today()}"></label>
+    <label class="f">종목<select id="sItem">${stocks.map(h => `<option value="${h.id}">${esc(h.name)} · ${esc(h.investor||'')} ${esc(accLabel(h.account))} · ${won(h.qty)}주</option>`).join('') || '<option value="">보유 주식이 없습니다</option>'}</select></label>
+    <div class="row2"><label class="f">기존 주식 수<input id="sOld" inputmode="decimal" value="1"></label><label class="f">→ 새 주식 수<input id="sNew" inputmode="decimal" value="1"></label></div>
+    <div class="hint" style="margin:-4px 0 10px">병합: 5주가 1주로 → 5, 1 · 분할: 1주가 10주로 → 1, 10</div>
+    <label class="f">바뀐 뒤 수량 (자동, 증권사 잔고와 다르면 고치세요)<input id="sQty" inputmode="decimal"></label>
+    <label class="f">단주 정산금 (선택, 예수금에 넣음)<input id="sCash" inputmode="numeric" placeholder="1주 미만을 현금으로 받은 금액"></label>
+    <div id="sPrev" class="hint"></div>
+    <label class="f">메모<input id="sMemo" placeholder="선택 (예: 5:1 액면병합)"></label>
+    <button class="btn full" id="sSave">저장</button>
+  </div>
+  <div class="card"><h2>최근 자산·이체 기록</h2><div class="list">${recentMoves()}</div></div>`;
+  bindSeg();
+  let touched = false;
+  const h = () => holdingById($('#sItem').value);
+  const ratio = () => { const r = num($('#sOld').value), n = num($('#sNew').value); return r > 0 && n > 0 ? [r, n] : null; };
+  function calc(){
+    const x = h(), rt = ratio(); if (!x || !rt) { $('#sPrev').innerHTML = x ? '비율을 입력하세요' : ''; return; }
+    if (!touched) $('#sQty').value = Math.floor(round6(x.qty * rt[1] / rt[0]) + 1e-9);
+    const q = num($('#sQty').value), frac = round6(x.qty * rt[1] / rt[0] - q);
+    $('#sPrev').innerHTML = `수량 <b>${won(x.qty)}주 → ${won(q)}주</b> · 매입금액 ${won(x.cost)}원 그대로<br>평균단가 ${won(Math.round(x.cost / x.qty))}원 → <b>${q > 0 ? won(Math.round(x.cost / q)) : '-'}원</b>${frac > 1e-6 ? `<br>남는 단주 ${frac}주는 보통 현금으로 정산돼요.` : ''}`;
+  }
+  $('#sItem').onchange = () => { touched = false; calc(); };
+  $('#sOld').oninput = $('#sNew').oninput = () => { touched = false; calc(); };
+  $('#sQty').oninput = () => { touched = true; calc(); };
+  calc();
+  $('#sSave').onclick = async () => {
+    const x = h(), rt = ratio(); if (!x) return toast('종목을 고르세요'); if (!rt || rt[0] === rt[1]) return toast('비율을 확인하세요');
+    const q = num($('#sQty').value); if (!(q >= 0) || $('#sQty').value.trim() === '') return toast('바뀐 뒤 수량을 확인하세요');
+    if (!confirm(`${x.name}: ${won(x.qty)}주 → ${won(q)}주 (${rt[0]}주 → ${rt[1]}주)로 바꿀까요?\n매입금액 ${won(x.cost)}원은 그대로입니다.`)) return;
+    const m = { id:uid(), type:'split', date:$('#sDate').value, account:x.account, investor:x.investor, hid:x.id, name:x.name, cat:x.cat, rOld:rt[0], rNew:rt[1], qtyBefore:x.qty, qtyAfter:q, cash:num($('#sCash').value) || 0, memo:$('#sMemo').value.trim(), ts:Date.now() };
+    await DB.put('moves', m); await applyMove(m, 1); toast('저장했습니다'); vInput();
+  };
+}
 const recentMoves = () => [...S.moves].sort((a,b) => (b.ts||0) - (a.ts||0)).slice(0, 5).map(moveHTML).join('') || '<p class="muted">아직 없음</p>';
-const segHTML = () => `<div class="seg" id="inSeg"><button data-m="buy">매수</button><button data-m="sell">매도</button><button data-m="inc">배당</button><button data-m="asset">자산</button><button data-m="xfer">이체</button></div>`;
+const segHTML = () => `<div class="seg" id="inSeg"><button data-m="buy">매수</button><button data-m="sell">매도</button><button data-m="inc">배당</button><button data-m="asset">자산</button><button data-m="xfer">이체</button><button data-m="split" style="flex:1.25;font-size:13px">분할·병합</button></div>`;
 function bindSeg(){ app.querySelectorAll('#inSeg button').forEach(b => { b.classList.toggle('on', b.dataset.m === INMODE); b.onclick = () => { INMODE = b.dataset.m; vInput(); }; }); }
-function vInput(){ if (INMODE === 'asset') return vAssetForm(); if (INMODE === 'xfer') return vXferForm(); return vTradeInput(); }
+function vInput(){ if (INMODE === 'split') return vSplitForm(); if (INMODE === 'asset') return vAssetForm(); if (INMODE === 'xfer') return vXferForm(); return vTradeInput(); }
 
 /* ---------- 보유 ---------- */
 let HF = { inv:'', cat:'주식', view:'stock', q:'' };
@@ -1507,7 +1558,7 @@ async function importXfers(p){
     return (seen[code] = a ? { account:a.account, investor:a.investor } : { account:code, investor:'', ext:true });
   };
   const inc = S.profits.filter(x => (x.legacy ? ['배당','이자','기타'].includes(x.kind) : x.cash));
-  const mine = S.moves.filter(m => !m.legacy && m.type !== 'val');
+  const mine = S.moves.filter(m => !m.legacy && ['xfer','in','out'].includes(m.type));
   let same = 0, div = 0, dup = 0; const arr = [], used = new Set(), DIV_DAYS = 7;
   for (const r of p.rows){
     const date = normDate(r[iD] || ''), amt = num(r[iP]), f0 = accOf(r[iS]), t0 = accOf(r[iR]);
@@ -1551,7 +1602,7 @@ function exportCSV(kind){
   if (kind === 'purchasing'){ head = ['번호','date','구분','투자자','종목명','수량','금액','계좌번호']; rows = S.trades.filter(t=>t.type==='buy').map((t,i)=>[t.no||'',t.date,t.cat,t.investor,t.name,t.qty,t.amount,t.account]); }
   if (kind === 'selling'){ head = ['번호','date','구분','투자자','종목명','수량','금액','수익','매입금액','계좌번호']; rows = S.trades.filter(t=>t.type==='sell').map(t=>[t.no||'',t.date,t.cat,t.investor,t.name,t.qty,t.amount,t.profit,t.buyAmount,t.account]); }
   if (kind === 'profiting'){ head = ['번호','date','투자금','종목명','수익','투자자']; rows = S.profits.map(p=>[p.no||'',p.date,p.invest ?? (p.kind==='매매'?1000:1),p.kind==='매매'?p.name:(p.legacy?p.name:p.kind),p.profit,p.investor]); }
-  if (kind === 'transfering'){ head = ['번호','Date','send','receive','price']; rows = S.moves.filter(m=>m.type!=='val').map(m=>[m.no||'',m.date,m.from?.account||'',m.to?.account||'',m.amount]); }
+  if (kind === 'transfering'){ head = ['번호','Date','send','receive','price']; rows = S.moves.filter(m=>['xfer','in','out'].includes(m.type)).map(m=>[m.no||'',m.date,m.from?.account||'',m.to?.account||'',m.amount]); }
   rows.sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
   const cell = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : v;
   const csv = '\uFEFF' + [head, ...rows].map(r=>r.map(cell).join(',')).join('\r\n');
