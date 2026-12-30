@@ -2498,3 +2498,29 @@ button.ko-tl-ev{cursor:pointer}
 .ko-tl>summary::before{font-size:1rem;line-height:1}
 .ko-tl>summary::before{content:'';flex:0 0 auto;width:7px;height:7px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);margin:0 4px 0 2px}
 .ko-tl[open]>summary::before{transform:rotate(45deg)}
+/* 한국사 학습: 주제별로 읽기 / 연대순으로 보기 (2026-12-30) */
+.ko-mode{margin:8px 0 10px}
+.ko-mode button{font-weight:700}
+.ko-tl-mode{margin:4px 0 6px}
+.ko-tl-mode button{font-size:.9rem}
+.ko-tl-era{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px;padding:6px 10px;border-radius:8px;background:var(--line);position:sticky;top:0;z-index:2}
+.ko-tl-era small{margin-left:auto;color:var(--muted);font-size:.78rem}
+.ko-tl-era+.ko-tl-list{border-top:0;padding-top:4px}
+.ko-tl-c{font-style:normal;font-size:.72rem;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 4px;margin-right:5px;white-space:nowrap}
+.ko-tl-ev.focus{background:rgba(255,200,80,.35);border-radius:8px;box-shadow:0 0 0 2px rgba(220,150,30,.6)}
+.ko-tl-where{border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.ko-tl-where small{color:var(--muted);margin-left:4px}
+/* 나라별로 나란히 */
+.ko-tls{margin-top:4px}
+.ko-tls-head,.ko-tls-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px}
+.ko-tls-head{position:sticky;top:34px;z-index:1;background:var(--panel);padding:4px 0}
+.ko-tls-head b{text-align:center;font-size:.8rem;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:2px}
+.ko-tls-per{font-size:.74rem;color:var(--muted);margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:4px}
+.ko-tls-cell{display:flex;flex-direction:column;gap:3px;min-height:6px}
+.ko-tls-cell .ko-tl-ev{display:block;padding:5px 6px;border-radius:7px;background:var(--bg,rgba(0,0,0,.03));border:1px solid var(--line);font-size:.78rem;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.ko-tls-cell .ko-tl-ev .y{display:block;flex:none;font-size:.72rem}
+.ko-tls-cell .ko-tl-ev .go{display:none}
+.ko-mode button{white-space:nowrap;font-size:.92rem;padding-left:4px;padding-right:4px}
+.ko-tl-sec{position:relative}
+.ko-tl-era{min-height:38px;box-sizing:border-box}
+.ko-tls-head{top:38px}
