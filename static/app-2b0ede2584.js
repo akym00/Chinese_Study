@@ -2314,7 +2314,7 @@ async function stepHsk(st, next) {
         : q.type === 'read'
           ? `<p class="hint">글을 읽고 질문에 답하세요.</p><div class="hanzi hsk-pass">${lines(q.zh)}</div>${cap(q.q)}`
           : q.type === 'reply'
-            ? `<p class="hint">알맞은 대답을 고르세요.</p><div class="hanzi hsk-pass">${lines(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`
+            ? `<p class="hint">알맞은 대답을 고르세요.</p><div class="hanzi hsk-pass hsk-one">${lines(q.zh)}</div><div class="py">${esc(q.py || '')}</div>`
             : q.type === 'order'
               ? `<p class="hint">단어를 알맞게 배열한 문장을 고르세요.</p><div class="hsk-words">${hskOrderWords(x).map((w2) => `<span>${esc(w2)}</span>`).join('')}</div>${q.ko ? `<div class="ko">${esc(q.ko)}</div>` : ''}`
               : q.type === 'error'

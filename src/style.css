@@ -2471,3 +2471,8 @@ body.bi-page { --bg: #f4f2f8; background: linear-gradient(180deg, #fbf4f1 0, #f4
 .ka-hdup { stroke: #2f7d32; stroke-dasharray: 3 3; opacity: .6; } .ka-hddn { stroke: #c0392b; stroke-dasharray: 3 3; opacity: .6; }
 .ka-hdpu { fill: #2f7d32; } .ka-hdpd { fill: #c0392b; }
 .ka-title .ko-hdhelp { width: 18px; height: 18px; font-size: .7rem; }
+
+/* HSK 알맞은 대답(reply): 한 줄 문장 + 병음이라 둘 다 가운데로 (긴 지문 hsk-pass 의 왼쪽 정렬을 덮음, 2026-12-30) */
+.hsk-q .hanzi.hsk-pass.hsk-one{text-align:center!important}
+/* HSK 글 읽기(read): 긴 지문이 왼쪽 정렬이라 그 아래 질문도 왼쪽으로 맞춤 */
+.hsk-q .hanzi.hsk-pass:not(.hsk-one) ~ .hsk-ask{text-align:left}
