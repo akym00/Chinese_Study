@@ -2670,3 +2670,13 @@ body.ko-khaki .ko-pot{padding:16px;gap:12px}
 body.ko-khaki .ko-potbtn{background:linear-gradient(#fffdf7,#f3ecd8);border:1px solid #c3b78f;color:#2b2924;border-radius:14px;box-shadow:0 3px 0 #d6cba7,0 4px 8px rgba(60,50,20,.10)}
 body.ko-khaki .ko-potbtn:hover{border:1px solid #a99c70!important;padding:14px 10px;transform:translateY(-1px);box-shadow:0 4px 0 #d6cba7,0 6px 10px rgba(60,50,20,.14)}
 body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cba7}
+
+/* 복습 카드 진행 점(2026-12-30 사용자 요청): 지난 카드 = 알아요 짙은 청자 · 헷갈려요 황토, 지금 카드 = 청자 고리 */
+.srs-dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:-2px 0 12px}
+.srs-dots i{width:9px;height:9px;border-radius:50%;background:#d9e2dc;flex:none}
+.srs-dots i.ok{background:#2E5446}
+.srs-dots i.no{background:#c99a3e}
+.srs-dots i.c{width:13px;height:13px;background:#fff;box-shadow:inset 0 0 0 3px #5C8474}
+.srs-dots.many{gap:4px}
+.srs-dots.many i{width:7px;height:7px}
+.srs-dots.many i.c{width:11px;height:11px;box-shadow:inset 0 0 0 2.5px #5C8474}
