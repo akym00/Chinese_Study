@@ -2660,3 +2660,7 @@ body.ko-khaki .ko-tl-where:hover{background:linear-gradient(#eef5f3,#dbe9e6)}
 body.ko-khaki .ko-tl-where:active{transform:translateY(3px);box-shadow:0 0 0 #9dbcb6,0 1px 3px rgba(47,93,98,.2)}
 body.ko-khaki .ko-tl-where small{color:var(--act);opacity:.8;font-weight:700}
 body.ko-khaki .ko-read .ko-tl-wp{margin:14px 0 4px}
+/* 연표에서 위치 보기: 더 연하게 (2026-12-30) */
+body.ko-khaki .ko-tl-where{background:linear-gradient(#f4f8f7,#e7f0ee);border-color:#b3ccc7;box-shadow:0 3px 0 #c2d6d2,0 4px 8px rgba(47,93,98,.10)}
+body.ko-khaki .ko-tl-where:hover{background:linear-gradient(#f7faf9,#ebf3f1)}
+body.ko-khaki .ko-tl-where:active{box-shadow:0 0 0 #c2d6d2,0 1px 3px rgba(47,93,98,.12)}
