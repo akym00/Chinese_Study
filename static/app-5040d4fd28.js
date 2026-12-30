@@ -1821,16 +1821,16 @@ function speakRepeat(text, n) {
 }
 function stepSRS(st, next) {
   let i = 0, rep = 1;   // ×N 반복 듣기: 기본 1, 이 복습 카드 레슨 동안 유지
-  const res = [];   // 진행 점: 카드마다 알아요(ok)·헷갈려요(no) 결과 (2026-12-30 사용자 요청)
-  const dotsHTML = () => `<div class="srs-dots${st.cards.length > 24 ? ' many' : ''}" aria-hidden="true">${st.cards.map((_, k) => `<i class="${k < i ? (res[k] ? 'ok' : 'no') : k === i ? 'c' : ''}"></i>`).join('')}</div>`;
+  // 진행 막대(2026-12-30 사용자 요청): 복습 퀴즈와 같은 .qz-prog 막대(지난 카드 먹색 · 지금 카드 인주색 · 오른쪽 N/M)
+  const dotsHTML = () => `<div class="qz-prog" aria-label="${i + 1} / ${st.cards.length}">${st.cards.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'c' : ''}"></i>`).join('')}<b>${i + 1}<small>/${st.cards.length}</small></b></div>`;
   const repHTML = () => `<div class="rep-box"><button type="button" class="rep-btn" id="rep-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="반복 횟수">×${rep}</button>
     <div class="rep-menu" id="rep-menu" role="listbox" hidden>${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="option" data-rep="${k}" class="${k === rep ? 'on' : ''}" aria-selected="${k === rep}">×${k}</button>`).join('')}</div></div>`;
   const show = () => {
     if (i >= st.cards.length) return next();
     const c = st.cards[i];
     app.innerHTML = frame(`
-      <p class="hint">${i + 1} / ${st.cards.length} · 뜻이 기억나는지 먼저 떠올려 보세요.</p>
       ${dotsHTML()}
+      <p class="hint">뜻이 기억나는지 먼저 떠올려 보세요.</p>
       <div class="card big srs-card${c.t === 's' ? ' srs-sent' : ''}">
         ${c.t === 's' ? '<div class="muted small">문장 카드 · 뜻을 떠올리고 소리 내어 읽어 보세요</div>' : ''}
         <div class="hanzi">${esc(c.zh)}</div>
@@ -1857,8 +1857,8 @@ function stepSRS(st, next) {
       rm.querySelectorAll('[data-rep]').forEach((x) => { const on = +x.dataset.rep === rep; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
       close();
     }; });
-    document.getElementById('yes').onclick = () => { repTok++; grade(c, true); res[i] = true; i++; show(); };
-    document.getElementById('no').onclick = () => { repTok++; grade(c, false); res[i] = false; i++; show(); };
+    document.getElementById('yes').onclick = () => { repTok++; grade(c, true); i++; show(); };
+    document.getElementById('no').onclick = () => { repTok++; grade(c, false); i++; show(); };
   };
   show();
 }
