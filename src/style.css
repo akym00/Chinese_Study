@@ -2524,3 +2524,102 @@ button.ko-tl-ev{cursor:pointer}
 .ko-tl-sec{position:relative}
 .ko-tl-era{min-height:38px;box-sizing:border-box}
 .ko-tls-head{top:38px}
+
+/* ===== 한국사 디자인 기준 (2026-12-30) =====
+   색의 역할: 빨강(--brand/--bad) = 앱 이름·급수·오답·경고만 · 먹청(--act) = 선택됨·주요 버튼·누르는 것 · 초록(--good) = 정답·다 읽음
+   글자: 화면 제목 21px · 소제목 18px · 본문 16~17px · 보조 14px(이보다 작게 쓰지 않음)
+   상자: 바탕(한지) 위에 크림색 상자. 목록 1단계 = 큰 카드(시대 색 띠), 항목 = 한 상자 안 번호 목록, 상세 = 읽는 화면
+   시대 색: ko.js KO_ERA_COLOR(--era), 나라 색: KO_LAND_COLOR(--land) */
+body.ko-khaki{
+  --bg:#e6e1c8; --panel:#fbf8ee; --soft:#f2eedf; --line:#ddd5b8; --text:#2b2924; --muted:#6a6452;
+  --act:#2f5d62; --act-soft:#e2ecea; --brand:#b3392f; --good:#4d7c3a; --good-soft:#e3eed9; --bad:#b3392f; --bad-soft:#f6e1dc;
+  --accent:var(--act); --accent-soft:var(--act-soft); --mint:#e9efe6;
+  background:var(--bg); color:var(--text);
+}
+body.ko-khaki header h1, body.ko-khaki header .brand{color:var(--brand)}
+body.ko-khaki .panel{background:transparent;border:0;box-shadow:none;padding-left:2px;padding-right:2px}
+body.ko-khaki h2{font-size:1.32rem;font-weight:800;color:var(--text)}
+body.ko-khaki h3.sub-h{font-size:1.12rem;font-weight:800;margin:22px 0 8px;color:var(--text)}
+body.ko-khaki .hint, body.ko-khaki .muted.small, body.ko-khaki p.small{font-size:.875rem;color:var(--muted)}
+body.ko-khaki .modal{background:var(--panel)}
+body.ko-khaki .modal h4.bad, body.ko-khaki .bad-t{color:var(--bad)}
+body.ko-khaki .modal h4.good{color:var(--good)}
+body.ko-khaki button.primary{background:var(--act);border-color:var(--act);color:#fff;font-weight:700}
+body.ko-khaki .chip.on{background:var(--act-soft);border-color:var(--act);color:var(--act)}
+/* 전환 버튼: 둥근 칸 안에서 고른 쪽만 떠오름 */
+body.ko-khaki .seg{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;display:flex}
+body.ko-khaki .seg button{flex:1;border:0!important;border-radius:9px!important;background:transparent;color:var(--muted);font-weight:700;margin:0!important;padding:9px 6px}
+body.ko-khaki .seg button.on{background:var(--panel);color:var(--act);box-shadow:0 1px 3px rgba(60,50,20,.18)}
+body.ko-khaki .ko-tl-mode{max-width:260px;margin:0 auto 6px}
+body.ko-khaki .ko-tl-mode button{padding:6px 4px;font-size:.875rem}
+/* 뒤로 · 화살표: 내용보다 덜 눈에 띄게 */
+body.ko-khaki .back-btn{background:transparent;border:1px solid var(--line);color:var(--muted)}
+body.ko-khaki .ko-tl-ev .go{color:#a39c84}
+/* 목록 카드 */
+body.ko-khaki .ko-list{gap:10px}
+body.ko-khaki .ko-row{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 12px 13px 16px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(60,50,20,.06)}
+body.ko-khaki .ko-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--era,var(--line))}
+body.ko-khaki .ko-row::after{content:'›';margin-left:auto;padding-left:6px;font-size:1.4rem;line-height:1;color:#a39c84;flex:none}
+body.ko-khaki .ko-row .ko-st.new{display:none}
+body.ko-khaki .ko-row .ko-st.ok{background:var(--good);color:#fff;width:22px;height:22px;font-size:.8rem}
+body.ko-khaki .ko-rt b{font-size:1.06rem;font-weight:800}
+body.ko-khaki .ko-rt small{font-size:.875rem;color:var(--muted)}
+body.ko-khaki .ko-era-row{padding:15px 12px 15px 18px}
+body.ko-khaki .ko-era-row::before{width:6px}
+body.ko-khaki .ko-bar{display:block;height:5px;border-radius:3px;background:var(--soft);margin-top:7px;overflow:hidden}
+body.ko-khaki .ko-bar i{display:block;height:100%;background:var(--era);border-radius:3px}
+/* 항목 목록: 한 상자 안 번호 목록 */
+body.ko-khaki [data-depth="3"] .ko-list{counter-reset:it;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 4px}
+body.ko-khaki [data-depth="3"] .ko-list li+li{border-top:1px solid var(--line)}
+body.ko-khaki [data-depth="3"] .ko-row{border:0;border-radius:0;background:transparent;box-shadow:none;padding:13px 8px}
+body.ko-khaki [data-depth="3"] .ko-row::before{counter-increment:it;content:counter(it);position:static;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--era);font-weight:800;font-size:.85rem;display:grid;place-items:center;flex:none}
+body.ko-khaki [data-depth="3"] .ko-row:has(.ko-st.ok)::before{content:'✓';background:var(--good);color:#fff}
+body.ko-khaki [data-depth="3"] .ko-row .ko-st{display:none}
+/* 위치 표시 */
+body.ko-khaki p.ko-crumb{display:inline-block;font-size:.875rem;font-weight:700;color:var(--era,var(--muted));background:color-mix(in srgb,var(--era,#888) 12%,transparent);border-radius:999px;padding:3px 11px;margin:2px 0 10px}
+/* 상세: 읽는 화면 */
+body.ko-khaki .ko-study p{font-size:1.06rem;line-height:1.85}
+body.ko-khaki .ko-study p.ko-crumb{font-size:.875rem;line-height:1.4}
+body.ko-khaki .ko-sum{background:color-mix(in srgb,var(--era,#888) 9%,var(--panel));border-left:4px solid var(--era,var(--line));border-radius:10px;padding:12px 14px;line-height:1.6!important}
+body.ko-khaki .ko-keys{gap:6px;margin:6px 0 4px;align-items:center}
+body.ko-khaki .ko-keys .chip{font-size:.875rem;padding:3px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+body.ko-khaki .ko-keys-l{font-size:.875rem;font-weight:700;color:var(--muted);margin-right:2px}
+body.ko-khaki .ko-tl-where{background:transparent;border:1px solid var(--act);color:var(--act);font-weight:700;font-size:.9rem}
+body.ko-khaki .ko-tl-where small{color:var(--act);opacity:.75}
+body.ko-khaki .ko-pn{gap:8px;margin-top:22px}
+body.ko-khaki .ko-pn button{flex:1;border-radius:12px;padding:11px 8px;font-size:.92rem;background:transparent;border:1px solid var(--line);color:var(--muted)}
+body.ko-khaki .ko-pn button.primary{background:var(--act);border-color:var(--act);color:#fff;font-weight:700}
+/* 연표 */
+body.ko-khaki .ko-tl-era{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(4px);border-radius:0;border-bottom:2px solid var(--era,var(--line));padding:10px 60px 6px 2px;margin-top:20px}
+body.ko-khaki .ko-tl-era b{color:var(--era,var(--text));font-size:1.08rem}
+body.ko-khaki .ko-tl-list{border-top:0}
+body.ko-khaki .ko-tl-list li{border-left-color:color-mix(in srgb,var(--era,#888) 35%,transparent)}
+body.ko-khaki .ko-tl-list li::before{background:var(--era,var(--act));opacity:1}
+body.ko-khaki .ko-tl-ev .y{color:var(--text);font-weight:800;font-size:.875rem}
+body.ko-khaki .ko-tl-c{color:var(--muted);border-color:var(--line);background:var(--soft)}
+body.ko-khaki .ko-tls-head{background:var(--bg)}
+body.ko-khaki .ko-tls-head b{color:var(--land);border-bottom-color:var(--land)}
+body.ko-khaki .ko-tls-cell .ko-tl-ev{background:var(--panel)}
+body.ko-khaki .ko-tls-cell .ko-tl-ev .y{font-size:.8rem}
+/* 문제 화면 */
+body.ko-khaki .ko-q{color:var(--text)!important;font-size:1.22rem!important;line-height:1.55!important;font-weight:800!important}
+body.ko-khaki .ko-src{background:var(--panel)!important;border-left:4px solid #8a7a5c!important;color:var(--text)!important;font-size:1.06rem!important;border-radius:0 10px 10px 0}
+body.ko-khaki .ko-ch{background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--text)!important;border-radius:12px;font-size:1.02rem}
+body.ko-khaki .ko-ch > span{color:var(--act)!important;font-weight:800}
+body.ko-khaki .ko-ch.right{background:var(--good-soft)!important;border-color:var(--good)!important}
+body.ko-khaki .ko-ch.wrong{background:var(--bad-soft)!important;border-color:var(--bad)!important}
+body.ko-khaki .ko-hint{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--muted)!important}
+body.ko-khaki .ko-top .chip, body.ko-khaki .ko-mis{background:var(--panel);border-color:var(--line)}
+/* 홈 */
+body.ko-khaki .kh-grade b{background:var(--panel);border-color:var(--line);color:var(--brand)}
+body.ko-khaki .kh-box{background:var(--panel);border-color:var(--line);border-radius:14px;padding:10px}
+body.ko-khaki .kh-box span{font-size:.875rem;color:var(--muted)}
+body.ko-khaki .kh-box strong{color:var(--text)}
+body.ko-khaki .kh-go{background:var(--act);color:#fff;border-radius:14px}
+body.ko-khaki .kh-crest{box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--line)}
+/* 아래 메뉴 */
+body.navbot.ko-khaki header nav button.on{color:var(--act)}
+body.navbot.ko-khaki header nav button.on::after{background:var(--act)}
+/* 분석·유형별 연습도 같은 기준 */
+body.ko-khaki .ka{--k-bg:var(--bg);--k-card:var(--panel);--k-line:var(--line);--k-tx:var(--text);--k-mu:var(--muted);--k-n:var(--act);--k-ok:var(--good);--k-hi:var(--good);--k-lo:var(--bad)}
+body.ko-khaki .ko-mislabel{color:var(--act);font-size:1.12rem;font-weight:800}
