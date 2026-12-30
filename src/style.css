@@ -2648,3 +2648,15 @@ body.ko-khaki .ko-read .ko-keys .chip{background:var(--soft);border-color:var(--
 body.ko-khaki .ko-read .ko-tl-wp{margin:10px 0 0}
 body.ko-khaki .ko-study .ko-list{margin-top:6px}
 body.ko-khaki .ko-intro p{margin:0;line-height:1.75}
+/* 학습 항목 화면 C안(2026-12-30): 요약 = 시대색 상자, 본문 = 흰 상자 하나, 핵심어·연표 버튼 = 바탕 위 */
+body.ko-khaki .ko-read:not(.ko-intro){background:transparent;border:0;box-shadow:none;padding:0}
+body.ko-khaki .ko-body{background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 1px 3px rgba(60,50,20,.08);padding:14px 16px;margin:12px 0 0}
+body.ko-khaki .ko-body p{margin:0 0 10px}
+body.ko-khaki .ko-body p:last-child{margin:0}
+body.ko-khaki .ko-read .ko-keys{border-top:0;padding-top:0;margin-top:14px}
+/* 연표에서 위치 보기: 먹청 계열의 입체 버튼 */
+body.ko-khaki .ko-tl-where{background:linear-gradient(#e9f1ef,#d6e5e2);border:1px solid #8fb1ab;color:var(--act);font-weight:800;border-radius:999px;padding:8px 16px;box-shadow:0 3px 0 #9dbcb6,0 4px 8px rgba(47,93,98,.18);transform:translateY(0);transition:transform .08s ease,box-shadow .08s ease}
+body.ko-khaki .ko-tl-where:hover{background:linear-gradient(#eef5f3,#dbe9e6)}
+body.ko-khaki .ko-tl-where:active{transform:translateY(3px);box-shadow:0 0 0 #9dbcb6,0 1px 3px rgba(47,93,98,.2)}
+body.ko-khaki .ko-tl-where small{color:var(--act);opacity:.8;font-weight:700}
+body.ko-khaki .ko-read .ko-tl-wp{margin:14px 0 4px}
