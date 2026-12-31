@@ -2675,20 +2675,17 @@ body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cb
 /* 한국사 SVG 도식(viewBox 360 폭, 글자 14~22): 넓은 화면에서 2.5배로 커져 글자가 문제보다 훨씬 크던 것 → 폭 400px 까지만(2026-12-31). 지명 18 ≈ 20px, 작은 글 14 ≈ 15.5px */
 .ko-fig img[src^="data:image/svg"] { width: 100%; max-width: 400px; }
 
-/* 매일 성경 읽기표: 읽은 날 책장(2026-12-31). 선반 = 한 주, 책 = 읽은 일차. 책 색 = 묶음 색(--lc), 성경 책이 바뀔 때마다 짙게/옅게 번갈아 */
-.bs-wrap{padding:12px 14px 4px;display:grid;gap:10px}
-.bs-row{display:flex;align-items:flex-end;gap:10px}
-.bs-wk{flex:none;width:34px;font-size:.72rem;font-weight:700;color:var(--muted);text-align:right;padding-bottom:9px}
-.bs-books{flex:1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:3px;padding:0 8px 7px;min-height:69px;position:relative}
-.bs-books::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;border-radius:2px;background:linear-gradient(#a57c4f,#86613a);box-shadow:0 3px 0 #6a4b2a,0 6px 6px -2px rgba(60,40,15,.3)}
-.bs-bk{position:relative;width:34px;height:54px;padding:0;border:0;border-radius:4px 4px 1px 1px;cursor:pointer;color:#fff;font:inherit;
-  background:linear-gradient(90deg,rgba(255,255,255,.28) 0 3px,transparent 3px 26px,rgba(0,0,0,.18) 26px),var(--lc);
-  box-shadow:inset 0 -9px 0 rgba(0,0,0,.14),inset 0 7px 0 rgba(255,255,255,.12),1px 0 0 rgba(0,0,0,.12);transition:transform .15s}
-.bs-bk.b0{filter:brightness(1.12) saturate(.85)}
-.bs-bk:nth-child(3n+2){height:58px}.bs-bk:nth-child(4n+3){height:51px}
-.bs-bk b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-size:.82rem;font-weight:800;text-shadow:0 1px 1px rgba(0,0,0,.3)}
-.bs-bk::before{content:"";position:absolute;left:5px;right:5px;top:8px;height:2px;background:rgba(255,255,255,.45);border-radius:1px}
-.bs-bk:hover,.bs-bk.tip{transform:translateY(-6px)}
-.bs-bk[data-tip]:hover::after,.bs-bk.tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5;
-  background:#3b2a18;color:#fff;font-size:.78rem;font-weight:600;padding:5px 9px;border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.25);pointer-events:none}
+/* 매일 성경 읽기표: 읽은 날 = 한 줄에 한 주(6칸) 날씬한 직사각형(2026-12-31 사용자 요청: 책장은 둔해 보여 평평하고 심플하게).
+   칸 색 = 묶음 색(--lc), 성경 책이 바뀔 때마다 짙게/옅게 번갈아. 마우스·누름 때만 살짝 떠오르며 이름표 */
+.bs-wrap{padding:14px 12px 6px;display:grid;gap:6px;justify-content:center}
+.bs-row{display:flex;align-items:center;gap:8px}
+.bs-wk{flex:none;width:30px;font-size:.7rem;font-weight:600;color:var(--muted);text-align:right}
+.bs-books{display:grid;grid-template-columns:repeat(6,minmax(34px,52px));gap:5px}
+.bs-bk{position:relative;height:26px;padding:0;border:0;border-radius:5px;cursor:pointer;background:var(--lc);color:#fff;font:inherit;font-size:.78rem;font-weight:700;
+  transition:transform .15s,box-shadow .15s}
+.bs-bk.b0{opacity:.72}
+.bs-bk b{font-weight:700}
+.bs-bk:hover,.bs-bk.tip{transform:translateY(-2px);box-shadow:0 3px 6px rgba(0,0,0,.22);opacity:1}
+.bs-bk[data-tip]:hover::after,.bs-bk.tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5;
+  background:#3b2a18;color:#fff;font-size:.76rem;font-weight:600;padding:5px 9px;border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.25);pointer-events:none}
 .bs-end{margin:6px 0 12px}
