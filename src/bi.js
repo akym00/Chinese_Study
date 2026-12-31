@@ -238,13 +238,18 @@ function renderBiRoadmap() {
     const days = biSecDays(i), done = days.filter(biIsDone).length, pct = Math.round((done / days.length) * 100), open = biOpen.has(i);
     let path = '';
     if (open) {
-      const rows = days.map((n, k) => {
+      // 읽은 날 = 주차별 책장(2026-12-31 사용자 요청): 한 칸(선반) = 한 주, 읽은 일차마다 책 한 권(일차 숫자), 책마다 성경 책이 바뀌면 색 농도가 바뀐다.
+      // 마우스를 올리면 「13일차 · 창세기 43-45장」, 휴대폰은 첫 번째 누름에 그 글, 두 번째 누름에 본문. 아직 안 읽은 날만 아래 지그재그 길로.
+      const doneDays = days.filter(biIsDone), todo = days.filter((n) => !biIsDone(n));
+      const wks = []; doneDays.forEach((n) => { const w = biWeek(n); let g = wks[wks.length - 1]; if (!g || g.w !== w) wks.push((g = { w, ds: [] })); g.ds.push(n); });
+      const shelf = wks.length ? `<div class="bs-wrap">${wks.map((g) => `<div class="bs-row"><span class="bs-wk">${g.w}주</span><div class="bs-books">${g.ds.map((n) => `<button type="button" class="bs-bk b${BI_PLAN[n - 1][0] % 2}" data-bi="open:${n}" data-tip="${n}일차 · ${esc(biRef(n))}" aria-label="${n}일차 ${esc(biRef(n))} (읽음)"><b>${n}</b></button>`).join('')}</div></div>`).join('')}</div>` : '';
+      const rows = todo.map((n, k) => {
         const x = 0.5 + 0.36 * Math.sin(k * 0.95), st = biIsDone(n) ? 'done' : n === cur ? 'now' : 'next', left = x < 0.5;
         const label = `<span class="rm-lb${left ? '' : ' r'}" style="${left ? `left:calc(${x} * (100% - 56px) + 64px)` : `right:calc(${1 - x} * (100% - 56px) + 64px)`}"><b>${n}일차</b>${esc(biRef(n))}</span>`;
         const rest = biDayOfWeek(n) === 6 ? `<div class="bi-rest">🕊️ ${biWeek(n)}주차 쉼</div>` : '';
         return `<div class="rm-row"><button type="button" class="rm-n ${st}" data-bi="open:${n}" style="left:calc(${x} * (100% - 56px))" aria-label="${n}일차 ${esc(biRef(n))}">${st === 'done' ? '✓' : n}</button>${label}</div>${rest}`;
       });
-      path = `<div class="rm-path">${rows.join('')}<div class="rm-end">🏁 ${esc(name)} 다 읽기</div></div>`;
+      path = `${shelf}${rows.length ? `<div class="rm-path">${rows.join('')}<div class="rm-end">🏁 ${esc(name)} 다 읽기</div></div>` : `<div class="rm-end bs-end">🏁 ${esc(name)} 다 읽었어요!</div>`}`;
     }
     return `<section class="rm-ch${i === curSec ? ' cur' : ''}" style="--lc:${BI_COLORS[i]};--lt:${BI_COLORS[i]}22">
       <button type="button" class="rm-hd" data-bi="sec:${i}" aria-expanded="${open}">
@@ -254,7 +259,7 @@ function renderBiRoadmap() {
       </button>${path}</section>`;
   }).join('');
   app.innerHTML = `<section class="panel rm-top"><h2>1년 읽기표 <small>(${Math.min(cur, BI_DAYS)} / ${BI_DAYS}일차)</small></h2>
-    <p class="hint">묶음을 눌러 펼치고, 동그라미를 누르면 그날 말씀을 열어요. 6일마다 하루(일요일)는 쉬어요.</p></section>${chapters}`;
+    <p class="hint">묶음을 눌러 펼치고, 동그라미를 누르면 그날 말씀을 열어요. 읽은 날은 주차별 책장에 한 권씩 꽂혀요(책을 누르면 다시 볼 수 있어요). 6일마다 하루(일요일)는 쉬어요.</p></section>${chapters}`;
   const nowEl = app.querySelector('.rm-n.now'); if (nowEl) setTimeout(() => nowEl.scrollIntoView({ block: 'center' }), 80);
 }
 
@@ -386,6 +391,9 @@ function renderBiAnalysis() {
 // ---- 클릭 ----
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-bi]'); if (!el || curSubject() !== 'bi') return;
+  if (el.classList.contains('bs-bk') && matchMedia('(hover: none)').matches && !el.classList.contains('tip')) {   // 휴대폰: 첫 누름은 이름표만
+    app.querySelectorAll('.bs-bk.tip').forEach((x) => x.classList.remove('tip')); el.classList.add('tip'); return;
+  }
   const [k, v] = el.dataset.bi.split(':');
   if (k === 'notes') return renderBiNotes();
   if (k === 'recs') return go('birec');
