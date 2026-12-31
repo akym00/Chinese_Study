@@ -145,12 +145,12 @@ function readProfileFields() {
 const rankCol = (sj) => (sj === 'zh' ? 'public' : `subjrank/${sj}/members`);
 const statBox = (v, t) => `<div class="stat"><b>${v}</b>${t}</div>`;
 function koCloudSummary() {
-  const k = koSummary();
-  return { solved: k.solved, correct: k.correct, rate: k.tried ? Math.round(((k.first ?? k.correct) / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 0 };
+  const k = koSummary();   // 푼 문제 = 문제 수, 정답 = 처음 풀 때 맞힌 문제(2026-12-31: 푼 횟수·지금 맞힌 상태를 섞어 218·166 처럼 보이던 것 → 분석 「누적」과 같은 기준)
+  return { solved: k.tried, correct: k.first, rate: k.tried ? Math.round(((k.first ?? k.correct) / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 0 };
 }
 function tpCloudSummary() {
-  const k = tpSummary();
-  return { solved: k.solved, correct: k.correct, rate: k.tried ? Math.round(((k.first ?? k.correct) / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 1 };
+  const k = tpSummary();   // 푼 문제 = 문제 수, 정답 = 처음 풀 때 맞힌 문제(2026-12-31: 푼 횟수·지금 맞힌 상태를 섞어 218·166 처럼 보이던 것 → 분석 「누적」과 같은 기준)
+  return { solved: k.tried, correct: k.first, rate: k.tried ? Math.round(((k.first ?? k.correct) / k.tried) * 100) : null, explained: k.unlocked.length, lvl: k.level || 1 };
 }
 const SUBJ_ADAPTER = {
   zh: {

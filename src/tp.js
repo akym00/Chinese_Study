@@ -110,7 +110,7 @@ function tpHomeExtra() {
     <p class="muted small ko-lvdesc">${esc(tpLv(my).desc)}</p>
     <p class="muted small ko-lvnext">${nl ? `다음 ${esc(tpLvFull(nextG))}: 맞힌 문제 ${tpOkAll()}/${tpNeedFor(nextG)}개 (전체 ${TP_QUESTIONS.length}문제의 ${nextG - 1}/6)` : '최고 급수(6급)에 올랐어요!'}</p></div>`;
   return `<section class="panel"><h2>내 한국어</h2>${lvHtml}
-    <div class="stats-row"><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>첫 도전 정답률</div></div>
+    <div class="stats-row"><div class="stat"><b>${sm.tried}</b>푼 문제</div><div class="stat"><b>${sm.first}</b>정답</div><div class="stat"><b>${rate}</b>첫 도전 정답률</div></div>
     ${wn ? `<p class="hint">오답 노트 <button type="button" class="chip" data-tp="wrong:1">틀린 문제 ${wn}개 다시 풀기</button></p>` : ''}
     ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-tp="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘유형별 연습’의 ‘묶음별 보기’에서 영역·문법·주제·유형별로 묶어 심화학습을 할 수 있어요.</p>'}
   </section>`;

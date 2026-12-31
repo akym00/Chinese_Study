@@ -196,7 +196,7 @@ function renderKoHome() {
     <div class="kh-stats">
       <div class="kh-box"><span>총 문제 수</span><strong>${KO_QUESTIONS.length}</strong></div>
       <div class="kh-row"><div class="kh-box"><span>회원 수</span><strong id="kh-mem">-</strong></div><div class="kh-box"><span>전체 평균 정답률</span><strong id="kh-avg">-</strong></div></div>
-      <div class="kh-row"><div class="kh-box"><span>내가 푼 문제 수</span><strong>${sm.tried}</strong></div><div class="kh-box"><span>내 정답률</span><strong>${sm.correct}(${rate == null ? '-' : rate + '%'})</strong></div></div>
+      <div class="kh-row"><div class="kh-box"><span>내가 푼 문제 수</span><strong>${sm.tried}</strong></div><div class="kh-box"><span>내 정답률</span><strong>${sm.first}(${rate == null ? '-' : rate + '%'})</strong></div></div>
       <button type="button" class="kh-go" id="kh-go">문제 풀기</button>
       ${koPushHtml()}
     </div><div class="kh-sp"></div></section>`;
@@ -250,7 +250,7 @@ function koHomeExtra() {
     <p class="muted small ko-lvnext">${nl ? `다음 ${esc(koLvFull(nextG))}: 맞힌 문제 ${koOkAll()}/${koNeedFor(nextG)}개 (전체 ${KO_QUESTIONS.length}문제의 ${6 - nextG}/6)` : '최고 급수에 올랐어요!'}</p>
     ${(() => { const h = koHandi(); return `<p class="small ko-hdline">🎯 핸디 <b>${h.pts}</b> <span class="ko-hdar ${h.sh > 0 ? 'up' : h.sh < 0 ? 'dn' : ''}">${koHdArrow(h.sh)}</span> · 다음 문제는 <b>${h.target}급</b> 중심 <button type="button" class="ko-hdhelp" data-ko="hdhelp" aria-label="핸디 설명">?</button></p>`; })()}</div>`;
   return `<section class="panel"><h2>내 한국사</h2>${lvHtml}
-    <div class="stats-row"><div class="stat"><b>${sm.solved}</b>푼 문제</div><div class="stat"><b>${sm.correct}</b>정답</div><div class="stat"><b>${rate}</b>첫 도전 정답률</div></div>
+    <div class="stats-row"><div class="stat"><b>${sm.tried}</b>푼 문제</div><div class="stat"><b>${sm.first}</b>정답</div><div class="stat"><b>${rate}</b>첫 도전 정답률</div></div>
     ${wn ? `<p class="hint">오답 노트 <button type="button" class="chip" data-ko="wrong:1">틀린 문제 ${wn}개 다시 풀기</button></p>` : ''}
     ${weak ? `<p class="hint">다시 볼 곳 추천: <button type="button" class="chip" data-ko="cell:${weak.axis.id}|${esc(weak.tag)}">${esc(weak.axis.name.replace('별', ''))} · ${esc(weak.tag)}</button> (틀린 문제 ${weak.st.bad}개)</p>` : '<p class="hint">‘유형별 연습’의 ‘묶음별 보기’에서 시대·인물·제도·세계사별로 묶어 심화학습을 할 수 있어요.</p>'}
   </section>`;
