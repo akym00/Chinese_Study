@@ -266,9 +266,9 @@
   "dialogue": [
     {
       "sp": "A",
-      "zh": "金敏，你去过中国吗？",
-      "py": "Jīn Mǐn, nǐ qùguo Zhōngguó ma?",
-      "ko": "김민, 중국에 가 본 적 있어요?"
+      "zh": "金英万，你去过中国吗？",
+      "py": "Jīn Yīngwàn, nǐ qùguo Zhōngguó ma?",
+      "ko": "김영만, 중국에 가 본 적 있어요?"
     },
     {
       "sp": "B",

@@ -1138,8 +1138,8 @@
    "id": "h23-w21-03",
    "w": 21,
    "type": "dialog",
-   "zh": "A：您好，我要办入住，我叫金敏。\nB：请给我看一下您的身份证。\nA：好的，请问早餐几点开始？\nB：早餐七点以后开始。",
-   "py": "A：Nín hǎo, wǒ yào bàn rùzhù, wǒ jiào Jīn Mǐn.\nB：Qǐng gěi wǒ kàn yíxià nín de shēnfènzhèng.\nA：Hǎo de, qǐngwèn zǎocān jǐ diǎn kāishǐ?\nB：Zǎocān qī diǎn yǐhòu kāishǐ.",
+   "zh": "A：您好，我要办入住，我叫金英万。\nB：请给我看一下您的身份证。\nA：好的，请问早餐几点开始？\nB：早餐七点以后开始。",
+   "py": "A：Nín hǎo, wǒ yào bàn rùzhù, wǒ jiào Jīn Yīngwàn.\nB：Qǐng gěi wǒ kàn yíxià nín de shēnfènzhèng.\nA：Hǎo de, qǐngwèn zǎocān jǐ diǎn kāishǐ?\nB：Zǎocān qī diǎn yǐhòu kāishǐ.",
    "q": "아침 식사는 언제 시작하나요?",
    "opts": [
     "7시 이후에 시작해요.",

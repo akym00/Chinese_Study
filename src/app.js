@@ -3141,7 +3141,7 @@ const BUILD_QUESTIONS = 10;   // 한 번에 푸는 문제 수
 const BUILD_DISTRACTORS = 2;  // 정답 단어 외에 섞어 넣는 '함정' 단어 수 (0이면 정답 단어만 나열)
 const BUILD_MIN = 3;          // 단어가 이보다 적은 문장은 문제로 쓰지 않음
 const BUILD_MAX = 12;         // 단어가 이보다 많은 문장도 제외
-const EXTRA_WORDS = ['金敏', '王明']; // 단어장에는 없지만 한 덩어리로 다룰 말(이름 등)
+const EXTRA_WORDS = ['金英万', '王明']; // 단어장에는 없지만 한 덩어리로 다룰 말(이름 등)
 const NUMERAL = /^[零一二三四五六七八九十百]+$/;
 const PUNCT = /[，。！？、：；,.!?:;\s]+/;
 
