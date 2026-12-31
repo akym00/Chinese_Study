@@ -2677,7 +2677,7 @@ body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cb
 
 /* 매일 성경 읽기표: 읽은 날 = 한 줄에 한 주(6칸) 날씬한 직사각형(2026-12-31 사용자 요청: 책장은 둔해 보여 평평하고 심플하게).
    칸 색 = 묶음 색(--lc), 성경 책이 바뀔 때마다 짙게/옅게 번갈아. 마우스·누름 때만 살짝 떠오르며 이름표 */
-.bs-wrap{padding:14px 12px 6px;display:grid;gap:6px;justify-content:center}
+.bs-wrap{padding:14px 12px 22px;display:grid;gap:6px;justify-content:center}
 .bs-row{display:flex;align-items:center;gap:8px}
 .bs-wk{flex:none;width:30px;font-size:.7rem;font-weight:600;color:var(--muted);text-align:right}
 .bs-books{display:grid;grid-template-columns:repeat(6,minmax(34px,84px));gap:6px}
@@ -2690,4 +2690,4 @@ body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cb
   background:#3b2a18;color:#fff;font-size:.76rem;font-weight:600;padding:5px 9px;border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.25);pointer-events:none}
 .bs-end{margin:6px 0 12px}
 /* 휴대폰: 「N주」를 왼쪽으로, 칸 높이 26→22px(약 15%) · PC 는 칸 폭 84px 까지 넓혀 좌우 공백을 줄임(2026-12-31) */
-@media (max-width:600px){.bs-wrap{padding:12px 8px 4px 2px;gap:5px}.bs-row{gap:5px}.bs-wk{width:24px}.bs-books{gap:5px}.bs-bk{height:22px;font-size:.74rem}}
+@media (max-width:600px){.bs-wrap{padding:12px 8px 18px 2px;gap:5px}.bs-row{gap:5px}.bs-wk{width:24px}.bs-books{gap:5px}.bs-bk{height:22px;font-size:.74rem}}
