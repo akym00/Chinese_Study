@@ -4605,8 +4605,10 @@ function kaBuckets() {
 function kaQAgg() {   // 전체: 문제별 누적(이 탭 이전 기록 포함)에서 계산 — 문제 단위
   const q = (S.ko && S.ko.q) || {}, a = kaEmpty();
   Object.entries(q).forEach(([id, r]) => { const Q = koById(id); if (!Q || !(r.tries > 0)) return;
-    a.n++; if (r.ok) a.ok++; a.f++; if (r.firstOk) a.fo++;
-    const put = (g, k) => { if (k == null) return; const x = (a[g][k] = a[g][k] || [0, 0]); x[0]++; if (r.ok) x[1]++; };
+    // 정답·오답은 처음 풀었을 때 기준(2026-12-31: 지금 상태 r.ok 로 세면 다시 풀어 맞힌 문제까지 정답이 되어 164/166 = 99% 처럼 부풀었다)
+    a.n++; if (r.firstOk) a.ok++; a.f++; if (r.firstOk) a.fo++;
+    if (!r.firstOk && r.ok) a.re = (a.re || 0) + 1; if (!r.ok) a.left = (a.left || 0) + 1;
+    const put = (g, k) => { if (k == null) return; const x = (a[g][k] = a[g][k] || [0, 0]); x[0]++; if (r.firstOk) x[1]++; };
     put('lv', Q.level); put('era', Q.era); put('sys', Q.system); });
   return a;
 }
@@ -4707,7 +4709,7 @@ function renderKoAnalysis() {
   const sel = Math.min(selRaw, bs.length - 1), whole = kaP !== 'today' && kaP !== 'all' && sel < 0;
   const todayAgg = kaSum([D[t]]), allDays = kaSum(Object.values(D));
   const pName = { week: '최근 7일', month: '최근 12개월', year: '전 기간' }[kaP];
-  const main = kaP === 'today' ? todayAgg : kaP === 'all' ? { ...allDays, ...(() => { const q = kaQAgg(); return { n: q.n, ok: q.ok, f: q.f, fo: q.fo, lv: q.lv, era: q.era, sys: q.sys }; })() } : whole ? kaSum(bs.map((b) => b.a)) : bs[sel].a;
+  const main = kaP === 'today' ? todayAgg : kaP === 'all' ? { ...allDays, ...(() => { const q = kaQAgg(); return { n: q.n, ok: q.ok, f: q.f, fo: q.fo, re: q.re || 0, left: q.left || 0, lv: q.lv, era: q.era, sys: q.sys }; })() } : whole ? kaSum(bs.map((b) => b.a)) : bs[sel].a;
   const label = kaP === 'today' ? '오늘' : kaP === 'all' ? '누적(문제 단위)' : whole ? `${pName} 합계` : bs[sel].full;
   const goal = (S.ko && S.ko.goal) || 10, gp = Math.min(100, Math.round((todayAgg.n / goal) * 100));
   const rate = kaPct(main.ok, main.n), first = kaPct(main.fo, main.f), st = kaStreaks();
@@ -4748,8 +4750,8 @@ function renderKoAnalysis() {
         <div class="ka-kpi"><small>오답</small><b class="ka-t-lo">${main.n - main.ok}</b></div>
         ${kaRing(rate, rate == null ? '-' : rate + '%', '정답률', rate == null ? '기록 없음' : rate >= 80 ? '합격권' : rate >= 60 ? '조금만 더' : '복습 필요')}
       </div>
-      <div class="ka-sub"><span>첫 시도 정답률 <b>${first == null ? '-' : first + '%'}</b></span><span>${BAM.icon} 얻은 밤부 <b>${main.bam}</b></span><span>💡 힌트 <b>${main.hint}</b></span>${main.tn ? `<span>⏱ 평균 풀이 <b>${Math.round(main.tt / main.tn)}초</b></span><span>⌛ 시간 초과 <b>${main.ot}회</b></span>` : ''}${main.m ? `<span>🏅 미션 <b>${main.m}</b>(만점 ${main.mp})</span>` : ''}</div>
-      ${kaP === 'all' ? '<p class="ka-note">※ 누적은 나의 처음부터 지금까지 푼 문제를 문제 단위로 센 값이에요(같은 문제를 여러 번 풀어도 1개, 분석 탭이 생기기 전 기록 포함).</p>' : ''}
+      <div class="ka-sub">${kaP === 'all' ? `<span>🔁 다시 풀어 맞힘 <b>${main.re}</b></span><span>📕 오답 노트에 남음 <b>${main.left}</b></span>` : `<span>첫 시도 정답률 <b>${first == null ? '-' : first + '%'}</b></span>`}<span>${BAM.icon} 얻은 밤부 <b>${main.bam}</b></span><span>💡 힌트 <b>${main.hint}</b></span>${main.tn ? `<span>⏱ 평균 풀이 <b>${Math.round(main.tt / main.tn)}초</b></span><span>⌛ 시간 초과 <b>${main.ot}회</b></span>` : ''}${main.m ? `<span>🏅 미션 <b>${main.m}</b>(만점 ${main.mp})</span>` : ''}</div>
+      ${kaP === 'all' ? '<p class="ka-note">※ 누적은 나의 처음부터 지금까지 푼 문제를 문제 단위로 센 값이에요(같은 문제를 여러 번 풀어도 1개, 분석 탭이 생기기 전 기록 포함). 정답·오답은 처음 풀었을 때 기준이에요.</p>' : ''}
     </section>
     <section class="panel ka-card"><div class="ka-title"><b>🎯 오늘의 목표</b><small>오늘 기준 · 하루 ${goal}문제</small></div>
       <div class="ka-goal"><div class="ka-gbar"><i style="width:${gp}%"></i></div><b>${todayAgg.n} / ${goal}</b></div>
