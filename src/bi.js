@@ -1,5 +1,5 @@
 /* ============ 매일 성경 (bi) ============
-   1년 1독: 성경 순서, 주 6일 × 52주 = 312일, 일요일은 쉼. 본문은 개역한글(1961, 저작권·이용 조건 확인 전).
+   1년 1독: 성경 순서, 주 6일 × 52주 = 312일, 일요일은 쉼. 본문은 개역한글판(1961, 대한성서공회). 저작재산권은 2011-12-31 소멸(대한성서공회 안내), 성명 표시·본문 그대로 유지는 지킨다.
    화면: 홈(진척·오늘 읽을 말씀) / 읽기표(묶음별 일차 지도) / 기록(인상 구절) / 분석 / 내 정보
    데이터: bi-data.js(BI_BOOKS·BI_ABBR·BI_SECTIONS·BI_PLAN), 일차 본문은 bible/dNNN.json 을 열 때 받는다.
    기록: S.bi = { done: { 일차: 'YYYY-MM-DD' }, fs: 글자 크기 단계 }  →  서버 private/{uid}.state.biread, events(kind: bi) */
@@ -220,7 +220,7 @@ function renderBiHome() {
     ${typeof biEraLineHTML === 'function' && cur <= BI_DAYS ? biEraLineHTML() : ''}
     <div class="stats-row bi-stats"><div class="stat"><b>${sm.streak}</b>연속 읽은 날</div><div class="stat"><b>${sm.chapters}</b>읽은 장 <small>/ 1,189</small></div><div class="stat"><b>${sm.books}</b>다 읽은 책 <small>/ 66</small></div></div>
     <div class="bi-testa"><div><span>구약</span><i><em style="width:${sm.ot}%"></em></i><b>${sm.ot}%</b></div><div><span>신약</span><i><em style="width:${sm.nt}%"></em></i><b>${sm.nt}%</b></div></div>
-    <p class="muted small bi-note">주 6일 읽고 일요일은 쉬어요. 하루 분량은 글자 수로 고르게 나눴어요(평균 약 16분). 본문: 개역한글(1961).</p>
+    <p class="muted small bi-note">주 6일 읽고 일요일은 쉬어요. 하루 분량은 글자 수로 고르게 나눴어요(평균 약 16분). 본문: 성경전서 개역한글판(1961) · 대한성서공회.</p>
     ${typeof pushHomeHtml === 'function' ? pushHomeHtml('bi', 'bi-push') : ''}
   </section>`;
   if (typeof pushWire === 'function') { pushWire(app); pushRefresh('bi'); }
@@ -512,7 +512,7 @@ document.addEventListener('selectionchange', () => { clearTimeout(biSelT); biSel
 ['touchend', 'mouseup'].forEach((t) => document.addEventListener(t, () => { clearTimeout(biSelT); biSelT = setTimeout(biSelCheck, 350); }));
 
 function biShareText(x) {
-  return `“${x.quote}”\n— ${x.ref} (개역한글)${x.memo ? `\n\n${x.memo}` : ''}`;
+  return `“${x.quote}”\n— ${x.ref} (개역한글판, 대한성서공회)${x.memo ? `\n\n${x.memo}` : ''}`;
 }
 async function biShare(x) {
   const text = biShareText(x);
