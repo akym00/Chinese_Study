@@ -943,14 +943,14 @@ function vcChars(it) {
   const zc = [...it.zh].filter((c) => /[一-鿿]/.test(c));
   return zc.length > 1 && zc[zc.length - 1] === '儿' && !pySyllables(it.py, zc.length) && pySyllables(it.py, zc.length - 1) ? zc.slice(0, -1) : zc;
 }
-// 말할 때의 성조(변조 반영): 3성+3성 → 앞은 2성, 不·一 + 4성 → 2성, 一 + 1·2·3성 → 4성
+// 말할 때의 성조(변조 반영): 3성+3성 → 앞은 2성, 不 + 4성 → 2성 (一 은 자료 병음에 변조가 적혀 있음)
 function vcExpectTones(zhChars, syl) {
   const t = syl.map((s) => s.tone);
   for (let i = 0; i < t.length - 1; i++) {
     if (syl[i].brk) continue;
     if (t[i] === 3 && t[i + 1] === 3) t[i] = 2;
     if (zhChars[i] === '不' && t[i] === 4 && t[i + 1] === 4) t[i] = 2;
-    if (zhChars[i] === '一' && t[i] === 1 && t[i + 1] >= 1 && t[i + 1] <= 4) t[i] = t[i + 1] === 4 ? 2 : 4;
+    // 一 변조는 자료의 병음에 이미 적혀 있다(yìqǐ, yíxià). 그대로 yī 라면 번호(yāo)·서수(第一, 一楼)·수(十一)처럼 바뀌지 않는 자리라 손대지 않는다(2026-12-31: 一一九·第一次를 4성·2성으로 안내하던 것)
   }
   return t;
 }
