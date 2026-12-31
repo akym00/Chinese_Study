@@ -994,6 +994,7 @@ function vcPitch(buf) {
     else if (ok.length) { const r = g[i] / mid5(ok); if (r > 0.44 && r < 0.56) g[i] *= 2; else if (r > 1.8 && r < 2.25) g[i] /= 2; }
     ok.push(g[i]); run.push(g[i]);
   }
+  g.rms = rms.map((v) => v / top);   // 소리 크기(0~1): 글자 경계 찾기에 쓴다
   return g;
 }
 // Hz → 반음(그 사람의 가운데 음 = 0). 옥타브 튐·짧은 조각을 정리하고, 소리 난 구간만 남긴다
@@ -1011,7 +1012,8 @@ function vcContour(hz) {
   }
   const a = st.findIndex((v) => !isNaN(v)); let b = st.length - 1; while (b >= 0 && isNaN(st[b])) b--;
   if (a < 0 || b - a < 4) return null;
-  return st.slice(a, b + 1);
+  const out = st.slice(a, b + 1); if (hz.rms) out.rms = hz.rms.slice(a, b + 1);
+  return out;
 }
 // 소리 없는 틈(자음·쉼)에 든 점인지: 다시 뽑은 m 점마다 true/false. 틈을 이은 선은 음절 모양을 말할 때 빼려고(2026-12-30)
 const vcGapMask = (c, m) => [...Array(m)].map((_, q) => { const p = (q / (m - 1)) * (c.length - 1), i0 = Math.floor(p), i1 = Math.ceil(p); return isNaN(c[i0]) || isNaN(c[i1]); });
@@ -1045,25 +1047,39 @@ function vcAlign(a, b) {
   }
   return { dist: sum / steps, path, A, B };
 }
-// 음절 나누기(원음): 소리가 끊긴 곳(자음)을 경계로 쓰고, 모자라면 긴 구간을 반으로. 경계는 0~1 비율
+// 음절 나누기(원음): 소리가 끊긴 곳(자음)을 경계로 쓰고, 모자라면 긴 구간 가운데쯤에서 소리가 가장 약해지는 곳(음절 사이 골)을 찾는다.
+// 골이 뚜렷하지 않으면 반으로(2026-12-31: 一样처럼 끊김 없이 이어지는 말에서 경계가 옆 글자로 밀리던 것). 경계는 0~1 비율
 function vcSegments(c, n) {
-  const L = c.length, gaps = [];
+  const L = c.length, gaps = [], E = c.rms && c.rms.length === L ? c.rms.map((_, i) => { const w = c.rms.slice(Math.max(0, i - 2), i + 3); return w.reduce((x, y) => x + y, 0) / w.length; }) : null;
   for (let i = 0; i < L;) { if (!isNaN(c[i])) { i++; continue; } let j = i; while (j < L && isNaN(c[j])) j++; gaps.push({ mid: (i + j - 1) / 2, len: j - i }); i = j; }
   const cut = gaps.sort((a, b) => b.len - a.len).slice(0, n - 1).map((g) => g.mid).sort((a, b) => a - b);
   while (cut.length < n - 1) {
     const ed = [0, ...cut, L - 1]; let k = 0; for (let q = 1; q < ed.length - 1; q++) if (ed[q + 1] - ed[q] > ed[k + 1] - ed[k]) k = q;
-    cut.push((ed[k] + ed[k + 1]) / 2); cut.sort((a, b) => a - b);
+    let x = (ed[k] + ed[k + 1]) / 2;
+    if (E) {
+      const lo = Math.ceil(ed[k] + (ed[k + 1] - ed[k]) * 0.25), hi = Math.floor(ed[k] + (ed[k + 1] - ed[k]) * 0.75);
+      let m = -1; for (let i = lo; i <= hi; i++) if (m < 0 || E[i] < E[m]) m = i;
+      const seg = E.slice(Math.round(ed[k]), Math.round(ed[k + 1]) + 1).sort((p, q) => p - q), med = seg[Math.floor(seg.length / 2)];
+      if (m >= 0 && E[m] < med * 0.75) x = m;
+    }
+    cut.push(x); cut.sort((a, b) => a - b);
   }
   return cut.map((x) => x / (L - 1));
 }
-// 곡선 조각(평균을 뺀 반음)의 움직임을 말로
-function vcMove(seg) {
+// 곡선 조각(평균을 뺀 반음)의 움직임을 말로. tone(그 글자의 성조)을 주면 실제 말소리의 흔한 모양을 그 성조로 읽는다(2026-12-31):
+// 2성은 살짝 내려갔다 조금 오르고(가장 낮은 점에서 끝까지 1.2반음), 4성은 처음보다 1.2반음 내려가면, 1성은 끝이 2.5반음 안으로 살짝 흔들려도 평평
+function vcMove(seg, tone) {
   const q = Math.max(1, Math.floor(seg.length / 4)), avg = (l) => l.reduce((s, v) => s + v, 0) / l.length;
   const s = avg(seg.slice(0, q)), e = avg(seg.slice(-q)), mid = Math.min(...seg.slice(q, seg.length - q).concat([Infinity])), m = avg(seg);
+  const low = Math.min(...seg), lowAt = seg.indexOf(low);
+  const flat = () => (m > 1 ? '높고 평평' : m < -1 ? '낮고 평평' : '평평');
+  if (tone === 2 && e - low >= 1.2 && lowAt < seg.length * 0.75 && e > s - 0.5) return '올라감';
+  if (tone === 4 && s - e >= 1.2) return '내려감';
+  if (tone === 1 && Math.abs(e - s) < 2.5 && !(s - mid >= 1.5 && e - mid >= 1.5)) return flat();
   if (s - mid >= 1.5 && e - mid >= 1.5) return '내려갔다 올라감';
   if (e - s >= 1.5) return '올라감';
   if (e - s <= -1.5) return '내려감';
-  return m > 1 ? '높고 평평' : m < -1 ? '낮고 평평' : '평평';
+  return flat();
 }
 // 한 음절 구간의 모양 → 몇 성처럼 들리는지 (0 = 판단 어려움)
 function vcToneOf(seg, lo, hi) {
@@ -1171,7 +1187,7 @@ async function vcShow(it, blob, heard, loading, btn) {
         for (let i = a; i < b; i++) al.path[i].forEach((j) => { sum += Math.abs(al.A[i] - al.B[j]); cnt++; mine.add(j); });
         const my = [...mine].sort((x, y) => x - y).map((j) => al.B[j]);
         const df = sum / Math.max(1, cnt);
-        return { ok: df < VC_OK ? true : df < VC_NEAR ? 'near' : false, me: vcMove(my.length ? my : [0]), ref: vcMove(vcVoiced(al.A, rGap, a, b)) };
+        return { ok: df < VC_OK ? true : df < VC_NEAR ? 'near' : false, me: vcMove(my.length ? my : [0], exp[k]), ref: vcMove(vcVoiced(al.A, rGap, a, b), exp[k]) };
       }
       const srt = [...mr].sort((x, y) => x - y), lo = srt[Math.floor(M * 0.1)], hi = srt[Math.floor(M * 0.9)], t = vcToneOf(mr.slice(a, b), lo, hi);
       return { ok: t ? t === exp[k] : null, tone: t, me: vcMove(vcCenter(mr).slice(a, b)) };
