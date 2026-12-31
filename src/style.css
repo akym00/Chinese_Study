@@ -2683,9 +2683,9 @@ body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cb
 .bs-books{display:grid;grid-template-columns:repeat(6,minmax(34px,84px));gap:6px}
 .bs-bk{position:relative;height:26px;padding:0;border:0;border-radius:5px;cursor:pointer;background:var(--lc);color:#fff;font:inherit;font-size:.78rem;font-weight:700;
   transition:transform .15s,box-shadow .15s}
-.bs-bk.b0{opacity:.72}
+.bs-bk.b0{background:color-mix(in srgb,var(--lc) 72%,#fff)}   /* opacity 를 쓰면 이름표까지 비쳐서 색을 섞는다 */
 .bs-bk b{font-weight:700}
-.bs-bk:hover,.bs-bk.tip{transform:translateY(-2px);box-shadow:0 3px 6px rgba(0,0,0,.22);opacity:1}
+.bs-bk:hover,.bs-bk.tip{transform:translateY(-2px);box-shadow:0 3px 6px rgba(0,0,0,.22);filter:brightness(1.18) saturate(.9)}   /* 마우스·첫 누름: 살짝 떠오르며 색은 조금 옅게(2026-12-31) */
 .bs-bk[data-tip]:hover::after,.bs-bk.tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5;
   background:#3b2a18;color:#fff;font-size:.76rem;font-weight:600;padding:5px 9px;border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.25);pointer-events:none}
 .bs-end{margin:6px 0 12px}
