@@ -1837,17 +1837,19 @@ function speakRepeat(text, n) {
   once();
 }
 function stepSRS(st, next) {
+  // 헷갈려요 → 그 카드를 이 레슨 끝에 다시 넣는다(2026-12-31 사용자 요청: 그냥 넘어가 버림). 다시 볼 때는 기록(상자)을 또 바꾸지 않고, 또 헷갈리면 최대 2번까지 다시
+  const q = st.cards.map((c) => ({ c, again: 0 }));
   let i = 0, rep = 1;   // ×N 반복 듣기: 기본 1, 이 복습 카드 레슨 동안 유지
   // 진행 막대(2026-12-30 사용자 요청): 복습 퀴즈와 같은 .qz-prog 막대(지난 카드 먹색 · 지금 카드 인주색 · 오른쪽 N/M)
-  const dotsHTML = () => `<div class="qz-prog" aria-label="${i + 1} / ${st.cards.length}">${st.cards.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'c' : ''}"></i>`).join('')}<b>${i + 1}<small>/${st.cards.length}</small></b></div>`;
+  const dotsHTML = () => `<div class="qz-prog" aria-label="${i + 1} / ${q.length}">${q.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'c' : ''}"></i>`).join('')}<b>${i + 1}<small>/${q.length}</small></b></div>`;
   const repHTML = () => `<div class="rep-box"><button type="button" class="rep-btn" id="rep-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="반복 횟수">×${rep}</button>
     <div class="rep-menu" id="rep-menu" role="listbox" hidden>${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="option" data-rep="${k}" class="${k === rep ? 'on' : ''}" aria-selected="${k === rep}">×${k}</button>`).join('')}</div></div>`;
   const show = () => {
-    if (i >= st.cards.length) return next();
-    const c = st.cards[i];
+    if (i >= q.length) return next();
+    const c = q[i].c, again = q[i].again;
     app.innerHTML = frame(`
       ${dotsHTML()}
-      <p class="hint">뜻이 기억나는지 먼저 떠올려 보세요.</p>
+      <p class="hint">${again ? '🔁 아까 헷갈린 카드예요. 다시 떠올려 보세요.' : '뜻이 기억나는지 먼저 떠올려 보세요.'}</p>
       <div class="card big srs-card${c.t === 's' ? ' srs-sent' : ''}">
         ${c.t === 's' ? '<div class="muted small">문장 카드 · 뜻을 떠올리고 소리 내어 읽어 보세요</div>' : ''}
         <div class="hanzi">${esc(c.zh)}</div>
@@ -1874,8 +1876,12 @@ function stepSRS(st, next) {
       rm.querySelectorAll('[data-rep]').forEach((x) => { const on = +x.dataset.rep === rep; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
       close();
     }; });
-    document.getElementById('yes').onclick = () => { repTok++; grade(c, true); i++; show(); };
-    document.getElementById('no').onclick = () => { repTok++; grade(c, false); i++; show(); };
+    document.getElementById('yes').onclick = () => { repTok++; if (!again) grade(c, true); i++; show(); };
+    document.getElementById('no').onclick = () => {
+      repTok++; if (!again) grade(c, false);
+      if (again < 2) { q.push({ c, again: again + 1 }); toast('이 카드는 잠시 뒤에 다시 나와요 🔁'); }
+      i++; show();
+    };
   };
   show();
 }
