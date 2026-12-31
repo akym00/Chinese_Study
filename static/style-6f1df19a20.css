@@ -2671,3 +2671,6 @@ body.ko-khaki .ko-potbtn{background:linear-gradient(#fffdf7,#f3ecd8);border:1px 
 body.ko-khaki .ko-potbtn:hover{border:1px solid #a99c70!important;padding:14px 10px;transform:translateY(-1px);box-shadow:0 4px 0 #d6cba7,0 6px 10px rgba(60,50,20,.14)}
 body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cba7}
 
+
+/* 한국사 SVG 도식(viewBox 360 폭, 글자 14~22): 넓은 화면에서 2.5배로 커져 글자가 문제보다 훨씬 크던 것 → 폭 400px 까지만(2026-12-31). 지명 18 ≈ 20px, 작은 글 14 ≈ 15.5px */
+.ko-fig img[src^="data:image/svg"] { width: 100%; max-width: 400px; }
