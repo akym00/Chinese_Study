@@ -5649,15 +5649,18 @@ function biPauseSheet(n) {
 }
 let biScrollT = 0;
 window.addEventListener('scroll', () => { if (!biTm || !document.getElementById('bi-text')) return; clearTimeout(biScrollT); biScrollT = setTimeout(() => biPosSave(false), 800); }, { passive: true });
-// 이어서 읽을 일차(2027-01-01 사용자 요청: 중간부터 시작한 사람도): 가장 최근에 읽은 일차(같은 날이면 큰 일차) 다음의 안 읽은 일차.
-// 그 뒤가 모두 읽혔으면 앞에서부터 안 읽은 일차, 다 읽었으면 BI_DAYS+1. 아무것도 안 읽었으면 1.
-const biCursor = () => {
-  const d = biS().done; let last = 0, ld = '';
-  for (const k in d) { const n = +k; if (!(n >= 1 && n <= BI_DAYS)) continue; if (d[k] > ld || (d[k] === ld && n > last)) { ld = d[k]; last = n; } }
-  for (let n = last + 1; n <= BI_DAYS; n++) if (!d[n]) return n;
-  for (let n = 1; n <= last; n++) if (!d[n]) return n;
-  return BI_DAYS + 1;
+// 이어서 읽을 일차(2027-01-01 사용자 요청): 읽기는 늘 일차 순서대로, 다만 시작점만 사람마다 다를 수 있다(시편부터, 신약부터 등).
+// 시작점 = 처음 읽은 일차(가장 이른 날짜, 같은 날이면 작은 일차). 거기서부터 312일차까지, 이어서 1일차부터 시작점 앞까지 한 바퀴를 돈다.
+// 그 순서에서 처음 나오는 안 읽은 일차가 이어서 읽을 일차. 순서를 벗어나 읽은 날이 있어도 시작점·순서는 바뀌지 않는다.
+const biStart = () => {
+  const d = biS().done; let st = 0, sd = '';
+  for (const k in d) { const n = +k; if (!(n >= 1 && n <= BI_DAYS)) continue; if (!st || d[k] < sd || (d[k] === sd && n < st)) { sd = d[k]; st = n; } }
+  return st || 1;
 };
+const biOrder = () => { const st = biStart(), o = []; for (let k = 0; k < BI_DAYS; k++) o.push(((st - 1 + k) % BI_DAYS) + 1); return o; };   // 읽는 순서(시작점부터 한 바퀴)
+const biCursor = () => { const d = biS().done; for (const n of biOrder()) if (!d[n]) return n; return BI_DAYS + 1; };
+const biNext = (n) => (n % BI_DAYS) + 1;   // 312일차 다음은 1일차(시작점이 중간인 사람)
+const biMyWeek = (cur) => (cur > BI_DAYS ? 52 : Math.min(52, Math.ceil((biOrder().indexOf(cur) + 1) / 6)));   // 내 읽기 순서로 몇 주째인지
 const biToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const biIsSunday = () => new Date().getDay() === 0;
 const biWeek = (n) => Math.ceil(n / 6);
@@ -5740,7 +5743,7 @@ function renderBiHome() {
   let today;
   if (cur > BI_DAYS) today = `<div class="bi-today done"><b>🎉 1년 1독을 마쳤어요!</b><p class="muted">312일 동안 창세기부터 요한계시록까지 모두 읽었어요.</p></div>`;
   else if (sunday && !(pace && pace.diff < 0)) {
-    const wk = biWeek(Math.max(1, cur - 1)), wkDays = []; for (let n = (wk - 1) * 6 + 1; n <= wk * 6; n++) wkDays.push(n);
+    const o = biOrder(), wk = biWeek(o[o.indexOf(cur) - 1] || cur), wkDays = []; for (let n = (wk - 1) * 6 + 1; n <= wk * 6; n++) wkDays.push(n);
     today = `<div class="bi-today rest"><b>🕊️ 오늘은 쉼의 날</b><p>이번 주(${wk}주차)에 읽은 말씀을 돌아보세요.</p>
       <div class="bi-wk">${wkDays.map((n) => `<button type="button" class="bi-wkd${biIsDone(n) ? ' ok' : ''}" data-bi="open:${n}"><b>${biDayOfWeek(n)}</b><small>${esc(biRefShort(n))}</small></button>`).join('')}</div>
       ${typeof biWeekMedHTML === 'function' ? biWeekMedHTML(wkDays) : ''}
@@ -5754,7 +5757,7 @@ function renderBiHome() {
   const paceTxt = !pace ? '첫 말씀을 읽으면 오늘이 시작일이 돼요' : pace.diff === 0 ? `계획대로 가고 있어요 (시작 ${pace.start})` : pace.diff > 0 ? `계획보다 ${pace.diff}일 앞서 있어요` : `계획보다 ${-pace.diff}일 늦어요 — 일요일에 따라잡을 수 있어요`;
   app.innerHTML = `<section class="bi-home">
     <div class="bi-hero"><div class="bi-ringwrap"><span class="bi-ringav" id="bi-ringav"></span>${biRing(sm.pct)}<div class="bi-ringtx"><strong>${sm.pct}%</strong><small>${sm.days} / ${BI_DAYS}일</small></div></div>
-      <div class="bi-herotx"><small>1년 1독 · 개역한글</small><b>${sm.days ? `${Math.min(biWeek(cur), 52)}주차` : '시작해 볼까요?'}</b><p class="muted small">${esc(paceTxt)}</p></div></div>
+      <div class="bi-herotx"><small>1년 1독 · 개역한글</small><b>${sm.days ? `${biMyWeek(cur)}주차` : '시작해 볼까요?'}</b><p class="muted small">${esc(paceTxt)}</p></div></div>
     ${today}
     ${typeof biEraLineHTML === 'function' && cur <= BI_DAYS ? biEraLineHTML() : ''}
     <div class="stats-row bi-stats"><div class="stat"><b>${sm.streak}</b>연속 읽은 날</div><div class="stat"><b>${sm.chapters}</b>읽은 장 <small>/ 1,189</small></div><div class="stat"><b>${sm.books}</b>다 읽은 책 <small>/ 66</small></div></div>
@@ -5783,7 +5786,7 @@ function renderBiRoadmap() {
       const wks = []; doneDays.forEach((n) => { const w = biWeek(n); let g = wks[wks.length - 1]; if (!g || g.w !== w) wks.push((g = { w, ds: [] })); g.ds.push(n); });
       const shelf = wks.length ? `<div class="bs-wrap">${wks.map((g) => `<div class="bs-row"><span class="bs-wk">${g.w}주</span><div class="bs-books">${g.ds.map((n) => `<button type="button" class="bs-bk b${BI_PLAN[n - 1][0] % 2}" data-bi="open:${n}" data-tip="${n}일차 · ${esc(biRef(n))}" aria-label="${n}일차 ${esc(biRef(n))} (읽음)">${n}</button>`).join('')}</div></div>`).join('')}</div>` : '';
       const rows = todo.map((n, k) => {
-        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st = biIsDone(n) ? 'done' : n === cur ? 'now' : n < cur ? 'next skip' : 'next', left = x < 0.5;   // skip: 이어서 읽을 일차보다 앞인데 안 읽은 날(중간부터 시작 등)
+        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st = biIsDone(n) ? 'done' : n === cur ? 'now' : 'next', left = x < 0.5;
         const label = `<span class="rm-lb${left ? '' : ' r'}" style="${left ? `left:calc(${x} * (100% - 56px) + 64px)` : `right:calc(${1 - x} * (100% - 56px) + 64px)`}"><b>${n}일차</b>${esc(biRef(n))}</span>`;
         const rest = biDayOfWeek(n) === 6 ? `<div class="bi-rest">🕊️ ${biWeek(n)}주차 쉼</div>` : '';
         return `<div class="rm-row"><button type="button" class="rm-n ${st}" data-bi="open:${n}" style="left:calc(${x} * (100% - 56px))" aria-label="${n}일차 ${esc(biRef(n))}">${st === 'done' ? '✓' : n}</button>${label}</div>${rest}`;
@@ -5797,7 +5800,7 @@ function renderBiRoadmap() {
         <span class="rm-cnt">${done}/${days.length}<small>${pct}%</small></span><span class="rm-car">${open ? '▴' : '▾'}</span>
       </button>${path}</section>`;
   }).join('');
-  app.innerHTML = `<section class="panel rm-top"><h2>1년 읽기표 <small>(${Math.min(cur, BI_DAYS)} / ${BI_DAYS}일차)</small></h2>
+  app.innerHTML = `<section class="panel rm-top"><h2>1년 읽기표 <small>(${biSummary().days} / ${BI_DAYS}일 읽음)</small></h2>
     <p class="hint">묶음을 눌러 펼치고, 동그라미를 누르면 그날 말씀을 열어요. 읽은 날은 위쪽에 한 주씩 칸으로 모여요(칸을 누르면 다시 볼 수 있어요). 6일마다 하루(일요일)는 쉬어요.</p></section>${chapters}`;
   const nowEl = app.querySelector('.rm-n.now'); if (nowEl) setTimeout(() => nowEl.scrollIntoView({ block: 'center' }), 80);
 }
@@ -5867,7 +5870,7 @@ let biDayBack = 'home';
 // 읽기를 마친 본문 맨 아래: 마친 날 · 오늘의 묵상 · 새 시대 안내 · 다음 말씀
 function biEndDoneHTML(n, D) {
   const done = biS().done[n];
-  return `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요${biSecs()[n] ? ` · ${biFmt(biSecs()[n])}` : ''}</p>${typeof biMedHTML === 'function' ? biMedHTML(n, D) + biEraTeaserHTML(n) : ''}<button type="button" class="bi-go" data-bi="next:${n}">${n < BI_DAYS ? `다음 말씀 (${n + 1}일차)` : '홈으로'}</button>`;
+  return `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요${biSecs()[n] ? ` · ${biFmt(biSecs()[n])}` : ''}</p>${typeof biMedHTML === 'function' ? biMedHTML(n, D) + biEraTeaserHTML(n) : ''}<button type="button" class="bi-go" data-bi="next:${n}">${biSummary().days < BI_DAYS ? `다음 말씀 (${biNext(n)}일차)` : '홈으로'}</button>`;
 }
 function biConfirm(n) {
   const s = biS(); if (s.done[n]) return;
@@ -5944,7 +5947,7 @@ app.addEventListener('click', (e) => {
   if (k === 'sec') { const i = +v; if (biOpen.has(i)) biOpen.delete(i); else biOpen.add(i); return renderBiRoadmap(); }
   if (k === 'back') { if (biDayBack === 'birec') { go('birec'); return renderBiNotes(); } return go(biDayBack); }
   if (k === 'ok') return biConfirm(+v);
-  if (k === 'next') { const n = +v; return n < BI_DAYS ? renderBiDay(n + 1, biDayBack) : go('home'); }
+  if (k === 'next') { const n = +v; return biSummary().days < BI_DAYS ? renderBiDay(biNext(n), biDayBack) : go('home'); }
   if (k === 'fs') {
     const s = biS(); s.fs = Math.max(0, Math.min(BI_FS.length - 1, (s.fs == null ? 1 : s.fs) + +v)); save();
     const t = document.getElementById('bi-text'); if (t) t.style.fontSize = BI_FS[s.fs] + 'rem';
@@ -6200,7 +6203,26 @@ const BI_MED = {
   49: [5, 6, 5, '오늘 하나님을 「힘을 다해」 사랑한다는 것은 어떤 행동일까요?', '마음과 성품과 힘을 다해 주님을 사랑하게 하소서.'],
   50: [5, 10, 12, '하나님이 내게 바라시는 것을 한 문장으로 말한다면 무엇일까요?', '경외와 사랑으로 주님의 길을 걷게 하소서.'],
   51: [5, 12, 7, '수고의 열매를 누구와 함께 기뻐하고 있나요?', '주신 복을 가족과 이웃과 함께 기뻐하게 하소서.'],
-  52: [5, 15, 11, '내가 손을 펴야 할 이웃은 누구인가요?', '움켜쥔 손을 펴서 어려운 이웃과 나누게 하소서.'],
+  52: [5, 15, 11, '내가 손을 펴야 할 이웃은 누구인가요?', '움켜쥔 손을 펴서 어려운 이웃과 나누게 하소서.'],  // 시편(146~164일차, 2027-01-01: 시편부터 시작한 사용자에게 묵상이 안 떴음)
+  146: [19, 1, 2, '오늘 내 마음이 가장 즐겨 머무는 곳은 어디인가요?', '주의 말씀을 즐거워하며 밤낮으로 묵상하는 사람이 되게 하소서.'],
+  147: [19, 16, 8, '주님을 늘 내 앞에 모신다면, 오늘 흔들리던 일 가운데 무엇이 달라질까요?', '어떤 일 앞에서도 주님을 내 앞에 모시고 흔들리지 않게 하소서.'],
+  148: [19, 23, 1, '「부족함이 없다」고 고백하기 어려운 부분이 지금 내 삶 어디에 있나요?', '나의 목자 되신 주님, 모자라 보이는 자리에서도 주님으로 만족하게 하소서.'],
+  149: [19, 32, 5, '하나님께 아직 털어놓지 못한 마음의 짐은 무엇인가요?', '숨기지 않고 주님께 고백하여 용서의 기쁨을 누리게 하소서.'],
+  150: [19, 42, 5, '낙심될 때 나는 주로 어디에 마음을 기대나요?', '낙심하는 내 영혼이 다시 주님을 바라고 찬송하게 하소서.'],
+  151: [19, 46, 10, '바쁘고 시끄러운 하루 속에서 「가만히 있어」 하나님을 아는 시간은 언제인가요?', '분주함을 멈추고 잠잠히 주님이 하나님 되심을 알게 하소서.'],
+  152: [19, 51, 10, '하나님께 새롭게 해 달라고 구해야 할 내 마음의 모습은 무엇인가요?', '정한 마음을 창조하시고 정직한 영을 새롭게 하소서.'],
+  153: [19, 62, 1, '내 영혼이 잠잠히 기다리는 대상은 정말 하나님인가요?', '조급한 마음을 내려놓고 주님만 잠잠히 바라게 하소서.'],
+  154: [19, 73, 28, '「하나님께 가까이 함이 복」이라는 고백이 오늘 내 선택에 어떻게 나타날까요?', '다른 사람의 형통을 부러워하기보다 주께 가까이 있는 것을 복으로 알게 하소서.'],
+  155: [19, 77, 11, '지난날 하나님이 행하신 일 가운데 오늘 다시 떠올리고 싶은 것은 무엇인가요?', '주께서 행하신 일을 기억하며 오늘의 어려움을 이기게 하소서.'],
+  156: [19, 84, 10, '하나님과 함께하는 하루가 다른 천 날보다 낫다고 느낀 적이 있나요?', '주님의 집에 머무는 기쁨을 무엇과도 바꾸지 않게 하소서.'],
+  157: [19, 90, 12, '내게 남은 날을 헤아린다면, 오늘 꼭 해야 할 일은 무엇일까요?', '우리 날 계수함을 가르치사 지혜로운 마음을 얻게 하소서.'],
+  158: [19, 103, 2, '오늘 잊지 않고 감사해야 할 하나님의 은택은 무엇인가요?', '주께서 베푸신 모든 은택을 잊지 않고 찬송하게 하소서.'],
+  159: [19, 107, 1, '오늘 하루, 하나님의 선하심을 어디에서 발견했나요?', '선하시고 인자하심이 영원하신 주님께 날마다 감사하게 하소서.'],
+  160: [19, 118, 24, '평범해 보이는 오늘을 「여호와의 정하신 날」로 받아들인다면 무엇이 달라질까요?', '주께서 주신 오늘을 기뻐하고 즐거워하게 하소서.'],
+  161: [19, 119, 105, '요즘 내 발걸음을 비추는 말씀은 무엇인가요?', '주의 말씀이 내 발에 등이요 내 길에 빛이 되게 하소서.'],
+  162: [19, 121, 1, '도움이 필요할 때 나는 먼저 어디를 바라보나요?', '천지를 지으신 주님께서 나의 도움이심을 믿고 의지하게 하소서.'],
+  163: [19, 139, 23, '하나님께 살펴보아 달라고 맡겨야 할 내 마음의 생각은 무엇인가요?', '나를 살피시고 내 마음을 아시는 주님, 영원한 길로 인도하소서.'],
+  164: [19, 150, 6, '오늘 내 호흡으로 드릴 수 있는 찬양은 무엇인가요?', '호흡이 있는 동안 날마다 주님을 찬양하게 하소서.'],
 };
 
 // 시대 구간: 읽는 순서대로. at = [책 번호, 장] 그 장을 읽는 날부터 이 시대

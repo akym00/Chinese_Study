@@ -118,15 +118,18 @@ function biPauseSheet(n) {
 }
 let biScrollT = 0;
 window.addEventListener('scroll', () => { if (!biTm || !document.getElementById('bi-text')) return; clearTimeout(biScrollT); biScrollT = setTimeout(() => biPosSave(false), 800); }, { passive: true });
-// 이어서 읽을 일차(2027-01-01 사용자 요청: 중간부터 시작한 사람도): 가장 최근에 읽은 일차(같은 날이면 큰 일차) 다음의 안 읽은 일차.
-// 그 뒤가 모두 읽혔으면 앞에서부터 안 읽은 일차, 다 읽었으면 BI_DAYS+1. 아무것도 안 읽었으면 1.
-const biCursor = () => {
-  const d = biS().done; let last = 0, ld = '';
-  for (const k in d) { const n = +k; if (!(n >= 1 && n <= BI_DAYS)) continue; if (d[k] > ld || (d[k] === ld && n > last)) { ld = d[k]; last = n; } }
-  for (let n = last + 1; n <= BI_DAYS; n++) if (!d[n]) return n;
-  for (let n = 1; n <= last; n++) if (!d[n]) return n;
-  return BI_DAYS + 1;
+// 이어서 읽을 일차(2027-01-01 사용자 요청): 읽기는 늘 일차 순서대로, 다만 시작점만 사람마다 다를 수 있다(시편부터, 신약부터 등).
+// 시작점 = 처음 읽은 일차(가장 이른 날짜, 같은 날이면 작은 일차). 거기서부터 312일차까지, 이어서 1일차부터 시작점 앞까지 한 바퀴를 돈다.
+// 그 순서에서 처음 나오는 안 읽은 일차가 이어서 읽을 일차. 순서를 벗어나 읽은 날이 있어도 시작점·순서는 바뀌지 않는다.
+const biStart = () => {
+  const d = biS().done; let st = 0, sd = '';
+  for (const k in d) { const n = +k; if (!(n >= 1 && n <= BI_DAYS)) continue; if (!st || d[k] < sd || (d[k] === sd && n < st)) { sd = d[k]; st = n; } }
+  return st || 1;
 };
+const biOrder = () => { const st = biStart(), o = []; for (let k = 0; k < BI_DAYS; k++) o.push(((st - 1 + k) % BI_DAYS) + 1); return o; };   // 읽는 순서(시작점부터 한 바퀴)
+const biCursor = () => { const d = biS().done; for (const n of biOrder()) if (!d[n]) return n; return BI_DAYS + 1; };
+const biNext = (n) => (n % BI_DAYS) + 1;   // 312일차 다음은 1일차(시작점이 중간인 사람)
+const biMyWeek = (cur) => (cur > BI_DAYS ? 52 : Math.min(52, Math.ceil((biOrder().indexOf(cur) + 1) / 6)));   // 내 읽기 순서로 몇 주째인지
 const biToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const biIsSunday = () => new Date().getDay() === 0;
 const biWeek = (n) => Math.ceil(n / 6);
@@ -209,7 +212,7 @@ function renderBiHome() {
   let today;
   if (cur > BI_DAYS) today = `<div class="bi-today done"><b>🎉 1년 1독을 마쳤어요!</b><p class="muted">312일 동안 창세기부터 요한계시록까지 모두 읽었어요.</p></div>`;
   else if (sunday && !(pace && pace.diff < 0)) {
-    const wk = biWeek(Math.max(1, cur - 1)), wkDays = []; for (let n = (wk - 1) * 6 + 1; n <= wk * 6; n++) wkDays.push(n);
+    const o = biOrder(), wk = biWeek(o[o.indexOf(cur) - 1] || cur), wkDays = []; for (let n = (wk - 1) * 6 + 1; n <= wk * 6; n++) wkDays.push(n);
     today = `<div class="bi-today rest"><b>🕊️ 오늘은 쉼의 날</b><p>이번 주(${wk}주차)에 읽은 말씀을 돌아보세요.</p>
       <div class="bi-wk">${wkDays.map((n) => `<button type="button" class="bi-wkd${biIsDone(n) ? ' ok' : ''}" data-bi="open:${n}"><b>${biDayOfWeek(n)}</b><small>${esc(biRefShort(n))}</small></button>`).join('')}</div>
       ${typeof biWeekMedHTML === 'function' ? biWeekMedHTML(wkDays) : ''}
@@ -223,7 +226,7 @@ function renderBiHome() {
   const paceTxt = !pace ? '첫 말씀을 읽으면 오늘이 시작일이 돼요' : pace.diff === 0 ? `계획대로 가고 있어요 (시작 ${pace.start})` : pace.diff > 0 ? `계획보다 ${pace.diff}일 앞서 있어요` : `계획보다 ${-pace.diff}일 늦어요 — 일요일에 따라잡을 수 있어요`;
   app.innerHTML = `<section class="bi-home">
     <div class="bi-hero"><div class="bi-ringwrap"><span class="bi-ringav" id="bi-ringav"></span>${biRing(sm.pct)}<div class="bi-ringtx"><strong>${sm.pct}%</strong><small>${sm.days} / ${BI_DAYS}일</small></div></div>
-      <div class="bi-herotx"><small>1년 1독 · 개역한글</small><b>${sm.days ? `${Math.min(biWeek(cur), 52)}주차` : '시작해 볼까요?'}</b><p class="muted small">${esc(paceTxt)}</p></div></div>
+      <div class="bi-herotx"><small>1년 1독 · 개역한글</small><b>${sm.days ? `${biMyWeek(cur)}주차` : '시작해 볼까요?'}</b><p class="muted small">${esc(paceTxt)}</p></div></div>
     ${today}
     ${typeof biEraLineHTML === 'function' && cur <= BI_DAYS ? biEraLineHTML() : ''}
     <div class="stats-row bi-stats"><div class="stat"><b>${sm.streak}</b>연속 읽은 날</div><div class="stat"><b>${sm.chapters}</b>읽은 장 <small>/ 1,189</small></div><div class="stat"><b>${sm.books}</b>다 읽은 책 <small>/ 66</small></div></div>
@@ -252,7 +255,7 @@ function renderBiRoadmap() {
       const wks = []; doneDays.forEach((n) => { const w = biWeek(n); let g = wks[wks.length - 1]; if (!g || g.w !== w) wks.push((g = { w, ds: [] })); g.ds.push(n); });
       const shelf = wks.length ? `<div class="bs-wrap">${wks.map((g) => `<div class="bs-row"><span class="bs-wk">${g.w}주</span><div class="bs-books">${g.ds.map((n) => `<button type="button" class="bs-bk b${BI_PLAN[n - 1][0] % 2}" data-bi="open:${n}" data-tip="${n}일차 · ${esc(biRef(n))}" aria-label="${n}일차 ${esc(biRef(n))} (읽음)">${n}</button>`).join('')}</div></div>`).join('')}</div>` : '';
       const rows = todo.map((n, k) => {
-        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st = biIsDone(n) ? 'done' : n === cur ? 'now' : n < cur ? 'next skip' : 'next', left = x < 0.5;   // skip: 이어서 읽을 일차보다 앞인데 안 읽은 날(중간부터 시작 등)
+        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st = biIsDone(n) ? 'done' : n === cur ? 'now' : 'next', left = x < 0.5;
         const label = `<span class="rm-lb${left ? '' : ' r'}" style="${left ? `left:calc(${x} * (100% - 56px) + 64px)` : `right:calc(${1 - x} * (100% - 56px) + 64px)`}"><b>${n}일차</b>${esc(biRef(n))}</span>`;
         const rest = biDayOfWeek(n) === 6 ? `<div class="bi-rest">🕊️ ${biWeek(n)}주차 쉼</div>` : '';
         return `<div class="rm-row"><button type="button" class="rm-n ${st}" data-bi="open:${n}" style="left:calc(${x} * (100% - 56px))" aria-label="${n}일차 ${esc(biRef(n))}">${st === 'done' ? '✓' : n}</button>${label}</div>${rest}`;
@@ -266,7 +269,7 @@ function renderBiRoadmap() {
         <span class="rm-cnt">${done}/${days.length}<small>${pct}%</small></span><span class="rm-car">${open ? '▴' : '▾'}</span>
       </button>${path}</section>`;
   }).join('');
-  app.innerHTML = `<section class="panel rm-top"><h2>1년 읽기표 <small>(${Math.min(cur, BI_DAYS)} / ${BI_DAYS}일차)</small></h2>
+  app.innerHTML = `<section class="panel rm-top"><h2>1년 읽기표 <small>(${biSummary().days} / ${BI_DAYS}일 읽음)</small></h2>
     <p class="hint">묶음을 눌러 펼치고, 동그라미를 누르면 그날 말씀을 열어요. 읽은 날은 위쪽에 한 주씩 칸으로 모여요(칸을 누르면 다시 볼 수 있어요). 6일마다 하루(일요일)는 쉬어요.</p></section>${chapters}`;
   const nowEl = app.querySelector('.rm-n.now'); if (nowEl) setTimeout(() => nowEl.scrollIntoView({ block: 'center' }), 80);
 }
@@ -336,7 +339,7 @@ let biDayBack = 'home';
 // 읽기를 마친 본문 맨 아래: 마친 날 · 오늘의 묵상 · 새 시대 안내 · 다음 말씀
 function biEndDoneHTML(n, D) {
   const done = biS().done[n];
-  return `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요${biSecs()[n] ? ` · ${biFmt(biSecs()[n])}` : ''}</p>${typeof biMedHTML === 'function' ? biMedHTML(n, D) + biEraTeaserHTML(n) : ''}<button type="button" class="bi-go" data-bi="next:${n}">${n < BI_DAYS ? `다음 말씀 (${n + 1}일차)` : '홈으로'}</button>`;
+  return `<p class="bi-donemsg">✓ ${esc(done)}에 읽었어요${biSecs()[n] ? ` · ${biFmt(biSecs()[n])}` : ''}</p>${typeof biMedHTML === 'function' ? biMedHTML(n, D) + biEraTeaserHTML(n) : ''}<button type="button" class="bi-go" data-bi="next:${n}">${biSummary().days < BI_DAYS ? `다음 말씀 (${biNext(n)}일차)` : '홈으로'}</button>`;
 }
 function biConfirm(n) {
   const s = biS(); if (s.done[n]) return;
@@ -413,7 +416,7 @@ app.addEventListener('click', (e) => {
   if (k === 'sec') { const i = +v; if (biOpen.has(i)) biOpen.delete(i); else biOpen.add(i); return renderBiRoadmap(); }
   if (k === 'back') { if (biDayBack === 'birec') { go('birec'); return renderBiNotes(); } return go(biDayBack); }
   if (k === 'ok') return biConfirm(+v);
-  if (k === 'next') { const n = +v; return n < BI_DAYS ? renderBiDay(n + 1, biDayBack) : go('home'); }
+  if (k === 'next') { const n = +v; return biSummary().days < BI_DAYS ? renderBiDay(biNext(n), biDayBack) : go('home'); }
   if (k === 'fs') {
     const s = biS(); s.fs = Math.max(0, Math.min(BI_FS.length - 1, (s.fs == null ? 1 : s.fs) + +v)); save();
     const t = document.getElementById('bi-text'); if (t) t.style.fontSize = BI_FS[s.fs] + 'rem';

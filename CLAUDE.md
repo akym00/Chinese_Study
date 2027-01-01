@@ -254,7 +254,7 @@ Chat(claude.ai)과 Code 가 같은 내용을 보도록 Chat 에서 정한 것을
 - 모임방 알림 2단계(2026-12-23, Firebase **Blaze** 로 결정): `functions/index.js`(Cloud Functions 1세대, Node 22, asia-northeast3) `chatPush` = `rooms/{코드}/msgs` 새 글 → 글쓴이 뺀 방 멤버의 `private/{uid}.pushBi` 토큰에 data 알림 {title 「💬 방 이름」, body 「이름: 글」, url `bible.html#chat=코드`, tag `chat-코드`}(그 방 `chatMute[코드]`·이용 중단 제외, 죽은 토큰 지움) / `invitePush` = `invites/{uid}/items/{코드}` → 초대 알림. 배포 `.github/workflows/functions.yml`(functions/ 가 바뀐 main 커밋·수동, 비밀값 FIREBASE_SERVICE_ACCOUNT, 서비스 계정 권한은 `src/FIREBASE-SETUP.md` 끝). 앱: 대화방 오른쪽 위 🔔/🔕(방별), 알림이 꺼져 있으면 「알림 받기」 줄, `sw.js` 는 알림을 누르면 열린 창에 `postMessage({type:'open'})` → 그 방을 연다.
 - 대화 읽음 표시·다시 열기(2026-12-23): 대화방을 보고 있으면 내 읽은 곳(마지막 글 시각 ms)을 `rooms/{코드}/members/{uid}.chatRead` 에 merge 저장(화면이 보일 때만). 멤버 문서를 실시간으로 받아 글마다 「글쓴이 뺀 멤버 중 chatRead < 글 시각」 수를 시각 위 노란 숫자(`.ch-unr`)로, 0이면 숨김. 그래서 `cloudPush`·`cloudJoinRoom` 의 방 멤버 문서 쓰기는 `{merge: true}`(chatRead 를 지우지 않게). 대화방을 연 채 다른 탭에 갔다가 「모임방」을 누르면 그 대화방으로(`CHAT.resume`, `koShare` → `chatResume`), ← 로 나오거나 방을 나가면 지움.
 - 앱 공통 이름·아이콘(2026-12-23): 홈 화면 앱 이름은 「하루 15분」(manifest short_name, apple-mobile-web-app-title), 아이콘은 남색 바탕 + 15분 주황 고리 + 흰 「15」(`src/pwa/make_icon.py` 로 다시 그림, 루트에도 복사). 아이폰은 알림마다 아이콘을 못 바꾸므로 알림 제목 앞에 과목을 붙인다: 「📖 매일 성경 · …」「🀄 중국어 · …」「📜 한국사 · …」(functions/index.js, scripts/send_reminders.js, send_ko_push.js). 이미 홈 화면에 추가한 아이콘·이름은 다시 추가해야 바뀐다.
-- 다음 단계(예정): 묵상 53~312일 → 읽기표에 시대 띠 → 듣기 모드(기기 TTS).
+- 다음 단계(예정): 묵상 53~145·165~312일(시편 146~164는 2027-01-01 채움) → 읽기표에 시대 띠 → 듣기 모드(기기 TTS).
 
 ## 중학 수학 (ma, `math.html`) — 2026-12-23 1단계
 
@@ -405,7 +405,8 @@ Chat(claude.ai)과 Code 가 같은 내용을 보도록 Chat 에서 정한 것을
 
 - 새 인물 金英万(2027-01-01 사용자 요청: 만든 사람 흔적): 42주차부터 새 중국어 내용을 만들 때 金英万(Jīn Yīngwàn, 김영만, 한국인 남성, 대명사 他)을 새 인물로 조금씩 등장시킨다. 그가 말하는 대사는 남성 음성(상대가 王明(Yunxi)이면 다른 남성 음성, 예: zh-CN-YunyangNeural 을 미리 들어 보고 정함). 기존 1~41주 김민(金敏, 여성)은 그대로. 김민을 金英万으로 바꾸는 안(브랜치 claude/zh-name)과 「만든 사람」 표시 안(claude/credit)은 사용자가 고르지 않아 합치지 않음. 이름에는 저작권 문제 없음.
 
-- 매일 성경 이어서 읽기 일차(2027-01-01 사용자 요청, `bi.js biCursor`): 예전 = 1일차부터 첫 안 읽은 날 → 중간부터 시작하면 늘 1일차. 지금 = 가장 최근에 읽은 일차(done 날짜가 같으면 큰 일차) 다음의 안 읽은 일차, 끝까지 다 읽혔으면 앞에서부터, 다 읽으면 BI_DAYS+1. 홈 「이어서 읽기」·읽기표 가운데 동그라미(now)·펼칠 묶음이 모두 이 값. 읽기표에서 그보다 앞인데 안 읽은 날은 점선 동그라미(`.rm-n.skip`). 빠진 옛 일차를 나중에 읽으면 그 다음 일차가 이어서 읽기가 된다.
+- 매일 성경 읽기 순서(2027-01-01 사용자 요청, `bi.js biStart/biOrder/biCursor/biNext/biMyWeek`): 읽기는 늘 일차 순서대로, 시작점만 사람마다 다를 수 있다(시편부터·신약부터). 시작점 = 처음 읽은 일차(가장 이른 done 날짜, 같으면 작은 일차), 순서 = 시작점→312→1→시작점 앞. 이어서 읽기 = 그 순서의 첫 안 읽은 일차(순서 밖에서 읽은 날이 있어도 안 바뀜). 312일차 「다음 말씀」은 1일차, 홈 「N주차」는 내 순서로 몇 주째, 읽기표 제목은 「(읽은 날 / 312일 읽음)」. 읽은 날은 시작점과 상관없이 묶음마다 주 단위 네모 칸. 묵상(BI_MED)은 1~52 + 시편 146~164 일차만 있음(나머지는 빈칸 → 묵상 안 뜸).
+
 
 ## 현재 작업
 
