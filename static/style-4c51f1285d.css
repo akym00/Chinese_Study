@@ -2701,3 +2701,8 @@ body.ko-khaki .kh-box{padding:7px 10px}
 .kh-box strong{line-height:1.25}
 .kh-go{margin-top:16px}
 .kh-crest{width:min(50vw,215px,27vh)}
+
+/* 레슨 단계 줄(2027-01-01): 🐢 를 「더 하기」 줄로 옮기고, 휴대폰에서는 필수 레슨 3개가 한 줄에 들어가게 칸을 조금 줄인다 */
+.steps-more .slow-tg{margin-left:auto;font-size:.8rem;padding:4px 10px;border-radius:999px;background:transparent;border:1px dashed var(--line,#cfc4b1);color:var(--muted,#5e564a)}
+.steps-more .slow-tg.on{background:#1f1b16;color:#fff;border:1px solid #1f1b16}
+@media (max-width:480px){.steps{gap:5px}.steps>.dot{font-size:.9rem;padding:5px 8px;white-space:nowrap}.steps>.dot.done::before{content:none}}   /* 휴대폰: 마친 레슨은 ✓ 대신 색(연분홍)으로만 */

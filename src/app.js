@@ -1334,9 +1334,11 @@ const frame = (body) => {
   const dot = (s, k, x) => `<button type="button" class="dot ${s.done ? 'done' : ''} ${k === session.i ? 'now' : ''}${x ? ' xtra' : ''}" data-step="${k}">${x ? '+ ' : ''}${esc(s.title)}</button>`;
   const all = session.steps.map((s, k) => [s, k]), req = all.filter(([s]) => !s.opt), ext = all.filter(([s]) => s.opt);
   const split = req.length && ext.length;   // 「더 하기」만 하는 세션이면 나누지 않는다
+  const slow = `<button type="button" class="slow-tg${slowOn() ? ' on' : ''}" data-slow aria-pressed="${slowOn()}" title="천천히 듣기(0.8배)">🐢 0.8×</button>`;
+  // 🐢 는 「더 하기」 줄 오른쪽 끝에 둔다(2027-01-01: 위 줄에 있으면 필수 레슨 3개가 한 줄에 못 들어가 두 줄이 됐다)
   return `<section class="panel">
-  <div class="steps">${(split ? req : all).map(([s, k]) => dot(s, k, false)).join('')}<button type="button" class="slow-tg${slowOn() ? ' on' : ''}" data-slow aria-pressed="${slowOn()}" title="천천히 듣기(0.8배)">🐢 0.8×</button></div>
-  ${split ? `<div class="steps-more"><span class="sm-lbl">더 하기 <small>(선택)</small></span>${ext.map(([s, k]) => dot(s, k, true)).join('')}</div>` : ''}
+  <div class="steps">${(split ? req : all).map(([s, k]) => dot(s, k, false)).join('')}${split ? '' : slow}</div>
+  ${split ? `<div class="steps-more"><span class="sm-lbl">더 하기 <small>(선택)</small></span>${ext.map(([s, k]) => dot(s, k, true)).join('')}${slow}</div>` : ''}
   ${body}
 </section>`;
 };
