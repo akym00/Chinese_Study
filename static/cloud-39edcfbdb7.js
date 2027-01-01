@@ -496,6 +496,8 @@ function startSplash() {
   renderWelcome();
 }
 // 시작 페이지 인사 화면의 글자 모음: '하루 15분'을 여러 나라 글자·크기·각도로 흩어 놓는다
+// 만든 사람 표시(2027-01-01 사용자 요청: 앱에 만든 사람 흔적). 첫 화면(시작하기 아래)과 모든 과목 '내 정보' 맨 아래에 같은 글
+const APP_CREDIT = '하루 15분 · 만든 사람 <b>김영만</b>';
 function hubWords() {
   const W = [   // [글자, 글꼴 종류, 기울기(도), 위치 left%, top%, 크기 배수, 색 번호]  — 판다 머리 위(위쪽 약 40%)에 모은다
     ['每天15分钟', 'sans', -6, 3, 0, 1.45, 0], ['毎日15分', 'sans', 5, 58, 2, 1.2, 1], ['하루 15분', 'kr', -3, 12, 24, 2.1, 2],
@@ -519,6 +521,7 @@ function renderWelcome() {
     <div class="wl-hill">
       <button id="wl-start" class="wl-btn">시작하기</button>
       <div class="wl-links"><button id="wl-in" class="wl-link">이미 계정이 있어요</button><span>·</span><button id="wl-up" class="wl-link">계정 만들기</button></div>
+      <p class="wl-by">${APP_CREDIT}</p>
     </div></section>`;
   const sec = app.querySelector('.welcome');
   const apply = (src, th) => {
@@ -859,7 +862,8 @@ async function renderCloudIn(tk) {
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoomsBi + secRoom : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + (sj === 'zh' && typeof startPanelHtml === 'function' ? startPanelHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
+  const secBy = `<p class="app-by">${APP_CREDIT}</p>`;   // 만든 사람(2027-01-01 사용자 요청): 모든 과목 '내 정보' 맨 아래
+  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoomsBi + secRoom : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + (sj === 'zh' && typeof startPanelHtml === 'function' ? startPanelHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj + secBy : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom + secBy;
   $$('cl-out').onclick = async () => {
     if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
     await CLOUD.auth.signOut(); renderCloud();

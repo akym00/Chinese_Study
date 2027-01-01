@@ -2691,3 +2691,9 @@ body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cb
 .bs-end{margin:6px 0 12px}
 /* 휴대폰: 「N주」를 왼쪽으로, 칸 높이 26→22px(약 15%) · PC 는 칸 폭 84px 까지 넓혀 좌우 공백을 줄임(2026-12-31) */
 @media (max-width:600px){.bs-wrap{padding:12px 8px 18px 2px;gap:5px}.bs-row{gap:5px}.bs-wk{width:24px}.bs-books{gap:5px}.bs-bk{height:22px;font-size:.74rem}}
+
+/* 만든 사람 표시(2027-01-01) */
+.app-by{text-align:center;color:var(--muted);font-size:.78rem;margin:18px 0 8px;letter-spacing:.02em}
+.app-by b{color:var(--text);font-weight:700}
+.wl-by{margin:10px 0 0;text-align:center;font-size:.78rem;color:rgba(255,255,255,.88);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.wl-by b{font-weight:700;color:#fff}
