@@ -2691,3 +2691,6 @@ body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cb
 .bs-end{margin:6px 0 12px}
 /* 휴대폰: 「N주」를 왼쪽으로, 칸 높이 26→22px(약 15%) · PC 는 칸 폭 84px 까지 넓혀 좌우 공백을 줄임(2026-12-31) */
 @media (max-width:600px){.bs-wrap{padding:12px 8px 18px 2px;gap:5px}.bs-row{gap:5px}.bs-wk{width:24px}.bs-books{gap:5px}.bs-bk{height:22px;font-size:.74rem}}
+/* 매일 성경 홈: 책 단위로 옮겨 읽는 사람에게 「앞에서 안 읽은 곳」 작은 링크(2027-01-01) */
+.bi-back1{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted);font-size:.84rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 6px}
+.bi-back1:hover{color:var(--text)}
