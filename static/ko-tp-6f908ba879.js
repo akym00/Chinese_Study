@@ -5649,7 +5649,15 @@ function biPauseSheet(n) {
 }
 let biScrollT = 0;
 window.addEventListener('scroll', () => { if (!biTm || !document.getElementById('bi-text')) return; clearTimeout(biScrollT); biScrollT = setTimeout(() => biPosSave(false), 800); }, { passive: true });
-const biCursor = () => { for (let n = 1; n <= BI_DAYS; n++) if (!biIsDone(n)) return n; return BI_DAYS + 1; };
+// 이어서 읽을 일차(2027-01-01 사용자 요청: 중간부터 시작한 사람도): 가장 최근에 읽은 일차(같은 날이면 큰 일차) 다음의 안 읽은 일차.
+// 그 뒤가 모두 읽혔으면 앞에서부터 안 읽은 일차, 다 읽었으면 BI_DAYS+1. 아무것도 안 읽었으면 1.
+const biCursor = () => {
+  const d = biS().done; let last = 0, ld = '';
+  for (const k in d) { const n = +k; if (!(n >= 1 && n <= BI_DAYS)) continue; if (d[k] > ld || (d[k] === ld && n > last)) { ld = d[k]; last = n; } }
+  for (let n = last + 1; n <= BI_DAYS; n++) if (!d[n]) return n;
+  for (let n = 1; n <= last; n++) if (!d[n]) return n;
+  return BI_DAYS + 1;
+};
 const biToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const biIsSunday = () => new Date().getDay() === 0;
 const biWeek = (n) => Math.ceil(n / 6);
@@ -5775,7 +5783,7 @@ function renderBiRoadmap() {
       const wks = []; doneDays.forEach((n) => { const w = biWeek(n); let g = wks[wks.length - 1]; if (!g || g.w !== w) wks.push((g = { w, ds: [] })); g.ds.push(n); });
       const shelf = wks.length ? `<div class="bs-wrap">${wks.map((g) => `<div class="bs-row"><span class="bs-wk">${g.w}주</span><div class="bs-books">${g.ds.map((n) => `<button type="button" class="bs-bk b${BI_PLAN[n - 1][0] % 2}" data-bi="open:${n}" data-tip="${n}일차 · ${esc(biRef(n))}" aria-label="${n}일차 ${esc(biRef(n))} (읽음)">${n}</button>`).join('')}</div></div>`).join('')}</div>` : '';
       const rows = todo.map((n, k) => {
-        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st = biIsDone(n) ? 'done' : n === cur ? 'now' : 'next', left = x < 0.5;
+        const x = 0.5 + 0.36 * Math.sin(k * 0.95), st = biIsDone(n) ? 'done' : n === cur ? 'now' : n < cur ? 'next skip' : 'next', left = x < 0.5;   // skip: 이어서 읽을 일차보다 앞인데 안 읽은 날(중간부터 시작 등)
         const label = `<span class="rm-lb${left ? '' : ' r'}" style="${left ? `left:calc(${x} * (100% - 56px) + 64px)` : `right:calc(${1 - x} * (100% - 56px) + 64px)`}"><b>${n}일차</b>${esc(biRef(n))}</span>`;
         const rest = biDayOfWeek(n) === 6 ? `<div class="bi-rest">🕊️ ${biWeek(n)}주차 쉼</div>` : '';
         return `<div class="rm-row"><button type="button" class="rm-n ${st}" data-bi="open:${n}" style="left:calc(${x} * (100% - 56px))" aria-label="${n}일차 ${esc(biRef(n))}">${st === 'done' ? '✓' : n}</button>${label}</div>${rest}`;
