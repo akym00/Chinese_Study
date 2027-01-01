@@ -2110,7 +2110,9 @@ function stepCornerSay(st, next) {
 // 문법 설명: 한자는 색을 입혀 두드러지게, 단어가 둘 이상이면 줄을 바꿔 들여쓰기로 나열
 const hlHan = (t) => esc(t).replace(/[\u4e00-\u9fff]+/g, '<b class="gh">$&</b>');
 function grammarRuleHTML(rule) {
-  let lines = String(rule).split(/(?<=[.。])\s+/).flatMap((x) => x.split(/,\s*(?=[\u4e00-\u9fff])/).map((y, k, a) => (k < a.length - 1 ? y + ',' : y)));
+  // 문장 끝(. 。)에서 나누고, 「, 한자」 앞에서도 나눈다. 단 괄호 안의 쉼표(예: 「(回家去, 下楼来)」)에서는 나누지 않는다(2027-01-01)
+  const cut = (x) => { const out = []; let d = 0, st = 0; for (let i = 0; i < x.length; i++) { const c = x[i]; if (c === '(' || c === '（') d++; else if ((c === ')' || c === '）') && d) d--; else if (c === ',' && !d && /^\s*[\u4e00-\u9fff]/.test(x.slice(i + 1))) { out.push(x.slice(st, i + 1)); st = i + 1; } } out.push(x.slice(st)); return out; };
+  let lines = String(rule).split(/(?<=[.。])\s+/).flatMap(cut);
   lines = lines.map((x) => x.trim()).filter(Boolean);
   if (lines.length < 2) return `<p class="gr-rule">${hlHan(rule)}</p>`;
   return `<div class="gr-rule gr-list">${lines.map((x) => `<div class="gr-li">${hlHan(x)}</div>`).join('')}</div>`;
