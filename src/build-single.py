@@ -17,7 +17,8 @@ read = lambda name: open(os.path.join(base, name), encoding="utf-8").read().repl
 html, css, js = read("index.html"), read("style.css"), read("zh-ids.js") + "\n" + read("app.js") + "\n" + read("zh-start.js") + "\n" + read("zh-mid.js") + "\n" + read("ko-push.js")
 config_js, cloud_js = read("config.js"), read("cloud.js")
 ma_js = read("ma-data.js") + "\n" + read("ma-pad.js") + "\n" + read("ma.js") + "\n" + read("room.js")   # 중학 수학: math.html 에만
-ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js") + "\n" + read("bi-data.js") + "\n" + read("bi.js") + "\n" + read("bi-extra.js") + "\n" + read("room.js")
+ko_js = read("ko-data.js") + "\n" + read("ko-study.js") + "\n" + read("ko.js") + "\n" + read("ko-analysis.js") + "\n" + read("tp-data.js") + "\n" + read("tp-study.js") + "\n" + read("tp.js")
+bi_js = read("bi-data.js") + "\n" + read("bi.js") + "\n" + read("bi-extra.js") + "\n" + read("room.js")   # 매일 성경: bible.html 에만(2027-01-01 ko-tp 에서 떼어 냄)
 
 rels = ["data/curriculum.json"] + [
     "data/" + os.path.basename(p) for p in sorted(glob.glob(os.path.join(base, "data", "week-*.json")))
@@ -105,30 +106,32 @@ if HOSTED:
         "css": emit("style", css, "css"),
         "app": emit("app", js, "js"),            # zh-ids.js + app.js
         "ko": emit("ko-tp", ko_js, "js"),        # 한국사·TOPIK 코드와 데이터
+        "bi": emit("bi", bi_js, "js"),           # 매일 성경
         "cloud": emit("cloud", cloud_js, "js"),
         "ma": emit("ma", ma_js, "js"),           # 중학 수학
         "data": emit("zh-data", core_data_js, "js"),   # 중국어 주차 데이터 + HSK 문제 은행
         "img": emit("img", img_js, "js"),        # 표정·시작 화면 그림
     }
     tag = lambda key: f'<script src="{S[key]}"></script>\n'
-    html_base = html.replace(link, f'<link rel="stylesheet" href="{S["css"]}">')
+    # 큰 CSS(약 240KB)가 화면 그리기를 막지 않게 preload 로 받고 다 받으면 stylesheet 로 바꾼다(적용되면 onload 가 한 번 더 → bootCss) → 그동안 위의 「불러오는 중」 화면이 보인다(2027-01-01)
+    html_base = html.replace(link, f'<link rel="preload" href="{S["css"]}" as="style" onload="if(this.rel===\'preload\')this.rel=\'stylesheet\';else bootCss()" onerror="this.rel=\'stylesheet\';bootCss()" data-main>')
 else:
     html_base = html.replace(link, f"<style>\n{css}\n</style>")
 
-def page(subj, data, img=False, other=True, ma=False):
+def page(subj, data, img=False, other=True, ma=False, bi=False):
     pre = f"<script>\n{PAGES_JS}\nwindow.PAGE_SUBJECT = '{subj}';\n</script>\n" if HOSTED else ""
     if HOSTED:   # 실행 순서는 한 파일일 때와 같다: 설정 → (데이터·그림) → 앱 → 한국사·TOPIK → 클라우드
         body = (f"<script>\n{config_js}\n</script>\n{pre}"
                 + ((tag("data") + tag("img")) if data else (tag("img") if img else ""))
-                + tag("app") + (tag("ko") if other else "") + (tag("ma") if ma else "") + tag("cloud").rstrip("\n"))   # 중국어 페이지는 ko-tp 묶음 없음
+                + tag("app") + (tag("ko") if other else "") + (tag("bi") if bi else "") + (tag("ma") if ma else "") + tag("cloud").rstrip("\n"))   # 중국어 페이지는 ko-tp 묶음 없음
         return html_base.replace(script, body)
-    body = f"<script>\n{config_js}\n</script>\n{pre}" + (f"<script>\n{data_js}</script>\n" if data else (f"<script>\n{img_js}</script>\n" if img else "")) + f"<script>\n{js}\n</script>\n<script>\n{ko_js}\n</script>\n<script>\n{ma_js}\n</script>\n<script>\n{cloud_js}\n</script>"
+    body = f"<script>\n{config_js}\n</script>\n{pre}" + (f"<script>\n{data_js}</script>\n" if data else (f"<script>\n{img_js}</script>\n" if img else "")) + f"<script>\n{js}\n</script>\n<script>\n{ko_js}\n</script>\n<script>\n{bi_js}\n</script>\n<script>\n{ma_js}\n</script>\n<script>\n{cloud_js}\n</script>"
     return html_base.replace(script, body)
 html = page("zh", True, other=not HOSTED)   # 단일 파일(HOSTED 아님)은 중국어 학습 + 시작 화면이 한 파일
 if HOSTED:   # 한국사·일본어 페이지에는 중국어 학습 데이터를 싣지 않는다
     outdir = os.path.dirname(os.path.abspath(out))
     for sj, ttl in (("ko", "韓國史 거기섯!"), ("ja", "일본어 마스터"), ("tp", "한국어 TOPIK"), ("bi", "매일 성경")):
-        h = page(sj, False).replace("<title>每天15分钟 중국어</title>", f"<title>{ttl}</title>")
+        h = (page(sj, False, other=False, bi=True) if sj == "bi" else page(sj, False))   # 성경: ko-tp 없이 bi 묶음만.replace("<title>每天15分钟 중국어</title>", f"<title>{ttl}</title>")
         open(os.path.join(outdir, {"tp": "topik.html", "bi": "bible.html"}.get(sj, f"{sj}.html")), "w", encoding="utf-8").write(h)
         print(f"built {sj}.html: {len(h)} bytes")
     h = page("ma", False, other=False, ma=True).replace("<title>每天15分钟 중국어</title>", "<title>중학 수학</title>")   # 중학 수학: 한국사·성경 묶음 없이 ma 묶음만
@@ -136,7 +139,7 @@ if HOSTED:   # 한국사·일본어 페이지에는 중국어 학습 데이터�
     print(f"built math.html: {len(h)} bytes")
     open(os.path.join(outdir, "zh.html"), "w", encoding="utf-8").write(html.replace("<title>每天15分钟 중국어</title>", "<title>每天15分钟 중국어</title>"))
     print(f"built zh.html: {len(html)} bytes")
-    html = page("hub", False, True).replace("<title>每天15分钟 중국어</title>", "<title>하루 15분 공부</title>")   # index.html = 시작 페이지(로그인·과목 선택)
+    html = page("hub", False, True, other=False).replace("<title>每天15分钟 중국어</title>", "<title>하루 15분 공부</title>")   # index.html = 시작 페이지(로그인·과목 선택). 2027-01-01 부터 ko-tp 묶음 없음(로그인돼 있으면 기록을 건드리지 않고 과목 선택만 하므로)
 
 open(out, "w", encoding="utf-8").write(html)
 print(f"built {out}: {len(html)} bytes, {len(rels) - 1} weeks")

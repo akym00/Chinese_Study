@@ -230,8 +230,9 @@ const roomSubj = (code) => (CLOUD.roomSubj && CLOUD.roomSubj[code]) || 'zh';   /
 // 내가 이 기기에서 올릴 수 있는 과목 요약인가 (중국어는 학습 데이터가 있는 페이지에서만)
 // 중국어 페이지(zh.html)에는 한국사·TOPIK·성경 코드(ko-tp 묶음)를 싣지 않는다(2026-12-22, 여는 속도).
 // 그 페이지에서는 그 과목 기록을 서버와 합치지도, 서버에 올리지도 않는다 → 서버 값은 그대로 두고, 그 과목 페이지에서 합친다.
-const otherOn = () => typeof koSummary === 'function';
-const canSummarize = (sj) => adapterOf(sj).live && (sj === 'zh' ? !!curriculum : sj === 'ma' ? typeof maSummary === 'function' : otherOn());
+const otherOn = () => typeof koSummary === 'function';   // 한국사·TOPIK 코드(ko-tp 묶음)가 있는 페이지
+const biOn = () => typeof biMerge === 'function';   // 성경 코드(bi 묶음)가 있는 페이지 — 2027-01-01 부터 bible.html 에만
+const canSummarize = (sj) => adapterOf(sj).live && (sj === 'zh' ? !!curriculum : sj === 'ma' ? typeof maSummary === 'function' : sj === 'bi' ? biOn() : otherOn());
 
 async function cloudPush(event) {
   const u = CLOUD.user; if (!u || !CLOUD.db) return;
@@ -245,7 +246,7 @@ async function cloudPush(event) {
       // 순위 문서가 없는 과목(roomsOnly: 성경·중학 수학)은 쓰지 않는다. 한 과목이 실패해도 아래 기록 저장은 계속(2026-12-23: subjrank/ma 쓰기가 규칙에 막혀 수학 기록 전체가 안 올라가던 문제)
       if (sj !== 'zh' && sj !== 'iv' && sj !== 'is' && !adapterOf(sj).roomsOnly && !S.rankHide && canSummarize(sj)) { try { await CLOUD.db.doc(`${rankCol(sj)}/${u.uid}`).set({ name, av: avatarPub(u), ...adapterOf(sj).summary(), updated: ts }); } catch (e) { CLOUD.rankErr = e; } }
     }
-    for (const dj of ['bi', 'ma']) if (subs.includes(dj) && (dj === 'ma' || otherOn())) {   // 모임방 초대 목록(같은 과목 사용자끼리 이름·사진만): 성경·중학 수학
+    for (const dj of ['bi', 'ma']) if (subs.includes(dj) && (dj === 'ma' || biOn())) {   // 모임방 초대 목록(같은 과목 사용자끼리 이름·사진만): 성경·중학 수학
       try { if (S.inviteHide) await CLOUD.db.doc(`dir/${dj}/members/${u.uid}`).delete(); else await CLOUD.db.doc(`dir/${dj}/members/${u.uid}`).set({ name, av: avatarPub(u), updated: ts }); } catch (e) { /* 규칙이 아직 없으면 건너뜀 */ }
     }
     const bam = B(); if (!bam.uid) bam.uid = u.uid; save();
@@ -271,7 +272,7 @@ async function cloudPush(event) {
     CLOUD.err = null;
   } catch (e) { CLOUD.err = e; }
 }
-// ko-tp 묶음이 없는 페이지: 한국사·TOPIK·성경 기록은 올리지 않는다(merge 저장이라 서버 값이 그대로 남는다)
+// ko-tp 묶음이 없는 페이지는 한국사·TOPIK, bi 묶음이 없는 페이지는 성경 기록을 올리지 않는다(merge 저장이라 서버 값이 그대로 남는다)
 // 중학 수학 기록은 ma 묶음이 있는 페이지(math.html)에서만 올린다(다른 페이지의 오래된 기록이 덮지 않게)
 function maAttach(doc) {
   if (typeof maState !== 'function' || !S.ma) return doc;
@@ -279,8 +280,9 @@ function maAttach(doc) {
   return doc;
 }
 function otherStrip(doc) {
-  if (otherOn() || !doc.state) return doc;
-  ['koq', 'kodays', 'kodd', 'koread', 'tpq', 'tpread', 'tplang', 'biread', 'bisecs', 'binotes', 'bipos'].forEach((k) => { delete doc.state[k]; });
+  if (!doc.state) return doc;
+  if (!otherOn()) ['koq', 'kodays', 'kodd', 'koread', 'tpq', 'tpread', 'tplang'].forEach((k) => { delete doc.state[k]; });
+  if (!biOn()) ['biread', 'bisecs', 'binotes', 'bipos'].forEach((k) => { delete doc.state[k]; });   // 성경 기록은 성경 페이지에서만 합치고 올린다
   return doc;
 }
 // 학습 한 번이 끝날 때 app.js의 finish()가 호출한다
@@ -859,7 +861,7 @@ async function renderCloudIn(tk) {
     <p class="build-msg" id="rm-msg"></p>
     <div id="rm-list"></div>
   </section>`;
-  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoomsBi + secRoom : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' ? koRankInfoHtml() : '') + (sj === 'zh' && typeof startPanelHtml === 'function' ? startPanelHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
+  app.innerHTML = part === 'share' ? (AD.roomsOnly ? secRoomsBi + secRoom : secRank + secRoom) : part === 'me' ? secHero + (sj === 'ko' && typeof koRankInfoHtml === 'function' ? koRankInfoHtml() : '') + (sj === 'zh' && typeof startPanelHtml === 'function' ? startPanelHtml() : '') + secBam + secPanda + secSound + secAcct + secSubj : secHero + secBam + secPanda + secSound + secAcct + secSubj + secRank + secRoom;
   $$('cl-out').onclick = async () => {
     if (!(await askConfirm('로그아웃하면 이 기기에 있는 학습 기록이 지워집니다.\n(서버에는 저장되어 있어, 다시 로그인하면 불러옵니다.)\n\n로그아웃할까요?', { ok: '로그아웃', no: '취소' }))) return;
     await CLOUD.auth.signOut(); renderCloud();

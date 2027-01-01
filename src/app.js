@@ -3987,6 +3987,7 @@ function updateTitle() {
   if (h1) { const sj = SUBJECTS.find((s) => s.id === curSubject()) || SUBJECTS[0]; if (h1.dataset.sj !== sj.id) { h1.innerHTML = sj.html; h1.dataset.sj = sj.id; } }
   if (btn) btn.hidden = activeSubjects().length < 2;
   if (typeof koNav === 'function') koNav();
+  else if (typeof biNav === 'function') biNav();   // 성경 페이지(bible.html)는 ko-tp 묶음 없이 bi 묶음만
   if (curSubject() === 'ma' && typeof maNav === 'function') maNav();
   closeSubjMenu();
 }
@@ -4085,7 +4086,11 @@ document.querySelector('nav').addEventListener('click', (e) => {
 
 // PWA: 서비스워커 등록 (http/https 에서만. 파일로 직접 열면 건너뜀)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // 지금 과목이 다 뜨고 6초 뒤에 다른 과목 파일을 받아 두라고 알린다(첫 화면과 인터넷을 나눠 쓰지 않게, 2027-01-01)
+    setTimeout(() => { const c = navigator.serviceWorker.controller; if (c) c.postMessage({ type: 'refresh' }); }, 6000);
+  });
 }
 
 /* ============ 병음 게임 (병음 쓰기 단계) ============

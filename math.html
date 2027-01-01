@@ -12,9 +12,33 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="하루 15분">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="static/style-47d884f7eb.css">
+  <style id="boot-css">
+    /* 불러오는 화면(2027-01-01): 큰 코드·CSS 를 받는 동안 흰 화면 대신 바로 보인다. 다 받고 첫 화면을 그리면 사라진다. */
+    #boot{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+      background:#f7f4ee;color:#2b2f4a;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;transition:opacity .25s}
+    #boot.out{opacity:0;pointer-events:none}
+    #boot .bt-ring{width:74px;height:74px;border-radius:50%;background:#24325f;display:flex;align-items:center;justify-content:center;position:relative}
+    #boot .bt-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;border:5px solid rgba(243,146,55,.25);border-top-color:#f39237;animation:bt-spin 1s linear infinite}
+    #boot .bt-ring b{color:#fff;font-size:22px;font-weight:800}
+    #boot .bt-t{font-size:22px;font-weight:800;margin-top:4px}
+    #boot .bt-s{font-size:16px;color:#6b6f80}
+    #boot .bt-h{max-width:300px;text-align:center;font-size:14px;line-height:1.5;color:#8a6a43;min-height:42px;padding:0 16px}
+    @keyframes bt-spin{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){#boot .bt-ring::before{animation-duration:3s}}
+  </style>
+  <script>
+    (function () {   // CSS 와 첫 화면이 모두 준비되면 불러오는 화면을 걷는다
+      var css = false, dom = false;
+      function done() { if (!css || !dom) return; setTimeout(function () { var b = document.getElementById('boot'); if (!b) return; b.classList.add('out'); setTimeout(function () { b.remove(); }, 300); }, 0); }
+      window.bootCss = function () { css = true; done(); };
+      document.addEventListener('DOMContentLoaded', function () { dom = true; if (!document.querySelector('link[data-main]')) css = true; done(); });
+      setTimeout(function () { var h = document.querySelector('#boot .bt-h'); if (h) h.textContent = '인터넷이 느리면 처음 한 번은 조금 걸려요. 앱을 새로 고친 뒤 처음 열 때만 그래요.'; }, 6000);
+    })();
+  </script>
+  <link rel="preload" href="static/style-47d884f7eb.css" as="style" onload="if(this.rel==='preload')this.rel='stylesheet';else bootCss()" onerror="this.rel='stylesheet';bootCss()" data-main>
 </head>
 <body>
+  <div id="boot" aria-live="polite"><div class="bt-ring"><b>15</b></div><div class="bt-t">하루 15분</div><div class="bt-s">불러오는 중…</div><div class="bt-h"></div></div>
   <header>
     <div class="ttl-row"><button id="subj-btn" class="subj-btn" hidden aria-haspopup="listbox" aria-expanded="false" aria-label="과목 선택" title="과목 선택">▼</button><h1>每天15分钟 <small>중국어 회화</small></h1><div id="subj-menu" class="subj-menu" role="listbox" hidden></div></div>
     <nav class="ko6">
@@ -57,8 +81,8 @@ window.CN_CONFIG = {
 window.SUBJECT_PAGES = { zh: 'zh.html', ko: 'ko.html', ja: 'ja.html', tp: 'topik.html', bi: 'bible.html', ma: 'math.html', iv: 'invest.html', is: 'issue.html' };
 window.PAGE_SUBJECT = 'ma';
 </script>
-<script src="static/app-e77a076621.js"></script>
+<script src="static/app-b267f792ff.js"></script>
 <script src="static/ma-35f5e7d17d.js"></script>
-<script src="static/cloud-d49ebad434.js"></script>
+<script src="static/cloud-89dab9fc98.js"></script>
 </body>
 </html>

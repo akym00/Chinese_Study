@@ -5,6 +5,15 @@
    기록: S.bi = { done: { 일차: 'YYYY-MM-DD' }, fs: 글자 크기 단계 }  →  서버 private/{uid}.state.biread, events(kind: bi) */
 const BI_DAYS = 312;
 const BI_NAV = [['home', '홈'], ['roadmap', '읽기표'], ['birec', '기록'], ['analysis', '분석'], ['share', '모임방'], ['cloud', '내 정보']];
+// 성경 페이지(bible.html)에는 한국사 코드(ko.js 의 koNav)가 없어 아래 메뉴를 여기서 바꾼다(2027-01-01 묶음 분리)
+let biNavOn = false;
+function biNav() {
+  const nav = document.querySelector('nav'); if (!nav || curSubject() !== 'bi') return;
+  nav.classList.add('ko6');
+  if (biNavOn) return;
+  biNavOn = true;
+  nav.innerHTML = BI_NAV.map(([v, t], i) => `<button data-view="${v}"${i === 0 ? ' class="on"' : ''}>${t}</button>`).join('');
+}
 const BI_CPM = 350;   // 눈으로 읽는 속도(1분에 글자 수) — 읽는 시간 어림용
 const biS = () => (S.bi = S.bi || { done: {} }, S.bi.done = S.bi.done || {}, S.bi);
 const biIsDone = (n) => !!biS().done[n];

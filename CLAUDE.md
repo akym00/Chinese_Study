@@ -71,10 +71,10 @@ Chat 에서 정한 중요한 내용은 아래 「Chat 에서 정한 내용」에
 - 빌드(저장소 루트에서): `python src/build-single.py index.html --hosted`
   → 루트에 index/zh/ko/ja/topik/admin.html 과 images/, static/ 을 새로 만든다. 같은 소스로 빌드하면 결과가 똑같다(2026-12-17 확인).
 - 2026-12-17 부터 `--hosted` 빌드는 공통 코드·데이터를 페이지에 넣지 않고 `static/<이름>-<sha256 앞 10자리>.js|css` 로 따로 만든다
-  (`style`, `app`=zh-ids+app.js+zh-start.js+ko-push.js, `ko-tp`=한국사·TOPIK·성경, `cloud`, `zh-data`=주차 데이터+문제 은행, `img`=표정·시작 그림). 페이지는 3KB 남짓.
+  (`style`, `app`=zh-ids+app.js+zh-start.js+ko-push.js, `ko-tp`=한국사·TOPIK(2027-01-01 부터 성경 빠짐), `bi`=성경+room.js(bible.html 만), `cloud`, `zh-data`=주차 데이터+문제 은행, `img`=표정·시작 그림). 페이지는 3KB 남짓.
   2026-12-22 부터 **zh.html 은 `ko-tp` 를 싣지 않는다**(열 때마다 약 800KB 코드 해석을 줄임). 그래서 app.js·cloud.js 에서 ko-tp 의 함수를 부를 때는 `typeof` 로 확인하거나 과목이 zh 가 아닐 때만 부른다. 중국어 페이지에서는 한국사·TOPIK·성경 기록을 서버와 합치지도 올리지도 않는다(`cloud.js` 의 `otherOn`·`otherStrip`, merge 저장이라 서버 값은 그대로). 모든 과목에서 쓰는 함수(`bamSpend`, 푸시 알림 `ko-push.js`, 나눔방 열기 `koShare` — 2026-12-24 ko.js 에서 옮김: 중국어 나눔방이 안 열렸음)는 app 묶음에 둔다.
   내용이 바뀌면 파일 이름이 바뀌고, 빌드가 지난 `static/` 파일을 지운다. `--hosted` 없이 빌드하면 예전처럼 한 파일로 나온다.
-- 서비스워커(`sw.js`, 원본 `src/pwa/sw.js` — 둘을 같게 유지, v8)는 `static/` 파일을 한 번 받으면 저장해 두고 다시 받지 않는다.
+- 서비스워커(`sw.js`, 원본 `src/pwa/sw.js` — 둘을 같게 유지, v9)는 `static/` 파일을 한 번 받으면 저장해 두고 다시 받지 않는다.
   페이지 HTML 은 **주소마다 따로** 저장하고(오프라인이면 그 페이지의 저장본, `/` 와 `index.html` 은 서로 대신), 온라인으로 페이지를 열면
   5분에 한 번 모든 과목 페이지(`PAGES`)를 새로 받아 그 페이지들이 가리키는 `static/` 을 갖춰 두고, 어느 페이지도 가리키지 않는 지문 파일은 지운다.
   새 과목 페이지를 만들면 `sw.js` 의 `PAGES` 에 추가한다.
@@ -414,6 +414,8 @@ Chat(claude.ai)과 Code 가 같은 내용을 보도록 Chat 에서 정한 것을
 - 한국사 홈 첫 화면 맞춤(2027-01-01 사용자 요청: 「문제 풀기」가 메뉴바 밑으로 조금 가려짐, `style.css` 끝): 상자 모양은 그대로, 급수 이름표 아래 30→20px·통계 위 44→26px·상자 안 여백 10→7px·버튼 위 20→16px, 학 그림 폭 min(50vw,215px,27vh). 375×760 화면에서 버튼 아래끝 713→677(메뉴바 690 위). 원인: 디자인 기준 통일로 상자가 커진 것 + 상자 줄 추가 + 아래 메뉴바(순 약 25px).
 
 - 한국사 (가) 표시 빠진 문항(2027-01-01 사용자 제보 ko-0308): 문제는 「다음 가상 자료의 (가) ○○」인데 자료 상자 어디에도 (가)가 없던 brief 9문항(ko-0286·0293·0298·0308·0311·0314·0319·0321·0325) → 상자 제목을 「(가) 운동 · 가상 자료 (재구성)」처럼. ko-0308 「왕」 칸 이름은 「추대」로. 점검: 문제의 (가)~(하)가 docs·imgs(alt)·source·choices 어딘가에 있는지 브라우저에서 KO_QUESTIONS 전체 대조 → 0건. 새 문항도 이 기준을 지킨다.
+
+- 앱 여는 속도(2027-01-01 사용자 제보 「먹통 → 흰 화면 → 한참 뒤에 뜸」, 반영을 여러 번 한 날): ① 불러오는 화면 — `src/index.html` 의 `#boot`(인라인 CSS, 남색 동그라미 「15」·주황 고리 회전·「하루 15분 / 불러오는 중…」, 6초 뒤 안내 한 줄). 큰 CSS 는 `<link rel="preload" … data-main>` 로 받아 다 받으면 stylesheet 로 바꾸고 `bootCss()`, CSS 와 DOMContentLoaded 가 모두 되면 걷음(예전엔 CSS 가 화면 그리기를 막아 흰 화면). ② 서비스워커 v9: 페이지를 열 때 곧바로 다른 과목 페이지·코드를 받던 것(`refreshPages`)을 페이지가 다 뜨고 6초 뒤 보내는 `postMessage({type:'refresh'})` 때로 미룸(app.js SW 등록부). ③ 성경을 `ko-tp` 에서 떼어 `static/bi-*.js`(약 180KB, bi-data·bi·bi-extra·room.js)로, bible.html 은 ko-tp 없이 bi 만. 시작 페이지(index.html)도 ko-tp 를 싣지 않음(로그인돼 있으면 기록을 건드리지 않고 과목 선택만). 그래서 cloud.js 는 `otherOn()`(ko-tp 있음)과 `biOn()`(bi 있음)을 따로 봐서 없는 쪽 기록(`otherStrip`)은 합치지도 올리지도 않음, 성경 아래 메뉴는 `bi.js biNav()`(ko.js koNav 가 없을 때 app.js 가 부름). 성경 코드에서 한국사 함수를 부르지 말 것(부르면 typeof 로 확인).
 
 ## 현재 작업
 

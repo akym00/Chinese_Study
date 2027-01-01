@@ -1,13 +1,14 @@
 /* 每天15分钟 — 서비스워커
  * - 앱 화면(각 페이지 HTML): 인터넷이 되면 항상 새로 받고, 안 될 때만 **그 페이지의** 저장본을 보여 줍니다. (파일을 덮어써서 올리면 바로 반영)
- *   페이지를 하나 열 때마다 다른 과목 페이지(각 3KB 남짓)도 새로 받아 두어, 오프라인에서 어느 과목으로 옮겨 가도 열리게 합니다.
+ *   다른 과목 페이지(각 3KB 남짓)와 그 코드도 새로 받아 두어, 오프라인에서 어느 과목으로 옮겨 가도 열리게 합니다.
+ *   (2027-01-01) 이 일은 페이지가 다 뜬 뒤 페이지가 보내는 'refresh' 신호 때 한다 — 지금 여는 과목 파일과 인터넷을 나눠 쓰지 않게.
  * - 아이콘·문제 은행·외부 라이브러리(Hanzi Writer, Firebase): 한 번 받으면 저장해 두고 오프라인에서도 사용
  * - 공통 코드·데이터(static/이름-지문.js|css): 내용이 바뀌면 파일 이름이 바뀌므로, 한 번 받으면 저장해 두고 다시 받지 않음.
  *   저장된 페이지들이 더 이상 가리키지 않는 지문 파일은 지웁니다.
  * - 로그인·동기화(Firestore/Auth) 통신은 저장하지 않고 그대로 통과
  * 문제가 생기면 이 파일을 sw-kill.js 내용으로 바꿔 올리면 스스로 삭제됩니다.
  */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = 'cn-study-' + VERSION;
 const PAGES = ['./', 'index.html', 'zh.html', 'ko.html', 'ja.html', 'topik.html', 'bible.html', 'math.html'];
 const SHELL = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
@@ -83,8 +84,7 @@ const navigate = async (e) => {
   try {
     const res = await fetch(e.request, { cache: 'no-store' });
     if (res && res.ok) {
-      await c.put(key, res.clone());
-      e.waitUntil(refreshPages());
+      await c.put(key, res.clone());   // 다른 과목 받아 두기는 페이지가 다 뜬 뒤(message 'refresh')
     }
     return res;
   } catch (err) {
@@ -128,6 +128,11 @@ self.addEventListener('fetch', (e) => {
   }
   if (CACHEABLE_HOSTS.includes(url.hostname)) return e.respondWith(cacheFirst(req));
   // 그 밖(Firebase 로그인/데이터 통신 등)은 건드리지 않음
+});
+
+// 페이지가 다 뜬 뒤 보내는 신호: 그때 다른 과목 페이지와 코드를 받아 둔다(5분에 한 번)
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'refresh') e.waitUntil(refreshPages());
 });
 
 // 푸시 알림(한국사 새 문제 등, Firebase Cloud Messaging). 보내는 쪽은 data: {title, body, url} 만 보낸다.
