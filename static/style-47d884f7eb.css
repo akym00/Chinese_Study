@@ -2694,3 +2694,10 @@ body.ko-khaki .ko-potbtn:active{transform:translateY(3px);box-shadow:0 0 0 #d6cb
 /* 매일 성경 홈: 책 단위로 옮겨 읽는 사람에게 「앞에서 안 읽은 곳」 작은 링크(2027-01-01) */
 .bi-back1{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted);font-size:.84rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 6px}
 .bi-back1:hover{color:var(--text)}
+/* 한국사 홈: 「문제 풀기」가 휴대폰 첫 화면 안에 들어오게(2027-01-01 사용자 요청). 상자 모양은 그대로, 빈 간격·상자 안 여백만 줄이고 낮은 화면에선 학 그림을 조금 작게 */
+.kh-grade{margin-bottom:20px}
+.kh-stats{margin-top:26px}
+body.ko-khaki .kh-box{padding:7px 10px}
+.kh-box strong{line-height:1.25}
+.kh-go{margin-top:16px}
+.kh-crest{width:min(50vw,215px,27vh)}
