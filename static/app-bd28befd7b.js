@@ -3350,6 +3350,17 @@ function startExtra(sts, type, week, opt = {}) {
   session = { steps: sts.map((st) => ({ ...st, done: false })), i: 0, type, practice: false, free: true, extra: true, week, checkScore: null, lex: opt.lex || null, bam0: B().total, fromReal: !!opt.fromReal };
   renderStep();
 }
+// 중국어 격려 팝업(2027-01-02): 한 주(6일차)를 마친 날, 그 주가 단계의 마지막 주면 단계를 마친 날. 한 번만(S.cheer).
+function zhCheerCheck() {
+  if (!curriculum || S.cursor % DAYS_PER_WEEK) return;
+  const w = S.cursor / DAYS_PER_WEEK, seen = (S.cheer = S.cheer || {}), li = levelIdxOfWeek(w), sg = curriculum.stages[li];
+  let m = null;
+  if (S.cursor >= TOTAL_SESSIONS && !seen.zall) { seen.zall = 1; m = { emo: '🎉', title: '전 과정을 마쳤어요!', body: `${w}주, 정말 수고 많으셨어요.` }; }
+  else if (sg && sg.to === w && !seen['zs' + li]) { seen['zs' + li] = 1; const nx = curriculum.stages[li + 1]; m = { emo: '🏅', title: `${LV(li).name} 단계를 마쳤어요!`, body: nx ? `다음은 ${LV(li + 1).name} 단계예요.` : '' }; }
+  else if (!seen['zw' + w]) m = { emo: '📗', title: `${w}주차를 마쳤어요!`, body: '한 주 분량을 다 채웠어요.' };
+  seen['zw' + w] = 1; save();
+  if (m) setTimeout(() => cheerPop(m), 900);
+}
 function finish() {
   const { practice, free, week } = session;
   if (session.extra) {
@@ -3373,6 +3384,7 @@ function finish() {
     save();
     bamLines = bamOnFinish(week, session.type.id, session.checkScore, session.hskScore);
     const skp = streakPay('zh'); if (skp) bamLines.push(`${streakToday('zh').n}일 연속 보너스 +${skp}`);
+    zhCheerCheck();
   }
   const bamNew = bamUpkeep();
   const bamGain = B().total - (session.bam0 || 0);
@@ -4100,6 +4112,16 @@ document.querySelector('nav').addEventListener('click', (e) => {
   if (document.readyState === 'loading') await new Promise((r) => document.addEventListener('DOMContentLoaded', r));
   if (typeof startSplash === 'function') startSplash(); else go('home');
 })();
+
+// 격려 팝업(2027-01-02, 모든 과목 공통): cheerPop({ emo, title, body, extra?, v?: [구절, 출처] })
+// 매일 성경(bi-extra.js biCheer) · 중국어 주차·단계 마침(finish) · 중학 수학 단원·학기·학년 마침(ma.js maCheerCheck) 에서 부른다.
+function cheerPop(m) {
+  const ov = document.createElement('div'); ov.className = 'modal-ov cheer-ov';
+  ov.innerHTML = `<div class="cheer-card" role="dialog" aria-modal="true"><div class="cc-emo">${m.emo}</div><h3>${esc(m.title)}</h3>${m.body ? `<p>${esc(m.body)}</p>` : ''}${m.extra ? `<p class="cc-extra">${esc(m.extra)}</p>` : ''}
+    ${m.v ? `<blockquote>“${esc(m.v[0])}”<cite>${esc(m.v[1])}</cite></blockquote>` : ''}<button type="button" class="cc-ok" data-cc-ok>${m.ok || '👍 좋아요'}</button></div>`;
+  ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('[data-cc-ok]')) ov.remove(); });
+  document.body.appendChild(ov);
+}
 
 // PWA: 서비스워커 등록 (http/https 에서만. 파일로 직접 열면 건너뜀)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

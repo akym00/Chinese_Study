@@ -940,6 +940,31 @@ function maRecord(p, ok) {
   if (ok && typeof bamOnce === 'function' && !p.gen) bamOnce('ma:' + p.id, p.lv >= 2 ? BAM_RULE.maHard : BAM_RULE.maBasic);
   if (typeof streakPay === 'function') { const sk = streakPay('ma'); if (sk) setTimeout(() => toast(`🔥 ${streakToday('ma').n}일 연속 학습! 보너스 🎋 ${sk}`, 'good'), 900); }
   save(); maSyncSoon();
+  if (!p.gen && p.u) maCheerCheck(p.u);
+}
+// 격려 팝업(2027-01-02 사용자 요청): 단원(스페셜·예비 문제 빼고, 실력 인정 포함)·학기·학년을 다 푼 때 한 번씩(maS().cheer)
+const MA_SEM1 = { 1: 5, 2: 5, 3: 4 };   // 1학기 = 단원 번호 이 수까지(중1 1~5 · 중2 1~5 · 중3 1~4), 나머지는 2학기
+function maUnitDone(id) {
+  const C = maC(id); if (!C) return false;
+  const q = maS().q, adv = maAdv(id);
+  return C.problems.every((p) => p.sp || p.rs || (q[p.id] && q[p.id].n) || maExempt(id, p, adv));
+}
+function maCheerCheck(uid) {
+  const m = maS();
+  if (!m.cheer) {   // 처음(이 기능 전부터 쓰던 기기): 이미 다 푼 단원·학기·학년은 띄우지 않고 본 것으로 적어 둔다
+    m.cheer = {};
+    MA_UNITS.forEach((x) => { if (x.ready && maC(x.id) && x.id !== uid && maUnitDone(x.id)) m.cheer['u' + x.id] = 1; });
+  }
+  const seen = m.cheer, u = MA_UNITS.find((x) => x.id === uid);
+  if (!u || seen['u' + uid] || !maUnitDone(uid)) return;
+  seen['u' + uid] = 1;
+  const gu = MA_UNITS.filter((x) => x.g === u.g), sem = (x) => (x.n <= MA_SEM1[u.g] ? 1 : 2), su = gu.filter((x) => sem(x) === sem(u));
+  const all = (list) => list.every((x) => x.ready && maC(x.id) && maUnitDone(x.id));
+  let pop = { emo: '📘', title: `${u.n}단원을 마쳤어요!`, body: `「${u.name}」 문제를 다 풀었어요.` };
+  if (all(gu) && !seen['g' + u.g]) { seen['g' + u.g] = 1; pop = { emo: '🎓', title: `중${u.g} 과정을 모두 마쳤어요!`, body: '한 학년을 끝까지 해냈어요. 정말 대단해요.' }; }
+  else if (all(su) && !seen['s' + u.g + sem(u)]) { seen['s' + u.g + sem(u)] = 1; pop = { emo: '🏅', title: `중${u.g} · ${sem(u)}학기를 마쳤어요!`, body: MA_EXAMS.some((E) => E.g === u.g && E.sem === sem(u)) ? '학기 평가로 실력을 확인해 보세요.' : '한 학기 분량을 다 풀었어요.' }; }
+  save();
+  setTimeout(() => { if (typeof cheerPop === 'function') cheerPop(pop); }, 1400);
 }
 // 서버 저장: 문제를 풀면 20초 뒤 한 번(여러 문제를 묶어서), 풀이 화면을 닫을 때·앱을 내릴 때 바로
 let maSyncT = 0;

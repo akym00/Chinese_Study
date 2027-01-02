@@ -564,8 +564,8 @@ app.addEventListener('click', (e) => {
 // 모임방 대화·초대는 room.js (성경·중학 수학이 함께 쓴다, 2026-12-28)
 
 // ---- 격려 팝업(2027-01-02 사용자 요청) ----
-// 읽기 확인을 누른 뒤, 읽은 날 수가 3·10·100·200·300일, 6일마다(한 주), 24일마다(4주 = 한 달), 남은 날이 6일(마지막 한 주), 312일(완독)이 되면,
-// 그리고 한 책을 다 읽은 날(그 책이 들어 있는 일차를 모두 읽음)·새 책을 처음 시작한 날에 한 번씩 띄운다. 띄운 것은 S.bi.cheer 에 적어 다시 띄우지 않는다.
+// 읽기 확인을 누른 뒤, 읽은 날 수가 3·10·100·200·300일, 24일마다(4주 = 한 달), 남은 날이 6일(마지막 한 주), 312일(완독)이 되면,
+// 그리고 큰 책(5일 이상 걸리는 29권)을 다 읽은 날·새로 시작한 날에 한 번씩 띄운다(한 주 완주·작은 책은 사용자 요청으로 뺌). 띄운 것은 S.bi.cheer 에 적어 다시 띄우지 않는다.
 // 구절은 bible/dNNN.json 의 개역한글 본문을 그대로 옮김(고치지 않음).
 const BI_CHEER_V = {
   lamp: ['주의 말씀은 내 발에 등이요 내 길에 빛이니이다', '시편 119:105'],
@@ -588,17 +588,16 @@ function biCheerPick(n) {
   const s = biS(), seen = (s.cheer = s.cheer || {}), D = Object.keys(s.done).length, left = BI_DAYS - D;
   let m = null;
   const at = (key, emo, title, body, v) => { if (!m && !seen[key]) m = { key, emo, title, body, v }; };
-  if (D >= BI_DAYS) at('all', '🎉', '1년 1독을 마쳤어요!', `312일, 성경 66권을 처음부터 끝까지 다 읽었어요. 날마다 말씀 앞에 앉았던 그 시간이 가장 큰 열매예요. 정말 수고 많으셨어요.`, 'fin');
-  [300, 200, 100].forEach((k) => { if (D === k) at('d' + k, k === 100 ? '💯' : '🏆', `${k}일째 말씀을 읽었어요!`, k === 100 ? '백 날을 말씀과 함께했어요. 이제 읽는 일은 습관이 되었어요. 남은 길도 같은 걸음으로 가요.' : k === 200 ? '벌써 200일! 성경의 3분의 2 가까이 왔어요. 지치지 말고 끝까지 함께해요.' : `300일을 넘었어요. 남은 날은 ${left}일, 결승선이 눈앞이에요!`, k === 100 ? 'firm' : k === 200 ? 'good' : 'race'); });
-  if (left === 6) at('last', '🏁', '이제 마지막 한 주!', '남은 날은 6일이에요. 여기까지 온 걸음이면 충분해요. 마지막 주도 기쁘게 마무리해요.', 'goal');
-  if (D && D % 24 === 0) at('m' + D / 24, '🗓️', `${D / 24}달째 읽고 있어요`, `4주마다 한 달, 벌써 ${D}일을 읽었어요. 한 달 동안 마음에 남은 구절이 있었나요? 「기록」의 인상 구절에 남겨 두면 좋아요.`, BI_CHEER_MONTH[(D / 24 - 1) % BI_CHEER_MONTH.length]);
-  if (D === 10) at('d10', '🔟', '10일을 읽었어요!', '열흘 동안 말씀을 읽었어요. 작은 습관이 자라고 있어요. 이 속도면 1년 1독도 거뜬해요.', 'lamp');
-  if (D === 3) at('d3', '🌱', '3일째, 작심삼일을 넘었어요!', '처음 사흘이 가장 어렵대요. 그 고비를 넘었어요. 내일도 이 자리에서 만나요.', 'day');
-  if (D && D % 6 === 0) at('w' + D / 6, '📖', `${D / 6}주를 완주했어요`, `한 주 분량(6일)을 다 읽었어요. 잘 쉬고, 한 주 동안 마음에 남은 말씀을 떠올려 보세요.`, BI_CHEER_WEEK[(D / 6 - 1) % BI_CHEER_WEEK.length]);
+  if (D >= BI_DAYS) at('all', '🎉', '1년 1독을 마쳤어요!', '성경 66권을 끝까지 읽었어요. 정말 수고 많으셨어요.', 'fin');
+  [300, 200, 100].forEach((k) => { if (D === k) at('d' + k, k === 100 ? '💯' : '🏆', `${k}일째 말씀을 읽었어요!`, k === 100 ? '이제 말씀 읽기가 습관이 됐어요.' : k === 200 ? '3분의 2 가까이 왔어요. 끝까지 함께해요.' : `남은 날은 ${left}일, 결승선이 눈앞이에요!`, k === 100 ? 'firm' : k === 200 ? 'good' : 'race'); });
+  if (left === 6) at('last', '🏁', '이제 마지막 한 주!', '남은 날은 6일, 기쁘게 마무리해요.', 'goal');
+  if (D && D % 24 === 0) at('m' + D / 24, '🗓️', `${D / 24}달째 읽고 있어요`, `벌써 ${D}일을 읽었어요.`, BI_CHEER_MONTH[(D / 24 - 1) % BI_CHEER_MONTH.length]);
+  if (D === 10) at('d10', '🔟', '10일을 읽었어요!', '작은 습관이 자라고 있어요.', 'lamp');
+  if (D === 3) at('d3', '🌱', '3일째, 작심삼일을 넘었어요!', '가장 어려운 고비를 넘었어요.', 'day');
   // 책: 이 일차에 든 책 가운데 오늘 다 읽은 책 / 처음 시작한 책
   const p = BI_PLAN[n - 1], fin = [], start = [];
   for (let b = p[0]; b <= p[2]; b++) {
-    const ds = biBookDays(b);
+    const ds = biBookDays(b); if (ds.length < 5) continue;   // 큰 책만(5일 이상)
     if (ds.every(biIsDone) && !seen['bf' + b]) fin.push(b);
     else if (ds.filter(biIsDone).length === 1 && (b > p[0] || p[1] === 1) && !seen['bs' + b] && (b === 1 || !biBookDays(b - 1).every(biIsDone))) start.push(b);   // 앞 책을 다 읽고 이어 온 경우는 「다 읽었어요 · 다음은」으로 이미 알렸다
   }
@@ -607,9 +606,9 @@ function biCheerPick(n) {
   const eul = (w) => w + (bat(w) ? '을' : '를');   // 받침 있으면 「을」
   const finTxt = fin.length ? `${eul(nm(fin))} 다 읽었어요!${nxt && !fin.some((b) => BI_BOOKS[b - 1] === nxt) ? ` 다음은 ${nxt}${bat(nxt) ? '이에요' : '예요'}.` : ''}` : '';
   const bookLine = finTxt ? '📕 ' + finTxt : '';
-  if (!m && fin.length) m = { key: null, emo: '📕', title: finTxt, body: '한 권을 끝까지 읽었어요. 읽은 책이 하나씩 쌓이고 있어요.', v: BI_CHEER_WEEK[fin[0] % BI_CHEER_WEEK.length] };
+  if (!m && fin.length) m = { key: null, emo: '📕', title: finTxt, body: '한 권을 끝까지 읽었어요.', v: BI_CHEER_WEEK[fin[0] % BI_CHEER_WEEK.length] };
   else if (m && bookLine) m.book = bookLine;
-  if (!m && start.length) m = { key: null, emo: '🌿', title: `오늘 ${nm(start)} 읽기를 시작했어요`, body: '새 책의 첫 장을 열었어요. 어떤 이야기가 기다리고 있을지, 천천히 따라가 봐요.', v: 'new' };
+  if (!m && start.length) m = { key: null, emo: '🌿', title: `오늘 ${nm(start)} 읽기를 시작했어요`, body: '새 책의 첫 장을 열었어요.', v: 'new' };
   if (!m) return null;
   if (m.key) seen[m.key] = 1;
   fin.forEach((b) => { seen['bf' + b] = 1; }); start.forEach((b) => { seen['bs' + b] = 1; });
@@ -618,11 +617,5 @@ function biCheerPick(n) {
 }
 function biCheer(n) {
   const m = biCheerPick(n); if (!m) return;
-  const [vt, vr] = BI_CHEER_V[m.v] || BI_CHEER_V.lamp;
-  const ov = document.createElement('div'); ov.className = 'modal-ov bi-cheer-ov';
-  ov.innerHTML = `<div class="bi-cheer" role="dialog" aria-modal="true"><div class="bc-emo">${m.emo}</div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.book ? `<p class="bc-book">${esc(m.book)}</p>` : ''}
-    <blockquote>“${esc(vt)}”<cite>${esc(vr)}</cite></blockquote><button type="button" class="bi-go" data-bc-ok>🙏 고마워요</button></div>`;
-  const close = () => ov.remove();
-  ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('[data-bc-ok]')) close(); });
-  document.body.appendChild(ov);
+  if (typeof cheerPop === 'function') cheerPop({ ...m, v: BI_CHEER_V[m.v] || BI_CHEER_V.lamp, extra: m.book, ok: '🙏 고마워요' });
 }
