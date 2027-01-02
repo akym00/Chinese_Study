@@ -735,8 +735,8 @@ function renderMaAnalysis() {
   const mx = Math.max(4, ...days.map(([, v]) => v.n));
   const units = MA_UNITS.filter((u) => u.ready && maC(u.id));
   app.innerHTML = `<section class="ma-anal"><h2>분석</h2>
-    <h3>최근 2주</h3><div class="ma-bars">${days.map(([k, v]) => `<div title="${k} · ${v.n}문제${v.sec ? ` · ${maMin(v.sec)}` : ''}"><i style="height:${(v.n / mx) * 100}%"><em style="height:${v.n ? (v.ok / v.n) * 100 : 0}%"></em></i><small>${+k.slice(8)}</small></div>`).join('')}</div>
-    <p class="muted small">막대 = 푼 문제, 진한 부분 = 맞힌 문제</p>
+    <h3>최근 2주</h3><div class="ma-bars">${days.map(([k, v]) => `<div title="${k} · ${v.n}문제${v.sec ? ` · ${maMin(v.sec)}` : ''}">${v.n ? `<b>${v.n}</b>` : ''}<i style="height:calc((100% - 34px) * ${(v.n / mx).toFixed(3)})"><em style="height:${v.n ? (v.ok / v.n) * 100 : 0}%"></em></i><small>${+k.slice(8)}</small></div>`).join('')}</div>
+    <p class="muted small">막대 위 숫자 = 푼 문제 수, 진한 부분 = 맞힌 문제</p>
     ${maTimeSummary(days)}
     ${units.map((U) => `<h3>${U.n}. ${esc(U.name)} · 유형별</h3><div class="ma-tstat">${maC(U.id).types.map(([t, nm]) => { const r = maS().tm[maTK(U.id, t)] || [], ok = r.filter(Boolean).length, ms = maMastery(U.id, t);
       const tt = maS().tt[maTK(U.id, t)] || [], av = tt.length ? tt.reduce((a, b) => a + b, 0) / tt.length : null, lim = maTypeLim(U.id, t);
