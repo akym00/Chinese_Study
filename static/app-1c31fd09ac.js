@@ -915,9 +915,17 @@ async function hydrateRecs() {
 let vcCtx = null, VC = null; const VC_OK = 1.5, VC_NEAR = 2.5;   // 음절 높낮이 평균 차이(반음): 1.5 미만 비슷, 2.5 미만 조금 다름, 그 위 다름   // VC = 지금 듣고 있는 것 { btn, stop() }
 // 아이폰: 마이크를 쓰면 사파리가 「통화 모드(play-and-record)」로 바뀌어 그 뒤 원음 소리가 작아지고,
 // 마이크에 물렸던 AudioContext 가 살아 있으면 앱을 다시 열 때까지 그대로였다(2026-12-23). 녹음이 끝나면 재생 모드로 되돌리고 그 AudioContext 를 닫는다.
+// 2027-01-02(「롤플레이에서 🎤 를 3번쯤 하고 나면 원음이 계속 작다」): 앞 녹음의 결과(음성 인식)를 기다리는 2.5초 안에 다음 🎤 를 누르면
+// 앞 녹음의 끝 처리가 새 녹음 도중에 재생 모드로 바꾸고 새 녹음의 AudioContext 까지 닫았다. 그 뒤 마지막 녹음이 끝날 때 다시 'playback' 을 넣어도
+// 이미 같은 값이라 아이폰이 통화 모드에서 안 돌아왔다 → 쓰는 중인 마이크 수를 세어 0 이 될 때만 되돌리고, 되돌릴 때는 'auto' 를 거쳐 꼭 바뀌게 한다.
+let micN = 0;
 function micSession(on) {
-  try { if (navigator.audioSession) navigator.audioSession.type = on ? 'play-and-record' : 'playback'; } catch (e) { /* 무시 */ }
-  if (!on && vcCtx) { const c = vcCtx; vcCtx = null; try { c.close(); } catch (e) { /* 무시 */ } }
+  micN = Math.max(0, micN + (on ? 1 : -1));
+  try {
+    const as = navigator.audioSession;
+    if (as) { if (micN) as.type = 'play-and-record'; else { if (as.type === 'playback') as.type = 'auto'; as.type = 'playback'; } }
+  } catch (e) { /* 무시 */ }
+  if (!micN && vcCtx) { const c = vcCtx; vcCtx = null; try { c.close(); } catch (e) { /* 무시 */ } }
 }
 const vcAudioCtx = () => { if (!vcCtx) { const C = window.AudioContext || window.webkitAudioContext; vcCtx = C ? new C() : null; } if (vcCtx && vcCtx.state === 'suspended') vcCtx.resume().catch(() => {}); return vcCtx; };
 const VC_FINAL_RE = /(?:iang|iong|uang|ang|eng|ing|ong|ian|uan|an|en|in|un)(?![aeiouv])|iao|uai|ai|ei|ao|ou|ia|ie|iu|ua|uo|ui|ue|er(?![aeiouv])|a|o|e|i|u|v/y;
