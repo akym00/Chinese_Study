@@ -917,13 +917,13 @@ let vcCtx = null, VC = null; const VC_OK = 1.5, VC_NEAR = 2.5;   // 음절 높�
 // 마이크에 물렸던 AudioContext 가 살아 있으면 앱을 다시 열 때까지 그대로였다(2026-12-23). 녹음이 끝나면 재생 모드로 되돌리고 그 AudioContext 를 닫는다.
 // 2027-01-02(「롤플레이에서 🎤 를 3번쯤 하고 나면 원음이 계속 작다」): 앞 녹음의 결과(음성 인식)를 기다리는 2.5초 안에 다음 🎤 를 누르면
 // 앞 녹음의 끝 처리가 새 녹음 도중에 재생 모드로 바꾸고 새 녹음의 AudioContext 까지 닫았다. 그 뒤 마지막 녹음이 끝날 때 다시 'playback' 을 넣어도
-// 이미 같은 값이라 아이폰이 통화 모드에서 안 돌아왔다 → 쓰는 중인 마이크 수를 세어 0 이 될 때만 되돌리고, 되돌릴 때는 'auto' 를 거쳐 꼭 바뀌게 한다.
+// 이미 같은 값이라 아이폰이 통화 모드에서 안 돌아왔다 → 쓰는 중인 마이크 수를 세어 0 이 될 때만 되돌린다(녹음 도중에는 바꾸지 않음).
 let micN = 0;
 function micSession(on) {
   micN = Math.max(0, micN + (on ? 1 : -1));
   try {
     const as = navigator.audioSession;
-    if (as) { if (micN) as.type = 'play-and-record'; else { if (as.type === 'playback') as.type = 'auto'; as.type = 'playback'; } }
+    if (as) as.type = micN ? 'play-and-record' : 'playback';   // 2027-01-02: 'auto' 를 거치게 했더니 아이폰에서 그 뒤 녹음이 비어 「녹음된 소리가 없어요」만 떴다 → 뺌
   } catch (e) { /* 무시 */ }
   if (!micN && vcCtx) { const c = vcCtx; vcCtx = null; try { c.close(); } catch (e) { /* 무시 */ } }
 }
@@ -1159,7 +1159,7 @@ async function voiceCheck(btn, it, week) {
   await new Promise((res) => { mr.onstop = res; });
   stream.getTracks().forEach((t) => t.stop()); try { src && src.disconnect(); } catch (e) { /* 무시 */ }
   card.classList.remove('vc-on'); btn.textContent = '🎤'; btn.setAttribute('aria-label', '말해 보기');
-  if (!chunks.length) { try { rec && rec.abort(); } catch (e) { /* 무시 */ } micSession(false); return toast('녹음된 소리가 없어요. 다시 해 보세요.', 'bad'); }
+  if (!chunks.length) { try { rec && rec.abort(); } catch (e) { /* 무시 */ } micN = 1; micSession(false); return toast('녹음된 소리가 없어요. 다시 해 보세요.', 'bad'); }   // 실패하면 세던 수를 비우고 재생 모드로
   const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
   saveRec({ week, zh: it.zh, created: Date.now(), ms: Date.now() - t0, blob }).then(refreshRecUI).catch(() => {});   // 녹음 보관함에도 남긴다(문장이면 그 줄 아래 목록에도)
   vcShow(it, blob, null, true, btn);
