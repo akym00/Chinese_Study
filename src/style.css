@@ -2706,3 +2706,17 @@ body.ko-khaki .kh-box{padding:7px 10px}
 .steps-more .slow-tg{margin-left:auto;font-size:.8rem;padding:4px 10px;border-radius:999px;background:transparent;border:1px dashed var(--line,#cfc4b1);color:var(--muted,#5e564a)}
 .steps-more .slow-tg.on{background:#1f1b16;color:#fff;border:1px solid #1f1b16}
 @media (max-width:480px){.steps{gap:5px}.steps>.dot{font-size:.9rem;padding:5px 8px;white-space:nowrap}.steps>.dot.done::before{content:none}}   /* 휴대폰: 마친 레슨은 ✓ 대신 색(연분홍)으로만 */
+
+/* 매일 성경 격려 팝업(2027-01-02, bi-extra.js biCheer) */
+.bi-cheer-ov{animation:bcFade .25s ease-out}
+.bi-cheer{width:min(100%,380px);background:linear-gradient(180deg,#fff8f5,#f7f4fb);border-radius:20px;padding:26px 22px 20px;text-align:center;box-shadow:0 14px 40px rgba(60,40,80,.25);animation:bcPop .35s cubic-bezier(.2,1.4,.4,1)}
+.bi-cheer .bc-emo{font-size:48px;line-height:1.1;margin-bottom:8px}
+.bi-cheer h3{margin:0 0 10px;font-size:21px;line-height:1.35;color:#3d2f55}
+.bi-cheer p{margin:0 0 10px;font-size:16px;line-height:1.6;color:#4a4458}
+.bi-cheer .bc-book{font-weight:700;color:#7a4b2a}
+.bi-cheer blockquote{margin:14px 0 16px;padding:12px 14px;background:#fff;border-left:4px solid #c9a3c9;border-radius:10px;text-align:left;font-size:15px;line-height:1.6;color:#4a3f55}
+.bi-cheer cite{display:block;margin-top:6px;font-size:14px;font-style:normal;color:#8a7a95;text-align:right}
+.bi-cheer .bi-go{width:100%}
+@keyframes bcPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes bcFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bi-cheer,.bi-cheer-ov{animation:none}}

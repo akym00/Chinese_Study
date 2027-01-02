@@ -365,6 +365,7 @@ function biConfirm(n) {
   const sm = biSummary();
   const msg = sm.days >= BI_DAYS ? '1년 1독을 마쳤어요! 🎉' : biDayOfWeek(n) === 6 ? `${biWeek(n)}주차를 마쳤어요. 내일은 쉼의 날이에요 🕊️` : `${n}일차를 마쳤어요 · 연속 ${sm.streak}일`;
   if (typeof toast === 'function') toast(msg);
+  if (typeof biCheer === 'function') setTimeout(() => biCheer(n), 700);   // 3·10·100일, 한 주·한 달, 마지막 주, 책을 다 읽은 날 등 격려 팝업(bi-extra.js)
   const end = document.getElementById('bi-end');
   if (end && biDayN === n && biDayData) { end.innerHTML = biEndDoneHTML(n, biDayData); end.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   go('home');
